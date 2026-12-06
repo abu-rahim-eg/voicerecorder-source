@@ -27,7 +27,16 @@ jobs:
           java-version: 17
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then SDKM="$SDK/cmdline-tools/bin/sdkmanager"; fi
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "Android SDK ready at $SDK"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -42,6 +51,15 @@ jobs:
         env:
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
+
+      - name: Android NDK and CMake for the APK step
+        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        run: |
+          set -euo pipefail
+          SDKM="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then SDKM="$ANDROID_SDK_ROOT/cmdline-tools/bin/sdkmanager"; fi
+          "$SDKM" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+          echo 'NDK and CMake ready'
 
       - name: Manually requested debug APK
         if: github.event_name == 'workflow_dispatch' && inputs.build_apk
