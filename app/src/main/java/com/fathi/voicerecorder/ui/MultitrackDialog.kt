@@ -653,6 +653,10 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val ids=p.tracks.filter{it.id in selection.tracks || it.clips.any{c->c.id in selection.clips}}.map{it.id}.toSet()
   movementLocks=if(ids.all{it in movementLocks})movementLocks-ids else movementLocks+ids
  },onReorder={direction->try{val id=selection.tracks.single();require(id !in movementLocks){"Track movement is locked"};update(MultitrackEdits.reorderTrack(p,id,direction))}catch(e:Exception){issue=e.message}},onTransfer={target,atCursor->try{val r=SelectionMoves.transfer(p,selection,target,if(atCursor)hub.cursor() else null,movementLocks);chooseSelection(MultitrackEdits.Selection(clips=r.ids));update(r.project);accessibilityView.announceForAccessibility(SelectionMoves.speak(r.project,r,if(atCursor)"Transferred, starting at the cursor" else "Transferred, same start"))}catch(e:Exception){issue=e.message;accessibilityView.announceForAccessibility(e.message ?: "Transfer refused")}})}
+ // The start and the end of the mix are on screen in every state. While a rendered preview is showing they sit on the player
+ // bar; before that, and with no project open, this row carries the same pair so they are never missing.
+ if(project?.let{p->!((p.effects.isEmpty || TrackPrerender.liveSupported(p.effects)) && preview==null)} != true)
+  MixPairRow(project,{next->update(next)}){say(it)}
  LaunchedEffect(Unit){HearWithFilter.enabled=true;HearWithFilter.bypassed=emptySet()}
  project?.let{p->if((p.effects.isEmpty || TrackPrerender.liveSupported(p.effects)) && preview==null)key("live"){LiveMixBar(trackListen?.let{id->if(p.tracks.any{it.id==id})TrackPanel.alone(p,id) else null} ?: p,opener,resumeMs,busy,onPosition={resumeMs=it},hub=hub)}}
  project?.let{p->if(!((p.effects.isEmpty || TrackPrerender.liveSupported(p.effects)) && preview==null))(if(abPlain)previewPlain else preview)?.let{shown->key(shown.absolutePath){MultitrackPlayerBar(p,shown,resumeMs,previewLabel+(if(abPlain)" (A/B: filters off)" else ""),busy,onPosition={resumeMs=it},

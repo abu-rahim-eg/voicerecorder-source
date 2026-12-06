@@ -17,7 +17,9 @@ internal object DeepFilterAudio {
   require(info.sampleRate==48000 && info.channels==1 && info.bits==32 && info.encoding==3){"DeepFilter requires48000Hz mono float workspace; no automatic resampling"}
   require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
   if(settings.attenuationDb<.01f){VerifiedAudioCopy.save(input,snapshot.identity,output,cancelled=cancelled);return}
-  val model=DeepFilterModel.open();val total=info.dataSize/4;require(total>0)
+  // First use installs the fixed standard model itself, once; he never places a model file by hand.
+  val model=try{DeepFilterModel.open()}catch(e:Exception){AppLog.log("DeepFilter model not installed yet; installing the fixed standard model once");DeepFilterModel.download(cancelled)}
+  val total=info.dataSize/4;require(total>0)
   val temp=File.createTempFile(".dfn_",".wav",output.absoluteFile.parentFile)
   var handle=0L
   try{
