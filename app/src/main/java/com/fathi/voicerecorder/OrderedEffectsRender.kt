@@ -34,7 +34,7 @@ internal object OrderedEffectsRender {
        try {
         when(item.kind){
          OrderedAudioEffects.Kind.DEEPFILTER->StereoModelAdapter.render(source,wet,cancelled){a,b,c->DeepFilterAudio.render(a,b,item.deepFilter,c)}
-         OrderedAudioEffects.Kind.FULLSUBNET->StereoModelAdapter.render(source,wet,cancelled){a,b,c->val files=FullSubNetModelStore.openOrInstall(cancelled);FullSubNetRuntime(files.first,files.second).use{FullSubNetOffline.render(a,b,it,c)}}
+         OrderedAudioEffects.Kind.FULLSUBNET->StereoModelAdapter.render(source,wet,cancelled){a,b,c->val files=FullSubNetModelStore.openOrInstallBytes(requireNotNull(context),c);FullSubNetRuntime(files.first,files.second).use{FullSubNetOffline.render(a,b,it,c)}}
          OrderedAudioEffects.Kind.GTCRN->StereoModelAdapter.render(source,wet,cancelled){a,b,c->GtcrnRuntime(requireNotNull(context)).use{GtcrnAudio.render(a,b,it,100,c)}}
          OrderedAudioEffects.Kind.ROOM->RoomRuntime(requireNotNull(context),cancelled).use{RoomAudio.render(source,wet,100,it,cancelled)}
          OrderedAudioEffects.Kind.SILERO->StereoModelAdapter.render(source,wet,cancelled){a,b,c->SileroRuntime(requireNotNull(context),WavIO.read(a).sampleRate).use{SileroAudio.render(a,b,item.silero,it,c)}}

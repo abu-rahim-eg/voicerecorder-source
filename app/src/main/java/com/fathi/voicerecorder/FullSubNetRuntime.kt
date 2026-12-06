@@ -7,7 +7,7 @@ import java.nio.FloatBuffer
 
 /** Per-render fullband and257subband recurrent states. Explicit local files only, no network.
  * Selected by offline filter lists. Device qualification remains open. Failure retires both states; never retry a frame. */
-internal class FullSubNetRuntime(fullbandFile:File,subbandFile:File):FullSubNetOffline.Engine,Closeable {
+internal class FullSubNetRuntime(fullbandBytes:ByteArray,subbandBytes:ByteArray):FullSubNetOffline.Engine,Closeable {
  private val environment=OrtEnvironment.getEnvironment().also{it.setTelemetry(false)}
  private val owner=Thread.currentThread()
  private var failed=false;private var closed=false
@@ -16,9 +16,9 @@ internal class FullSubNetRuntime(fullbandFile:File,subbandFile:File):FullSubNetO
  private var fullH=FloatArray(2*512);private var fullC=FloatArray(2*512)
  private var subH=FloatArray(2*257*384);private var subC=FloatArray(2*257*384)
  init{
-  fun open(file:File,artifact:FullSubNetModels.Artifact)=OrtSession.SessionOptions().use{o->o.setIntraOpNumThreads(1);o.setInterOpNumThreads(1);environment.createSession(artifact.read(file),o)}
-  fullband=open(fullbandFile,FullSubNetModels.fullband)
-  try{subband=open(subbandFile,FullSubNetModels.subband)}catch(t:Throwable){ResourceCleanup.afterFailure(t,{fullband.close()});throw t}
+  fun open(bytes:ByteArray)=OrtSession.SessionOptions().use{o->o.setIntraOpNumThreads(1);o.setInterOpNumThreads(1);environment.createSession(bytes,o)}
+  fullband=open(fullbandBytes)
+  try{subband=open(subbandBytes)}catch(t:Throwable){ResourceCleanup.afterFailure(t,{fullband.close()});throw t}
  }
  private fun call(session:OrtSession,input:FloatArray,frames:Int,batch:Int,features:Int,hidden:Int,h:FloatArray,c:FloatArray):Triple<FloatArray,FloatArray,FloatArray>{
   check(Thread.currentThread()===owner && !failed && !closed){"FullSubNet runtime unavailable or called on another thread"}

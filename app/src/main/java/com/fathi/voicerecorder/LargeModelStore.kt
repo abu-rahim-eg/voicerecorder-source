@@ -8,8 +8,11 @@ internal object LargeModelStore {
     private val mutableStatus=kotlinx.coroutines.flow.MutableStateFlow<Map<String,PersistentModelStore.Status>>(emptyMap())
     val status: kotlinx.coroutines.flow.StateFlow<Map<String,PersistentModelStore.Status>> = mutableStatus
     @Volatile private var privateBase: java.io.File? = null
-    /** Called once by the Application. Models live in app-private storage, so no storage permission is involved. */
-    fun attach(context: Context) { privateBase = context.applicationContext.filesDir }
+    @Volatile private var appContext: Context? = null
+    /** Called once by the Application. The chosen models folder and the app-private fallback are both read from here. */
+    fun attach(context: Context) { privateBase = context.applicationContext.filesDir; appContext = context.applicationContext }
+    /** The application context, for the folder he picked for the models. */
+    fun context(): Context? = appContext
     /** App-private home of every downloaded model. Presets and recordings stay in root(). */
     fun modelRoot(): java.io.File = java.io.File(checkNotNull(privateBase) { "App storage is not ready yet" }, "models")
     fun checkExisting(cancelled: () -> Boolean = {false}) {

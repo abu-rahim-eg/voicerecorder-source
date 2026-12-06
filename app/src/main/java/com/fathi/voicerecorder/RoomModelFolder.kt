@@ -33,6 +33,15 @@ internal object RoomModelFolder {
  }
  @Synchronized
  fun load(context: Context,download: Boolean,repair:Boolean=false,allowNetwork:Boolean=download,cancelled: ()->Boolean): ByteArray {
+  // The shared models folder he picks is the home of this model; it survives the app being deleted.
+  if(ModelFolder.selected(context)!=null){
+   ModelFolder.read(context,RoomModel.NAME,RoomModel.BYTES,RoomModel.SHA,cancelled)?.let{return it}
+   if(download){
+    val bytes=PinnedModelDownload.read(RoomModel.URL,RoomModel.BYTES,RoomModel.SHA,cancelled)
+    ModelFolder.save(context,RoomModel.NAME,bytes,RoomModel.SHA,cancelled)
+    return bytes
+   }
+  }
   val tree=selected(context) ?: return if(!allowNetwork) RoomModel.read(cancelled) else if(download && repair) RoomModel.repair(cancelled) else if(download) RoomModel.download(cancelled) else RoomModel.read(cancelled)
   val resolver=context.contentResolver
   fun checked(uri: Uri)=resolver.openInputStream(uri)?.use {PinnedModelBytes.read(it,RoomModel.BYTES,RoomModel.SHA,cancelled)} ?: error("Cannot open selected model")

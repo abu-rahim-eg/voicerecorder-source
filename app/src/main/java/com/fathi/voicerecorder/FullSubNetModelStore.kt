@@ -14,6 +14,37 @@ internal object FullSubNetModelStore {
   return folder
  }
  fun open():Pair<File,File>{val folder=root();return checked(folder)}
+ /** Where an earlier version of the app installed these files. Read-only fallback, never moved. */
+ fun legacyFolder():File=root()
+ /** Both pinned files read straight out of the folder he chose. No copy is written anywhere. */
+ fun openBytesFromFolder(context:android.content.Context,cancelled:()->Boolean={false}):Pair<ByteArray,ByteArray>?{
+  if(ModelFolder.selected(context)==null)return null
+  val a=ModelFolder.read(context,FullSubNetModels.fullband.name,FullSubNetModels.fullband.bytes,FullSubNetModels.fullband.sha256,cancelled) ?: return null
+  val b=ModelFolder.read(context,FullSubNetModels.subband.name,FullSubNetModels.subband.bytes,FullSubNetModels.subband.sha256,cancelled) ?: return null
+  return a to b
+ }
+ /** Folder first, then a copy an earlier version installed in app storage, then a download that is saved into the folder. */
+ fun openOrInstallBytes(context:android.content.Context,cancelled:()->Boolean={false}):Pair<ByteArray,ByteArray>{
+  openBytesFromFolder(context,cancelled)?.let{return it}
+  try{
+   val files=open()
+   return FullSubNetModels.fullband.read(files.first) to FullSubNetModels.subband.read(files.second)
+  }catch(e:java.util.concurrent.CancellationException){throw e}catch(_:Exception){}
+  return downloadBytes(context,cancelled)
+ }
+ /** Downloads both pins, saves them into the chosen folder when there is one, and returns the verified bytes. */
+ fun downloadBytes(context:android.content.Context,cancelled:()->Boolean={false}):Pair<ByteArray,ByteArray>{
+  val source=FullSubNetModels.downloadSource
+  fun fetch(artifact:FullSubNetModels.Artifact,primary:String,fallback:String):ByteArray{
+   fun read(url:String)=PinnedModelDownload.read(url,artifact.bytes,artifact.sha256,cancelled)
+   val bytes=try{read(primary)}catch(e:java.util.concurrent.CancellationException){throw e}catch(_:Exception){read(fallback)}
+   if(ModelFolder.selected(context)!=null)ModelFolder.save(context,artifact.name,bytes,artifact.sha256,cancelled)
+   return bytes
+  }
+  val a=fetch(FullSubNetModels.fullband,source.fullbandUrl,source.fullbandFallback)
+  val b=fetch(FullSubNetModels.subband,source.subbandUrl,source.subbandFallback)
+  return a to b
+ }
  /** First use installs the two fixed files itself, once. A file that exists but fails its pin is never overwritten. */
  fun openOrInstall(cancelled:()->Boolean={false}):Pair<File,File>{
   try{return open()}catch(e:CancellationException){throw e}catch(_:Exception){}

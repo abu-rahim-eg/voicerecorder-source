@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.*
 import java.security.MessageDigest
 
@@ -69,7 +71,13 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
   inventoryOwner.attach(token){operation.cancel()};operation.start()
  }
  if(confirmHistorySave)AlertDialog(onDismissRequest={confirmHistorySave=false},title={Text("Save historical inventory baseline?")},text={Text("Save the last completed inventory in private app storage, replacing any previous baseline. This does not change or verify model files. The saved scan may already be stale.")},confirmButton={TextButton(enabled=!busy,onClick={confirmHistorySave=false;historyOperation(true)}){Text("Save baseline")}},dismissButton={TextButton(onClick={confirmHistorySave=false}){Text("Cancel")}})
+ val modelFolderPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()){tree->if(tree!=null)try{com.fathi.voicerecorder.ModelFolder.choose(context,tree);results=results+("Models folder" to ("Models folder saved as "+com.fathi.voicerecorder.ModelFolder.describe(context)))}catch(e:Exception){results=results+("Models folder" to (e.message ?: "That folder could not be used"))}}
  AlertDialog(onDismissRequest=onDismiss,title={ Text("Models and licenses") },text={ Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {
+  Text("Models folder",style=MaterialTheme.typography.titleMedium)
+  Text("Large models live in the folder you choose, so they stay if the app is deleted. Right now it is "+com.fathi.voicerecorder.ModelFolder.describe(context)+".")
+  TextButton(enabled=!busy,onClick={modelFolderPicker.launch(null)}){Text("Choose the models folder")}
+  results["Models folder"]?.let{Text(it)}
+  HorizontalDivider()
   Text("GTCRN and Silero use their bundled pins, or a verified private exact-pin recovery copy if the installed asset fails. Room uses its explicitly selected reusable folder, or its existing default reusable location if no folder is selected. Integrity verification reads exact pinned bytes; it does not run inference or prove device compatibility. Launch maintenance verifies current pins. External model downloads and network repairs require your explicit action. Existing exact local bytes may be reused or copied while preserving prior files. Daily upstream metadata checks only report candidates; they never download or install a new revision. No legacy inference fallback or automatic legacy deletion. Native libraries remain installed with the app and are not neural model files.")
   Text("Storage proposal: keep small authoritative bundled assets unchanged. Verify the selected Room model before use. Exact default Room bytes can be copied to a missing selected destination, without removing the default model. Any legacy duplicates must be inventoried, backed up and checked byte-for-byte before separate explicit cleanup approval. Unknown files are untouched. Corrupt regular model files are preserved before exact-pin repair. Check Diagnostics for maintenance results. The manual inventory below checks only known model locations, not the whole device.")
   HorizontalDivider()

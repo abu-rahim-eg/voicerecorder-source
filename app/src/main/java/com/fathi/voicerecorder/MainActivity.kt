@@ -153,6 +153,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = BlackScheme) {
                 var exportJobsOpen by remember{mutableStateOf(false)}
+                var modelPrompt by remember{mutableStateOf<List<com.fathi.voicerecorder.ModelReadiness.Item>?>(null)}
                 var exitConfirmOpen by remember{mutableStateOf(false)}
                 var exitDontAsk by remember{mutableStateOf(false)}
                 val progressView = androidx.compose.ui.platform.LocalView.current
@@ -182,6 +183,10 @@ class MainActivity : ComponentActivity() {
                     confirmButton={androidx.compose.material3.TextButton(onClick={exitConfirmOpen=false;if(exitDontAsk)Settings(this@MainActivity).confirmExit=false;KeepAliveService.exit(this@MainActivity)}){Text("Exit now")}}
                 )
                 if(exportJobsOpen)com.fathi.voicerecorder.ui.AudioExportJobsDialog{exportJobsOpen=false}
+                LaunchedEffect(Unit) {
+                    modelPrompt = withContext(Dispatchers.IO) { runCatching { com.fathi.voicerecorder.ModelReadiness.missing(this@MainActivity) }.getOrDefault(emptyList()) }
+                }
+                modelPrompt?.let{ missing -> if(missing.isNotEmpty()) com.fathi.voicerecorder.ui.ModelFolderPrompt(missing){ modelPrompt=null } }
                 var pendingEnhancement by remember { mutableStateOf<Recording?>(null) }
                 val lifecycle=LocalLifecycleOwner.current
                 LaunchedEffect(lifecycle) {
