@@ -44,7 +44,7 @@ internal object RoomModelFolder {
   check(download) {"Room model missing from selected folder. Use Download or verify reusable room model."}
   // Migrate only exact reviewed default bytes into a missing/repaired selected destination.
   // The old model remains untouched; inference never falls back between locations.
-  val legacy=try {ModelInventoryFile.open(LargeModelStore.root(),RoomModel.NAME)?.use{PinnedModelBytes.read(it,RoomModel.BYTES,RoomModel.SHA,cancelled)}}catch(e:java.util.concurrent.CancellationException){throw e}catch(_:Exception){null}
+  val legacy=try {ModelInventoryFile.open(LargeModelStore.modelRoot(),RoomModel.NAME)?.use{PinnedModelBytes.read(it,RoomModel.BYTES,RoomModel.SHA,cancelled)}}catch(e:java.util.concurrent.CancellationException){throw e}catch(_:Exception){null}
   val bytes=legacy ?: run{check(allowNetwork){"Room model needs your explicit Download or Repair action; no automatic external download"};PinnedModelDownload.read(RoomModel.URL,RoomModel.BYTES,RoomModel.SHA,cancelled)}
   if(cancelled())throw java.util.concurrent.CancellationException("Model download cancelled")
   // Recheck before creation. An existing target is never opened for writing.

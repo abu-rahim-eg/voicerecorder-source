@@ -9,12 +9,16 @@ import java.util.concurrent.CancellationException
 /** Explicit download only. Reuses exact pins; never repairs or overwrites an existing invalid file. */
 internal object FullSubNetModelStore {
  private fun root():File{
-  check(Build.VERSION.SDK_INT<30 || Environment.isExternalStorageManager()){"Allow all-files access for reusable external models"}
-  val base=LargeModelStore.root();val models=File(base,"النمازج");val folder=File(models,"FullSubNet-58-v1")
+  val base=LargeModelStore.modelRoot();val models=File(base,"النمازج");val folder=File(models,"FullSubNet-58-v1")
   for(f in listOf(base,models,folder))check(!Files.isSymbolicLink(f.toPath())){"Model folder must not be a symbolic link"}
   return folder
  }
  fun open():Pair<File,File>{val folder=root();return checked(folder)}
+ /** First use installs the two fixed files itself, once. A file that exists but fails its pin is never overwritten. */
+ fun openOrInstall(cancelled:()->Boolean={false}):Pair<File,File>{
+  try{return open()}catch(e:CancellationException){throw e}catch(_:Exception){}
+  return download(cancelled)
+ }
  private fun checked(folder:File):Pair<File,File>{val a=File(folder,FullSubNetModels.fullband.name);val b=File(folder,FullSubNetModels.subband.name);FullSubNetModels.fullband.verify(a);FullSubNetModels.subband.verify(b);return a to b}
  @Synchronized fun download(cancelled:()->Boolean={false}):Pair<File,File>{
   val folder=root();check(folder.isDirectory || folder.mkdirs()){"Model folder unavailable"}

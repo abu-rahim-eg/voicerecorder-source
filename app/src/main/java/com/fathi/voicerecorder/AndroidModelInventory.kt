@@ -10,11 +10,8 @@ internal object AndroidModelInventory {
     data class Scan(val report: ModelPlacementInventory.Report, val snapshot: ModelInventoryHistory.Snapshot)
     fun scan(context: Context, cancelled: () -> Boolean = { false }): Scan {
         val selected = RoomModelFolder.selected(context)
-        val root = LargeModelStore.root()
+        val root = LargeModelStore.modelRoot()
         fun legacy(name: String): java.io.InputStream? {
-            if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
-                throw IOException("Reusable model storage permission unavailable")
-            }
             return ModelInventoryFile.open(root, name)
         }
         val candidates = mutableListOf<ModelInventoryScanner.Candidate>()

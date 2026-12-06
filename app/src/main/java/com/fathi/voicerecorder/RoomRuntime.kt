@@ -11,7 +11,10 @@ internal class RoomRuntime(context: android.content.Context,cancelled: ()->Boole
  private val env=OrtEnvironment.getEnvironment().also {it.setTelemetry(false)}
  private val session: OrtSession
  init {
-  val bytes=RoomModelFolder.load(context,false,cancelled=cancelled)
+  // First use installs the exact pinned room model itself, once. The licence and source notice stays in the enhancement window.
+  val bytes=try{RoomModelFolder.load(context,false,cancelled=cancelled)}
+   catch(e:java.util.concurrent.CancellationException){throw e}
+   catch(_:Exception){RoomModelFolder.load(context,true,cancelled=cancelled)}
   session=OrtSession.SessionOptions().use {o ->o.setIntraOpNumThreads(1);o.setInterOpNumThreads(1);env.createSession(bytes,o)}
  }
  override fun process(spectrum: FloatArray): FloatArray {
@@ -33,10 +36,9 @@ internal object RoomModel {
  const val BYTES=60241089
  const val SHA="99797e086a71d1cb57d50f3b5be93dcb7c89c49d1537c60487a488a24aaee9ee"
  const val URL="https://huggingface.co/audiojs/dereverb-room/resolve/b4c2d14da9f2199099656195b06fd8253fd16e1d/dereverb-room.fp16.onnx"
- private fun store()=PersistentModelStore(LargeModelStore.root())
+ private fun store()=PersistentModelStore(LargeModelStore.modelRoot())
  fun repair(cancelled:()->Boolean={false}):ByteArray {
-  check(android.os.Build.VERSION.SDK_INT<30 || android.os.Environment.isExternalStorageManager()){"Reusable model storage permission unavailable"}
-  val directory=java.io.File(LargeModelStore.root(),"\u0627\u0644\u0646\u0645\u0627\u0632\u062c")
+  val directory=java.io.File(LargeModelStore.modelRoot(),"\u0627\u0644\u0646\u0645\u0627\u0632\u062c")
   return ModelRepairStore(directory).restore(NAME,BYTES,SHA,{PinnedModelDownload.read(URL,BYTES,SHA,cancelled).inputStream()},cancelled).bytes
  }
  fun status()=store().inspect(NAME,BYTES,SHA)

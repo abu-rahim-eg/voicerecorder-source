@@ -7,21 +7,20 @@ import android.os.Environment
 internal object LargeModelStore {
     private val mutableStatus=kotlinx.coroutines.flow.MutableStateFlow<Map<String,PersistentModelStore.Status>>(emptyMap())
     val status: kotlinx.coroutines.flow.StateFlow<Map<String,PersistentModelStore.Status>> = mutableStatus
+    @Volatile private var privateBase: java.io.File? = null
+    /** Called once by the Application. Models live in app-private storage, so no storage permission is involved. */
+    fun attach(context: Context) { privateBase = context.applicationContext.filesDir }
+    /** App-private home of every downloaded model. Presets and recordings stay in root(). */
+    fun modelRoot(): java.io.File = java.io.File(checkNotNull(privateBase) { "App storage is not ready yet" }, "models")
     fun checkExisting(cancelled: () -> Boolean = {false}) {
-        if(android.os.Build.VERSION.SDK_INT>=30 && !Environment.isExternalStorageManager()) {
-            mutableStatus.value=LargeModelCatalog.models.associate {it.name to PersistentModelStore.Status.UNAVAILABLE}
-            AppLog.log("Model open check: storage permission unavailable")
-            return
-        }
-        val store=PersistentModelStore(root())
+        val store=PersistentModelStore(modelRoot())
         mutableStatus.value=LargeModelCatalog.models.associate { it.name to store.inspect(it.name,it.bytes,it.sha256,cancelled) }
         AppLog.log("Model open check: " + mutableStatus.value.entries.joinToString { it.key + "=" + it.value.name })
     }
     fun root() = java.io.File(Environment.getExternalStorageDirectory(), "مسجل الصوت")
     @Synchronized fun download(name: String,cancelled: () -> Boolean = {false}): ByteArray {
         val model=LargeModelCatalog.models.single {it.name==name}
-        check(android.os.Build.VERSION.SDK_INT<30 || Environment.isExternalStorageManager()) { "Allow all-files access before downloading reusable models" }
-        val bytes=PersistentModelStore(root()).load(model.name,model.bytes,model.sha256, {
+        val bytes=PersistentModelStore(modelRoot()).load(model.name,model.bytes,model.sha256, {
             PinnedModelDownload.read(model.downloadUrl,model.bytes,model.sha256,cancelled).inputStream()
         },cancelled)
         mutableStatus.value=mutableStatus.value+(name to PersistentModelStore.Status.VERIFIED)

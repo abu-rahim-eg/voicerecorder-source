@@ -251,7 +251,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    EffectValueControl("Room dereverb original to processed mix",roomAmount,0..100,"%",!saving) {roomAmount=it;invalidate()}
    TextButton(enabled=!saving,onClick={roomAmount=100;roomBypass=false;invalidate()}) {Text("Reset room amount and bypass")}
    Text("0% is original, 100% is full model result, 50% mixes both. Not a measured percent of room removed. Requires 44.1 kHz WAV, mono or stereo. No hidden resampling. Local CPU, fixed 8.71 second windows. Android RAM and speed not accepted; host peak about 1.3 GiB. Cancel is checked between model calls. Voice tone and music may change. Separate output only.")
-   Text("Model weights: GPL-3.0, 60,241,089 bytes. Not bundled or redownloaded when exact reusable file is valid. Distribution compliance remains to be reviewed. Default folder, used only when no custom folder is selected: "+java.io.File(LargeModelStore.root(),"النمازج").absolutePath)
+   Text("Model weights: GPL-3.0, 60,241,089 bytes. Not bundled or redownloaded when exact reusable file is valid. Distribution compliance remains to be reviewed. Default folder, used only when no custom folder is selected: "+java.io.File(LargeModelStore.modelRoot(),"النمازج").absolutePath)
    if(roomModelBusy) TextButton(onClick={roomDownloadJob?.cancel()}) {Text("Cancel room model download")}
    TextButton(enabled=!roomModelBusy && !busy && !saving,onClick={roomFolderPicker.launch(RoomModelFolder.selected(context))}) {Text("Choose room model storage folder")}
    Text("Room model: "+roomModelStatus)
