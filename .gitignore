@@ -8,3 +8,7 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Python bytecode from the local verification scripts
+__pycache__/
+*.pyc
