@@ -1,0 +1,9 @@
+en106 source checkpoint
+
+Adds explicit Download or verify reusable model action for the two >5MB NSNet2 models hosted in the approved public model-only repository. HTTPS only, exact GitHub asset redirect hosts, bounded redirect count/timeouts, exact size and SHA256 before persistence, cancellation, fsync/no overwrite of invalid existing user files. Reuse of verified files avoids network. Open checks remain read-only. Local bundled Prepare fallback remains separate. Adds INTERNET permission; no credentials/cookies/recordings sent. No automatic updates. No native library downloaded.
+
+Before later no-build instruction: compileDebugKotlin and 240 JVM tests PASS. lintDebug attempt timed out during analysis without final result, so lint is UNVERIFIED for this checkpoint. Public Python downloads independently matched both models and all notices, but the Android HttpURLConnection path has NOT been executed on Android or validated end-to-end. Bundled model copies retained. No APK size reduction claimed.
+
+After user allowed64bit only: source packaging changed to arm64-v8a ABI filter. No compile or build run after that change, pending instruction. ONNX Runtime retained because GTCRN and both NSNet2 engines require it; removing runtime would disable those engines. SpeexDSP/EQ/Normalize do not need it. GTCRN hosting explicitly canceled, stays bundled.
+
+No new APK/install/pixels/TalkBack/device or listening acceptance.

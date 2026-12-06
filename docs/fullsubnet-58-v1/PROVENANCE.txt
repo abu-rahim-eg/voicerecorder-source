@@ -1,0 +1,20 @@
+# FullSubNet 58-epoch stateful ONNX exports, v1
+
+Derived from Audio-WestlakeU/FullSubNet, source commit e97448375cd1e883276ad583317b1828318910dc and the official v0.2 fullsubnet_best_model_58epochs.tar checkpoint.
+
+Upstream: https://github.com/Audio-WestlakeU/FullSubNet
+Official checkpoint release: https://github.com/Audio-WestlakeU/FullSubNet/releases/tag/v0.2
+Checkpoint SHA256: 482615e9709d2d6c10ee0d24f9844ad2da2dae3c0cf897f014839c365917a2e0
+
+FullSubNet copyright (c) 2020 Xiang Hao. MIT license, reproduced in FullSubNet-LICENSE.txt. These are derived exports, not an upstream-published Android release and not an endorsement by the authors.
+
+Exports split fullband and subband LSTM stages and expose h/c inputs and hn/cn outputs, without changing weights or resetting state between chunks. Opset17. Preserve the official utterance-level offline normalization and two-frame lookahead. Input is16kHz mono. The host adapter uses centered512-point periodic-Hann STFT and256-sample hops. These are not interchangeable with standalone stateless enhancement models.
+
+fullsubnet-58-fullband.onnx:15,252,743bytes
+SHA25649d4296e5d831cc0d27d53b72310e549375fac586de2aa81da804f7cf7e9c9a7
+fullsubnet-58-subband.onnx:7,306,403bytes
+SHA256cb284c828899ddcfb9b649918ca1fc1aed61eaf63f77de805cfc1a8180fe078e
+
+Host learned-waveform parity on156,302speech samples: actual Kotlin disk-backed STFT/normalization/OLA adapter with ONNX host bridge vs official model, maximum absolute error4.03e-7, RMS5.30e-8, preserved sample count. This does not establish Android memory, speed, audio quality, or device acceptance. No APK is included.
+
+Download only on the user's explicit action. Verify both exact sizes and SHA256 values before inference. Never silently replace with a newer revision. This release includes model data and license/provenance only, no recordings or personal data.

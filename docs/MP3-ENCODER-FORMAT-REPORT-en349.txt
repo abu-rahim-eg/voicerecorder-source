@@ -1,0 +1,13 @@
+VoiceRecorder en349 source review
+
+MP3 source/encoder format boundary
+The MP3 renderer now rejects an encoder whose declared sample rate or channel count differs from its verified WAV snapshot. The native LAME wrapper exposes its immutable configured values. Rejection happens before encoding, flushing, writing a final tag or publishing output.
+
+Reason
+The caller may construct the encoder from an earlier parse. A later stable WAV snapshot cannot safely use an encoder configured for a different rate or channel count, even when the later source itself remains stable.
+
+Verification
+Debug Kotlin compilation, 732 JVM tests, lintDebug and authored-source guard passed. A regression covers both rate and channel mismatches and asserts no encoder operation or output publication. Archive contents, CRC and SHA256 membership are checked by the packager.
+
+Scope
+Source-only update. No APK built. No graphical reorganization or change to single-track versus multitrack routes in this slice.

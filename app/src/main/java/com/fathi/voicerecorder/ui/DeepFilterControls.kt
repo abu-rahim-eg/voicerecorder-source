@@ -1,0 +1,27 @@
+package com.fathi.voicerecorder.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import com.fathi.voicerecorder.DeepFilterSettings
+
+@Composable
+internal fun DeepFilterControls(value:DeepFilterSettings,change:(DeepFilterSettings)->Unit){
+ var advanced by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ fun update(next:DeepFilterSettings){try{next.validate();change(next);error=null}catch(e:IllegalArgumentException){error=e.message}}
+ Text("Standard DeepFilterNet3 native settings. App wet mix is separate.0dB attenuation is unchanged audio;100dB means no attenuation cap. Every preview starts a fresh model state.")
+ EffectValueControl("Attenuation limit",value.attenuationDb.toInt(),0..100," dB",true){update(value.copy(attenuationDb=it.toFloat()))}
+ BypassControl("Enable native post-filter",value.postFilter){update(value.copy(postFilter=it))}
+ Text("Post-filter beta: "+value.beta)
+ EffectFineControl("Post-filter beta",value.beta,0f,1f,.01f,""){update(value.copy(beta=it))}
+ Text("Beta0 disables the post-filter. The app supports beta0 to1, not an upstream optimum recommendation. Stronger post-filtering can alter speech.")
+ TextButton(onClick={advanced=!advanced}){Text(if(advanced)"Hide advanced native settings" else "Show advanced native settings")}
+ if(advanced){
+  Text("Local-SNR stage thresholds, not noise strength. Minimum <= DF maximum <= ERB maximum. App-supported range-100 to100dB. Raising the minimum may suppress speech; lowering maxima may skip enhancement. No channel mask reduction setting: this adapter is mono only.")
+  EffectValueControl("Minimum local SNR",value.minimumSnr.toInt(),-100..100," dB",true){update(value.copy(minimumSnr=it.toFloat()))}
+  EffectValueControl("Maximum DF local SNR",value.maximumDfSnr.toInt(),-100..100," dB",true){update(value.copy(maximumDfSnr=it.toFloat()))}
+  EffectValueControl("Maximum ERB local SNR",value.maximumErbSnr.toInt(),-100..100," dB",true){update(value.copy(maximumErbSnr=it.toFloat()))}
+ }
+ TextButton(onClick={change(DeepFilterSettings());error=null}){Text("Reset native DeepFilter settings")}
+ error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+}

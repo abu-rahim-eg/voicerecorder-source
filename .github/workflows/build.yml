@@ -1,0 +1,57 @@
+name: Verify source or manually build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: Assemble an APK only after a separate owner build request; fresh CI debug keys are not update-compatible
+        type: boolean
+        default: false
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+
+      - name: Check English authored source and retention invariants
+        run: python3 verification/check_english_source.py
+
+      - name: Compile, test and lint without assembling an APK
+        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug --no-daemon
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+
+      - name: Manually requested debug APK
+        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        run: |
+          echo 'A fresh CI debug signer does not match the original app signer.'
+          gradle assembleDebug --no-daemon
+
+      - name: Upload manually requested APK
+        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceRecorder-debug-apk-new-ci-signer-not-update-compatible
+          path: app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,7 @@
+en231: Native Vorbis output exclusive-create
+
+Review found Kotlin's output.exists check followed by native fopen(wb) had a race that could truncate a file/symlink appearing between those calls. Native output now uses open(O_WRONLY|O_CREAT|O_EXCL,0600) then fdopen. Existing destinations and symlinks fail without truncation. No change to codec settings, audio frames or model files.
+
+New host reflection test calls the actual private native create after a target exists, covering the gap after Kotlin precheck. Existing file and symlink leave sentinel bytes unchanged; fresh target succeeds. Repeat 36 short-tail actual Kotlin/JNI fixtures still pass metadata and independent libvorbisfile sample count. FFmpeg4.4.2 discrepancy remains documented.
+
+Rebuilt libvrvorbis for all four ABIs with pinned NDK28.2.13676358/API29; ELF LOAD alignments >=16KiB. App still filters arm64. New per-ABI hashes in adjacent JSON. No APK, no Android execution, capture/device/listening/UI/TalkBack acceptance. 469 JVM tests and lint pass separately. O_EXCL addresses final-component creation race, not arbitrary ancestor-directory changes on shared storage or all failure recovery.

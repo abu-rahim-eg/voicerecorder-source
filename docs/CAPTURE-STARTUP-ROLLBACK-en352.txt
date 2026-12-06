@@ -1,0 +1,9 @@
+VoiceRecorder en352: capture startup rollback
+
+A failure after claiming RecordingSession but before launching its worker could leave the app's session or recording flags active with no worker available to perform terminal cleanup. Examples include settings/destination lookup, notification refresh, timer setup, thread allocation or thread start failures.
+
+CaptureStartup now owns rollback until setup successfully hands off to a started worker. Failure stops/interrupts the startup timer, resets recording/encoding/copying/input/automatic state, completes the session and releases foreground service state. Independent cleanup is attempted even if an earlier cleanup step fails. The original startup failure remains primary and cleanup errors are suppressed onto it. Normal successful handoff does not run this rollback and retains the worker's existing terminal ownership.
+
+This path never deletes source or recorded audio and does not retry a capture automatically. The source records an explicit failure message rather than showing a recording with no worker.
+
+Internal verification: Kotlin compilation, 747 JVM cases, lintDebug and authored-source guards completed. Four startup regressions cover successful handoff, session/UI rollback, cleanup-failure preservation and Throwable launch failure. Packager checks exact membership, CRC and every payload hash. No APK or UI layout change.

@@ -1,0 +1,3 @@
+en259: Non-replacing room render and decoder output publication
+RoomAudio and RoomDecode now write only owned temporary outputs, then no-replace move after source/cancel checks. Room accumulation scratch creation is inside cleanup scope and cleanup never deletes competing destination. Decoder resource teardown preserved; no codec/timing algorithm change.
+Room fake identity-engine race creates destination midinference and verifies its bytes/source and allowned scratchcleanup. Existing room identity/STFT/tail/cancellationtests pass. Compile,499JVMtests,lint,sourceguards pass. AndroidMediaCodec decoding itself remains device-unverified; cannot call JVMtest coverage of platform decoder. NoAPK/UIchange/newengine/listeningclaim.

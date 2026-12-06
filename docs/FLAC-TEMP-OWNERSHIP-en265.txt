@@ -1,0 +1,4 @@
+en265: Own FLAC temporary output across codec acquisition and release
+FlacWavExport created its temporary file before MediaCodec.createByCodecName but entered cleanup only after that call. A codec acquisition failure leaked the stage. Its old release-then-delete sequence could also skip deletion if codec.release threw.
+An outer TemporaryAudioFile scope now owns stage cleanup before codec acquisition and after any codec cleanup exception. It deletes only its own temporary entry;successful no-replace publication leaves the moved output alone. Codec encode and full PCM verification algorithms are unchanged.
+Two filesystem regressions inject acquisition/release failures and verify cleanup,unrelated-file preservation,and successful publication. Compile,510JVMtests,lint,sourceguards pass. Android codec behavior remains unverified;these tests verify scope/ownership logic. NoAPK/UIchange/engineadoption/listeningclaim.

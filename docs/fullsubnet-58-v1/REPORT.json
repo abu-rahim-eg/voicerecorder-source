@@ -1,0 +1,92 @@
+{
+  "scope": "host separated recurrent ONNX parity, synthetic nonnegative magnitudes only; not audio/device acceptance",
+  "source_commit": "e97448375cd1e883276ad583317b1828318910dc",
+  "checkpoint_sha256": "482615e9709d2d6c10ee0d24f9844ad2da2dae3c0cf897f014839c365917a2e0",
+  "normalization": "same offline utterance mean, including 2 lookahead zeros, applied once for each official stage; no per-chunk reset",
+  "state": "fullband h/c and all257subband h/c passed across chunks",
+  "models": {
+    "fullband": {
+      "bytes": 15252743,
+      "sha256": "49d4296e5d831cc0d27d53b72310e549375fac586de2aa81da804f7cf7e9c9a7"
+    },
+    "subband": {
+      "bytes": 7306403,
+      "sha256": "cb284c828899ddcfb9b649918ca1fc1aed61eaf63f77de805cfc1a8180fe078e"
+    }
+  },
+  "cases": [
+    {
+      "frames": 1,
+      "chunk": 1,
+      "max_abs_mask_error": 1.955777406692505e-07,
+      "rms_mask_error": 4.346524917764327e-08
+    },
+    {
+      "frames": 1,
+      "chunk": 7,
+      "max_abs_mask_error": 1.955777406692505e-07,
+      "rms_mask_error": 4.346524917764327e-08
+    },
+    {
+      "frames": 1,
+      "chunk": 32,
+      "max_abs_mask_error": 1.955777406692505e-07,
+      "rms_mask_error": 4.346524917764327e-08
+    },
+    {
+      "frames": 7,
+      "chunk": 1,
+      "max_abs_mask_error": 1.7508864402770996e-07,
+      "rms_mask_error": 2.6637447803068426e-08
+    },
+    {
+      "frames": 7,
+      "chunk": 7,
+      "max_abs_mask_error": 1.7508864402770996e-07,
+      "rms_mask_error": 2.6637447803068426e-08
+    },
+    {
+      "frames": 7,
+      "chunk": 32,
+      "max_abs_mask_error": 1.7508864402770996e-07,
+      "rms_mask_error": 2.6637447803068426e-08
+    },
+    {
+      "frames": 33,
+      "chunk": 1,
+      "max_abs_mask_error": 2.1606683731079102e-07,
+      "rms_mask_error": 2.0110499932002313e-08
+    },
+    {
+      "frames": 33,
+      "chunk": 7,
+      "max_abs_mask_error": 2.1606683731079102e-07,
+      "rms_mask_error": 2.0110499932002313e-08
+    },
+    {
+      "frames": 33,
+      "chunk": 32,
+      "max_abs_mask_error": 2.1606683731079102e-07,
+      "rms_mask_error": 2.0110499932002313e-08
+    },
+    {
+      "frames": 128,
+      "chunk": 1,
+      "max_abs_mask_error": 4.1350722312927246e-07,
+      "rms_mask_error": 2.511899488411018e-08
+    },
+    {
+      "frames": 128,
+      "chunk": 7,
+      "max_abs_mask_error": 4.1350722312927246e-07,
+      "rms_mask_error": 2.511899488411018e-08
+    },
+    {
+      "frames": 128,
+      "chunk": 32,
+      "max_abs_mask_error": 4.1350722312927246e-07,
+      "rms_mask_error": 2.511899488411018e-08
+    }
+  ],
+  "remaining": "disk-backed global-normalization accumulation and feature passes, bounded STFT/ISTFT, real speech waveform parity, exact metadata/source upload, Android inference and resource checks; no app integration"
+}

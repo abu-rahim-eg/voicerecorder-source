@@ -1,0 +1,38 @@
+[
+  {
+    "rate": 16000,
+    "samples_in": 16143,
+    "decoded_rate": 16000,
+    "samples_decoded": 16143,
+    "channels": 2,
+    "mp3_bytes": 18432,
+    "delay": 576,
+    "padding": 1137,
+    "tag_bytes": 576,
+    "scope": "host synthetic smoke only, not lossless or Android acceptance"
+  },
+  {
+    "rate": 44100,
+    "samples_in": 44243,
+    "decoded_rate": 44100,
+    "samples_decoded": 44243,
+    "channels": 2,
+    "mp3_bytes": 17135,
+    "delay": 576,
+    "padding": 1261,
+    "tag_bytes": 417,
+    "scope": "host synthetic smoke only, not lossless or Android acceptance"
+  },
+  {
+    "rate": 48000,
+    "samples_in": 48143,
+    "decoded_rate": 48000,
+    "samples_decoded": 48143,
+    "channels": 2,
+    "mp3_bytes": 16896,
+    "delay": 576,
+    "padding": 817,
+    "tag_bytes": 384,
+    "scope": "host synthetic smoke only, not lossless or Android acceptance"
+  }
+]

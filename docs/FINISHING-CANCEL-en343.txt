@@ -1,0 +1,21 @@
+en343: Honor explicit cancellation during finishing
+
+RecordingSession.finish(cancel=true) previously returned immediately in
+FINISHING, so cancellation during encoding/publication never reached the
+already supplied exporter cancellation callbacks. It now upgrades cancellation
+once without restarting clock/boundary or accepting audio. Non-cancel finish
+cannot clear it. Two regressions cover sticky finishing cancellation and idle
+cancellation not leaking into a future capture.
+
+Reviewed the service consequence before enabling this: its generic cancellation
+cleanup would otherwise delete an encoded output even when final publication
+already completed. During encoding-result finalization it now retains any
+completed/occupied encoded destination and warns to inspect before retry.
+It never assumes an existing output is safe to delete. Temporary PCM discard
+continues through its existing finalizer. Selected-provider publication still
+keeps unresolved external state for reconciliation; no automatic rollback.
+
+Compile, all 724 JVM tests, lint and guards pass. No direct service/Android
+race test, APK, actual capture/provider/device acceptance. Cancellation racing
+publication is not a rollback guarantee. Next: capture outcome/recovery source
+review and targeted finalizer tests, not new engine or continuation enablement.

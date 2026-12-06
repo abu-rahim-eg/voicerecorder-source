@@ -1,0 +1,23 @@
+en324: Explicit private historical baseline persistence component
+
+Added a standalone versioned/checksummed snapshot store. It writes one
+baseline via a temporary file, flush/fsync, decode/readback verification and
+atomic replacement only. If atomic move is unsupported it fails, with no
+non-atomic fallback. Temporary files are cleaned; foreign files are not
+pruned. Missing reads create no folders. Baseline/root symlinks are refused.
+Payload read/write capped at 256 KiB, observations capped at 128. Unsupported
+version, invalid lengths, truncation, checksum/trailing-byte failures refuse
+load without deleting the evidence. The store is intended for app-private
+storage; it is not a sandbox against concurrent parent-directory replacement.
+
+Seven tests cover save/read/replace, no-create missing load, corrupt evidence
+preservation, invalid/truncated data, foreign-file preservation, baseline
+symlink refusal and failed destination replacement cleanup. Atomic rename
+plus file fsync is not a universal power-loss/directory-fsync guarantee.
+
+Compile, all 692 JVM tests, lint and source guards pass. No APK or actual
+Android filesystem/device execution. Component is unused until separate
+manual UI wiring. No model bytes, current verification certificate, model
+migration, cleanup or automatic history restore is introduced.
+Next: explicit save and compare actions using successful current inventory,
+with historical labels and review before replacing the saved baseline.

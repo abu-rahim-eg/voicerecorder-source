@@ -1,0 +1,7 @@
+en292 source checkpoint: remove clip or track decisions
+
+Explicit confirmed removal changes only the current project's decisions. Removing a clip prunes its EQ route; removing a track prunes that track's EQ route and its clip routes. Source references no longer used by any remaining clip are pruned, but source audio and persisted document permissions are never deleted. Shared sources, unrelated tracks/routes and master EQ remain. Removal is covered by the window's existing undo snapshots. An empty project can still be saved but cannot be rendered as audio.
+
+Four new JVM tests cover shared-source preservation, route cleanup, last-track removal and invalid target rejection. Immutable originals remain unchanged. Compilation, all 582 JVM tests, lint and source guards pass. No APK assembled.
+
+Actual Android pixels, TalkBack, permissions, provider I/O and playback remain unverified. Confirmation dialogs have not been device-inspected. Source-only integration checkpoint, not completed visual/editor acceptance. Explicit source relink, waveform timeline, broader external-folder editing and compressed continuation remain unfinished. No source audio mutation, deletion, move or copy is added.

@@ -1,0 +1,16 @@
+en335: Player source-session state consistency
+
+Player instances were keyed by recording/URI, but position/duration/loop/
+error state survived a source replacement in the same composition slot.
+A new player could therefore display stale error/duration or a checked Loop
+while its actual repeat mode was off. Local and linked player session state
+now resets with the actual player. Local EQ/export dialog state also resets
+with its neutral new EQ session. User seek-interval preference still stays
+within the open dialog. Local skip uses tested saturating position arithmetic.
+No autoplay or background-play policy changed.
+
+Compile, existing 711 JVM tests, lint and guards pass. No direct Compose
+source-switch test, actual pixels/TalkBack/focus/Media3/device acceptance.
+No APK. This is source-level consistency, not proof of playback/routing.
+Next: bounded preview control review closeout, then remaining existing
+recording/normalization/export requests against current code.

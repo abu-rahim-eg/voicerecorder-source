@@ -1,0 +1,4 @@
+en261: Preserve aligned preview mix endpoints and headroom
+The preview/save mix used x + Float((y-x)*mix/100), rounding the difference before adding the dry sample. At full wet a quiet processed sample could cancel to zero instead of being preserved. Extreme finite float samples could also overflow that intermediate difference even when the final weighted mix was representable.
+Full-dry and full-wet now use exact source endpoints. Interior weighted mixes stay in Double through summation and gain before the final Float conversion. Removed-side difference is also calculated in Double before conversion; a genuinely unrepresentable removed sample still fails the finite-value check. No clipping or gain-policy change.
+Regression tests cover small full-wet values in live preview and save, and opposite large finite samples. Compile,503JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

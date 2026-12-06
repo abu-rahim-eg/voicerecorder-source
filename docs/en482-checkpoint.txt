@@ -1,0 +1,9 @@
+en482 checkpoint: editable defaults (source only, nothing device-tested)
+Settings.kt: clickWindowMs (default 40, range 5-500), clickThresholdDb (default -40, range -80..0), pause analysis defaults (800 ms, -45 dB, 500 ms, 100 ms), resetEditingDefaults().
+ClickFix.repair takes a settings parameter. MultitrackDialog REPAIR_CLICK uses the saved window and threshold.
+EnhancementDialog click-repair section: "Defaults for the Repair click command" with window, threshold and Reset.
+PauseSplitDialog: starts from saved values; "Save these as my starting values" and "Reset starting values to the originals".
+New test: savedWindowAndThresholdAreUsed (ClickFixTest).
+Tests: 1471 run, 0 failures. Lint: BUILD SUCCESSFUL (7th attempt, log /tmp/l482h.log; earlier six died of out of memory).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1. No signingConfig, versionCode 1.
+RecordScreen.kt: restored byte for byte to en481.

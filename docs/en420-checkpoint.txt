@@ -1,0 +1,3 @@
+en420: tempo/pitch preview
+- TempoPitchPreview.kt (slice 5 s from position, render via engine, AudioTrack play), TempoPitchPanel preview button + spoken status + Stop
+- Verified: compile OK, JVM tests pass. UNVERIFIED: AudioTrack playback on device, TalkBack, lint not rerun for this delta, native engines.

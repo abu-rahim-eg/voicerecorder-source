@@ -1,0 +1,4 @@
+en251: Dedicated-thread ownership for future DeepFilter native session
+Added an unused DeepFilterWorker adapter: initialization, processing and cleanup always execute on one dedicated owner thread, even when callers change. Close drains queued work, shuts down once and refuses later work; reentrant calls are refused. Interruption is deferred until native completion and restored on the caller so a direct buffer is never returned while native code can still write it.
+Four tests cover cross-caller ownership, interruption while processing, failed initialization cleanup and failed-process retirement/close. Compile,480JVMtests,lint,sourceguards pass.
+No native library loaded or bundled, no engine connected or UI changed, no APK. Separate qualification has host JavaJNI tests for standard/LL models and arm64 Android cross-compile, NOT Android execution. Device delay/memory/performance and integration remain open. Disabled/removal instructions unchanged.

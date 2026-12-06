@@ -1,0 +1,12 @@
+Studio Pro en449 checkpoint (source only, no APK)
+Render window (multi-track screen, new "Render" button).
+- Renders the whole project to ONE new file. Track and master filters you added are included. The hear-with-filter checkbox does not change it.
+- Choices: file name (starts as the project name, "New project" if unnamed), format (WAV float32, WAV 24, WAV 16, FLAC 24, FLAC 16, AAC, Opus, MP3; existing encoders only), sample rate (keep, 16000, 44100, 48000), quality per format (MP3, AAC, Opus kbps; FLAC level).
+- "Remember my settings" checkbox, on by default. When on, format, rate and quality come back next time. The name is never remembered. "Reset these settings to defaults" button.
+- The file is written straight into the Render folder, no copy. Only a temporary float mix is kept in cache during the render and removed after. A failed or cancelled render leaves no file. An existing file is never replaced: " (2)", " (3)" are added.
+- Settings, new category "Render": Render folder as a full path (default <storage>/Studio Pro/Renders), saved only if valid; reset; remember switch; reset all.
+- Spoken progress: "Rendering", then the result with folder, format, peak and overrange count, or the failure reason.
+- Formats were not changed. No library added (Fathi dropped that topic).
+- Limits: nothing device-tested. The folder is a plain path, so it needs the all-files permission the app already asks for. A folder picked through Android's file picker is not supported. Whole project only; no time selection yet. AAC and Opus depend on the phone's encoder.
+Tests 1292 passed, 0 failed (7 new). Lint BUILD SUCCESSFUL, 0 errors.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

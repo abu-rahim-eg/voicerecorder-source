@@ -1,0 +1,15 @@
+en348: Make finalization failures explicit
+
+The new outer cleanup finally ensured terminal release, but an unexpected
+exception in finalization could still escape without setting failed state or
+a user-visible diagnostic. Added an outer failure report before independent
+terminal cleanup, with explicit instruction to inspect local/recovered audio
+and unresolved completed files before retrying. No deletion/rollback/retry is
+performed. Final worker log now distinguishes failed/cancelled/interrupted
+instead of a bare finished line that could be mistaken for saved success.
+
+Compile, existing 731 JVM tests, lint and guards pass. No direct Android
+service fault injection/device/provider/pixel acceptance or APK. Pure cleanup
+failure tests remain en347; this service reporting branch is source-reviewed,
+not runtime-certified. Next: bounded capture review closeout, then further
+still-open requested work from source and memory without gate relaxation.

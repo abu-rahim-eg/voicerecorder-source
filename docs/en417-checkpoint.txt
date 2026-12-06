@@ -1,0 +1,6 @@
+- Kotlin: TempoPitchEngine.kt (params, interface, SonicEngine, factory), SonicNative.java
+- Native source: app/src/main/cpp/sonic (sonic.c/h from waywardgeek/sonic b93885dc, Apache-2.0, own JNI sonic_jni.c), CMakeLists.txt NOT wired into gradle
+- Verified: Kotlin compile OK, 1083 JVM tests 0 failures (4 new).
+- UNVERIFIED: native compile of Sonic JNI (no NDK, user decision; NDK I had installed was deleted), UI window not built, no device test.
+
+(SoX lines were removed in en423: SoX is no longer part of the project.)

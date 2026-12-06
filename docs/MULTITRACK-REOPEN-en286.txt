@@ -1,0 +1,9 @@
+en286 source checkpoint: reopen saved private multitrack projects
+
+Open saved project lists up to 200 recent private .vrm versions. Opening explicitly replaces the current window, with an in-window warning about unsaved changes. Failed decoding does not replace the current project. Loading reads decisions only, without opening or modifying audio. No saved file is overwritten. A source-status action hashes sources and reports matching, changed, missing, unpinned, format mismatch or unavailable states. Rendering still performs its own source verification; a status result does not waive it.
+
+Library listing excludes symlinks and non-files. Loading rejects invalid filenames, path traversal, symlink files and symlink project directories. Existing bounded versioned project decoder handles the bytes. Five new JVM tests cover empty missing directories, ordering/filtering, roundtrip without rewriting, traversal and symlink rejection. Clip position display now avoids multiplication overflow for long loaded timelines.
+
+Limits: current status resolver is local WAV only, so provider references are unavailable in this window until provider integration. No automatic relink, audio copying, file movement or source edits. No project delete/rename UI. No mixdown export, trim/split/transfer UI yet. UI pixels, TalkBack, lifecycle and actual Android playback remain unverified. Source-only checkpoint; no APK assembled.
+
+Verification: Kotlin compilation, 573 JVM tests, Android lint and source guards passed.

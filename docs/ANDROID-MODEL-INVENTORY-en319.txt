@@ -1,0 +1,24 @@
+en319: Read-only Android model-location mapping, not yet a UI operation
+
+Added AndroidModelInventory to map each pinned bundled asset as authoritative
+and its known legacy reusable path as alternate. Room maps its saved selected
+provider folder as authoritative when present, otherwise the existing default
+reusable location. Default Room bytes remain alternate with a selected folder.
+No fallback, loading for inference, permission prompt, write or migration.
+
+Added provider inventory opener separate from Room load/download. Exact known
+filename only, duplicate matches refused, cursor closed, limit 4096 entries,
+cooperative cancellation between entries. A null cursor/open failure is not
+missing. Provider query/read can block; cooperative cancellation is not a hard
+watchdog and no Android provider execution is claimed.
+
+Known local paths use read-only open, explicit directory/target symlink checks
+and NOFOLLOW_LINKS on target. Five host filesystem tests cover existing bytes,
+missing path without creation, non-file targets, symlink refusal and unknown
+names. Parent-directory checks are best effort, not an atomic sandbox against
+concurrent directory swaps. No arbitrary filesystem scan is performed.
+
+Verification: Kotlin compile, all 671 JVM tests, lint and English-source guards
+pass. Existing Arabic legacy folder value is retained through Kotlin Unicode
+escapes, not renamed. No APK, UI wiring, actual device inventory, migration,
+provider/device or visual acceptance. This mapper has no production caller yet.

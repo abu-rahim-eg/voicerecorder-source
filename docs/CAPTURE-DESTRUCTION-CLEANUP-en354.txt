@@ -1,0 +1,7 @@
+VoiceRecorder en354: independent destruction and power cleanup
+
+Service destruction now attempts timer interruption, session finish, power release and superclass destruction independently. A timer/power/diagnostic failure cannot skip the remaining stages. Interrupted/running flags are set before these operations. The session remains FINISHING while its worker still owns audio finalization; destruction does not prematurely mark it idle or delete audio.
+
+RecordingPower now attempts wake-lock release even if shutting down its scheduler fails. Initialization and renewal failures preserve their original cause while attaching cleanup failures. On renewal failure cleanup happens before logging, so a diagnostic exception cannot keep the scheduler/lock active.
+
+Internal verification: compilation, 754 JVM cases and lint completed. The first static guard run rejected the replaced legacy destruction-log wording; the guard was updated to require the new destruction cleanup entry and logging, then all source guards passed. Three new regressions exercise independent destruction, worker-owned session finalization, and lock release after scheduler shutdown failure. Archive payload/hash/CRC verification performed by packager. No APK or UI change.

@@ -1,0 +1,18 @@
+en331: Import-dialog ownership, cancellation and logging review
+
+Replaced separate loosely owned inspect/copy launches with one guarded lazy
+operation. Destination inspection and new copy stay in one operation; an
+existing destination returns identity for explicit replace/numbered choice.
+Disposal cancels and prevents stale callbacks/results. Read/copy failure and
+cancellation update only current operation state. Explicit cancel-operation
+button added; blocked provider calls remain cooperative, not hard-timeout.
+Finished publication may survive late cancellation and UI now says to check
+recordings before retry. The source remains read-only and never deleted.
+Action/collision/finished/cancel/error events added without raw provider URI.
+
+Compile, existing 703 JVM tests (import and shared owner tests), lint and
+source guards pass. No direct Compose/provider test or actual pixels/device
+run, so layout, TalkBack/focus, callback/lifecycle and provider acceptance
+remain unverified. No APK, source conversion or changed collision authority.
+Next: regression/source review of import publication/collision boundaries,
+then assess remaining user-requested recorder gaps without new feature sprawl.

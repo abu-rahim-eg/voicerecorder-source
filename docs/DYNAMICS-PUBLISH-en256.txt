@@ -1,0 +1,3 @@
+en256: Non-replacing dynamics output publication
+Converted compressor/de-esser/general1x dynamics,lookahead limiter,and4xoversampled saturation to owned temporary rendering and no-replace publication. Failed/cancelled processing removes only owned temporaries,never an unrelated late-created destination. Dangling destination links rejected. DSP algorithms and parameters unchanged.
+Three deterministic late-destination tests cover compressor,lookahead limiter,and4xsaturation dispatch. They preserve competing output,sourcebytes,and clean temporary. Compile,490JVMtests,lint,sourceguards pass. Other repair/AI processor output paths remain to audit. NoAPK/UIchange/newengine/device/listening claim.

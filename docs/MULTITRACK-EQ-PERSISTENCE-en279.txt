@@ -1,0 +1,4 @@
+en279: Persist multitrack EQ routing with project v3
+MultitrackProject now owns validated EQ routes. Project v3 stores exact clip/track/master snapshots with bounded byte-framed UTF8 payloads and duplicate-target rejection. Versions1/2 remain readable without inventing effects. Mixer session and WAV render default to saved project routing. Split duplicates the original clip EQ decision onto the new right clip;original project remains unchanged.
+Three new tests cover exact settings roundtrip,target rejection,split inheritance and v2load;v1compatibility regression retained. Compile,551JVMtests,lint,sourceguards pass.
+Still unused source core,not a finished multitrack editor. NoUI/projectworkflow/providerPCM/playback/recordintotrack/otherFX. NoAPK/device/visual/TalkBack/listeningclaim.

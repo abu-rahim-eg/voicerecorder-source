@@ -1,0 +1,5 @@
+en460: OSARA 7, 14, 15 and clip cursor buttons (source only, no APK). Tests 1363 pass, 0 fail (one timing test, LiveFilteredMixerTest.warmPreparesPiecesWithoutReading, failed once under load and passed on rerun). Lint BUILD SUCCESSFUL.
+7: "Previous track" and "Next track" buttons above the movement bar. Each selects the track and speaks name, volume, pan, mute, solo in one line. Speaks First or Last track at the ends.
+14: "Selection start earlier/later", "Selection end earlier/later" buttons. They extend or shrink the loop in and out points by the movement bar step and speak the new range. Needs loop in and out set first.
+15: Clip panel now lists every property (track, start, length, end, source, offset, percent of source, gain, muted, fades, fade curve, track gain, track pan) and "Read all clip properties".
+Clip cursor buttons: "Move cursor to previous clip" and "Move cursor to next clip" under each track name. Only shown when a clip is selected, hidden when no clip is before or after the cursor. Visibility refreshes on recomposition, so it may lag until the screen redraws. Not device-tested.

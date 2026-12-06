@@ -1,0 +1,5 @@
+en304 review checkpoint: peak-match source check before draft acceptance
+
+Peak matching used the original recording's peak as its target but rechecked that original only after accepting the new draft stage. If the original changed while gain rendering ran, the method reported failure after replacing prior accepted decisions. Source revalidation now runs immediately before draft acceptance through a pre-accept hook. Failed revalidation discards pending output and leaves accepted audio/pairs intact. Gain/measurement algorithms and original-source protection are unchanged.
+
+A deterministic cancellation-callback fixture mutates the original during pending gain rendering, then proves failure preserves the previous accepted stage byte-for-byte. Compilation, all 612 JVM tests, lint and source guards pass. No APK assembled. Concurrent external-file writes are not atomic snapshots; save-time original identity checks remain. No device, listening or visual claim. Full review remains active.

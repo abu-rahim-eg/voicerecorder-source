@@ -1,0 +1,5 @@
+en226: Validate URI destination inventory before create
+
+The source-only save-as-new coordinator previously checked inventory bounds only inside the post-create ownership validation. Invalid/oversized inventory could therefore create an unwanted empty document before refusal. Shared pre-create validation now checks bounds, malformed identity/name fields and collisions first. Cancellation is also rechecked after potentially slow inventory, before creating a destination.
+
+Two new in-memory fixture tests cover oversized/malformed inventories and cancellation during inventory. They assert zero creates, no output bytes and preserved source. 467 JVM tests pass; compile/lint pass. No Android adapter, no provider/UI call site, no actual documents touched, no permission expansion and no APK. This is a transaction prerequisite fix, not completed URI edit/rename/delete/continuation parity.

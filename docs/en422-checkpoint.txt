@@ -1,0 +1,1 @@
+en422 (as amended in en423): NDK installed, native Sonic JNI compiled and wired into gradle (arm64-v8a). SoX was removed in en423.

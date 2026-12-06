@@ -1,0 +1,19 @@
+VoiceRecorder en351: home file selection for multitrack
+
+Source change
+The existing Record section now contains Open files in multitrack. Its notice states one-or-many compatible same-rate mono/stereo seekable WAV files, one new track per file, initially aligned at zero. MP3, FLAC and other compressed files are not accepted by this route. Recording and encoding disable the shortcut. Record / Recordings / Settings and all single-file actions remain in place.
+
+Selection uses OpenMultipleDocuments. Every selected source is inspected before any project becomes visible. Empty picker results do nothing. At most 256 files are allowed. Duplicate references, unreadable or unsupported files and sample-rate mismatches refuse the whole new project, with an error. The immutable preparation builds all decisions locally; only a completed batch opens the existing multitrack editor. Later source changes remain subject to existing source checks and rendering validation.
+
+Cancellation and ownership
+A disposed home screen cancels its pending operation. Stale/disposed results cannot open a project. Cancel during a provider call takes effect after that call returns. Source bytes are never copied, moved or overwritten. Persisted read permissions are requested only after all sources pass inspection. If retaining a later permission fails or the operation is cancelled during that stage, earlier retained permissions can remain, but no partial project is opened and no audio changes. Existing grants are not revoked automatically.
+
+The completed new project is unsaved: closing asks about unsaved decisions. Existing project save/checkpoint/preview/export functions remain available. Local recordings are loaded for adding further tracks; inability to list them does not fail the selected external batch.
+
+Verification
+Six pure batch regressions cover one file, several independent tracks at zero, incompatible rates, unreadable source, cancellation, and limits/duplicates. Internal Kotlin compilation, 743 JVM tests, lint and authored-source guard completed. Archive payload/hash/CRC checks are performed by the packager. No APK built.
+
+Visual status
+This is source implementation. No actual screen pixels were rendered or inspected. Do not represent the layout or TalkBack presentation as visually accepted. No broader screen redesign is included.
+
+Also includes en350 Vorbis cancellation/finalization review described separately.

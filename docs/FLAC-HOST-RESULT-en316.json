@@ -1,0 +1,24 @@
+{
+  "scope": "host-only, not Android decoder or gapless certification",
+  "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+  "fixtures": [
+    {
+      "file": "16000-1-257.flac",
+      "rate": 16000,
+      "channels": 1,
+      "frames": 257,
+      "pcm_bytes": 514,
+      "pcm_md5": "f5734cbec05b389405824e3227f7d856",
+      "exact_pcm": true
+    },
+    {
+      "file": "48000-2-5003.flac",
+      "rate": 48000,
+      "channels": 2,
+      "frames": 5003,
+      "pcm_bytes": 20012,
+      "pcm_md5": "d550a581ed2be2fac4d9844cb2be0e7d",
+      "exact_pcm": true
+    }
+  ]
+}

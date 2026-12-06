@@ -1,0 +1,5 @@
+en436: Balance left and right filter (Level and normalization category), file/clip/track/master via the filter list.
+- New Kind BALANCE, Item.balancePercent -100..+100 (0 center). Linear law, same as track balance: side you move toward keeps full level, other side falls to silence at 100. Stereo only (mono source with non-zero balance is reported, not silently ignored). Float, keeps duration.
+- BalanceAudio.kt (render, describe "30 percent left"), editor branch with +/- steps, typed value, "Set balance to center". Track row: raw decimal slider replaced by percent control (Track balance, <name>, 30 percent left).
+- Schema v9 (decode 1 to 9; older files load center). FilterMenuCoverage lists BALANCE so it is a named entry in the file menu.
+- Tests 1197, 0 failures (11 new in BalanceAudioTest; old-version truncation tests adjusted by 4 bytes). Lint 0 errors.

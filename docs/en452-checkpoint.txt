@@ -1,0 +1,4 @@
+en452: nudge by exact amount, snap to clip and loop edges, selection by typed times
+Tests 1313/0, lint OK (0 errors). Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: TypedTimes (parser: 90f, 1500ms, 1.5s, 1:02.250; selectOverlapping), Edit menu commands "Nudge by exact amount" and "Select by times", snap now includes loop in/out points (MultitrackEdits.snap extraTargets), Snap button text updated.
+Limits: snap acts on the start edge of the moved selection only, tolerance fixed 10 ms. Select by times picks clips that overlap the range. Not device-tested.

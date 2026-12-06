@@ -1,0 +1,42 @@
+[
+  {
+    "abi": "arm64-v8a",
+    "bytes": 6808,
+    "sha256": "5ab9605662cdeee9c9516e20566bbd990caf57196974776d20acb0c0a9973514",
+    "load_alignments": [
+      "0x4000",
+      "0x4000",
+      "0x4000"
+    ]
+  },
+  {
+    "abi": "armeabi-v7a",
+    "bytes": 4916,
+    "sha256": "d5274af5160f03c5893849296df74bdbc5519c5feee2dde28c0f5a81d6bef83e",
+    "load_alignments": [
+      "0x4000",
+      "0x4000",
+      "0x4000"
+    ]
+  },
+  {
+    "abi": "x86",
+    "bytes": 5348,
+    "sha256": "a5cfbce5929858e86447befb9536a1715ad2dcdf55d25c937ee9d823166ec5b0",
+    "load_alignments": [
+      "0x4000",
+      "0x4000",
+      "0x4000"
+    ]
+  },
+  {
+    "abi": "x86_64",
+    "bytes": 6696,
+    "sha256": "b7823a77b4a3644549239202f65143c4e8eb4d2430d9f116229b18a738da1853",
+    "load_alignments": [
+      "0x4000",
+      "0x4000",
+      "0x4000"
+    ]
+  }
+]

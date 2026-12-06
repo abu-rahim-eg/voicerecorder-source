@@ -1,0 +1,18 @@
+en340: FLAC export cleanup before publication and primary failure retention
+
+Confirmed FLAC encoder stop/release ran after verified output publication.
+A cleanup error could report failure despite an already published file, and
+cleanup could mask the actual encoding/verification/cancellation failure.
+Encoder cleanup now completes before independent decode verification and
+publication. Stop/release each run once, both attempted; failure prevents
+publication. On earlier failure, cleanup errors are suppressed onto the
+primary error. Decoder/extractor cleanup likewise preserves primary failure
+while attempting all releases. Existing release-output-buffer behavior and
+Android-specific failure injection still need actual device testing.
+
+Compile, existing 718 JVM tests including ResourceCleanup failure-order and
+self-suppression regressions, lint and guards pass. No direct MediaCodec
+failure-injection/device run or APK. This is source review/fix, not actual
+FLAC recording/export acceptance. No completed published file is deleted.
+Next: export failure/cancellation regression closeout and remaining capture
+requests, keeping Android codec/provider/pixel and live gates explicit.

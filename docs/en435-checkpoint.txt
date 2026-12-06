@@ -1,0 +1,2 @@
+en435: FilterMenuCoverage. File options menu now names every chain filter explicitly (DeepFilterNet3 standard, FullSubNet denoise, GTCRN denoise, Noise gate, Multiband compressor, Fixed gain, Match original sample peak, Silence time selection, Delete time selection) as "<name> / settings and preview" entries under their category. New: FilterMenuCoverage.kt, FilterMenuCoverageTest.kt (3 tests: every Kind is covered). Edited: ui/FilesScreen.kt.
+Tests: 1186 run, 0 failures. Lint: 0 errors (see report).

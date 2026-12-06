@@ -1,0 +1,6 @@
+en438: Track options, Add effect window, customizable quick filters.
+- Per track: button "Track options: add effect to <track>" opens the Add effect window (search box, Favorites = the quick list, then the six groups; every filter has its own explicit name; length-changing filters are marked). Also "Add effect to the master" and, in every filter list, "Add effect, search by name". Picking a filter opens that list with the filter added and selected.
+- Quick strip under each track follows the track's own list, or the global default. "Customize quick filters" dialog: numbered list, Earlier / Later / Remove with spoken numbers, Add (search window), Reset this list to the original nine, Use this list as the default for new tracks, Reset the default list to the original nine, Make this track follow the default list. Max 12.
+- Saved: per-track lists in the project (schema v6, old projects open with the default; older-version tests adjusted). Global default in app preferences. Master and clip strips use the global default.
+- Safety: length-changing filters (Delete, Gaps, Trim, Tempo and pitch) are allowed on tracks; a clip with fades refuses them (MultitrackEffectsRender), and the window says so.
+- New: QuickFilters.kt, ui/AddEffectDialog.kt, QuickFiltersTest (7), 2 project-file tests. Tests 1214, 0 failures. Lint BUILD SUCCESSFUL.

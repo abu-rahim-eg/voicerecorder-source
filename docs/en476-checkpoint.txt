@@ -1,0 +1,8 @@
+Checkpoint en476: Go to time, next and previous clip edge. Source only, no build, no APK.
+Tests: 1449 run, 0 failures. Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Approval: Fathi 11:36 PM relay, suggestions 4, 5, 6 approved (suggestion 6, select from cursor onward, was delivered in en475 as M5).
+Tools menu, three new commands after "Cursor here":
+- Go to time: type 1:02.5, 12s, 12.5 or 250ms (a bare number is seconds). The cursor goes there and it says which clip is under it on each track ("Voice: clip 2 of 3, 1.2 seconds into it", or "silence"). Past the end, the cursor stops at the project end and says so. A bad time says what to type.
+- Next clip edge, Previous clip edge: jump to the next or previous clip start or end. With tracks or clips selected, only those tracks count; with nothing selected, all tracks. It says which edge, which clip, which track and the time, and how many other edges are at the same time. At the last or first edge it says there are none.
+Limits: pure cursor moves, no audio change, no undo needed. Dialog and handlers have no unit test; the rules do (CursorJumpsTest, 5 tests). Not device tested.

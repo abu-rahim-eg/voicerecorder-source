@@ -1,0 +1,7 @@
+en105 source checkpoint
+
+Preserves existing EQ bypass and audition controls. Adds processing bypass to standalone denoise, whole enhancement, individual denoise/EQ/fixed-gain/original-peak-match stages and every Normalize block. Checked means bypass, unchecked restores retained settings. Inclusion flags remain independent and explicitly labeled Include stage. Processing bypass affects rendered preview and separate saved copy, audition choices do not. Whole-chain skips all stages, individual skips only its own. Bypassed Normalize does not require its blank targets. Denoise bypass does not invoke a model and retains chosen mix.
+
+CompileDebugKotlin PASS. 237 JVM tests PASS with UTF-8 host locale; lintDebug PASS. Initial host run without UTF-8 locale failed Unicode-path tests, rerun corrected environment without changing filename behavior. No new APK, Android execution, screenshot, TalkBack or listening acceptance. No claim of instant processing, chain updates rerender after quiet period. Existing preview checkbox retained as audition-only.
+
+Model-only GitHub release published separately; anonymous downloads match every staged byte. Downloader integration and bundled model removal remain absent.

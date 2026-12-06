@@ -1,0 +1,15 @@
+en339: Bind export format metadata and source identity
+
+MP3/FLAC/Vorbis exports parsed WAV format before capturing their source hash.
+A header mutation between those steps could pin changed bytes while retaining
+stale format metadata. Added VerifiedWavSource: full identity before parse,
+header parse, full identity after parse, equality required. All three exporters
+use this snapshot and keep their existing final source revalidation before
+publication. This adds one whole-source verification pass, not a filesystem
+lock or hostile concurrent mutation guarantee.
+
+Three tests cover stable header/hash, deterministic mutation after initial
+identity and pre-cancellation. Compile, all 718 JVM tests, lint and guards pass.
+No APK/native Android codec or listening/device/pixel acceptance. No output
+format/rate/conversion policy changed. Next: export cleanup preserving primary
+failures and post-publication error reporting boundaries.

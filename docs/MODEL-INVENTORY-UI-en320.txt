@@ -1,0 +1,20 @@
+en320: Manual known-location model inventory source wiring
+
+Models and licenses now has an explicit read-only inventory action. It runs
+the Android mapper on IO, reports known authoritative and alternate model
+locations/statuses and non-mutating preservation proposals. It does not run
+on dialog entry and does not request permission or trigger download/cleanup.
+A new check clears stale rows. Cancellation and failure have explicit text;
+no partial rows are published. Existing single-operation busy control is
+shared with model verification. Inventory uses generation/disposal ownership,
+lazy job attachment and completion cleanup. Dialog disposal cancels work and
+late/disposed results cannot publish. Existing cancellation button covers it.
+
+Text explains limited scope, provider blocking/cooperative cancellation and
+that byte verification is not permanent device/inference acceptance.
+
+Verification: Kotlin compile, all 671 JVM tests, lint and source guards pass.
+No APK. No device/pixel rendering was available; layout, accessibility focus,
+TalkBack reading and actual provider/lifecycle behavior remain UNVERIFIED.
+This is source wiring only, not a visually accepted UI or real device report.
+No engine, continuation, storage selection, migration or cleanup was enabled.

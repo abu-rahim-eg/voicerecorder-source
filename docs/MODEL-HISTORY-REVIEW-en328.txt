@@ -1,0 +1,20 @@
+en328: Saved-history schema/corruption review closeout
+
+Three JVM tests extend private store coverage: valid checksum with invalid
+schema still fails (invalid time/count/status/duplicate key/trailing data),
+empty snapshot is valid history rather than a missing store, and a symlink
+root is refused without writes outside the chosen directory. Invalid data
+remains byte-for-byte unchanged for diagnosis; no silent reset is attempted.
+No production changes in this checkpoint.
+
+History review covered bounds, ownership, corruption, exact selected-folder
+identity, cancellation before commit, failure cleanup and manual-action
+source wiring. Real findings were fixed in en326/en327. This is a bounded
+source review, not proof of no bugs. Device/provider/pixel/TalkBack/lifecycle
+acceptance remains outstanding. Historical state grants no model cleanup,
+current verification or migration authority.
+
+All 700 JVM tests, lint and source guards pass; production compilation is
+unchanged from en327 and included as an up-to-date test prerequisite. No APK.
+Next: assess remaining existing recorder requests against current code, with
+source-only fixes before further feature expansion.

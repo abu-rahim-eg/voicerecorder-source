@@ -1,0 +1,6 @@
+en431 checkpoint, source only, no APK. Trim window: silence trim button.
+- SilenceTrim: scans 10 ms blocks from both ends. A block is loud when any sample of any channel reaches the threshold (choices -40, -50 default, -60, -70 dB). Keeps 50 ms before the first loud block and after the last. Whole file quiet returns nothing. Never cuts inside a loud part.
+- Trim window: button "Trim silence at start and end" sets the two positions (boxes and ms fields follow), announces them, can be undone with Undo last change. Button "Change silence threshold" cycles the choices.
+- Tests: SilenceTrimTest 8. Full JVM suite 1159 tests, 0 failures. Lint not re-run.
+- Unverified on a phone: layout and TalkBack. Silence threshold is a level test, not speech detection.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

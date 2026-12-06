@@ -1,0 +1,5 @@
+VoiceRecorder en413 source checkpoint,2026-11-25
+Approved noise gate:shared ordered file/clip/track/batch path,linked peak detector,threshold,attack,hold,release,reduction range,hysteresis. Duration and stereo preserved,no speech detection/silence deletion/live mic claim. Opens threshold,closes below threshold minus hysteresis after hold,attack/release one-pole gain toward unity/selected attenuation floor. Attack can soften onsets,preview before important material.
+Before/after generic audition now announces selection label,raw difference preserved. Ordered schema4 appends6doubles,versions1..3 remain readable. Source identity/no-overwrite/cancel/temp cleanup protections. No edits to existing gap algorithm.
+Validation:1043 JVM cases,0failures/errors/skips,Kotlin compile,Android lint,English/model/WebRTC/source/archive checks. Nine new gate cases include disk stereo/frame/sample result and source preservation,hold/hysteresis,linked channel,zero reduction,schema4/v3. Android pixels/TalkBack/listening/runtime not verified,no device attached. No APK/Drive writes.
+Next:multiband compressor with all approved extras. Markers Deferred,gap-parity work cancelled.

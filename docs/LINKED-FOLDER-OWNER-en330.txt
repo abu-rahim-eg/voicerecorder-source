@@ -1,0 +1,18 @@
+en330: Linked-folder listing ownership review fix
+
+Review found concurrent folder-open requests could finish out of order and
+replace the displayed children/stack. Closing the folder browser did not
+cancel an outstanding nested listing, which could reopen it after completion.
+Added one-operation/disposal ownership, lazy attachment, current-result guard,
+explicit cancel listing and close cancellation. Parent navigation no longer
+mutates the stack before successful listing. New requests are refused while
+one listing is active. Read-only library enumeration checks cancellation
+before querying, between rows and before returning; existing 1000-row cap stays.
+Action/finish/cancel/error events logged without raw provider URIs.
+
+Compile, existing 703 JVM tests (including shared operation-owner tests),
+lint and source guards pass. No new direct Android provider/UI test. No APK
+or pixels/TalkBack/provider acceptance. Cooperative cancellation still waits
+for blocked query/read calls; it is not a hard I/O watchdog. No source file
+copy, move, edit or deletion behavior changed.
+Next: review AudioImportDialog job/disposal and action logging consistency.

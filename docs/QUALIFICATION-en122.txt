@@ -1,0 +1,4 @@
+en122 source-only qualification pass
+Added short137-frame stereo spectral identity/cancel test and partial513-frame Silero detector zero-padding/frame-preservation test. These check postprocessing contracts, not Android inference.
+Spectral fixed region strength is now calculated once per FFT bin per render instead of allocating filtered lists for every channel/window/bin. DSP equation and exposed controls unchanged.
+281 JVM tests passed after production change. Interrupted combined test/lint run completed tests then was killed during lint; separate lint rerun succeeded. Zero errors,10 warnings,42 information notices. No APK, Android/device, visual UI, TalkBack or listening acceptance.

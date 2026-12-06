@@ -1,0 +1,30 @@
+VoiceRecorder en364: bounded source status after en347-363
+
+This is a source map, not an all-request completion certificate. It supplements docs/REQUEST-STATUS-en346.txt. No APK has been built in this review series.
+
+New user-requested entry
+- Record home has Open files in multitrack. It uses one-or-many system document selection and validates all selected WAV files before opening a new project. Each accepted file becomes an independent track at zero. Same-rate seekable mono/stereo WAV only, up to 256 files. No silent conversion or source copy/move.
+- Ordinary recording, direct editing of an existing local recording and explicit import-copy for single-file editing remain. Multitrack is optional. Record / Recordings / Settings remain; there was no broader GUI redesign.
+- Linked external WAV project decisions still enter the project editor. That is not destructive source editing or proof of a distinct no-copy single-track editor.
+
+Reliability review completed in this slice
+- Capture terminal cleanup, explicit finalization-error reporting, failed-startup rollback, failed-command foreground ownership and independent destruction/power cleanup: en347-348, en352-354.
+- MP3 configured rate/channels checked against stable WAV snapshot; Vorbis final-block/finish cancellation: en349-350.
+- Local and reusable preview player initialization after disposal ownership, background pause for local player and independent releases: en355/en363.
+- Pinned-model final cancellation and bounded/cancellable Room provider folder discovery: en356-357. No existing model files deleted or replaced.
+- GTCRN/Silero input tensor release and next-cache validation before assignment: en358.
+- Verified format/whole-file identity snapshot before rendering in EQ, gap, ordinary dynamics, click/interval, limiter, oversampling, gain, GTCRN, Silero, Room, hum, preparation, time edit and qualified DeepFilter PCM: en359-362. Final identity checks remain. Mutation regression covers eleven processors. This is not a filesystem lock or a claim to prevent arbitrary malicious swap-back races.
+
+Current source limitations and remaining work
+- Production GTCRN/DeepFilter live capture adapter is not enabled. Qualification boundary exists; capture integration, measured speech delay/drain and sustained behavior remain unresolved.
+- Standard and low-lookahead DeepFilter host auditions do not install DeepFilter in this app, approve a model or establish a quality verdict. Low-lookahead archive is larger, not a smaller model.
+- Non-WAV continuation remains unavailable. Generic decoding is not accepted as gapless timeline evidence.
+- Full REAPER/Audition parity is absent. Current multitrack is a scrollable controls dialog with numeric positioning and text-first timeline, rendered mixed preview, reference-only project saves and separate stereo float-WAV export. Not a graphical waveform arranger, no live mix updates, all single-track effects or region-mute parity. No normalization/limiter is silently applied to export.
+- Complete >5 MB external-model/daily-update/launch-repair workflow is unfinished. Bundled GTCRN/Silero are below 5 MB. Room is a pinned reusable download with byte checks. Inventory/history is manual, limited to known paths and not a fresh whole-device certificate. Migration/legacy cleanup not done.
+- User-reported FLAC recording and phone EQ-export bugs are not marked phone-closed by these source changes.
+- Complete fixed-bottom player coverage across every historical window and all visual/focus expectations remain unverified. No actual Android screen pixels were rendered in the home-button implementation.
+- Component licence/redistribution review remains open. Personal-comparison notice is not redistribution permission.
+- Speex/WebRTC/spectral remain disabled with code retained. NSNet/WPE remain removed. Separation remains excluded. Package/signing/data/Arabic user filenames remain preserved.
+
+Verification record
+This checkpoint is docs-only after en363. Existing compilation, 765 JVM cases, lint and source guards completed on that source. Archive packager checks exact membership, every payload SHA256 and CRC. This is internal evidence only; user updates should describe material results without repetitive verification boilerplate.

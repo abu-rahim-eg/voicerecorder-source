@@ -1,0 +1,17 @@
+en332: Import collision/publication review regression closeout
+
+Four added host regressions: late NEW collision is not overwritten,
+replacement changed during source copy remains untouched, zero-progress
+buffer reads still copy exact bytes, and Unicode filenames/numbered copies
+preserve original names/data. Existing tests cover destination identity,
+identical no-op revalidation, source-close failure and cancellation cleanup.
+No production changes in this checkpoint. This does not promise an atomic
+compare-and-swap against hostile concurrent writers between final identity
+check and rename; current model assumes ordinary app-local operation ownership.
+
+All 707 JVM tests, lint and source guards pass. Production compile unchanged
+since en331, included as up-to-date test prerequisite. No APK or Android
+provider/UI/pixel/TalkBack acceptance. Folder linking stays read-only; import
+requires explicit per-file copy and collision decisions, not bulk folder copy.
+Next: return to existing playback/control requirements for a bounded source
+review, preserving the unfinished Android/provider/codec/live gates.

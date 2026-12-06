@@ -1,0 +1,5 @@
+en302 review checkpoint: bind document identity to opened WAV format
+
+DocumentWavSource captured WAV metadata when opening, then identity() hashed current bytes without checking those bytes still had the captured format. A valid header change between open and first identity could be pinned with stale rate/channels/data offsets. identity now re-parses and matches the captured Info before and after hashing. The existing position-preserving shared parser is used, and original sources are never changed.
+
+Regression mutates a valid file's rate after opening and verifies stale metadata cannot be pinned. Compilation, all 610 JVM tests, lint and authored-source guards pass. No APK assembled. This does not make arbitrary concurrently mutating external storage atomic. Source verification still checks before and after rendering, and provider/device behavior is not certified. Requested en251+ review remains ongoing.

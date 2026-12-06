@@ -1,0 +1,3 @@
+en267: Release preview leases through every replacement cleanup branch
+Follow-up to en266: replacement invalidation,superseded offers,failed pair opening,and old-pair retirement still had linear cleanup. A retirement or close failure could leave the associated lease unreleased. All now attempt every independent release. Failed pair opening retains the open exception and attaches cleanup failures instead of masking it.
+ResourceCleanup.afterFailure supports this failure-preserving branch. Two regressions verify failed-open cleanup order/error retention and repeated primary exception identity. Existing all-actions tests remain. Compile,515JVMtests,lint,sourceguards pass. Android pair-handoff/playback remains unverified. NoAPK/UIchange/engineadoption/listeningclaim.

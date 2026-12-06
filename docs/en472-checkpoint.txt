@@ -1,0 +1,17 @@
+Checkpoint en472 (idea 15 per-track ripple, idea 16 Split at pauses window with export). Source only, no build, no APK. Not device tested.
+Tests: 1421 run, 0 failures. Lint: OK. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+
+IDEA 15, per-track ripple
+- Each track has a ripple setting: follow the project, always shift, never shift. The track setting wins over the project setting. New tracks follow the project.
+- Applies in move, remove, delete and close the gap, insert silence. Spoken after delete, insert silence and clip removal, for example "Ripple on Voice: 3 clips moved later by 2.000 seconds".
+- Track panel shows a "Ripple:" line and a button to cycle it.
+- Project file: version 12 is written only when some track has an override, otherwise version 11 byte for byte. The v12 trailer is one byte per track (0 follow, 1 on, 2 off) at the very end. Old files load with defaults. Reject-version test now uses version 13.
+- Tests: TrackRippleTest.
+
+IDEA 16, Split at pauses
+- Edit menu "Split at pauses". Needs exactly one clip selected. Window: pause length (default 0.8 s), threshold (-45 dB), shortest piece (0.5 s), padding (100 ms), keep or remove pauses. Buttons: Preview count, Split the clip, Export the pieces, Split and export.
+- 10 ms analysis windows on the clip source plus clip gain, not filters. Refuses clips with fades. Keep mode cuts at pause midpoints and ignores edge pauses. Remove mode deletes the pause clips with no ripple.
+- Export: each piece rendered alone, then written in every chosen format (WAV float, WAV 24, FLAC 24, WAV 16, FLAC 16, AAC, Opus, MP3) with its own quality choice and a sample rate choice. Default folder Studio Pro/Pieces. New files only, never overwrites. Naming pattern tokens {name} {track} {n} {count} {start}; {n} is required when there is more than one piece.
+- Tests: PauseSplitTest. The export itself is IO code with no unit test.
+
+Defaults to confirm with Fathi: 0.8 s, -45 dB, 0.5 s, 100 ms.

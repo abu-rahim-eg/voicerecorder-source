@@ -1,0 +1,5 @@
+en443: live player wired into the project screen + auto-pause on edit (L2).
+Added: LiveEditGate.kt (pure rules: EDIT pauses and says "Paused for editing"; resumes after the idle time (default 5 s) from "back up" seconds earlier (default 1 s), says "Resuming"; only if it was playing; Play/Stop/seek cancels the pending resume; level/pan/mute/solo are LIVE and do not pause), ui/LiveMixBar.kt (live Play, Stop, From last stop, Cursor here, Loop in/out/on, Status), MultitrackDialog uses the live bar when the project has no filter lists and no rendered preview; otherwise the old render-then-play bar.
+Changed: cache defaults RAM 128 MB (32-512), disk 500 MB (100-4096).
+Not yet: filters live (en444). Settings idle/back up/auto-resume are read when the bar opens. Not run on a device.
+Tests 1255/0, lint BUILD SUCCESSFUL. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

@@ -1,0 +1,18 @@
+en322: Inventory review, action logging and cancellation regressions
+
+Review against the recorded app requirements found that the new manual
+inventory action had no AppLog events. Added requested/finished/cancelled/
+failed logging, including finished status rows and detailed exception logging.
+No automatic log opening was added. Logs remain local and closed until the
+user opens them. Logged rows contain known location labels, not provider URIs.
+
+Four regressions verify read failure closes the stream and means unavailable,
+pre-cancellation opens nothing, opener cancellation propagates, and a failed
+close is suppressed without replacing primary cancellation. This completes
+this bounded inventory review slice, not a claim that the recorder is free
+of bugs or all historic requirements are complete.
+
+Compile, all 678 JVM tests, lint and source guards pass. No APK, device/pixel,
+TalkBack or provider acceptance. No migration, automatic update or cleanup.
+Next source-only feature: bounded saved inventory comparison, explicitly
+historical and never a substitute for current byte verification.

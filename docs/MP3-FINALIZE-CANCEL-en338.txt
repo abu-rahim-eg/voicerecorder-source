@@ -1,0 +1,14 @@
+en338: MP3 export cancellation at native finalization boundaries
+
+MP3 export previously checked cancellation in its input loop and before
+publication, but could still call flush/tag after cancellation on the last
+encode. Added cancellation before any render setup, before encoder flush
+and before final tag generation. Two deterministic fake-encoder tests prove
+cancel-after-last-encode skips flush, and cancel-after-flush skips tagging;
+both prevent publication and clean temporary output. Already-running native
+calls are not forcibly interrupted. No gapless-tag/audio algorithm change.
+
+Compile, all 715 JVM tests, lint and source guards pass. No APK, Android native
+encoder run or listening acceptance. Host stub tests prove orchestration only.
+Next: export source/header identity and cleanup review, with live/continuation
+and device gates unchanged.

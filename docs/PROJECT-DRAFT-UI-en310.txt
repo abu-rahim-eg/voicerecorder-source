@@ -1,0 +1,5 @@
+en310 manual private checkpoint and explicit restore UI
+
+Multitrack window can write a bounded private decision checkpoint and list/restore readable checkpoints. UI states that checkpoints are manual, distinct from explicit project saves, and do not protect edits made afterward. Writing a checkpoint does not clear the unsaved-close guard. Restore warns it replaces the current window decisions, leaves source audio untouched, invalidates preview, and leaves the project unsaved until explicit save. Corrupt checkpoints are counted but not restored. No automatic relink/source mutation occurs.
+
+Compilation, all 629 JVM tests, lint and source guards pass. No APK assembled. Actual Android process death, pixels, TalkBack and restore interaction remain unverified. This is manual checkpoint recovery, not automatic autosave or guaranteed process-death recovery. Background journal/autosave integration remains a possible future lifecycle-controller extension; the current UI does not promise it. Existing bounded store tests verify checksum/version/range/retention/source independence.

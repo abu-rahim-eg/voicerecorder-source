@@ -1,0 +1,4 @@
+en266: Attempt every independent preview and FLAC decoder release
+ContinuousPreview final cleanup was a linear sequence. A pair close or retirement/lease callback exception could skip remaining leases and AudioTrack release. FLAC verifier could skip extractor release if decoder release threw.
+ResourceCleanup.all now attempts every independent action,then throws the first failure with later distinct failures suppressed. Nested pending-pair retirement also always attempts its lease release. AudioTrack release is attempted even when stop fails. FLAC decoder stop/release/extractor release are independent actions.
+Three regressions verify ordering,all-actions execution,nested cleanup,and repeated exception identity without self-suppression. Compile,513JVMtests,lint,sourceguards pass. Android playback/codec cleanup behavior is not device-verified. NoAPK/UIchange/engineadoption/listeningclaim.

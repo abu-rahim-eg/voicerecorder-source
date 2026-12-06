@@ -1,0 +1,58 @@
+en346: Bounded existing-request status map after source review
+
+This is a source map and acceptance ledger, not a completion certificate.
+Memory requirements were checked against current implementation, not treated
+as fresh state. Newer removal/disable decisions override older engine lists.
+
+Source-connected, actual device acceptance still open:
+- English authored UI and no swipe tab switching: MainActivity pager uses
+  userScrollEnabled=false; legacy Arabic file/directory values retained.
+- Import: FilesScreen offers file/folder selection. Folder is read-only linked
+  browsing, not bulk copy; each file has explicit copy/replace/numbered choice.
+  AudioImport verifies bytes and preserves selected source. en329-332 review.
+- Playback: shared five-second transport, loop, hold-repeat and long-press
+  restart; individual local player supports selectable skip interval. Shared
+  seek bounds and player-session state reviewed en333-335. Not every historical
+  window has been proven to satisfy fixed-bottom transport/pixel expectations.
+- Normalization: repeatable selectable-position blocks in EnhancementDialog,
+  peak/LUFS/limiter modes with true-peak guard and achieved results. en336-337
+  numeric and measured-input identity fixes. Android meter/listening unverified.
+- MP3/FLAC/Vorbis capture/export source routes exist. en338-341 cancellation,
+  stable header/hash and cleanup/publication review. FLAC checks decoded PCM
+  before publication. No actual Android codec run; old FLAC bug not device-closed.
+- WAV before/after continuation exists. en342-344 cancellation/recovery review.
+  Service state cleanup at wake-lock release guarded en345. No Android race proof.
+- Multitrack decision editing, exact-frame positioning, provider WAV in-place
+  source access, bounded handles, EQ routes, separate export and manual private
+  draft checkpoints exist. Not full REAPER/Audition parity, no region-mute route,
+  no automatic process-death recovery promise or certified accessibility/pixels.
+- Manual model inventory/history compare exists: bounded explicit known paths,
+  no destructive migration, no whole-device scan, no automatic model update.
+  History is not fresh verification. en318-328 source review.
+
+Explicitly unfinished or gated:
+- Non-WAV continuation: generic decode is NOT certified gapless. Host FLAC
+  metadata/count/PCM evidence fixtures do not prove Android decoded timeline.
+- Actual GTCRN/DeepFilter live capture adapter: boundary code/tests exist but
+  production preflight refuses. Speech delay/drain, Android execution, sustained
+  speed/memory/thermal, manual/automatic lifecycle and aligned auditions unproven.
+- DeepFilter standard/low-lookahead host auditions were produced on the same
+  clip on request. Neither audition nor host timing authorizes engine adoption,
+  listening acceptance, live use or Android compatibility.
+- Speex, WebRTC NSx and spectral profile remain user-disabled, code retained.
+  NSNet and WPE remain removed. Separation remains excluded.
+- Full model-outside-APK migration/cleanup, daily update workflow and all-device
+  availability are not implemented/certified. Bundled GTCRN/Silero unchanged.
+- User-facing UI pixels, TalkBack focus, actual capture/routes/permissions,
+  provider races/blocking and native codec/meter/inference need Android tests.
+- Licence display is not redistribution clearance. Room/component distribution
+  review remains open. No public release or APK authority inferred.
+
+Verification unchanged from en345: compile,727 JVM tests,lint/source guards pass.
+This checkpoint changes docs only; no APK. Source archives verify exact payload
+membership, every payload SHA256 and CRC. Not all historic requests have been
+exhaustively audited; this is the bounded review slice since en318.
+
+Next source-only work: strengthen service finalization ownership so independent
+cleanup failures cannot skip required state/foreground completion, using a pure
+failure-injection seam where possible before further capture UI features.

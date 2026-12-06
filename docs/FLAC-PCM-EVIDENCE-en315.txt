@@ -1,0 +1,21 @@
+en315: Streaming PCM16 evidence, not decoder certification
+
+Added a bounded-memory count/digest verifier for caller-supplied signed
+interleaved PCM16. It compares the complete frame count and little-endian
+PCM MD5 with parsed FLAC STREAMINFO. Unknown counts/digests and non-16-bit
+formats are refused. Incomplete frames, excess frames and failed finish
+make the session terminal. No file writes, decoder or publication occurs.
+
+Six tests cover both host fixture patterns, irregular input chunks, empty
+chunks, the scratch-buffer boundary, sample corruption, missing/excess
+frames, incomplete stereo frames, terminal state and unsupported metadata.
+This verifies the PCM evidence implementation. It does not execute an
+Android decoder. The prior host ffmpeg round trips remain host evidence.
+
+No production adapter uses this class. Digest equality is content/count
+evidence, not an automatic gapless certificate or proof that decoder EOF,
+source identity, cancellation and publication were handled. Existing
+non-WAV continuation and live engine gates remain unchanged.
+
+Verification: Kotlin compile, 650 JVM tests, lint and English-source guards
+pass. No APK, pixels, device execution or listening acceptance is claimed.

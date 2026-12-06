@@ -1,0 +1,7 @@
+en312 exact-frame position and selected-clip summary navigation
+
+Each clip now has exact start-frame input alongside millisecond positioning. Frame parser accepts bounded nonnegative decimal Long values, while existing project validation rejects timeline-end overflow. No millisecond conversion or hidden rounding occurs. Describe timeline at clip opens the matching chronological text-summary page and names the selected clip. It does not seek or start player audio. Manual page/read controls remain available.
+
+Three JVM tests cover odd frame preservation, malformed/overflowing positions and page selection using the same chronological/track/id ordering as timeline summaries. Compilation, all 635 JVM tests, lint and authored-source guards pass. No APK assembled.
+
+Limits: selected-clip action opens its page and labels selection; it does not promise automatic TalkBack focus or scroll to an exact row. Actual pixels, focus, announcements and interaction remain unverified. Sources are not changed. Existing millisecond input remains a separate explicitly rounded representation; exact-frame input is the way to retain submillisecond positions.

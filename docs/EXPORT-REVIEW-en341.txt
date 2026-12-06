@@ -1,0 +1,15 @@
+en341: Export failure/publication regression closeout
+
+Three fake-encoder regressions cover MP3 flush and tag failures, source
+mutation during final-tag generation and a destination created concurrently
+before publication. Failed export cleans staging, never publishes partial
+bytes and retains source/concurrent destination as applicable. No production
+change. Source export review fixes remain en338 cancellation, en339 stable
+header/hash snapshot and en340 FLAC primary-cleanup/publication ordering.
+
+All 721 JVM tests, lint and guards pass. Production compile unchanged since
+en340, included as an up-to-date test prerequisite. No APK/native Android
+codec/provider/device/listening/pixel acceptance. Fake encoder tests do not
+prove actual MP3 quality or FLAC/Vorbis codec execution. Review is bounded,
+not a claim all recorder requests or historic bugs are complete.
+Next: existing capture lifecycle/continuation gates, source review first.

@@ -1,0 +1,7 @@
+VoiceRecorder en359: stable single-file EQ export source
+
+EQ export now obtains WAV format and whole-file identity through VerifiedWavSource, the same identity/parse/identity boundary used by the encoded exporters. The old ordering parsed the WAV header before the first identity; a source change between those steps could establish a later identity while retaining stale format information. Final identity validation before publication remains.
+
+Cancellation is checked before final EQ-region-mask drain. No guessed delay trimming, output conversion, limiter or normalization is added. Output remains a separate original-rate/channel 32-bit-float WAV and source audio is not overwritten.
+
+A regression changes source bytes after stable capture and confirms no output or temporary stage remains. Internal compilation, 764 JVM cases, lint and authored-source guards completed. Packager verifies exact payload membership, CRC and hashes. No APK/UI changes.

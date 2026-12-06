@@ -1,0 +1,5 @@
+en233: Independent MP3 tail decoder cross-check
+
+Added host-only ctypes test against system libmpg123 public C API, called by mp3-tail-host.sh. ALL 54 actual Kotlin/JNI/LAME fixtures decode to exact original frame counts with libmpg123, including one-frame 16kHz mono/stereo. FFmpeg4.4.2 still reports 530 on those two. This narrows attribution to decoder-dependent behavior, not established encoder loss/padding corruption. Do not silently alter valid encoded frames/tags to fit one decoder. Android/Media3 behavior and listening remain unverified.
+
+No production or Android binary changes. Reproduction requires Linux libmpg123.so.0 in addition to previous host dependencies; it is not added to the app. 469 JVM tests/compile/lint pass separately. No APK or UI/device/TalkBack acceptance.

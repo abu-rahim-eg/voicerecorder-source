@@ -1,0 +1,7 @@
+en232: Actual Kotlin MP3 export/native short-tail qualification
+
+Added reproducible Mp3TailHost.java and mp3-tail-host.sh. Uses actual compiled Mp3WavExport/LameRuntime and current JNI with host libmp3lame built from retained LAME source. Generates PCM16 WAV fixtures and exports with final LAME gapless tag.
+
+54 fixtures: 16/44.1/48kHz, mono/stereo, 1/63/575/576/577/1151/1152/1153/11025 source frames, 128kbps. All encode, identify with correct MP3/rate/channels and decode using host FFmpeg4.4.2. 52 decoded frame counts match exactly. Two one-frame 16kHz fixtures (mono/stereo) decode to 530 frames. Attribution is unresolved; do not infer Android behavior or silently patch valid content based on this one decoder. Unlike Vorbis, no independent MP3 decoder count was established in this checkpoint. No blanket gapless acceptance claim.
+
+Host libmp3lame SHA256 83a38d4a67f11bdae117d625d76d4cd0d88320ee3feb3e70d6591ae6543113af. No production or Android binary changes. 469 JVM tests/compile/lint pass separately. No APK, Android capture/playback, UI/TalkBack or listening acceptance.

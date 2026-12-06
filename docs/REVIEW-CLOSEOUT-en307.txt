@@ -1,0 +1,31 @@
+en307 source review closeout: changes since en250
+
+Scope and method
+Compared the actual en250 archive with the current app/src/main tree: 49 changed/new production files, no removed production files. Exact inventory is REVIEW-SINCE-en250-FILES.txt. Read the changed logic/diffs, their callers/ownership contracts and relevant regression tests. Reviewed processing publication and identity checks, cleanup/handoff, capture/import, enhancement order/acceptance, DeepFilter and live worker ownership, shared WAV parsing/provider access, project validation/serialization/EQ/mixing/rendering/library/relink/timeline and UI wiring. This is a source review, not a formal proof that no bugs remain.
+
+Fixes during this pass
+- en300: mixer session becomes terminal after processing failure/cancellation, preventing reuse of partially advanced EQ history.
+- en301: aligned-pair failure remains primary across both handle cleanup failures; self-suppression avoided.
+- en302: provider source identity cannot be pinned with stale metadata after an opened WAV header changes.
+- en303: normalization verification happens before stage acceptance, preserving accepted audio on failed verification.
+- en304: original-source peak-match revalidation happens before accepting the replacement stage.
+- en305: timeline reports same-start overlap and preceding gap together, unioning actual intersection coverage.
+- en306: live adapter preserves shared process/close exception identity and retires on clock failure; additional worker shutdown regressions.
+- en307: multitrack task ownership is published synchronously to an atomic holder before a lazy coroutine starts. Disposal no longer depends on rememberUpdatedState observing a job assignment in a later recomposition. Duplicate perform calls while busy return immediately. Cleanup failures are logged instead of escaping coroutine completion callbacks. Initial linked-source loading registers the same owner holder.
+
+Final checks
+Kotlin compile, all 617 JVM tests, Android lint and authored-source guards pass. No APK outputs present and no APK assembled. Existing archive signing/private-config exclusions unchanged. Disabled engines stay disabled; removed engines were not restored. Arabic source names and legacy directories are retained. No source audio copy/move/delete or silent resampling added by this review.
+
+Remaining limitations, not hidden completion claims
+UI pixels, TalkBack focus/announcements, real provider permissions/seek behavior, playback/export, recording interruption and Android neural execution are not device-verified. The async UI ownership fix is source/lint checked, not a Compose instrumentation test. Process/configuration death can lose unsaved in-memory decisions; explicit-close guard is not autosave. Cache previews remain until dialog disposal, and provider render reopens per block. Huge valid projects can still make the dialog and summary expensive. File identity checks are pre/post checks, not an atomic snapshot against adversarial external writes. Platform decoder resource errors are independently attempted but some existing runCatching teardown paths do not surface cleanup failures. Live native calls cannot safely be forcibly interrupted, concurrent close requires coordination, and production candidates remain gated off. Model storage has no destructive legacy migration. Non-WAV continuation remains uncertified and unavailable.
+
+What can advance without a device, in recommended order
+1. Extract project async/lifecycle state into a pure controller. Add deterministic tests for cancellation, immediate dispose, stale result delivery, pending close and cleanup failure. Then wire it back without changing audio semantics.
+2. Add bounded private project draft persistence/recovery with explicit restore, journal/version checks and no automatic source mutation. Avoid claiming process-death resilience before restore tests.
+3. Optimize provider read sessions with bounded handle ownership and injected file/channel tests. Keep identity verification and no-cache-copy policy; test mutation and close failures.
+4. Add exact-frame numeric position input alongside milliseconds and improve timeline navigation to a selected clip, with text/controller tests. Device TalkBack inspection still needed later.
+5. Add non-mutating model inventory and a migration proposal/report. Do not delete or relocate user models without explicit migration authority and verified backups.
+6. Build host-only codec/container fixtures for encoder delay/padding/sample count, malformed metadata and before/after joins. FLAC lossless input is the most tractable first candidate. Host proof is not Android MediaCodec certification or service integration.
+7. Add engine-specific live backend test fixtures only when the delay/drain contract is established from evidence. Preserve current disabled production gate and do not infer delay from frame size. Android execution, thermal/realtime/latency and pause/recovery gates cannot be completed here.
+
+No new user decision is needed for these reversible source/test tasks. User approval/release and real device evidence still govern APK and production engine adoption.

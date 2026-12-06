@@ -1,0 +1,16 @@
+en342: WAV continuation merge cancellation and stable format capture
+
+Existing WAV merge ignored service cancellation/interruption once capture
+ended. Added cooperative checks at entry, during copy/hash and immediately
+before atomic replacement. Recorder service passes its interruption/cancel
+state. A regression covers cancellation before setup and after staging,
+retaining both source files and cleaning temporary merged output. Header/
+identity snapshots are now captured stably and checked against the initial
+format parse. RIFF overflow/format checks still run before large-file hashing.
+
+Compile, all 722 JVM tests, lint and source guards pass. No APK/capture/device
+acceptance. Cancellation racing final atomic rename is not rollback. This
+changes only existing WAV continuation; compressed non-WAV continuation stays
+refused until exact decoded timeline proof. Additional capture recovery policy
+and Android lifecycle acceptance remain separate review/device gates.
+Next: review continuation cancel/recovery handling and completion reporting.

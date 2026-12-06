@@ -1,0 +1,6 @@
+SOURCE CHECKPOINT en393, 2026-11-25
+No APK built. Preview lifetime isolation fix.
+
+Review found that the parent ordered-file session cache could index child audition workspace snapshots and could lend parent snapshot paths to a child window. Hash verification refused stale files on next access but could not prevent a different window cleaning up while those files were being played. Cache now binds to its canonical owner root: requests from other roots cannot borrow cached paths, and snapshots outside a direct owner audition directory are not indexed. Separate editor audition windows render their own files and own cleanup. Parent repeated-preview reuse remains.
+
+Validation: compileDebugKotlin,909 JVM tests no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC guards and archive manifest. New owner-isolation test creates parent/child previews, refuses cross-root borrowing/indexing, preserves both file trees and verifies parent reuse. Android concurrent playback/close behavior and pixels/TalkBack still need device acceptance. This is not a total disk quota/crash cleanup fix. No APK.

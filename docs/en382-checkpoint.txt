@@ -1,0 +1,14 @@
+SOURCE CHECKPOINT en382,2026-11-25
+No APK built. Partial source progress, not Android acceptance.
+
+DeepFilterNet3 standard is now selectable in ordered file/clip/track/master lists. Explicit Models download reads the pinned official archive,7,983,136bytes, SHA256c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616. No weights bundled; no automatic download or revision change. Only standard model accepted by native loader, low-lookahead archive rejected. Original recordings unchanged; separate render.48kHz mono only, no hidden resampling. Wet mix is app original/result blend, not native attenuation strength. Shared stage audition includes input/result/removed with compensated alignment.
+
+Pinned official source commit7b14b895fe7fc42cab72b4a4c1e49c982bd6404b. Download https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/models/DeepFilterNet3_onnx.tar.gz freshly fetched and hashed. MIT and Apache licenses retained in native/deepfilter; MIT notice bundled in license assets.
+
+Native safe boundary included with Rust source, Cargo lock, build script and arm64 library. Model exact size/hash checked before parsing same bytes. Native state is thread-local, input/output lengths and finite values checked, failed runtime retires handle, no frame retry. Float32 boundary avoids a hidden PCM16 quantization/clipping step. Render closes native state before publishing final output.
+
+Host speech delay1440samples at48kHz matches upstream FFT-hop+lookahead formula. Clean-branch speech/noise calibration max1.2e-7 error after compensation including partial tail. Actual app JNI float path matches direct native output bit-for-bit on470,400samples including flush frames. Silent-frame shortcut behavior in forced clean calibration remains documented outside this source checkpoint; normal model speech output has direct/JNI parity, not independent perceptual acceptance.
+
+Native parameter controls remain defaults at this checkpoint: attenuation100dB, post-filter off, local-SNR thresholds-10/30/20. Exposing attenuation/post-filter/advanced/reset is next. Device RAM/speed/listening quality and actual UI/TalkBack remain unverified. Native library is an unoptimized qualification build, about29MB uncompressed, not final APK size.
+
+Validation: source compile,851 JVM tests with no failures/errors/skips, lintDebug and English/model-policy source guards pass. No device/emulator execution claim. FullSubNet remains connected as en381. Universal removed-part audit of legacy filter/settings surfaces, selection toolbar/movement/ripple and universal-format continuation remain unfinished.

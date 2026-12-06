@@ -1,0 +1,17 @@
+PASS: English authored text, legacy-directory retention, continuation pairing, sharing paths and application ID
+PASS: source-only CI default, explicit manual build gate, English README and archive signing exclusions
+PASS: preparation, denoise and EQ-export source entry points present
+PASS: MP3 capture-to-local-encode and export source paths connected
+PASS: FLAC capture/export source paths connected with separate encoding status
+PASS: partial enhancement draft entry and dialog source-connected
+PASS: opt-in WAV post-recording handoff source-connected; resumed-only automatic opener
+PASS: installed-model and license screen source entry connected
+PASS: shared preview controls wired to denoise/enhancement, no recording commands
+PASS: opt-in foreground quick recording shortcut source-connected
+PASS: bounded recording CPU wake lock source-connected with worker/destruction release
+PASS: discard confirmation safe default, explicit opt-out and restore control source-connected
+PASS: accepted enhancement audio recovery screen source-connected
+PASS: playback app selection captured in session and UID-filtered without all-app fallback
+PASS: Settings sample-rate candidates filtered from live declarations without silent fallback
+PASS: Settings and Record quality use declared candidates and mark unsupported retained values
+PASS: WebRTC file/chain/live engine routes, bounded rate/policy selection and notices present in source; no device/visual acceptance

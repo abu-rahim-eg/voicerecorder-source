@@ -1,0 +1,15 @@
+Checkpoint en475 (moves M1 to M6). Source only, no build, no APK. Not device tested.
+Tests: 1444 run, 0 failures. Lint: OK. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+
+What changed (approved by Fathi at 11:27 PM, "all ideas should be implemented")
+M1 Transfer to a track now asks two things per track: "keep start times" or "start at the cursor". Start at the cursor puts the earliest selected clip on the cursor and the others keep their gaps. Ripple is not applied. Shown in the movement bar "Transfer selection" window and in the Clip panel "Move to track" list (a second button per track).
+M2 Edit menu "Move selection to cursor": the earliest selected clip lands on the cursor, the others keep their gaps. Later clips follow the ripple rules (project setting, track setting) and it speaks them.
+M3 Edit menu "Move selection to next track" and "Move selection to previous track": the selected clips move one track down or up in the track list, start times kept. Refuses at the edge or on a locked track, with a spoken reason.
+M4 Edit menu "Shift selection by tracks": type N (1 is one down, -2 is two up). A block over several tracks keeps its relative track offsets. Refuses if any target track does not exist or is locked.
+M5 Edit menu "Select from cursor onward": selects every clip starting at or after the cursor on the selected tracks, or on all tracks if none is selected.
+M6 Overlap warning: Transfer, M2, M3 and M4 never trim or refuse for overlap. They say, for example, "Now overlaps 2 clips on Voice".
+Each is one Undo. The moved clips stay selected. Everything is spoken.
+
+Limits
+- Not device tested. The windows and handlers have no unit test; the rules are in SelectionMoves.kt, tested by SelectionMovesTest (8 tests).
+- Start at the cursor uses the cursor time at the moment you tap.

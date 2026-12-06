@@ -1,0 +1,5 @@
+en421: pure-Java Sonic default, streamed processing, save formats
+- sonic/Sonic.java copied from waywardgeek/sonic (commit b93885dc, Apache-2.0 header in the file, repo LICENSE in docs/licenses). Default engine; JNI engine optional (SonicNativeEngine).
+- Streamed WAV reader/writer (chunks of 8192 frames), preview reads only 5 s; save as WAV/FLAC/MP3 using existing LosslessFlacExport and Mp3WavExport/LameRuntime; "original format" by extension.
+- Verified: compile OK, 1102 JVM tests 0 failures (incl. Sonic Java speed/pitch checks), lintDebug exit 0, 0 errors, same 19 warnings.
+- UNVERIFIED: device, FLAC/MP3 save on device, native engines, audio quality.

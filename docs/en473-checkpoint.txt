@@ -1,0 +1,16 @@
+Checkpoint en473 (idea 28, loop the clip while editing). Source only, no build, no APK. Not device tested.
+Tests: 1426 run, 0 failures. Lint: OK. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+
+What it does
+- New Edit menu command "Loop the clip while editing". It works on the clip open in the Clip panel, or the one selected clip. It turns the player's region loop on for that clip and starts playing from the clip start. Run it again to turn it off. The loop range you had before comes back.
+- The Clip panel has a button "Loop this clip while editing: on/off" under "Listen while you edit".
+- While it is on, each edit of the clip (start, speed, pitch, gain, fades) is heard in the loop. If the clip moves, the loop follows it and says the new range. If the clip is removed or shorter than 100 ms, the loop turns off and says so. An edit does not restart playback if you stopped it.
+- Uses the existing live player and its region loop check every 100 ms. Not added: any new audio engine.
+
+Limits
+- The loop is the clip's slot on the timeline. The slot does not change with speed (speed option A), so the loop does not get longer or shorter with speed.
+- The loop stays on after the panel closes, until the command is run again.
+- Live player only, not the render-based player. The live player does not apply ordered filter lists.
+- The player's length is fixed when it opens, so a clip grown past the old project end may be cut at that end until the player reopens.
+- A short click may be heard at the loop seek.
+- Tests: ClipLoopTest (range, too short, missing clip, target choice, spoken text). The player wiring has no unit test.

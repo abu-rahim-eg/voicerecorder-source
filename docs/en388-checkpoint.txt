@@ -1,0 +1,8 @@
+SOURCE CHECKPOINT en388, 2026-11-25
+No APK built. Stereo adapter source step, not all-rate/live/perceptual acceptance.
+
+Ordered DeepFilterNet3, FullSubNet, GTCRN and Silero now preserve stereo by processing each channel separately with fresh independent model state. No averaging/downmix or crossfeed. Same sample rate, channel order and frame count required on rejoin; model length/format changes or failed channel refuse the entire output. Disk scratch is cleaned. Peak RAM does not scale with file duration and models run sequentially per channel. Existing model-specific rates remain mandatory, with explicit refusal otherwise. Room already processes channels separately. This step does not change legacy standalone mono-only dialogs or live processing.
+
+Limits: independently estimated masks/gates can alter stereo balance/image, particularly Silero if speech detections differ. This is stereo-preserving data routing, not linked-stereo perceptual qualification. No hidden resampling was added. All-formats entry decodes installed codecs privately, but incompatible rates still need a future explicit rate bridge. No claim every model handles every rate or every codec.
+
+Validation: compileDebugKotlin,888 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and source archive hashes. Six adapter tests cover opposite-polarity no-downmix identity, ordered DeepFilter zero-attenuation stereo identity, independent channel order, changed-duration refusal, failed-second-channel cleanup and retained rate checks. Learned stereo model listening/device resource/pixels/TalkBack remain unverified. No APK.

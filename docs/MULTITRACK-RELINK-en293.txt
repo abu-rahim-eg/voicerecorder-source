@@ -1,0 +1,7 @@
+en293 source checkpoint: explicit checked document relink
+
+Each project source offers a system document picker for relinking. The replacement must match source frames, rate and channels. A read-only proposal shows old/new exact references, content SHA-256 and format before approval. Cancel changes no project decision. Approval re-inspects the document and rejects changed content or a changed project before updating the reference/identity. A read-only persisted permission is retained only after successful verification. All clips using that source are affected, with a warning. Original audio is never copied, moved or edited. Existing window undo covers the decision.
+
+Four new JVM tests cover proposal non-mutation, exact reference/content commit, changed-content rejection, changed-project rejection and format mismatch. Compilation, all 586 JVM tests, lint and authored-source guards pass. No APK assembled.
+
+Limits: proposal is a reference/hash/format preview, not a listening preview. Same format/duration does not prove the same performance; confirmation warns about this. Real Android picker/transient grant lifetime, provider I/O, retained permission, TalkBack, visual layout and playback remain unverified. A permission retained immediately before cancellation can outlive the current window. The renderer still checks identities before and after render. No automatic relink or fallback to cached audio. Waveform timeline, broader external-folder editing and compressed continuation remain unfinished.

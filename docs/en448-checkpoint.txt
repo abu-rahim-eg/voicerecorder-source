@@ -1,0 +1,8 @@
+Studio Pro en448 checkpoint (source only, no APK)
+- Project tab: a 4th tab "Project" in the bottom bar. Selecting it opens the project full screen.
+- The multitrack window is now full screen (it was a small pop-up). Heading at the top: "New project" until it has a saved name, then that name. Button X labelled "Close project and return to the main screen"; it asks about unsaved changes first as before, then returns to the Record tab.
+- A recording opened in the player is queued (WAV only, no duplicates). When the project window is open it is added as a clean track: no EQ, no filters. If there is no project yet, the first one starts as "New project". It says "Added <name> as a clean track".
+- The old entry points (Recordings screen button, Home open-files shortcut) still open the same window, now full screen.
+- Limits: nothing device-tested. Only WAV recordings are auto-added. Recordings opened before the Project tab was first selected are added the first time it opens. Closing the project clears the queue.
+Tests 1285 passed, 0 failed (3 new). Lint BUILD SUCCESSFUL, 0 errors.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

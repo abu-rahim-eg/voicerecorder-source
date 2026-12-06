@@ -1,0 +1,9 @@
+en481: frames removed from the user-facing text (source only, no build, no APK, nothing device tested). This is the last item of the queue.
+- Every box now takes seconds or milliseconds only: 1.5, 1.5s, 250ms, 1:02.250. A bare number is seconds. The "90f" frame form is gone (TypedTimes). Text boxes that showed a stored sample count now show seconds with six decimals (TypedTimes.exact) so typing it back gives the same sample count.
+- Removed the "Exact clip start frame" box and its button (clip start is set in Clip details, en480). ProjectFramePosition.move removed; the page lookup stays.
+- Movement bar: milliseconds only (frames unit button and presets removed). Moved and new start are spoken in milliseconds.
+- Trim, split and fade boxes (clip panel, selected target commands, edit-list dialog) take seconds or ms. Edit-list readout, timeline page, crossfade, Pcm16, FLAC, tempo and pitch messages speak seconds or milliseconds, not frames.
+- Stored sample counts are unchanged. Project files unchanged (still v11/v12).
+Tests: 1470 run, 0 failures (two frame-only tests removed, tests updated for new wording). Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Limits: internal code, logs and developer-only error text for decoders (FLAC, DeepFilter, WebRTC, Speex) still say frame; those are not shown as time. The timeline page shows times to the millisecond, so very short sub-millisecond gaps show as 0 ms. Not device tested. Dialogs have no unit test.

@@ -1,0 +1,9 @@
+{
+  "scope": "actual Kotlin disk/STFT/OLA adapter with host Python ONNX engine bridge, not Android runtime",
+  "samples": 156302,
+  "max_error": 4.023313522338867e-07,
+  "rms_error": 5.2991762089504846e-08,
+  "snr_db": 121.96611022949219,
+  "worst_sample": 65898,
+  "tail_max_error": 8.509960025548935e-08
+}

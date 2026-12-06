@@ -1,0 +1,7 @@
+VoiceRecorder en369: bounded legacy log reload
+
+BoundedLogFile.recentLines previously read both complete log segments into memory before selecting the last 1000 lines. An oversized old/corrupt log could therefore cause avoidable startup memory pressure despite bounded new log rotation. Reload now reads at most the configured tail bytes of each segment and discards an incomplete first line, preserving UTF-8 line boundaries. It reads up to a fixed initial end position, so concurrent external growth cannot extend the scan indefinitely. Files are not modified by reload.
+
+The resulting display still contains at most 1000 recent nonempty lines. Existing append/rotation/clear behavior is unchanged. A single line longer than the readable tail is omitted rather than loaded in full.
+
+Two regressions cover an oversized old file with readable recent lines and a huge incomplete line. Internal compilation, 775 JVM cases, lint and source guards completed on final source. Packager verifies membership, CRC and hashes. No APK/UI/audio changes.

@@ -1,0 +1,19 @@
+en327: Distinguish selected provider folders in historical comparison
+
+Review found a load-bearing identity flaw: selected Room provider folders
+all used the same generic location label. Switching folders between scans
+could compare as SAME if both had identical status/authority. Mapping now
+uses a stable SHA256 key of the exact selected tree identifier in the label,
+without storing/logging the raw URI. Different identifiers become explicit
+not-observed/added locations. The digest is not anonymization, a user-friendly
+folder name, or proof that a provider has not changed underlying contents.
+
+Three tests cover stable/bounded labels without raw URI, changed-folder
+comparison semantics, and invalid/oversized identifiers. Existing older
+baseline labels naturally compare as not-observed/added, never silently
+upgraded or discarded. No model bytes moved or changed.
+
+Compile, all 697 JVM tests, lint and source guards pass. No APK/device/pixel,
+TalkBack/provider acceptance. Historical matching does not replace a current
+byte scan or source identity validation for inference. Next: remaining history
+bounds/corruption review, then existing recorder-request gap assessment.

@@ -1,0 +1,6 @@
+en451: menu bar, toolbar and quick bottom bar (multi-track screen only)
+Tests 1309/0, lint OK (0 errors). Toolchain: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: MultitrackCommands (command list, hub, quick-bar store, split target), ui/MultitrackBars.kt, Redo (stack of 20), Settings > Quick bar.
+Menus: File, Edit, Track, View, Tools, Help. Toolbar: Play, Stop, Record, Loop, Cursor here, Split at cursor, Undo, Redo, Render, Status.
+Quick bar default: Play, Stop, Status, Undo, Render. Customize in Settings > Quick bar (add, remove, move earlier/later, reset).
+Record closes the project (asks about unsaved changes) and returns to the main screen. Not device-tested.

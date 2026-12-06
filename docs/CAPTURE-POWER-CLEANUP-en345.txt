@@ -1,0 +1,14 @@
+en345: Service state cleanup survives wake-lock release failure
+
+Review found power.close could throw before resetting recording flags,
+completing the session and leaving foreground, making finished capture appear
+active. Completion now logs release errors and always runs state/session/
+foreground cleanup in finally. Destruction clears its power reference and
+logs a release exception without skipping the superclass destruction call.
+No capture algorithm, discard, encoding or source publication policy changed.
+
+Compile, existing 727 JVM tests, lint and guards pass. No direct Android wake
+lock failure/service test, APK or device/capture/pixel acceptance. This guards
+one release boundary; it is not a claim every possible finalization exception
+is contained. Next: recorder request/status source audit closeout and focused
+remaining gaps, keeping all unresolved device/provider/live gates explicit.

@@ -1,0 +1,4 @@
+en454: track groups
+Tests 1322/0, lint OK (0 errors). Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: TrackGroup, TrackGroups (create, rename, delete, add/remove tracks, select, mute, solo, gain +/- dB), Track menu command "Track groups" with a dialog. Project file v8 (groups appended after ripple; v1-7 load with no groups). Removing a track removes it from groups; empty groups vanish. Legacy-file tests adjusted (+4 bytes, version-reject test now 9).
+Limits: group gain moves every member by the same dB, clamped to -120..30; groups only change mute, solo and gain, not filters. Not device-tested.

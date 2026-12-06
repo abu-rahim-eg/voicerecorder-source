@@ -1,0 +1,8 @@
+SOURCE CHECKPOINT en392, 2026-11-25
+No APK built. Accessible processing milestones, not background-service export completion.
+
+The ordered file render and Save routes now expose source/cache verification, arrangement preparation, real filter number/name/bypass state, verified audition-copy preparation, final-save verification and compressed encoding milestones. UI text reflects the latest milestone. Android accessibility announcements debounce by800ms to avoid flooding fast stages; completion/cancel/error announce separately. Lifecycle token checks prevent abandoned operations updating the visible progress. No time estimate or fake percentage: stages have unequal costs and copying/verification/encoding can dominate. Existing callers retain the original render signature; new progress callback path is opt-in.
+
+Full-quality frozen Save remains unchanged in content. This is still a modal coroutine, not foreground-service/resumable export, and does not survive process death. No within-stage percentage, per-codec progress or full application-wide progress claim. Settings-editor audition uses its existing separate window and is not yet wired to spoken stage milestones. Bounded range preview was NOT implemented because history/global normalization needs explicit compatibility design. Device announcements/focus/pixels remain unverified; no device/emulator available.
+
+Validation: compileDebugKotlin,908 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and archive manifest. Five added tests check honest stage numbering/bypass/invalid bounds and actual two-filter render callback order plus verified-copy milestone.

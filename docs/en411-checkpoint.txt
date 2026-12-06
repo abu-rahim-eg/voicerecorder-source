@@ -1,0 +1,4 @@
+VoiceRecorder en411 source checkpoint,2026-11-25
+Requested Go-to live seek:actual time changes seek immediately via existing callback,never invoking play. Slider,plus/minus and hold-repeat move player position. Unit-only change does not seek. Cancel/back/outside/unresolved disposal restores captured opening position once. Go commits and retains position,exact English completion phrase preserved.900ms speech throttle retained for timestamp changes,300ms hold cadence unchanged.
+Validation:1025 JVM cases,0failures/errors/skips. Compile,Android lint,English/model/WebRTC/source/archive checks. Six session transaction tests. No attached Android device,so pixels/TalkBack/real seek/gesture/lifecycle behaviour unverified. No APK/Drive writes.
+Next:waveform-landmark navigation,noise gate,multiband compressor. Markers Deferred. Gap-parity direction cancelled and old gap unchanged.

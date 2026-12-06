@@ -1,0 +1,7 @@
+en224: Additional source-only DeepFilter session boundary fixes
+
+No connected engine, native library or selection is added. During lifecycle review, a native handle returned after the session closed could be closed twice if its close() threw. Detach the pending ownership before cleanup. New latch-based test verifies the failure is preserved and cleanup is attempted exactly once.
+
+Future in-place PCM16 calls now reject read-only direct buffers and partial position/limit windows before entering native code. Capacity alone did not establish a writable complete frame. These caller errors leave a valid session READY. A test covers read-only, nonzero position and short limit, then a valid call.
+
+465 JVM tests pass, compile/lint pass. No APK, Android/UI/TalkBack/inference/listening acceptance. Existing mobile error/negative-LSNR ambiguity, model qualification, measured delay and safe Rust binding remain unresolved. These guards must not be presented as a working DeepFilter engine.

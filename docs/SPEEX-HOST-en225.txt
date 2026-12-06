@@ -1,0 +1,35 @@
+rate=8000 n=160 denoise=0 suppression=-15 frames=3200 wallSeconds=0.001101 singleChannelHostRTF=0.002623 delayTrim=160 maxStepVsOriginal=0 snr=inf
+rate=8000 n=160 denoise=1 suppression=-15 frames=3200 wallSeconds=0.001132 singleChannelHostRTF=0.002695 delayTrim=160 maxStepVsOriginal=104 snr=41.266
+identity-tail rate=8000 count=1 written=1 maxStep=0
+identity-tail rate=8000 count=159 written=159 maxStep=0
+identity-tail rate=8000 count=160 written=160 maxStep=0
+identity-tail rate=8000 count=161 written=161 maxStep=0
+identity-tail rate=8000 count=497 written=497 maxStep=0
+rate=16000 n=320 denoise=0 suppression=-15 frames=6400 wallSeconds=0.002309 singleChannelHostRTF=0.005496 delayTrim=320 maxStepVsOriginal=0 snr=inf
+rate=16000 n=320 denoise=1 suppression=-15 frames=6400 wallSeconds=0.002319 singleChannelHostRTF=0.005521 delayTrim=320 maxStepVsOriginal=111 snr=41.176
+identity-tail rate=16000 count=1 written=1 maxStep=0
+identity-tail rate=16000 count=319 written=319 maxStep=0
+identity-tail rate=16000 count=320 written=320 maxStep=0
+identity-tail rate=16000 count=321 written=321 maxStep=0
+identity-tail rate=16000 count=977 written=977 maxStep=0
+rate=32000 n=640 denoise=0 suppression=-15 frames=12800 wallSeconds=0.004614 singleChannelHostRTF=0.010985 delayTrim=640 maxStepVsOriginal=0 snr=inf
+rate=32000 n=640 denoise=1 suppression=-15 frames=12800 wallSeconds=0.004530 singleChannelHostRTF=0.010785 delayTrim=640 maxStepVsOriginal=179 snr=40.800
+identity-tail rate=32000 count=1 written=1 maxStep=0
+identity-tail rate=32000 count=639 written=639 maxStep=0
+identity-tail rate=32000 count=640 written=640 maxStep=0
+identity-tail rate=32000 count=641 written=641 maxStep=0
+identity-tail rate=32000 count=1937 written=1937 maxStep=0
+rate=44100 n=882 denoise=0 suppression=-15 frames=17640 wallSeconds=0.007951 singleChannelHostRTF=0.018931 delayTrim=882 maxStepVsOriginal=0 snr=inf
+rate=44100 n=882 denoise=1 suppression=-15 frames=17640 wallSeconds=0.007927 singleChannelHostRTF=0.018873 delayTrim=882 maxStepVsOriginal=245 snr=40.366
+identity-tail rate=44100 count=1 written=1 maxStep=0
+identity-tail rate=44100 count=881 written=881 maxStep=0
+identity-tail rate=44100 count=882 written=882 maxStep=0
+identity-tail rate=44100 count=883 written=883 maxStep=0
+identity-tail rate=44100 count=2663 written=2663 maxStep=0
+rate=48000 n=960 denoise=0 suppression=-15 frames=19200 wallSeconds=0.007317 singleChannelHostRTF=0.017421 delayTrim=960 maxStepVsOriginal=0 snr=inf
+rate=48000 n=960 denoise=1 suppression=-15 frames=19200 wallSeconds=0.007251 singleChannelHostRTF=0.017263 delayTrim=960 maxStepVsOriginal=273 snr=40.199
+identity-tail rate=48000 count=1 written=1 maxStep=0
+identity-tail rate=48000 count=959 written=959 maxStep=0
+identity-tail rate=48000 count=960 written=960 maxStep=0
+identity-tail rate=48000 count=961 written=961 maxStep=0
+identity-tail rate=48000 count=2897 written=2897 maxStep=0

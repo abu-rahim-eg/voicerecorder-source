@@ -1,0 +1,12 @@
+-- Configuring ogg 1.3.6
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/vr-clean-denoise-host
+Consolidate compiler generated dependencies of target vrwebrtc
+[100%] Built target vrwebrtc
+Consolidate compiler generated dependencies of target vrspeex
+[100%] Built target vrspeex
+PASS actual Kotlin/JNI WebRTC runtime: 8 rate/policy combinations, independent lanes, invalid arrays/handles/rates/policies, close idempotence and closed refusal. Host only.
+PASS actual WebRTC Kotlin streaming/JNI 336 configurations byte-identical to separate whole-buffer block/timeline reference; policies 0/1/2/3, rates 8/16k, mono/stereo, arbitrary chunks/short tails and mix 0/50/100. Host only.
+PASS actual connected WebRTC capture session and file renderer 64 configurations, native reference equivalence, exact float output/count, source preservation, occupied-target refusal and cancellation. Host only.
+PASS shared DenoiseCaptureSession 150 Speex configurations match independent native block reference, both engines close permanently on malformed frame failure. Host only.

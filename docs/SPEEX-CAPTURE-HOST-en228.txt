@@ -1,0 +1,7 @@
+en228: Actual capture adapter plus native JNI host parity
+
+Added native/tests/SpeexCaptureHost.java and speex-capture-host.sh. Uses the actual compiled Kotlin SpeexCaptureStream and SpeexRuntime with a host-built vrspeex JNI library from retained source. Compared against a separate whole-block native reference with the same 20ms trim and aligned dry mix.
+
+150 cases pass: all five rates, mono/stereo, five short/exact/odd/tail lengths, 0/50/100 percent mix, arbitrary 14-frame input chunks. Every output byte equals independent block reference; zero mix equals original bytes. Native states closed after each test; double-close covered in reference lifecycle. This is stronger than fake delayed-identity processors, but remains HOST execution. It does not run RecorderService, Android audio sources, pause/route changes, sustained speed, memory pressure, device ABI binaries or listening.
+
+No production behavior changed. JVM suite remains 468 tests; compile/lint pass. No APK, no new live engine or device/TalkBack/UI acceptance. Host command requires JDK17, matching Kotlin stdlib and prior app class compilation. See script for reproducible invocation.

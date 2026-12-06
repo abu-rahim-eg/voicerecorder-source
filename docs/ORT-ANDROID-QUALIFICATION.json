@@ -1,0 +1,110 @@
+[
+  {
+    "version": "1.23.2",
+    "source": "https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.23.2/onnxruntime-android-1.23.2.aar",
+    "bytes": 30241654,
+    "sha256": "82048d1f462218adae4ba76477089ab0ba76093d84f733540066db1a8ba6b827",
+    "sha1_matches_repository": true,
+    "manifest": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    package=\"ai.onnxruntime\" >\n\n    <uses-sdk android:minSdkVersion=\"24\" />\n\n</manifest>",
+    "native_libraries": [
+      {
+        "name": "jni/arm64-v8a/libonnxruntime.so",
+        "bytes": 19347616
+      },
+      {
+        "name": "jni/arm64-v8a/libonnxruntime4j_jni.so",
+        "bytes": 100648
+      },
+      {
+        "name": "jni/armeabi-v7a/libonnxruntime.so",
+        "bytes": 13992328
+      },
+      {
+        "name": "jni/armeabi-v7a/libonnxruntime4j_jni.so",
+        "bytes": 73680
+      },
+      {
+        "name": "jni/x86/libonnxruntime.so",
+        "bytes": 22761828
+      },
+      {
+        "name": "jni/x86/libonnxruntime4j_jni.so",
+        "bytes": 84700
+      },
+      {
+        "name": "jni/x86_64/libonnxruntime.so",
+        "bytes": 23181616
+      },
+      {
+        "name": "jni/x86_64/libonnxruntime4j_jni.so",
+        "bytes": 90728
+      }
+    ],
+    "license_notice_files": [],
+    "elf_alignment": {
+      "jni/arm64-v8a/libonnxruntime.so": [
+        16384,
+        16384,
+        16384
+      ],
+      "jni/arm64-v8a/libonnxruntime4j_jni.so": [
+        16384,
+        16384
+      ]
+    }
+  },
+  {
+    "version": "1.32.0",
+    "source": "https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar",
+    "bytes": 59335382,
+    "sha256": "8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628",
+    "sha1_matches_repository": true,
+    "manifest": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    package=\"ai.onnxruntime\" >\n\n    <uses-sdk android:minSdkVersion=\"24\" />\n\n    <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />\n    <uses-permission android:name=\"android.permission.INTERNET\" />\n\n    <application>\n        <provider\n            android:name=\"ai.onnxruntime.TelemetryInitializer\"\n            android:authorities=\"${applicationId}.onnxruntime_telemetry_initializer\"\n            android:exported=\"false\"\n            android:initOrder=\"100\" />\n    </application>\n\n</manifest>",
+    "native_libraries": [
+      {
+        "name": "jni/arm64-v8a/libonnxruntime.so",
+        "bytes": 36307784
+      },
+      {
+        "name": "jni/arm64-v8a/libonnxruntime4j_jni.so",
+        "bytes": 122192
+      },
+      {
+        "name": "jni/armeabi-v7a/libonnxruntime.so",
+        "bytes": 25791836
+      },
+      {
+        "name": "jni/armeabi-v7a/libonnxruntime4j_jni.so",
+        "bytes": 89588
+      },
+      {
+        "name": "jni/x86/libonnxruntime.so",
+        "bytes": 43328156
+      },
+      {
+        "name": "jni/x86/libonnxruntime4j_jni.so",
+        "bytes": 102684
+      },
+      {
+        "name": "jni/x86_64/libonnxruntime.so",
+        "bytes": 44970184
+      },
+      {
+        "name": "jni/x86_64/libonnxruntime4j_jni.so",
+        "bytes": 109432
+      }
+    ],
+    "license_notice_files": [],
+    "elf_alignment": {
+      "jni/arm64-v8a/libonnxruntime.so": [
+        16384,
+        16384,
+        16384
+      ],
+      "jni/arm64-v8a/libonnxruntime4j_jni.so": [
+        16384,
+        16384
+      ]
+    }
+  }
+]

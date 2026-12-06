@@ -1,0 +1,1 @@
+en249 corrects checkpoint packaging only. The stale en245-era SOURCE-SHA256.json carried into en248 was replaced. SOURCE-SHA256.json is now the sole authoritative payload manifest; it excludes itself. It covers all archive payloads including recovery notes. No application code change since the passing en248 compile, 473 tests and lint. No APK built.

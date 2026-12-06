@@ -1,0 +1,7 @@
+en296 source checkpoint: screen-reader-first timeline summary
+
+Audio-first timeline summary opens an ordered text timeline, no waveform required. Project overview gives track/clip counts, rate and exact timeline length. Each clip gives its ordinal/id/track, exact start/end-exclusive/duration, source offset, audible/silent status under mute/solo, gain/balance and same-track gap/overlap description. Time uses whole seconds plus remaining frames, avoiding rounded-millisecond ambiguity and long-duration multiplication overflow. Descriptions are chronological, then track ordered. Pages hold at most 25 clips.
+
+Each description is normal accessible text plus an explicit Read description button that submits an accessibility announcement. This relies on the user's active screen reader; it is not standalone text-to-speech, never starts recording/player audio and does not save speech. Project summary has its own read button. Page controls expose previous/next states. Five new JVM tests cover ordering, exact offsets/overlap, mute descriptions, paging, empty projects and extreme frame times.
+
+Verification: Kotlin compilation, all 591 JVM tests, lint with 640 MiB heap and authored-source guards pass. No APK assembled. Actual TalkBack focus order, announcement delivery/interruption and dialog pixels remain unverified. Do not call this device-accepted accessibility. No visual waveform is added or required. Non-WAV continuation and live-denoise adapter qualification remain separate unfinished work.

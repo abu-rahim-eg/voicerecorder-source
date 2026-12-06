@@ -1,0 +1,4 @@
+en429 checkpoint, source only, no APK. Trim window step 2: TrimAudio render.
+- Sample-exact cut of a 32-bit float WAV to the kept range of a TrimPlan. Byte copy, no resampling, no 16-bit step, stereo kept, original untouched, atomic output, refuses existing output and out of range.
+- Tests: TrimAudioTest 4 plus TrimPlanTest 14, 18 tests, 0 failures. Full suite and lint not re-run.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

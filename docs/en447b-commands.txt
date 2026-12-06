@@ -1,0 +1,11 @@
+VoiceRecorder build commands (source only, no APK built; verified for en447b)
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1
+
+. ~/tc/env.sh
+GR='gradle --offline --no-daemon -Dorg.gradle.jvmargs="-Xmx1300m -XX:+UseSerialGC -XX:MaxMetaspaceSize=500m" -Pkotlin.compiler.execution.strategy=in-process -Pkotlin.incremental=false'
+# one gradle at a time, tests and lint separate (2 GB RAM box)
+$GR :app:testDebugUnitTest      # compiles and runs all JVM tests
+$GR :app:lintDebug              # lint, report: app/build/reports/lint-results-debug.xml
+# README.txt step 5 also lists :app:compileDebugKotlin
+Not run, blocked until Fathi's exact phrase: :app:assembleDebug / :app:assembleRelease.
+Signing: app/build.gradle.kts has no signingConfig, no keystore file in source or on this box. The keystore for earlier APKs is outside this source; ask Fathi where it is. Never share keystore passwords in chat.

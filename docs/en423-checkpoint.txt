@@ -1,0 +1,1 @@
+en423: SoX removed completely (source, CMake, JNI, licences, tests, notes). Sonic only. Verified: externalNativeBuildDebug builds libvrsonic only, 1100 JVM tests 0 failures, lintDebug exit 0 0 errors. Not verified on device.

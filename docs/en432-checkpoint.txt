@@ -1,0 +1,6 @@
+en432 checkpoint, source only, no APK. Trim start and end is now a stage of the comprehensive filter list (Time edits).
+- New kind TRIM: cut from start and cut from end in milliseconds (0 to 3,600,000), measured on that stage's input. Float render through TrimAudio, sample exact, same save path as Delete (requires full effect). Counts as a timeline-changing stage like Delete and Gaps, so the audition marks before and after as not time aligned.
+- Chain file schema version 7 (two longs per item). Versions 1 to 6 still load with no trim.
+- Editor: two millisecond controls with a note pointing to the file Trim window for exact positions.
+- Tests: new TrimChainTest 5, four older old-schema tests adjusted for the new bytes. Full JVM suite (tests, failures, errors): 1164 0 0. Lint not re-run.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

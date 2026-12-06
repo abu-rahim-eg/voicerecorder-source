@@ -1,0 +1,3 @@
+en257: Non-replacing sound-repair/time-edit publication
+Converted ClickRepair,HumRepair,IntervalRepair and TimeSelectionEdit to owned sibling temporaries with no-replace publication after source/cancellation checks. Failure cleanup removes only owned temporary. DSP,selectionranges,fade andamount unchanged.
+Five deterministic late-destination tests cover clicks,hum,breath/plosive interval path,time silence andtime deletion,checking competingoutput/sourcebytes/cleanup. Compile,495JVMtests,lint,sourceguards pass. Remaining active neural/room/mono output paths still under review; no universalcompletionclaim. NoAPK/UIchange/newengine/device/listening claim.

@@ -1,0 +1,7 @@
+en299 source checkpoint: exact overlap bound and EQ route descriptions
+
+Audio-first timeline now caps the reported overlap with earlier audio to the current clip's own duration. A short clip fully nested inside a long earlier clip no longer reports overlap extending beyond its end. Equal-start overlaps have their own description. Each clip summary now distinguishes not-assigned, bypassed and active clip/track/master EQ routes, so a listener is not left to infer why the result differs from raw source audio.
+
+Three new JVM tests cover nested overlap, equal-start overlap and route/bypass descriptions. Compilation, all 604 JVM tests, lint and authored-source guards pass. No APK assembled. Actual TalkBack announcement/focus behavior and visual layout remain unverified.
+
+Engine-specific live inspection: fixed DeepFilter process frame sizes do not establish measured Android delay or a certified tail/drain contract. No guessed zero-padding/delay alignment or production binding was added. The generic execution adapter remains gated off pending these qualifications. Non-WAV continuation likewise remains pending exact-timeline proof.

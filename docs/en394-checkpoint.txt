@@ -1,0 +1,6 @@
+SOURCE CHECKPOINT en394, 2026-11-25
+No APK built. Ordered-file main-thread state handoff cleanup.
+
+Source inspection now returns the verified input object from I/O and only then assigns Compose source identity/frame plan/format state on the UI coroutine after cancellation check. Preview render returns its original identity alongside the frozen snapshot; only the current operation token applies both to UI state. Removed mutable cross-thread cache-hit status flag, using truthful neutral status for both fresh and exact-cache results. Preview hashing/copy work stays on I/O. This closes the known en389/en390 worker-thread state mutation in this path, without changing Save audio or source identity requirements.
+
+Validation: compileDebugKotlin,909 existing JVM tests no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC guards and archive manifest. No new behavior algorithm or test case in this refactor, existing source identity/cache/operation-owner tests retained. Actual Compose disposal scheduling, Android UI, TalkBack, codecs/resource/listening acceptance remain open. No APK.

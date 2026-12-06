@@ -1,0 +1,3 @@
+en254: Non-replacing mix and level output publication
+AlignedPreviewPcm.save and LevelWavRender previously wrote directly to a destination after an initial existence check, then deleted it on failure. A destination appearing during work could be truncated or deleted. Both now render only into an owned sibling temporary and publish via no-replace move after source/cancellation checks. Cleanup deletes only their own temporary. Dangling destination symlinks are refused.
+Two deterministic race tests create an unrelated destination during rendering; both retain its exact content, source bytes and remove own temporary. Existing mix/gain/cancellation/chain regressions pass. Compile,485JVMtests,lint,sourceguards pass. No APK/UI change/newengine/device/listening claims.

@@ -1,0 +1,11 @@
+SOURCE CHECKPOINT en381,2026-11-25
+No APK built. Source-connected experimental filter, not Android acceptance.
+FullSubNet selectable in ordered file/clip/track/master lists.16kHz mono only, more than256samples. Explicit in-app Models download, fixed Drive primary/GitHub fallback, exact hashes, no bundled weights, no background download/repair/update. Existing invalid files preserved and refused. Model verification precedes inference from the same verified bytes.
+Two ONNX recurrent sessions, fullband/subband h/c retained across bounded chunks. Global offline normalization uses disk scratch, no utterance-sized tensors. Host actual Kotlin adapter learned-model waveform parity max4.03e-7 on156,302speech samples. Runtime is source-compiled against Android ONNX Runtime; Android execution/resource/listening acceptance remains open.
+Input/result/removed audition applies through shared list stage preview, refuses unsupported rate/channel inputs. Generic wet mix is not model strength.
+Published model-only artifacts and MIT license/provenance to owner-approved Drive and GitHub. All four anonymous fresh model downloads matched exact hashes. Folder: https://drive.google.com/drive/folders/1nHXGpKLyV6ScxeWCS6y0B7hGags_AADx
+Release: https://github.com/abu-rahim-eg/voicerecorder-models/releases/tag/fullsubnet-58-stateful-v1
+GitHub marked pre-release. Old repository files/releases untouched.
+
+Standard DeepFilterNet3 remains unselectable. Host speech alignment now measures1440samples at48kHz and matches upstream formula; clean-branch speech/noise calibration max1.2e-7 after compensation. JNI adapter integration and normal-model tail/device checks remain.
+Universal removed-part controls still need a full legacy-screen audit. Selection/bottom toolbar/movement/ripple and universal-format editing/continuation/live qualification remain later work.

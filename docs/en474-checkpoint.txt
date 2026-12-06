@@ -1,0 +1,17 @@
+Checkpoint en474 (insert a file at the cursor). Source only, no build, no APK. Not device tested.
+Tests: 1436 run, 0 failures. Lint: OK. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+
+What it does (Fathi, 11:27 PM and 11:36 PM)
+- Edit menu "Insert a file at the cursor". A window shows the cursor time, the target track, and a mode button "Push later / Overlay". Button "Pick file or files" opens the file picker (one or many).
+- The first file starts exactly at the cursor. More files follow one after another in the order picked.
+- Track: the one selected track (or the track holding the one selected clip). If none, a new track named after the first file.
+- Push later (the default whenever ripple is on for that track: track setting first, then project setting): the clip under the cursor is split and every later clip on the pushed tracks moves later by the total length. Pushed tracks are the target, plus any track whose own ripple is on, or all tracks when the project ripple is "all". A track set to never shift is not pushed (except the target). A clip with fades under the cursor stops the insert with a spoken reason.
+- Overlay (default when ripple is off): nothing moves. It says how many clips it overlaps.
+- Inserting at or after the end of the project makes the project longer by the file length.
+- After: the new clips are selected, the cursor moves to the end of what was inserted, and it speaks, for example: "Inserted Take.wav, 1.000 seconds, on Voice, from 1.000 to 2.000. 2 later clips pushed later. The cursor is at its end. Undo is available". One Undo reverts all of it.
+- Files stay where they are (attached in place). The sample rate must match the project. No resampling. Locked tracks refuse.
+
+Limits
+- The player's length is fixed when it opens, so the cursor may stop at the old project end until the player reopens.
+- The file picker part has no unit test. The placement rules are tested in InsertFileTest (10 tests).
+- Not device tested.

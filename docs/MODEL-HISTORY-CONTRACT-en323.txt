@@ -1,0 +1,20 @@
+en323: Historical model inventory comparison contract
+
+Added a pure bounded snapshot/comparison component. Snapshots defensively
+copy observations and expose an unmodifiable list, carry explicit capture
+time, reject duplicate keys/invalid labels and cap at 128 observations.
+Comparison keys are artifact plus location. Output distinguishes added,
+not observed, changed status/authority and same observation. A missing key
+is NOT interpreted as deleted bytes or an established missing file. Current
+capture time must not predate the saved snapshot; a clock regression is
+refused, not silently reordered.
+
+Seven JVM tests cover unchanged history, status and authority changes,
+non-observed locations, relocation semantics, defensive ownership, bounds
+and reversed times. No storage, UI, provider queries or automatic history
+capture yet. This is the first bounded step toward saved comparison, not a
+completed saved-report feature and never current verification authority.
+
+Compile, all 685 JVM tests, lint and source guards pass. No APK, device,
+visual, TalkBack, provider, inference or migration acceptance claimed.
+Next: bounded versioned private snapshot persistence and corruption tests.

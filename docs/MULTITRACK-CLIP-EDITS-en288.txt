@@ -1,0 +1,9 @@
+en288 source checkpoint: numeric clip trim and split
+
+Each clip exposes an optional edit section with exact frame count, relative trim start/end and relative split offset. Trim start is inclusive, end exclusive; the kept audio retains its existing project timeline position. Split produces adjacent source and timeline spans using the tested immutable core. Clip identity is displayed in labels so split clips can be distinguished. Invalid ranges leave project decisions unchanged and show an error. Sources are not edited, copied or moved.
+
+Added in-window undo for the last 20 project change snapshots, including opening a project or adding a track. Undo is memory-only, not a persistent history, and slider events consume individual snapshots. Undo invalidates the mixed preview and source-status result; it does not undo a saved version or a retained document permission. Save always creates a new project file.
+
+Verification: Kotlin compilation, all 578 JVM tests including existing trim/split range, continuity and source-preservation coverage, Android lint and source guards pass. No APK assembled. Actual Android pixels, TalkBack, edit usability and preview playback remain unverified.
+
+Remaining multitrack integration: mixed-master export UI, track transfer/removal UI, clip gain/mute, EQ controls, interactive waveform timeline and device verification. External editing remains WAV-document decisions with temporary preview, not a complete folder editor. Non-WAV continuation and live denoise adoption remain separate unresolved work.

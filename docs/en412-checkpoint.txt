@@ -1,0 +1,5 @@
+VoiceRecorder en412 source checkpoint,2026-11-25
+Waveform landmarks:main file player and FilePreviewPlayer-based previews,collapsed panel,four actions previous/next silence or local loud peak,HH:MM:SS speech,no playback start. Actual selected audio file and frozen button-press position,not unrelated original. Silence run starts,-60dBFS every channel,minimum200ms. Local loud peaks20ms linked peak-envelope turning points,not clipping. Fixed disclosed engineering defaults,no sensitivity controls. Unsupported source gives error,not guessed target. Each action scans again.
+Read-only private float preparation/source validation/cancel/cleanup. Original untouched,decoded rate/stereo kept. No visual waveform display or entire multitrack-timeline navigator. Rendered clip/track auditions work as files. Codec-dependent Exo seek,not sample-exact compressed seek.
+Validation:1034 JVM cases,compile,Android lint,English/model/WebRTC/source/archive checks. Nine analysis tests. Device pixels/TalkBack/gesture/runtime/listening unverified,no attached Android. No APK/Drive writes.
+Next:noise gate,then multiband compressor with approved extras. Gap parity cancelled,markers Deferred.

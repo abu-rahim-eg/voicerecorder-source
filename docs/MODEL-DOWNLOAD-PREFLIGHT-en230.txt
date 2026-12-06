@@ -1,0 +1,5 @@
+en230: Validate download metadata before network work
+
+PinnedModelDownload now applies the shared byte-count/hash metadata check and pre-cancellation check before URL parsing or connection setup. Previously bad size/hash could cause a remote response and open a body before rejection by PinnedModelBytes. No URL/host policy changes, no added network action or altered model bytes.
+
+New no-network JVM fixture proves invalid metadata and prior cancellation fail before even parsing a deliberately invalid URL. 469 tests, compile and lint pass. No APK or Android/device/UI/listening acceptance. This is a narrow preflight safeguard, not completed model storage/update parity.

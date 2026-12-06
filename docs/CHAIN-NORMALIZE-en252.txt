@@ -1,0 +1,3 @@
+en252: Earlier-stage normalization and peak matching
+Fixed a real chain-order bug: renderNormalize and renderPeakMatch measured latest downstream output before rerendering an earlier stage. Gain was therefore calculated against a different signal than the one processed. They now measure draft.inputBefore(stage), so later EQ/gain and the old result of this stage do not contaminate the requested target.
+Two regression tests edit earlier Normalize after laterEQ and earlier PeakMatch after laterGain. Repeated normalization remains at target; downstream pair invalidated; original unchanged. Compile,all482JVMtests,lint,sourceguards pass. No UI change, new engine, APK, device or listening acceptance.

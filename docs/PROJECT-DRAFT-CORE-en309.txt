@@ -1,0 +1,7 @@
+en309 bounded private decision-recovery store core
+
+ProjectDraftRecovery saves decision-only checkpoints with a version magic, bounded encoded project length, SHA-256 checksum, fsync, readback verification and no-replace publication. Restore is explicit and validates checksum/format before returning decisions. Sources are never opened, copied, moved or relinked. Only recognizable owned checkpoints are pruned after a successful save, retaining the new checkpoint and two prior candidates. Unrelated files and symlinks are untouched. Failed cleanup reports that the new checkpoint exists rather than silently claiming bounded storage.
+
+Six tests cover roundtrip, three-checkpoint retention, corruption/truncation/path rejection, symlink preservation and missing-directory noncreation on inspect. Compilation, all 629 JVM tests, lint and authored-source guards pass. No APK assembled.
+
+Core only in this checkpoint: no autosave/UI/restore prompt wiring yet, so process-death recovery is not available to the user yet. UI integration is next. It must clearly distinguish a recovery checkpoint from an explicitly saved project and never clear dirty state solely because a checkpoint exists. Android process death, pixels and TalkBack remain unverified.

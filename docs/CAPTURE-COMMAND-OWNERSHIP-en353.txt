@@ -1,0 +1,7 @@
+VoiceRecorder en353: command failure preserves active capture ownership
+
+The service command catch previously removed foreground state on any command error. A malformed duplicate start timer, failed pause notification refresh or missing continuation path could therefore stop foreground ownership while an existing worker was still capturing or encoding.
+
+CaptureCommandRecovery distinguishes active worker/session ownership from idle failure. Errors are still logged. An active worker retains its foreground lifetime and owns its existing terminal cleanup. An idle failed command releases foreground even when the diagnostic callback fails. The missing-continuation-path branch uses the same rule. No automatic capture restart or source deletion occurs.
+
+Internal verification: Kotlin compilation, 751 JVM cases, lintDebug and authored-source guard completed. Four regressions cover active/idle error handling with normal and failed diagnostics. Archive payload/hash/CRC verification performed by packager. No APK or screen arrangement change.

@@ -1,0 +1,5 @@
+en223: One installed-model pin catalog
+
+Extracted the existing Silero, GTCRN and NSNet2 descriptors to InstalledModelCatalog. The model dialog, runtime readers and reusable download catalog now derive from these same byte-count/hash pins. Silero and GTCRN pass through LargeModelStore's unchanged small-asset branch, so this does not create shared files, network access or storage permission requirements for them. NSNet2 selection still refuses rates other than 16/48 kHz. No changed model bytes, licence text or download URLs.
+
+Four new JVM tests verify all four actual bundled assets against the catalog, all referenced licences exist and are nonempty, reusable-model pins match, runtime selection/refusal is exact and invalid pin/path metadata is rejected. Total 463 tests pass, compile and lint pass. No APK. No Android/UI/TalkBack/inference/listening acceptance. This reduces metadata drift; it is not completion of uniform model storage or model removal from APKs.

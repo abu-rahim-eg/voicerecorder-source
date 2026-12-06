@@ -1,0 +1,11 @@
+package com.fathi.voicerecorder
+import org.junit.Assert.*
+import org.junit.Test
+class EqCaptureStreamTest {
+ @Test fun neutralAndBypassPreserveEveryPcmByte(){for(bits in listOf(16,24,32)){val input=ByteArray(72){it.toByte()};for(bypass in listOf(false,true)){val s=EqCaptureStream(EqSnapshot(0f,bypass,emptyList()),2,48000,bits);assertArrayEquals(input,s.process(input));assertEquals(0,s.finish().size)}}}
+ @Test fun mutedCaptureDrainsExactLengthForEachEncoding(){for(bits in listOf(16,24,32)){val s=EqCaptureStream(EqSnapshot(0f,false,listOf(EqBand(1,freqHz=1000f,q=2f,regionAudible=false))),2,48000,bits);val input=ByteArray(5001*2*(bits/8));val out=s.process(input)+s.finish();assertEquals(input.size,out.size);assertTrue(out.all{it==0.toByte()});assertEquals(0,s.finish().size)}}
+ @Test fun pcm24GainClipsSafelyAndKeepsChannelsSeparate(){val s=EqCaptureStream(EqSnapshot(6f,false,emptyList()),2,48000,24);val data=byteArrayOf(-1,-1,127,0,0,-128);val out=s.process(data);assertArrayEquals(byteArrayOf(-1,-1,127,0,0,-128),out);assertEquals(0,s.finish().size)}
+ @Test fun mutedStereoDoesNotLeakOtherChannel(){val s=EqCaptureStream(EqSnapshot(0f,false,listOf(EqBand(1,freqHz=1000f,q=2f,regionAudible=false))),2,16000,32);val input=java.nio.ByteBuffer.allocate(5001*8).order(java.nio.ByteOrder.LITTLE_ENDIAN);repeat(5001){input.putFloat(kotlin.math.sin(it*.2).toFloat());input.putFloat(0f)};val out=s.process(input.array())+s.finish();val decoded=java.nio.ByteBuffer.wrap(out).order(java.nio.ByteOrder.LITTLE_ENDIAN);repeat(5001){decoded.float;assertEquals(0f,decoded.float,0f)}}
+ @Test fun neutralStreamCannotAcceptFramesAfterFinalDrain(){val s=EqCaptureStream(EqSnapshot(0f,false,emptyList()),1,16000,16);s.finish();try{s.process(byteArrayOf(0,0));fail()}catch(_:IllegalStateException){}}
+ @Test fun floatOutputRemainsUnclippedAndNonfiniteInputRejected(){val s=EqCaptureStream(EqSnapshot(6f,false,emptyList()),1,48000,32);val one=java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putFloat(1f).array();val out=s.process(one);assertTrue(java.nio.ByteBuffer.wrap(out).order(java.nio.ByteOrder.LITTLE_ENDIAN).float>1.9f);val invalid=java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putFloat(Float.NaN).array();try{s.process(invalid);fail()}catch(_:IllegalArgumentException){}}
+}

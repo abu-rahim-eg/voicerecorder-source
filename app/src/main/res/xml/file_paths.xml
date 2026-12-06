@@ -1,0 +1,4 @@
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="recordings" path="Recordings/" />
+    <external-path name="legacy_recordings" path="&#x62A;&#x633;&#x62C;&#x64A;&#x644;&#x627;&#x62A;/" />
+</paths>

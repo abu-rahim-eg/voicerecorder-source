@@ -1,0 +1,14 @@
+en336: Normalization true-peak numeric boundary review
+
+Review of the requested peak/LUFS/true-peak normalization found the pure
+planner required positive true peak but not finite true peak. The measured
+production path already rejects nonfinite values, but an injected/alternate
+measurement could pass infinity into LUFS_LIMITER planning. Added explicit
+finite true-peak validation for both loudness modes. A regression covers
+NaN and both infinities across the modes. Existing target/limiter semantics,
+headroom, accepted-draft verification and user-selected placement unchanged.
+
+Compile, all 712 JVM tests, lint and source guards pass. No APK, device/native
+loudness execution, listening or visual acceptance. This is a numeric boundary
+fix, not a new loudness algorithm or claimed professional parity.
+Next: normalization input-measurement/render identity and failure review.

@@ -1,0 +1,47 @@
+{
+  "scope": "native compilation and host execution only, no APK or Android execution",
+  "ndk": "28.2.13676358",
+  "android_api": 29,
+  "binaries": [
+    {
+      "abi": "arm64-v8a",
+      "bytes": 884600,
+      "sha256": "5e6d6a4cfa19ca877260caa8d25f1ca4c8773050f0b5ba57cd412b7e236c17c1",
+      "load_alignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ]
+    },
+    {
+      "abi": "armeabi-v7a",
+      "bytes": 698100,
+      "sha256": "4a2c5fa8cc597e60fe844efdce847b1289f5c55d5e7d59ddfaaebce2ec8dccd8",
+      "load_alignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ]
+    },
+    {
+      "abi": "x86",
+      "bytes": 804256,
+      "sha256": "3d92d5f2e8b116822c8a2a8ad3ee88b5e1982b985ea0e280bf3adea0ab9ee182",
+      "load_alignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ]
+    },
+    {
+      "abi": "x86_64",
+      "bytes": 928288,
+      "sha256": "1725d1606fda51b28993faef17d5e515b9d669006afe25a2d8ed086f605b3ac8",
+      "load_alignments": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": "SpeexDSP1.2.1",
+  "ndk": "28.2.13676358",
+  "api": 29,
+  "bridge": "standalone qualification only, not app JNI",
+  "host_bridge_max_pcm16_step_vs_releasebuild": 0,
+  "host_difference": "release build uses SSE optimizations; standalone bridge scalar smallft path",
+  "abis": [
+    {
+      "abi": "arm64-v8a",
+      "bytes": 206720,
+      "sha256": "4a8a7124fbcea26a36ac6ebe890df2c1636b21241c7dc563fbfd42ff32275ede",
+      "load_alignment_16k": true,
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    {
+      "abi": "armeabi-v7a",
+      "bytes": 141804,
+      "sha256": "cf8834fd97ac1619776c9947cd733acbccee1d2c33ab22a55c7f5829d9e1009f",
+      "load_alignment_16k": true,
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    {
+      "abi": "x86_64",
+      "bytes": 244352,
+      "sha256": "a01abf3520335d17c49fec35265c7445007e101180bd145de3feae5c6abfa8eb",
+      "load_alignment_16k": true,
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    },
+    {
+      "abi": "x86",
+      "bytes": 206256,
+      "sha256": "336e5b66b2c9fd0d3e9fbb0822282b94e96698c51a9b6e3528b7114a1ff7b65c",
+      "load_alignment_16k": true,
+      "load_alignments": [
+        16384,
+        16384
+      ]
+    }
+  ]
+}

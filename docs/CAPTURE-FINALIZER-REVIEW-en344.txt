@@ -1,0 +1,16 @@
+en344: Capture finalizer late-outcome regression coverage
+
+Three added tests pin the existing finalizer ownership contract after en343:
+late discard after successful publication keeps the encoded output; discard
+when a failed encoder leaves an occupied output never deletes that output;
+and failure after publication without discard preserves encoded evidence plus
+exact recovered PCM. No production change. Generic service cancellation was
+already adjusted in en343 to preserve an occupied/completed encoded result.
+
+All 727 JVM tests, lint and guards pass. Production compile unchanged since
+en343 and included as an up-to-date prerequisite. No direct Android service
+race/provider/capture test, APK, UI pixels or listening acceptance. The finalizer
+assumes a supplied exporter owns verification/publication; an output existing
+after failure is unresolved evidence, not automatically verified saved audio.
+Next: service completion cleanup and power-release failure review before new
+features, retaining the existing release/adoption/device gates.

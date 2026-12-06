@@ -1,0 +1,15 @@
+en321: Inventory report evidence distinction
+
+Source review found that the en313 proposal policy labeled every alternate
+observation as a possible duplicate, even when that location was established
+missing. Now only verified/corrupt existing alternates receive the duplicate
+preservation proposal. Unavailable alternates explicitly say presence is
+unknown and do not imply absence or authorize cleanup. Missing alternates
+stay missing without a speculative duplicate claim.
+
+Three regressions cover missing, unavailable and corrupt alternate cases.
+Compile, all 674 JVM tests, lint and source guards pass. No APK, real-device
+inventory, UI pixels, TalkBack, provider or migration acceptance claimed.
+The en318-en320 source slice has been reviewed, not proven bug-free. Actual
+Android queries/permissions, blocking/cancellation, UI focus/readability and
+lifecycle acceptance remain device gates. No destructive migration exists.

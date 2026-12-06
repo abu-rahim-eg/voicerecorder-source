@@ -1,0 +1,3 @@
+en270: Refuse non-finite interval repair output before publication
+IntervalRepair checked finite input,but did not check high-pass output or the final blended Float. A finite float input with extreme headroom could overflow the high-pass Float conversion and publish Infinity. Selected processed samples now require finite wet and final values before writing. No limiting/clipping or repair-parameter change.
+A deterministic large finite step fixture reproduces high-pass overflow and verifies rejection,exact input preservation,no destination publication,and temporary cleanup. Existing ordinary-audio response/zero-amount tests remain. Compile,520JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

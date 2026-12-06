@@ -1,0 +1,10 @@
+SOURCE CHECKPOINT en390, 2026-11-25
+No APK built. Whole-decision full-quality preview cache, not region-cache completion.
+
+Identical source/arrangement/filter/format decisions may reuse the exact rendered audition snapshot in the same session. SHA256 decision keys include original identity, rate/channels, every segment and full ordered filter settings. Reads reverify source/output and each stage input/result hash; changed/corrupt bytes miss, no substitution. Original-source identity is checked before and after each request. Existing frozen preview Save route unchanged.
+
+Maximum3 indexed entries and256MiB of indexed snapshots, not a total temporary-disk quota. No active preview is deleted/evicted because a player may own it. Further previews render normally without being indexed; all owned files clean up on ordinary close. Hashing adds I/O and no speed claim is made without device measurements. Not region caching, reduced-quality preview, background export or crash cleanup. Existing100-step arrangement undo remains. Source compiles/JVM tests/lint pass; actual Android UI/TalkBack/device codecs/resource/listening acceptance remain open.
+
+Added docs/ACTIVE-SUGGESTIONS-AND-FUNCTIONS.md with current implemented/pending boundaries and approved preview/export/accessibility queue. Drive master log remains independently maintained, no competing write from development.
+
+Validation: compileDebugKotlin,898 JVM cases with no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards, archive/hash manifest. Four new cache tests cover exact reuse, key invalidation, stage corruption and storage/entry caps without deleting live files.

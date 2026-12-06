@@ -1,0 +1,3 @@
+en255: Non-replacing EQ and quiet-gap output publication
+EqWavRender and GapShortening had the same initial-check/direct-write/failure-delete race. They now render to owned sibling temporaries, verify source identity and cancellation, and publish without replacing an existing destination. Cleanup never deletes a competing output. Dangling symlinks rejected.
+Two deterministic tests create unrelated output during render and verify exact preservation of its bytes, original source and own-temporary cleanup. Existing EQ/gap/mix/chain tests pass. Compile,487JVMtests,lint,sourceguards pass. NoAPK/UIchange/newengine/device/listening claim. Other processor output paths still need the same targeted audit; this checkpoint does not claim all have been converted.

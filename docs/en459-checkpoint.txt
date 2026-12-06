@@ -1,0 +1,6 @@
+en459: Clip panel (source only, no APK). Tests 1362 pass, 0 fail. Lint BUILD SUCCESSFUL.
+Open: Edit menu > Clip panel (one clip selected); button "Clip panel: <id>" in the clip row; long press on the clip drag handle without dragging; TalkBack action "Open clip panel".
+Also TalkBack actions on the clip handle: Edit clip edges, Move clip to cursor.
+Panel: spoken report, amount in time or percent, presets 10 ms, 100 ms, 1 s, 5 percent, 25 percent, Move earlier/later, Start in seconds + Set start, Move to cursor, Place after previous clip, Place at start of project, Edit clip edges, Gain -/+ 1 dB, Mute, Split at cursor, Delete and close gap, Copy, Cut, Clip EQ, Clip filter list, Hear clip alone, Remove clip decisions, Move to track list.
+Example: 8 s clip, 25 percent, Move later = +2 s.
+Limits: amount shared only inside panel; fades stay in clip row Trim or split; moves honor ripple, locks, undo; not device-tested.

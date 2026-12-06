@@ -1,0 +1,9 @@
+Studio Pro en447b checkpoint (source only, no APK)
+- KeepAliveService: a quiet foreground notification "Studio Pro is running" with an Exit action. It keeps the app alive with the screen off or the app in the background until Exit. Setting "Keep running in the background until Exit" (default on, reset available).
+- Spoken battery warnings (TextToSpeech): at 20 percent and at 10 percent, each said once per drop, re-armed after charging or recovering 5 points. Both levels are settings with defaults and reset.
+- Exit: button "Exit" at the top of the main screen and in the notification. If a recording is active (running or paused) it is finished and saved first (up to 20 s wait), then the app closes. The app says what it is doing aloud.
+- Manifest: FOREGROUND_SERVICE_MEDIA_PLAYBACK permission and the new service.
+- Not yet: an Exit item inside the menu bar (comes with the multi-track menu bar) and an X on full-screen windows (comes with the Project tab).
+- Limits: nothing device-tested. Android may still ask for notification permission. Spoken warnings need the phone's text-to-speech engine. Battery level is read from system broadcasts, which can arrive a little late.
+Tests 1282 passed, 0 failed (6 new). Lint BUILD SUCCESSFUL, 0 errors.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

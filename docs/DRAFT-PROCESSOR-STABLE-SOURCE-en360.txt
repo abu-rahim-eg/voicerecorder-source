@@ -1,0 +1,7 @@
+VoiceRecorder en360: stable source boundary in direct draft processors
+
+Gap shortening, ordinary dynamics, isolated-click repair and selected-interval repair now capture format and identity with VerifiedWavSource before constructing their renderers. This removes the parse-before-first-identity ordering gap, matching the stable-source boundary already used by encoded export and EQ export. Their final source identity checks remain in place.
+
+Limiter and oversampled saturation continue to delegate to their own renderers and are not claimed reviewed by this slice. No effect settings or algorithms changed. The owning enhancement draft's original-source and accepted-stage checks remain.
+
+One parameterized regression covers all four processors: mutate source bytes after the stable snapshot and assert refusal, no published output and removed temporary stage. Internal compilation, 765 JVM cases, lint and authored-source guards completed. Packager verifies payload membership, CRC and SHA256. No APK/UI changes.

@@ -1,0 +1,7 @@
+en225: Reproducible native Speex host fixture
+
+Added native/tests/speex-delay-host.c and .sh. This uses the actual retained SpeexDSP 1.2.1 source with the bridge's FLOATING_POINT/USE_SMALLFT settings. It does not build an APK or run Android capture.
+
+All five rates 8/16/32/44.1/48 kHz: denoise-off impulse/tone/noise fixtures reconstruct exactly after one 20ms block trim and final zero flush. Twenty-five short-tail cases (1, block-1, exact block, block+1 and three blocks+17) also preserve exact frame counts and samples, including endpoint impulses. Active suppression runs complete. AddressSanitizer/UndefinedBehaviorSanitizer/leak diagnostics empty for these fixtures.
+
+Printed host time is single-channel short-fixture wall time, not sustained performance, Android CPU/RAM, realtime scheduling, capture latency or dropout proof. SNR versus original for active denoise is only numerical difference on a synthetic mix, not speech improvement or perceptual quality. JNI execution, stereo capture/pause/route integration, physical devices and listening remain unverified. JVM suite stays 465 tests. No production code changed, no additional engine, no APK.

@@ -1,0 +1,13 @@
+en337: Pin normalization measurement to rendered input
+
+Normalization measured its stage input, then began a render with a fresh
+identity. A mutation between measuring and render could therefore apply an
+old gain plan to changed bytes. It now captures identity before measuring,
+checks after planning, and checks the issued job input against that identity
+immediately before both level-only and limiter renders. A deterministic
+injected-measurement mutation test proves refusal retains the prior accepted
+stage unchanged. No algorithm/target/limiter behavior change.
+
+Compile, all 713 JVM tests, lint and guards pass. No APK/device/native-loudness/
+listening acceptance. Next source review remains normalization failure and
+identity boundaries, paused for the user's requested DeepFilter host audition.

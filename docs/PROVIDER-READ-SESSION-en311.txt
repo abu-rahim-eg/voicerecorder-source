@@ -1,0 +1,7 @@
+en311 bounded provider read-session optimization
+
+Multitrack rendering now owns an LRU session with at most four open read-only source handles instead of opening/parsing each source for every audio block. Eviction closes the old handle before opening the next. All retained handles are independently closed before post-render identity verification and publication. Source exact references and no-audio-copy policy remain. The original stateless reader remains available for independent single reads.
+
+Three injected filesystem/channel tests cover repeated-read reuse and bounded eviction, cleanup of all handles when releases throw, invalid range cleanup and use-after-close rejection. Existing provider mutation, source-preservation, output-collision and cancellation regressions still pass. Compilation, all 632 JVM tests, lint and source guards pass. No APK assembled.
+
+Limits: this session is serial render-owned, not thread-safe shared state. Cached handle Info is validated against project format and identity rechecks still run before/after rendering; concurrent external writes are not an atomic snapshot. Real Android provider descriptor/seek behavior and speed remain unverified. No cache copy, download, fake local path or source mutation was added.

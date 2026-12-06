@@ -1,0 +1,9 @@
+en287 source checkpoint: external WAV documents attached in place
+
+Multitrack window now launches the system OpenDocument picker for external audio. The chosen document is parsed as supported PCM WAV, identity-checked and added as a track. Extension/MIME is not trusted as proof of format. Both local and external attachment share MultitrackAddSource. Existing project rate must match; no implicit resampling. Source names preserve non-control text, including Arabic. Sources remain at their original exact reference, with no staging/import copy or movement.
+
+After successful source inspection, a read-only persisted document permission is requested. If retention fails, the source is not attached. An already granted transient picker permission is used for initial inspection. Only read permission is retained. Reopened projects now use a provider-aware resolver for source status and the provider-aware renderer for explicit mixed preview. Sources are still verified before and after rendering. Nonseekable providers are rejected, never silently cached.
+
+Five new JVM tests verify provider reference/identity retention, unchanged prior decisions, rate rejection, cancellation and control-character label handling. Compilation, 578 JVM tests, lint and source guards pass. No APK assembled.
+
+Limits: real Android picker/provider permissions, UI pixels, TalkBack and playback remain unverified. Provider reads currently reopen the document per bounded mix block, which may be slow. Cancellation cannot interrupt a provider blocked inside its own I/O. This checkpoint connects read-in-place multitrack editing decisions and mixed preview, not a completed standalone external-file editor or folder browser. No source audio overwrite, no export UI, no tree permission, no folder migration. A retained grant may survive a cancellation after the permission request; no broader access is requested.

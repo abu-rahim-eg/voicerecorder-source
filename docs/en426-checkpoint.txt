@@ -1,0 +1,8 @@
+en426 checkpoint: file options menu grouped by category, tempo and fade entries, 5 percent tempo swipe. Source only, no APK, nothing run on a phone.
+- ui/FilesScreen.kt: the file options menu now has the same six groups as the Add filters window, with heading rows (TalkBack headings): Neural cleanup, Sound repair, Tone and EQ, Dynamics, Level and normalization, Time edits. Every earlier entry is kept, only reordered under its group. At the top: Normalize / EQ / all filter settings, Enhancement draft, Prepare PCM16, continue-recording prep. Under Time edits: new entries "Tempo and pitch (new copy)" and "Fade in and fade out (new copy)", for every audio format, opening the same panels in a dialog.
+- ui/MenuHeading.kt: heading row.
+- ui/EffectValueControl.kt: optional sliderStep (default 1, so other windows unchanged). Tempo slider uses 5: swipe and drag move 50, 55 ... 200. Buttons stay 1 percent, typed value any whole percent.
+- Plus and minus buttons: pitch 0.25 semitone (en425), tempo 1 percent.
+Verification: compiled; full JVM suite 1120 tests, 0 failures. lintDebug not run for this checkpoint. UI-only changes have no JVM tests.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Unverified: menu layout, TalkBack heading reading, slider steps on a device.

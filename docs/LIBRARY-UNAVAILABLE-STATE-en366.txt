@@ -1,0 +1,7 @@
+VoiceRecorder en366: unavailable library is not an empty library
+
+RecordingLibraryFiles separates an empty readable recordings folder from a missing/unreadable listing. RecordingsRepo previously converted a failed listFiles call to an empty array; the existing FilesScreen error handler now receives the failure instead of showing an apparently empty library. Supported extensions, temporary-prefix filtering and Unicode names remain unchanged, with locale-neutral extension matching.
+
+Delete action exceptions are caught and logged so the existing UI can show failure rather than letting the exception escape its click handler. Delete success/refusal is logged; this does not add any automatic deletion or change the explicit confirmation.
+
+Four regressions cover readable empty, failed listing, missing folder without attempted listing, and retained Unicode/uppercase files alongside filtered temporary/non-audio/directory entries. Internal compilation, 770 JVM cases, lint and authored-source guards completed. Packager verifies payload membership, CRC and hashes. No APK/UI rearrangement.

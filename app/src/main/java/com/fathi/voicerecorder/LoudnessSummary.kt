@@ -1,0 +1,30 @@
+package com.fathi.voicerecorder
+import java.io.File
+import java.util.Locale
+/** Read-only on-demand measurements, never a normalization request. */
+internal object LoudnessSummary {
+ fun text(r:LoudnessWavAnalysis.Result,seconds:Double):String {
+  require(seconds.isFinite() && seconds>=0)
+  fun value(x:Double,unit:String)=if(x.isFinite())String.format(Locale.US,"%.2f %s",x,unit)else "Unavailable, silence or insufficient duration"
+  return listOf("Integrated: "+value(r.lufs,"LUFS"),"True peak: "+value(r.truePeakDb,"dBTP"),
+   "Momentary, final400ms: "+if(seconds>=.4)value(r.momentaryEnd,"LUFS")else "Unavailable, needs400ms",
+   "Momentary maximum: "+if(seconds>=.4)value(r.momentaryMax,"LUFS")else "Unavailable, needs400ms",
+   "Short-term, final3seconds: "+if(seconds>=3)value(r.shortTermEnd,"LUFS")else "Unavailable, needs3seconds",
+   "Short-term maximum: "+if(seconds>=3)value(r.shortTermMax,"LUFS")else "Unavailable, needs3seconds",
+   "Loudness range: "+if(seconds>=3 && r.lufs.isFinite())value(r.rangeLu,"LU")else "Unavailable, needs audible audio and3seconds").joinToString("\n")
+ }
+ fun measure(file:File,root:File,cancelled:()->Boolean):String {
+  val direct=runCatching{WavIO.read(file)}.isSuccess
+  var session:PrivateAudioEditing.Session?=null
+  try {
+   val input=if(direct)file else PrivateAudioEditing.open(file,root,cancelled).also{session=it}.input
+   val working=File.createTempFile("loudness_", ".wav",root).also{check(it.delete())}
+   try {
+    EqWavRender.render(input,working,EqSnapshot.capture(EqEngine()),cancelled)
+    val info=WavIO.read(working);val measured=LoudnessWavAnalysis.measure(working,cancelled)
+    session?.verify(cancelled)
+    return "Measured "+info.sampleRate+" Hz, "+info.channels+" channels, private float32 analysis.\n"+text(measured,info.dataSize.toDouble()/info.frameSize/info.sampleRate)
+   }finally{working.delete()}
+  }finally{session?.close()}
+ }
+}

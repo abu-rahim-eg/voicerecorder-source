@@ -1,0 +1,97 @@
+ARCHIVED BASELINE: en378. Current reversible source checkpoint is en379.
+See FILTER-LISTS-en379.txt for changes and unfinished acceptance.
+
+VoiceRecorder source map, 25 November 2026
+Current source: en378. This document supersedes the en377 summary.
+
+Meaning of states
+IMPLEMENTED: reachable source path exists. It does not mean phone, listening or accessibility acceptance.
+PARTIAL: useful source paths exist, with the stated missing parts.
+NOT IMPLEMENTED / DISABLED / REMOVED: do not present as available.
+This is a bounded map of the main requested categories, not proof that every historic request is complete. No APK was built.
+
+1. HOME AND ORDINARY RECORDING, IMPLEMENTED / DEVICE ACCEPTANCE OPEN
+- Record, Recordings and Settings sections remain. Swipe navigation is disabled.
+- Start/pause/resume/finish/discard controls, elapsed time, discard confirmation and optional quick launcher shortcut.
+- Microphone, eligible system playback and mixed sources; Android consent and app playback restrictions still apply. Input/rate/quality choices use device declarations, not proof of a working recording route.
+- WAV plus compressed-format capture paths. MP3, FLAC and Vorbis use temporary WAV then local encoding. Failed encoding retains recovery audio. System playback remains WAV.
+- Timer, automatic threshold capture, silence shortening, RMS capture range/fades, microphone gate and recording EQ source paths exist. Background/service ownership and failure cleanup have been reviewed.
+- NOT VERIFIED: actual device routing, stereo independence, long recording stability, phone codec behavior and every selected rate/format combination. The old phone FLAC report is not declared closed.
+Source anchors: MainActivity, RecorderService, CaptureConfig, RecordScreen, SettingsScreen, RecordingTimerDialog, AutomaticCaptureControls, CaptureRangeControls.
+
+2. RECORDINGS, FILES AND DESTINATIONS, IMPLEMENTED / PARTIAL
+- Local list/search/open/share/details/rename/delete. Rename/delete refuse stale size/time or a non-regular/symlink source. This is not an atomic identity lock.
+- Add a file or folder. A linked folder is browsed without copying its contents. A file can be linked read-only or explicitly copied for single-file editing. Existing originals are not moved.
+- Copy import has explicit collision choices and byte verification.
+- Optional selected destination for verified new recordings. Primary designation has its own registry, read-only content verification, open/share and local metadata reconciliation. Local recovery remains; existing recordings are not migrated.
+- MISSING: provider-original rename/delete/continuation/editing; editing local recovery does not update a primary provider document. No automatic cleanup of uncertain provider objects.
+Source anchors: FilesScreen, LinkedAudioControl, AudioImportDialog, PrimaryCaptureControl, RecordingsRepo, RecordingNames, RecordingDelete.
+
+3. SINGLE-FILE PLAYBACK AND CONTINUATION, IMPLEMENTED / PARTIAL
+- Existing ordinary local single-file playback/editing remains alongside optional multitrack. Shared preview transport and local player transport exist, with seek/skip/loop routes.
+- WAV before/after continuation exists, with stable-source checks and retained recovery on failure.
+- NOT IMPLEMENTED: non-WAV continuation with certified gapless decoded timing. A generic decoder is not accepted as proof.
+- NOT VERIFIED: fixed-bottom transport in every historical window, all phone playback behavior, screen layout and focus stability.
+Source anchors: PlayerDialog, FilePreviewPlayer, PreviewControls, WavIO, ContinuationPcm, RecorderService.
+
+4. EQ, IMPLEMENTED / MULTITRACK DIFFERENCE
+- 30-band controls, settings and presets, persistent whole-EQ bypass, analysis and separate WAV render/export routes.
+- Frequency-region mute exists in ordinary rendered/streaming EQ paths, subject to finite FFT resolution and audible artifacts. Bypass skips the complete EQ processing, not only band gains.
+- Audition original/result/difference is separate from persistent effect bypass.
+- NOT IMPLEMENTED in multitrack: frequency-region mute. Multitrack only exposes its supported EQ subset.
+- NOT VERIFIED: old phone EQ-export report, visual/focus behavior and audible quality. Source checks do not close those reports.
+Source anchors: EqualizerScreen, EqEngine, EqSnapshot, EqPresets, EqWavRender, EqExportDialog, MultitrackDialog.
+
+5. SINGLE-FILE EFFECTS AND ENHANCEMENT, IMPLEMENTED / PARTIAL
+- GTCRN denoise for supported matching WAV input; Silero speech detection/gating; pinned Room neural dereverb for its supported input; gap shortening; isolated-click, mains-hum and selected breath/plosive repair; selection/time edits and preparation.
+- Compressor, saturation, de-esser, fixed gain, sample-peak match and limiter paths.
+- Repeatable Normalize blocks at selected chain positions, with sample-peak / LUFS / LUFS-plus-limiter choices and achieved measurements. Targets are explicit. No claim that later processing preserves earlier peaks.
+- Enhancement supports selected stages, individual and whole-chain bypass, rendered comparisons and separate output. Source changes are not instant live inference. Unsupported formats/rates are refused rather than silently converted.
+- LIMITS: repair tools are not general automatic recognition; isolated-click repair does not mean every mouth click is removed. Room wet mix is not a measured percentage of echo removed. Voice/music quality is not approved.
+- DISABLED, CODE RETAINED: Speex, WebRTC NSx, spectral profile.
+- REMOVED: NSNet and WPE. EXCLUDED: voice/music separation.
+- NOT AVAILABLE AS PRODUCTION LIVE CAPTURE: GTCRN/DeepFilter neural capture. Qualification boundary exists but preflight refuses unqualified use. DeepFilter host auditions do not install or approve it.
+Source anchors: DenoiseAvailability, DenoiseDialog, EnhancementDialog, DynamicsControls, SileroControls, RoomEntryDialog, GapShorteningDialog, SelectionEditDialog.
+
+6. MULTITRACK, IMPLEMENTED / PARTIAL
+- Home button opens one or many WAV files. The entire batch is inspected before a project opens. Up to 256 seekable mono/stereo files of one rate. One file becomes one track at time zero. No source copy/move.
+- Add local or external WAV in place. Numeric start time in milliseconds or exact frames. Text/audio-first timeline summary.
+- Non-destructive trim, split, clip movement on the timeline and transfer to another existing track. Remove project decisions without deleting source audio. Twenty-step in-window undo.
+- Per-track gain, mute, solo and left/right balance. Per-clip gain and mute.
+- Separate EQ per clip, per track and master, applied to rendered preview/export. Split carries its clip EQ to both parts.
+- Mixed preview, reference-only private project versions, manual recovery checkpoints and explicit source relink/status checks.
+- Separate stereo 32-bit float WAV master. No automatic limiter or normalization; overrange is reported.
+- NOT IMPLEMENTED: graphical draggable waveform arranger, live mix changes, full REAPER/Audition parity, general independent effect chains per track/clip, multitrack region mute and compressed-source decode/resampling. Per-clip pan is not exposed. Automatic process-death recovery is not promised.
+- TalkBack: controls have text/names, fields and named sliders. Actual traversal, every function's discoverability and focus retention have not been verified on a phone. Clip identifiers and scroll depth are current usability limits.
+Source anchors: HomeMultitrackOpen, MultitrackBatchOpen, MultitrackDialog, MultitrackProject, MultitrackMixer, MultitrackWavRender.
+
+7. MODELS, LICENSES AND STORAGE, MAINTENANCE SOURCE IMPLEMENTED / ACCEPTANCE OPEN
+- GTCRN 535,190 bytes and Silero 2,327,524 bytes are bundled exact pins, below 5 MB, with private exact-pin recovery supported.
+- Room 60,241,089 bytes is a reusable pinned download, not bundled. Selected Room folder is authoritative; default is used only if none is selected. Exact good bytes are reused. No arbitrary fallback.
+- Manual read-only inventory of known locations, explicit baseline save and historical comparison. Historical data is not a current availability guarantee.
+- License/source views exist. Native libraries remain installed components, not downloadable neural weights.
+- Launch/resume now verifies all three installed model readers. Missing/corrupt exact pins can be restored; previous regular-file bytes are preserved. Private exact-pin recovery is supported for damaged installed small models.
+- Daily owner metadata discovery uses a persisted Android network job and foreground opportunities. A changed object is a review candidate only, never an automatic new-revision installation. Reports use existing Diagnostics.
+- Safe Room migration copies only verified default pinned bytes into a selected destination needing repair, preserving the source. A corrupt provider model is retained beside a new verified active file, not overwritten.
+- NOT INCLUDED: arbitrary new-model adoption, automatic legacy deletion, whole-device migration or removal of small bundled models. Android job timing, storage/provider execution and repair on a phone remain unverified. See MODEL-MAINTENANCE-en378.txt.
+- Unknown/legacy files are not silently deleted. Corrupt regular model files are preserved before exact-pin repair. No new model revision is automatically qualified by being newer.
+- OPEN: redistribution/component-license compatibility review. Personal use or a notice does not settle that review.
+Source anchors: InstalledModelCatalog, ModelStoragePolicy, LargeModelCatalog, LargeModelStore, PersistentModelStore, RoomModelFolder, AndroidModelInventory, ModelsDialog.
+
+8. DIAGNOSTICS AND RELIABILITY, IMPLEMENTED / ACCEPTANCE LIMITS
+- Hidden-until-open diagnostics with view/copy/share/save/clear controls. Bounded old-log reload and bounded cause/suppressed-error summaries.
+- Capture evidence distinguishes device declarations, capture observations and user-entered listening reports. It does not infer listening approval.
+- Existing unreadable model-independent private stores no longer appear empty. Evidence history orders numeric times and rejects linked/invalid entries.
+- Provider channel restoration preserves the original failure; final provider EOF/source-inspection cancellation is honored. Capture cleanup and stable WAV header/content checks were reviewed.
+- NOT VERIFIED: resistance to every provider/device race, every focus/pixel requirement, listening results and sustained device performance. Metadata/hash checks are not filesystem locks.
+Source anchors: AppLog, CaptureEvidenceHistory, StoredDirectoryFiles, ResourceCleanup, DocumentWavSource, VerifiedWavSource.
+
+Priority after this map
+1. User's new categorized, multi-select ordered filter chains for single-file, track and clip. Move-up/down, group movement and track reorder are part of this work.
+2. Non-WAV continuation.
+3. Live neural capture qualification.
+4. Remaining multitrack gaps and TalkBack reachability.
+Each item is reviewed before the next. No GUI reorganization without agreement. No APK before the explicit release instruction.
+
+Internal verification record
+en378: compilation, 815 JVM cases, lint and source guards completed. Archive integrity is verified in the handoff. Those checks do not establish Android execution, pixels, accessibility, codec/model speed or listening acceptance. This map does not close the above acceptance gaps.

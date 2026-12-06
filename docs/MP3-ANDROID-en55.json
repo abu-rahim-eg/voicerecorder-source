@@ -1,0 +1,39 @@
+{
+  "native": {
+    "app/src/main/jniLibs/armeabi-v7a/libmp3lame.so": {
+      "bytes": 215148,
+      "sha256": "9c641492a4c041bca2cf7587ac9177e303709b00894f2ca562467084d1137295"
+    },
+    "app/src/main/jniLibs/armeabi-v7a/libvrlame.so": {
+      "bytes": 4916,
+      "sha256": "def4f321762cf9de02ef3b9af6f62c02830c854f0efb5d67fef14a3c18459876"
+    },
+    "app/src/main/jniLibs/x86/libmp3lame.so": {
+      "bytes": 260364,
+      "sha256": "a0fdf6b3bc75607eb63fedccbe7f2284dea085cf6c5e310275867c68b86e4c2b"
+    },
+    "app/src/main/jniLibs/x86/libvrlame.so": {
+      "bytes": 5332,
+      "sha256": "74934edc4c3ec55bb6e22a706a7ea80feb7a7237ba91d0a99afb8bf0e31a024d"
+    },
+    "app/src/main/jniLibs/arm64-v8a/libmp3lame.so": {
+      "bytes": 239784,
+      "sha256": "8c19134d2e2b0bdb4ccd3a62823ecb56277bba7610c93165ee4986395d3ad807"
+    },
+    "app/src/main/jniLibs/arm64-v8a/libvrlame.so": {
+      "bytes": 6808,
+      "sha256": "05b96e9210c143029089a97c9aa351837407d756fe2209d97d285522264c94ed"
+    },
+    "app/src/main/jniLibs/x86_64/libmp3lame.so": {
+      "bytes": 262680,
+      "sha256": "edf6bd7ebe7f212c692da7e56e0f336379e97fbc03630533d1402692c2bae7f1"
+    },
+    "app/src/main/jniLibs/x86_64/libvrlame.so": {
+      "bytes": 6680,
+      "sha256": "7017ed60a7f637e7ede2dd6058c4c54990901352a4a4d8071c0ec3e5eb6c8156"
+    }
+  },
+  "source_sha256": "3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb",
+  "host_actual_kotlin_JNI": "6synthetic16/44.1/48kmono/stereocasesindependentlyFFmpegdecodedexactoriginalrate+143framesafterflush/finaltagrewrite",
+  "scope": "fileexportonly/notAndroidruntimeorlisteningacceptance"
+}

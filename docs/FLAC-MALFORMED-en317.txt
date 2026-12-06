@@ -1,0 +1,23 @@
+en317: Broader FLAC metadata regression cases
+
+Eight JVM tests added, with no production/parser behavior change:
+- First block must be STREAMINFO and have exactly 34 payload bytes.
+- Duplicate STREAMINFO and forbidden metadata type 127 are refused.
+- Zero sample rate and below-range sample depth are refused.
+- Every prefix of a multi-block metadata sequence fails when truncated,
+  including truncation inside a skipped block larger than scratch storage.
+- Cumulative 1 MiB bound includes the marker and every block header; exact
+  boundary passes only with last-block set. Exceeding it or needing another
+  header fails.
+- Three-byte partial reads still parse and skip metadata correctly, stop
+  before audio, and do not close caller-owned input on success or EOF.
+
+These tests do not turn the metadata inspector into a general FLAC
+validator. Block/frame size relationships, reserved extension blocks,
+encoded audio CRC and frame conformance remain outside its stated scope.
+No production call site, Android decoder, automatic timeline certificate,
+continuation or live engine was introduced.
+
+Verification: Kotlin compile, all 658 JVM tests, Android lint, source
+guards, both real host codec fixtures and six Python runner tests pass.
+No APK built. No device, pixels, TalkBack or listening acceptance claimed.

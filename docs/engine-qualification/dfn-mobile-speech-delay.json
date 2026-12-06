@@ -1,0 +1,11 @@
+{
+  "scope": "HostCLI0.5.6 exact mobilemodel on existing speech fixture, NOT AndroidJNI execution",
+  "frames_in": 468906,
+  "frames_out": 468906,
+  "attenuation_db": 100,
+  "best_lag_samples": 1440,
+  "best_lag_ms": 30.0,
+  "correlation": 0.7877513975904057,
+  "expected_stft_delay_samples": 480,
+  "qualification": "host evidence only; native binary delay remains unqualified"
+}

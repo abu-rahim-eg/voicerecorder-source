@@ -1,0 +1,8 @@
+en445: live A/B + hear-with-filter + bypass, quiet-time preparation, Studio Pro name and icon.
+- LiveListen.kt (pure): unchecked "Hear with filter effect" removes all filter lists for listening and wins over bypass; bypass marks chosen filters. Project, render and export are never changed.
+- ui/HearWithFilter.kt: one shared checkbox state (filters window via OrderedEffectsEditor hearBox, and project live bar). Resets to checked when the project window opens; not saved in the project. It affects filter lists (effects) only; track/clip EQ stays.
+- LiveMixBar: A/B button switches with/without filters at the same position without pausing; "Hear all filters again" and bypass-one are live (no render) when filters are chunkable.
+- Quiet-time preparation: after an edit pause, filtered pieces near the resume point are prepared in the background (LiveMixEngine.warm, LiveFilteredMixer.warm).
+- LiveMixEngine: position()/length no longer wait on the mixing lock (UI will not stall while a piece renders). Limit: Play/Stop still wait for the current piece up to 2 s.
+- App label "Studio Pro" (package id com.fathi.voicerecorder unchanged). Adaptive icon: dark navy background, white studio microphone, orange sound bars (short, tall on each side), plus monochrome layer. versionCode unchanged (1).
+Tests 1267/0, lint BUILD SUCCESSFUL. Not run on a device. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

@@ -1,0 +1,10 @@
+--- a//modules/audio_processing/ns/noise_suppression_x.c	2026-11-24 12:18:00.190000057 +0200
++++ b//modules/audio_processing/ns/noise_suppression_x.c	2026-11-24 13:20:33.743194379 +0200
+@@ -18,6 +18,7 @@
+ 
+ NsxHandle* WebRtcNsx_Create() {
+   NoiseSuppressionFixedC* self = malloc(sizeof(NoiseSuppressionFixedC));
++  if (self == NULL) return NULL;  /* Local allocation-failure guard. */
+   WebRtcSpl_Init();
+   self->real_fft = NULL;
+   self->initFlag = 0;

@@ -1,0 +1,8 @@
+SOURCE CHECKPOINT en386, 2026-11-25
+No APK built. Preparation-based continuation, not same-format universal parity.
+
+Ordinary file options and player now offer an explicit WAV working-copy route for compressed-file continuation. The shared preparation saves a separate float WAV, preserving decoded rate/channels through installed Android codecs, opens the prepared file for review, and waits for the user's Record before/after action. It never starts capture automatically or replaces/re-encodes the compressed original. Existing WAV merge/cancellation/recovery path is reused only on the prepared WAV. Files disguised by a different extension still get a proper .wav copy for continuation.
+
+Limits: not every codec is installed, Android decoding/capture is not device-qualified, decoder gapless delay/padding is not certified for same-format continuation, system-audio continuation requires PCM16 and is refused for the float preparation, matching compressed export is not automatic. The strict exactTimeline ContinuationPcm contract remains unchanged. No silent resampling/downmixing or claim that lossy detail is restored. Next scope: explicit PCM16 preparation/quantization for system input and legacy exporters, and format-specific verified export adapters; device/TalkBack/pixel/gesture qualification remains open.
+
+Validation: compileDebugKotlin,867 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and source archive hashes pass. adb still lists no connected device. No visual acceptance or listening acceptance claimed. en385 bottom toolbar remains a partial text-based implementation, not final compact icon/all-command parity.

@@ -1,0 +1,15 @@
+en333: Linked playback consistency fixes
+
+Review against existing player behavior found linked playback did not set
+audio-focus handling or becoming-noisy handling, unlike local preview.
+Added the same Media3 audio attributes/focus and noisy-device behavior.
+Play after an error now clears the error and prepares again before play.
+Seek now clamps to the known nonnegative duration. Open/close/play/pause/
+seek/loop/error events are logged without raw provider URIs. No automatic
+playback or writes to source audio added. Existing stop-event pause remains.
+
+Compile, all 707 JVM tests, lint and source guards pass. No direct Media3
+Android routing/error test and no pixels/TalkBack/device listening acceptance.
+No APK. These are source-level consistency fixes, not evidence of actual
+Bluetooth/headset/focus behavior. Next: bounded shared transport state review
+and existing local-player requirements, not an assumed background-play policy.

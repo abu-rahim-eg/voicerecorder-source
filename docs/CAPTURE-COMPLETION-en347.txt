@@ -1,0 +1,16 @@
+en347: Independent capture terminal cleanup with failure injection
+
+Generalized en345's release boundary: terminal power release, state reset,
+session completion, final log and foreground release run independently in
+fixed order even if another cleanup or diagnostic callback throws. Recorder
+worker now has an outer finally around recovery/publication/handoff handling,
+so a failure there cannot skip the terminal sequence. Errors remain logged
+per stage when diagnostics works; failures do not trigger publication retries,
+audio deletion or rollback. This does not make failed work successful.
+
+Four pure tests exercise normal order, each individual failure, failing error
+logger and real RecordingSession completion with power/log failures. Android
+service supplies the actual callbacks; these tests do not execute Android.
+Compile, all 731 JVM tests, lint and source guards pass. No APK, device/capture/
+provider/pixel acceptance. Next: completion outcome diagnostics and further
+existing-request review, not live/non-WAV gate enablement.

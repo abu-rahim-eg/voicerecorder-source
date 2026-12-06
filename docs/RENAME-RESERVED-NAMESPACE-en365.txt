@@ -1,0 +1,5 @@
+VoiceRecorder en365: prevent rename into hidden temporary namespace
+
+RecordingNames now refuses a new name beginning with the reserved temp_ prefix, matching the existing import rule. RecordingsRepo excludes that prefix from its normal list, so the old rename behavior could make a saved recording appear to vanish after a valid-looking rename. Existing files are not renamed, deleted or migrated by this change. Arabic/Unicode names and extension case remain preserved.
+
+A regression covers trimmed reserved names, unchanged original bytes and an allowed similar ordinary name. Internal compilation, 766 JVM cases, lint and authored-source guards completed. Packager checks membership, CRC and payload hashes. No APK or screen arrangement change.

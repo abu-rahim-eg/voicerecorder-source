@@ -1,0 +1,7 @@
+en298 source checkpoint: live pending-sample bound and failure cleanup coverage
+
+Each processed frame now verifies accepted minus emitted samples never exceeds the explicit qualified tail/latency bound. A backend cannot accumulate unbounded pending audio while returning empty frames and postpone failure until finish. Failure retires the session without retry. Existing accounting still rejects output preceding accepted samples and demands exact final timeline length.
+
+Four more JVM tests cover incremental pending growth, single drain invocation on repeated finish, throwing close remaining closed/idempotent, and factory-load failure. Existing fake delayed-output test uses a sufficient explicit pending bound; mismatch-at-finish test still verifies missing tail failure. All production gates remain refused. No engine, model loader, capture setting or recording-service integration is enabled.
+
+Verification: compilation, all 601 JVM tests, lint and source guards pass. No APK assembled. Same unresolved qualifications as en297: actual Android engine/latency/performance, blocked native-call handling, aligned dry/wet reference, capture pause/reset/recovery and user adoption. These are mandatory before a live candidate can run in production. No non-WAV continuation completion claimed.

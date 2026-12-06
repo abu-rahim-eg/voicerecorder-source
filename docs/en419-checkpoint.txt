@@ -1,0 +1,5 @@
+en419: non-WAV input for tempo/pitch + lint
+- Non-WAV files decode via existing PrivateAudioEditing.open (same path as landmarks); output is always a new 16-bit PCM WAV.
+- WAV reader accepts 16/24/32-bit PCM and 32-bit float, converts to 16-bit.
+- Verified: compile OK, JVM tests all pass, lintDebug exit 0, 0 errors, same 19 warnings as before plus Compose info hints on TempoPitchPanel.
+

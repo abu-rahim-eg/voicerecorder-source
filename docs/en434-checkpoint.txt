@@ -1,0 +1,6 @@
+en434 checkpoint, source only, no APK. Crossfade for a single file.
+- CrossfadePlan and FileCrossfade: at a chosen point, the last N ms before it fade out while the first N ms after it fade in, overlapped. The file gets shorter by N ms. Length default 100 ms, choices 20, 50, 100, 200, 500, 1000, 2000 plus typed 1 to 2000 ms. Equal power (default) or linear. Needs at least N ms of audio on both sides, otherwise refused with the largest possible length. Result is clipped, not wrapped.
+- Window "Crossfade at a point (new copy)" under Time edits in each file's options menu: point box (h:mm:ss.mmm) with 10 ms, 100 ms, 1 s earlier and later buttons, length choices and typed length, curve button, Play the join (3 s before and after, as heard in the result), Apply to a new copy (name rec_xfade_<ms>ms_at_<ms>ms), save format choice. TalkBack labels on every control.
+- Works on the file as 16-bit audio like the other file windows. Not yet a stage of the comprehensive list.
+- Tests: FileCrossfadeTest 11 new. Full JVM suite (tests, failures, errors): 1183 0 0. Lint not re-run since en430.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

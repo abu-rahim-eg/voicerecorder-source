@@ -1,0 +1,183 @@
+{
+  "scope": "research only; not app integration, speech/listening/device acceptance",
+  "contracts": [
+    {
+      "source": "https://github.com/snakers4/silero-vad/blob/066409f3d9db45a30d21dfcbf9147826ffdd7052/src/silero_vad/data/silero_vad.onnx",
+      "revision": "066409f3d9db45a30d21dfcbf9147826ffdd7052",
+      "bytes": 2327524,
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "inputs": [
+        {
+          "name": "input",
+          "dtype": "FLOAT",
+          "shape": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "state",
+          "dtype": "FLOAT",
+          "shape": [
+            2,
+            0,
+            128
+          ]
+        },
+        {
+          "name": "sr",
+          "dtype": "INT64",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "dtype": "FLOAT",
+          "shape": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "stateN",
+          "dtype": "FLOAT",
+          "shape": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "opsets": [
+        {
+          "domain": "",
+          "version": 16
+        }
+      ],
+      "checker": "pass"
+    },
+    {
+      "source": "https://github.com/snakers4/silero-vad/blob/066409f3d9db45a30d21dfcbf9147826ffdd7052/src/silero_vad/data/silero_vad_16k_op15.onnx",
+      "revision": "066409f3d9db45a30d21dfcbf9147826ffdd7052",
+      "bytes": 1289603,
+      "sha256": "7ed98ddbad84ccac4cd0aeb3099049280713df825c610a8ed34543318f1b2c49",
+      "inputs": [
+        {
+          "name": "input",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            "sequence"
+          ]
+        },
+        {
+          "name": "state",
+          "dtype": "FLOAT",
+          "shape": [
+            2,
+            "batch",
+            128
+          ]
+        },
+        {
+          "name": "sr",
+          "dtype": "INT64",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            1
+          ]
+        },
+        {
+          "name": "stateN",
+          "dtype": "FLOAT",
+          "shape": [
+            "AddstateN_dim_0",
+            "batch",
+            "AddstateN_dim_2"
+          ]
+        }
+      ],
+      "opsets": [
+        {
+          "domain": "",
+          "version": 15
+        }
+      ],
+      "checker": "pass"
+    }
+  ],
+  "host_synthetic_trials": [
+    {
+      "artifact": "silero_vad.onnx",
+      "sr": 8000,
+      "frames": 6,
+      "scores": [
+        0.017367452383041382,
+        0.017466723918914795,
+        0.022407233715057373,
+        0.014889180660247803,
+        0.011104941368103027,
+        0.009810209274291992
+      ],
+      "state_shape": [
+        2,
+        1,
+        128
+      ],
+      "finite": true,
+      "runtime": "1.23.2",
+      "scope": "host synthetic silence only, not speech detection acceptance, Android or listening"
+    },
+    {
+      "artifact": "silero_vad.onnx",
+      "sr": 16000,
+      "frames": 6,
+      "scores": [
+        0.0016697943210601807,
+        0.006883859634399414,
+        0.008910685777664185,
+        0.007857173681259155,
+        0.005906581878662109,
+        0.005960732698440552
+      ],
+      "state_shape": [
+        2,
+        1,
+        128
+      ],
+      "finite": true,
+      "runtime": "1.23.2",
+      "scope": "host synthetic silence only, not speech detection acceptance, Android or listening"
+    },
+    {
+      "artifact": "silero_vad_16k_op15.onnx",
+      "sr": 16000,
+      "frames": 6,
+      "scores": [
+        0.0016697943210601807,
+        0.006883859634399414,
+        0.008910685777664185,
+        0.007857173681259155,
+        0.005906581878662109,
+        0.005960732698440552
+      ],
+      "state_shape": [
+        2,
+        1,
+        128
+      ],
+      "finite": true,
+      "runtime": "1.23.2",
+      "scope": "host synthetic silence only, not speech detection acceptance, Android or listening"
+    }
+  ],
+  "readme_alt_text": "stale CC-BY-NC label in image alt text; actual badge image, body and repository LICENSE are MIT"
+}

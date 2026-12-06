@@ -1,0 +1,6 @@
+en441 checkpoint: crossfade as a chain stage (source only, no APK)
+Tests: 1239 run, 0 failures, 0 errors. Lint: BUILD SUCCESSFUL (0 errors).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: CrossfadeAudio.kt, CrossfadeAudioTest.kt. Kind CROSSFADE "Crossfade at a point" (Time edits).
+Changed: OrderedAudioEffects, OrderedEffectsFile (schema v10, +13 bytes; v1..v9 load defaults), OrderedEffectsRender, OrderedEffectsCompatibility, QuickFilters, FilterMenuCoverage, ui/OrderedEffectsEditor; 7 legacy file tests adjusted for the new size.
+Not device-tested.

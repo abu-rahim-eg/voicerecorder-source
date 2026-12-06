@@ -1,0 +1,3 @@
+en260: Revalidate destination on identical-import fast path
+When replacement import bytes matched the initially selected destination,AudioImport returned success as a no-op before rechecking that destination. If it changed during the source read,the app could falsely report successful import without the requested bytes. Identical-import fast path now revalidates exact destination identity and cancellation before returning. It never overwrites or deletes the competing change.
+Two regressions cover destination mutation during identical read and unchanged identical import remaining a no-op. Compile,501JVMtests,lint,sourceguards pass. NoAPK/UIchange/newengine/device/listeningclaim.

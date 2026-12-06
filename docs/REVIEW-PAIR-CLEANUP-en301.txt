@@ -1,0 +1,5 @@
+en301 review checkpoint: preserve alignment/open failures across pair cleanup
+
+AlignedPreviewPcm alignment rejection called close directly, so a cleanup exception could mask the actual alignment failure. Pair close attempted both handles via try/finally but discarded the first exception if the second close also failed. Acquisition cleanup also risked self-suppression when an injected opener and closer threw the same exception object. All now use the shared independent cleanup/failure-preserving helpers.
+
+Two regressions cover alignment mismatch with both closes failing and explicit close with two distinct failures. Both handles are attempted; the original operational failure remains primary, and cleanup failures remain attached. Existing second-open failure regression remains. Compilation, all 609 JVM tests, lint and authored-source guards pass. No APK assembled. No playback/device claim; full en251+ review remains ongoing.

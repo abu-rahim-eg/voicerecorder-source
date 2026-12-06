@@ -1,0 +1,12 @@
+Studio Pro en446 checkpoint (source only, no APK)
+Live playback now covers tracks with heavy filters (neural, Normalize, Match peak, length-changing).
+- TrackPrerender: a track with such filters is rendered alone, with its own EQ and filters, once, into a cached 32-bit WAV
+  (cacheDir/live_tracks, key = SHA-256 of that single-track project). Live play then uses that file in place of the track.
+  Level and pan are already inside it. Mute and solo are kept. Light tracks stay filtered in pieces.
+- Cancels when you edit. Says "Preparing filters", then "Filters ready". Play and Play-from-start are disabled while preparing,
+  with a visible and spoken note "Preparing filters. Play is available when they are ready."
+- Cache trimmed to the Settings disk cache limit, oldest first.
+- Only a MASTER filter that needs the whole mix (Normalize, Match peak, length-changing) still uses the old render bar.
+- Tests 1273 passed, 0 failed (6 new). Lint BUILD SUCCESSFUL (0 errors). Nothing device-tested.
+- Limit: first play after a heavy-filter edit waits for that track's render (time depends on the filter and the phone).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

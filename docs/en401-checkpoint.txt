@@ -1,0 +1,15 @@
+SOURCE CHECKPOINT en401, 2026-11-25
+Compressing FLAC16/24 with bundled BSD libFLAC1.4.3, compression0..8.
+
+Frozen-file exports now use native libFLAC for both16/24-bit integer FLAC, independent of device encoder bit-depth limits. Configures exact sample rate/channel count/depth/total frames, compression level and libFLAC verify mode. JNI validates frame/sample-array bounds and signed integer range; sequential per-thread state, close/finish ownership. Output exclusively created in private stage; finish, fsync, bounded STREAMINFO rate/channels/depth/count check, source integrity revalidation then no-replace publication. Native verification decodes accepted frames internally against supplied integer PCM. Independent host ffmpeg check verifies twelve16/24-bit mono/stereo level0/5/8 fixtures byte-exact, all smaller than raw PCM for the test signals. Compression reduction is content-dependent, random/noisy input may not shrink.
+
+Float preview is deliberately quantized to24/16-bit with existing explicit precision consent; FLAC does not store float. WAV24 and FLAC24 have equal integer PCM quality, WAV16/FLAC16 likewise. PCM rate/channels unchanged. Format order now float WAV, WAV24,FLAC24,WAV16,FLAC16,then AAC/Opus/MP3. Lossy quality depends on content/bitrate, not a universal ranking. UI displays selected depth/current sample Hz/current mono/stereo and unavailable AAC/Opus reasons. Arbitrary-rate/channel conversion controls not implemented yet, no dead controls. Existing foreground jobs persist FLAC24/compression choice. Modal and durable format routes both use the new compressing encoder. Prior platform FLAC writer retained elsewhere for existing paths; this is not an all-app FLAC migration.
+
+Source archive includes pinned Xiph tarball SHA2566c58e69cd22348f441b861092b825e591d0b822e106de6eb0ee4d05d27205b70, retained source/licenses, native build script and host harness. No GPL command-line FLAC programs linked, only BSD libFLAC. ARM64 libvrflac.so207832bytes,all ELF LOAD alignments0x4000. Original verbatim-only experiment removed from active source, no fallback mislabeled as compression.
+
+Model layout remains FullSubNet/DeepFilter/room optional downloads, GTCRN/Silero bundled. No FullSubNet bundling was performed.
+
+Validation: compileDebugKotlin,950 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and archive manifest, native host/ARM64 builds, twelve independent exact compressed host roundtrips plus JNI short-array refusal. FLAC JNI host tests are distinct from JVM case count. Actual Android JNI/service/codec/UI/TalkBack/device tests remain open; no APK. Broad import/export conversion notices and selectable supported resample/channel conversions remain pending.
+
+Source: https://downloads.xiph.org/releases/flac/flac-1.4.3.tar.xz
+Specification consulted: https://www.rfc-editor.org/rfc/rfc9639.txt

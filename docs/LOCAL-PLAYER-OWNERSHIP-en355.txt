@@ -1,0 +1,7 @@
+VoiceRecorder en355: local player ownership and lifecycle
+
+The single-file player previously selected/prepared/started audio during player construction, before its listener/disposal ownership was installed. Setup now happens in a launched effect after disposal ownership is registered. Synchronous setup failure is shown and logged instead of escaping the constructor path after allocating a player.
+
+The player now pauses on lifecycle ON_STOP, matching the existing linked-source player behavior. Returning to the screen does not automatically resume it. Cleanup independently removes the lifecycle observer/listener, releases the player and logs closure; a diagnostic failure cannot skip resource release. Existing neutral file EQ, direct-file controls and export/continue routes remain intact. No screen arrangement change.
+
+Internal verification: Kotlin compilation, existing 754 JVM cases, lintDebug and authored-source guard completed. No new JVM assertion claims an Android lifecycle/player run. No visual/pixel verification or APK build. Archive membership, CRC and payload SHA256 checked by the packager.

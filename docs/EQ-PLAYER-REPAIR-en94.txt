@@ -1,0 +1,8 @@
+en94 changes after en92 test feedback. Source only, no APK build/install.
+- New readable recovery filenames with timestamp and collision numbering, keeping exact PCM. Capture outcome shown independently from format advisory, including retained WAV filename. Actual phone FLAC failure cause remains UNKNOWN pending diagnostics. PCM verification remains strict.
+- Standalone player EQ audition before/after/difference on one Media3 decoded stream, dry-minus-wet difference, no separate timebases. Always processes wet state even listening dry. Export captures EQ settings, not audition mode. PCM16 and float formats handled; audio-buffer boundaries must be frame-aligned.
+- Band mutable values have volatile visibility for UI/audio threads; Solo text identifies on/off and bypass text explicitly includes solo. Host regression covers every default band solo impulse and off-to-neutral. Does not prove actual phone solo cause/acceptance.
+- Player audio focus, becoming-noisy handling and retry-prepare after playback error. Pause before recording continuation; continuation buttons omitted for unsupported non-WAV.
+- EQ output gain shows decimal values rather than rounding half-dB values to integers.
+- compileDebugKotlin,226 JVM tests,lintDebug PASS. An initial run failed under POSIX path encoding and resource/daemon loss; rerun with UTF-8 locale/full compile passed, no source weakening for Unicode names.
+Remaining: actual Android codec failure diagnosis; solo/audio/TalkBack/pixels/runtime acceptance; settings-recording EQ has no audition sample (no input file there); wider preset/analysis/folder and player omissions remain under existing requirements. No new DSP library, accounts/payment, model deletion or ABI reduction.

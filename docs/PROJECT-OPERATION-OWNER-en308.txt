@@ -1,0 +1,7 @@
+en308 device-free controller checkpoint
+
+Extracted ProjectOperationOwner, a pure single-operation/disposal owner. It assigns generation tokens, rejects concurrent work, registers cancellation before start, rejects stale current-token checks and defers temporary cleanup until the active operation completes. Completion from an older token cannot release a newer operation. Disposal before attachment causes immediate cancellation when attached. Cleanup/cancellation failures are reported without escaping callbacks. Six deterministic tests cover these cases including synchronous cancellation completion.
+
+Multitrack UI now uses this owner with lazy coroutine creation and completion registration before start, including initial linked-source load. Error/busy state publication checks the active generation. Work is still cancelled through its coroutine, and audio renderers retain their source/cancellation/publication checks. The controller does not forcibly interrupt provider/native calls or delete completed outputs.
+
+Compilation, all 623 JVM tests, lint and source guards pass. No APK assembled. This advances the lifecycle controller extraction, not a full extraction of every UI/project state or a Compose instrumentation test. Actual Android disposal, pixels, TalkBack and provider/playback behavior remain unverified. Process-death draft recovery is next, not provided by this controller.

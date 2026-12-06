@@ -1,0 +1,84 @@
+-- Configuring ogg 1.3.6
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/speex-live-qualification/build
+Consolidate compiler generated dependencies of target ogg
+[ 11%] Built target ogg
+Consolidate compiler generated dependencies of target vrvorbis
+[100%] Built target vrvorbis
+Encoded 36 actual Kotlin/JNI Vorbis short-tail fixtures. Decode/count verification still required.
+tail-44100-1-1.ogg granuleFrames=1 decodedFrames=576
+tail-44100-1-1023.ogg granuleFrames=1023 decodedFrames=1728
+tail-44100-1-1024.ogg granuleFrames=1024 decodedFrames=1728
+tail-44100-1-1025.ogg granuleFrames=1025 decodedFrames=1728
+tail-44100-1-11025.ogg granuleFrames=11025 decodedFrames=11840
+tail-44100-1-255.ogg granuleFrames=255 decodedFrames=576
+tail-44100-1-256.ogg granuleFrames=256 decodedFrames=576
+tail-44100-1-257.ogg granuleFrames=257 decodedFrames=576
+tail-44100-1-63.ogg granuleFrames=63 decodedFrames=128
+tail-44100-2-1.ogg granuleFrames=1 decodedFrames=576
+tail-44100-2-1023.ogg granuleFrames=1023 decodedFrames=1600
+tail-44100-2-1024.ogg granuleFrames=1024 decodedFrames=1600
+tail-44100-2-1025.ogg granuleFrames=1025 decodedFrames=1600
+tail-44100-2-11025.ogg granuleFrames=11025 decodedFrames=11840
+tail-44100-2-255.ogg granuleFrames=255 decodedFrames=576
+tail-44100-2-256.ogg granuleFrames=256 decodedFrames=256
+tail-44100-2-257.ogg granuleFrames=257 decodedFrames=384
+tail-44100-2-63.ogg granuleFrames=63 decodedFrames=128
+tail-48000-1-1.ogg granuleFrames=1 decodedFrames=576
+tail-48000-1-1023.ogg granuleFrames=1023 decodedFrames=1600
+tail-48000-1-1024.ogg granuleFrames=1024 decodedFrames=1600
+tail-48000-1-1025.ogg granuleFrames=1025 decodedFrames=1600
+tail-48000-1-11025.ogg granuleFrames=11025 decodedFrames=11840
+tail-48000-1-255.ogg granuleFrames=255 decodedFrames=704
+tail-48000-1-256.ogg granuleFrames=256 decodedFrames=704
+tail-48000-1-257.ogg granuleFrames=257 decodedFrames=704
+tail-48000-1-63.ogg granuleFrames=63 decodedFrames=128
+tail-48000-2-1.ogg granuleFrames=1 decodedFrames=576
+tail-48000-2-1023.ogg granuleFrames=1023 decodedFrames=1024
+tail-48000-2-1024.ogg granuleFrames=1024 decodedFrames=1024
+tail-48000-2-1025.ogg granuleFrames=1025 decodedFrames=1728
+tail-48000-2-11025.ogg granuleFrames=11025 decodedFrames=11968
+tail-48000-2-255.ogg granuleFrames=255 decodedFrames=256
+tail-48000-2-256.ogg granuleFrames=256 decodedFrames=256
+tail-48000-2-257.ogg granuleFrames=257 decodedFrames=384
+tail-48000-2-63.ogg granuleFrames=63 decodedFrames=128
+Metadata passed. FFmpeg decoded lengths above are diagnostic, not a sample-count acceptance claim.
+/tmp/tmp.orge2GEKQn/tail-44100-1-1.ogg declared=1 decoded=1
+/tmp/tmp.orge2GEKQn/tail-44100-1-1023.ogg declared=1023 decoded=1023
+/tmp/tmp.orge2GEKQn/tail-44100-1-1024.ogg declared=1024 decoded=1024
+/tmp/tmp.orge2GEKQn/tail-44100-1-1025.ogg declared=1025 decoded=1025
+/tmp/tmp.orge2GEKQn/tail-44100-1-11025.ogg declared=11025 decoded=11025
+/tmp/tmp.orge2GEKQn/tail-44100-1-255.ogg declared=255 decoded=255
+/tmp/tmp.orge2GEKQn/tail-44100-1-256.ogg declared=256 decoded=256
+/tmp/tmp.orge2GEKQn/tail-44100-1-257.ogg declared=257 decoded=257
+/tmp/tmp.orge2GEKQn/tail-44100-1-63.ogg declared=63 decoded=63
+/tmp/tmp.orge2GEKQn/tail-44100-2-1.ogg declared=1 decoded=1
+/tmp/tmp.orge2GEKQn/tail-44100-2-1023.ogg declared=1023 decoded=1023
+/tmp/tmp.orge2GEKQn/tail-44100-2-1024.ogg declared=1024 decoded=1024
+/tmp/tmp.orge2GEKQn/tail-44100-2-1025.ogg declared=1025 decoded=1025
+/tmp/tmp.orge2GEKQn/tail-44100-2-11025.ogg declared=11025 decoded=11025
+/tmp/tmp.orge2GEKQn/tail-44100-2-255.ogg declared=255 decoded=255
+/tmp/tmp.orge2GEKQn/tail-44100-2-256.ogg declared=256 decoded=256
+/tmp/tmp.orge2GEKQn/tail-44100-2-257.ogg declared=257 decoded=257
+/tmp/tmp.orge2GEKQn/tail-44100-2-63.ogg declared=63 decoded=63
+/tmp/tmp.orge2GEKQn/tail-48000-1-1.ogg declared=1 decoded=1
+/tmp/tmp.orge2GEKQn/tail-48000-1-1023.ogg declared=1023 decoded=1023
+/tmp/tmp.orge2GEKQn/tail-48000-1-1024.ogg declared=1024 decoded=1024
+/tmp/tmp.orge2GEKQn/tail-48000-1-1025.ogg declared=1025 decoded=1025
+/tmp/tmp.orge2GEKQn/tail-48000-1-11025.ogg declared=11025 decoded=11025
+/tmp/tmp.orge2GEKQn/tail-48000-1-255.ogg declared=255 decoded=255
+/tmp/tmp.orge2GEKQn/tail-48000-1-256.ogg declared=256 decoded=256
+/tmp/tmp.orge2GEKQn/tail-48000-1-257.ogg declared=257 decoded=257
+/tmp/tmp.orge2GEKQn/tail-48000-1-63.ogg declared=63 decoded=63
+/tmp/tmp.orge2GEKQn/tail-48000-2-1.ogg declared=1 decoded=1
+/tmp/tmp.orge2GEKQn/tail-48000-2-1023.ogg declared=1023 decoded=1023
+/tmp/tmp.orge2GEKQn/tail-48000-2-1024.ogg declared=1024 decoded=1024
+/tmp/tmp.orge2GEKQn/tail-48000-2-1025.ogg declared=1025 decoded=1025
+/tmp/tmp.orge2GEKQn/tail-48000-2-11025.ogg declared=11025 decoded=11025
+/tmp/tmp.orge2GEKQn/tail-48000-2-255.ogg declared=255 decoded=255
+/tmp/tmp.orge2GEKQn/tail-48000-2-256.ogg declared=256 decoded=256
+/tmp/tmp.orge2GEKQn/tail-48000-2-257.ogg declared=257 decoded=257
+/tmp/tmp.orge2GEKQn/tail-48000-2-63.ogg declared=63 decoded=63
+PASS libvorbisfile declared/decoded lengths. Android playback and other decoders remain unverified.
+PASS native exclusive-create refuses existing file/symlink unchanged; fresh target succeeds. Host only.

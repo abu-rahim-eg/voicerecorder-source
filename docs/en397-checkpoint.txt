@@ -1,0 +1,6 @@
+SOURCE CHECKPOINT en397, 2026-11-25
+No APK built. Bounded in-session arrangement undo/redo, not persistent unlimited history.
+
+Arrangement editor now has both Undo and Redo backed by a testable state history. It restores exact plan and selected segment, resets numeric fields and announces the restored position/duration. New edits after undo discard the redo branch; invalid edits leave history untouched. No-op edits do not consume a history slot or discard redo. Explicit100-change cap and session-only notice, original audio untouched. Existing named private snapshots remain the persistent checkpoint mechanism, not the undo journal.
+
+Validation: compileDebugKotlin,926 JVM tests no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and archive manifest. Five new cases cover exact selection/plan restoration, branching/failed edit, no-op, bounded capacity and selection before edit. Actual Android actions/TalkBack/focus/pixels not verified. Disk-backed extended undo, process-death history and whole-project history remain pending. No APK.

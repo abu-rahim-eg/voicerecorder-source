@@ -1,0 +1,23 @@
+en325: Explicit inventory baseline save and historical comparison wiring
+
+A completed manual inventory now carries its structured snapshot with the
+text report. Models and licenses offers Save historical inventory baseline
+with a confirmation before replacing any prior app-private baseline, and
+Compare scan with saved baseline. No implicit save on inventory completion.
+Capture dates and historical/stale-data limits are explicit. Comparison
+shows prior/current status and authority, preserving NOT_OBSERVED rather
+than guessing deletion. Missing/corrupt saved baseline is reported, not
+silently replaced or treated as current verification.
+
+Operations run on IO with shared single-operation control, generation/
+disposal ownership and action/error logging. Cancellation is cooperative;
+an atomic save already finished may remain after cancellation. UI warns to
+compare before retrying, rather than promising rollback. No model writes,
+downloads, migration, cleanup or automatic restore.
+
+Compile, all 692 JVM tests, lint and source guards pass. No APK. No Android
+pixels/device execution available, so layout, TalkBack focus/readability,
+confirmation interaction and real filesystem/provider lifecycle remain
+unverified. This is source wiring, not visually accepted UI completion.
+Next review: bounds/corruption/cancellation consistency across the snapshot,
+private persistence and manual actions before any new recorder feature.

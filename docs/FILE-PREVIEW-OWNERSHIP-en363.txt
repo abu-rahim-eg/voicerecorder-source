@@ -1,0 +1,7 @@
+VoiceRecorder en363: standalone preview initialization ownership
+
+The reusable source preview player used by export/preparation/project windows no longer prepares media inside its allocation block before disposal ownership is installed. Preparation happens after listener/cleanup ownership, with synchronous setup errors shown and logged. It remains initially paused and still pauses on ON_STOP. Cleanup attempts both listener removal and player release, then reports cleanup failure.
+
+This follows en355's same ownership correction for the normal single-file player. No transport placement, playback policy beyond existing pause rules, screen arrangement or audio processing changed.
+
+Internal compilation, existing 765 JVM cases, lint and authored-source guards completed. No JVM case claims Android player execution; no actual pixels rendered. Packager verifies payload membership, CRC and hashes. No APK built.

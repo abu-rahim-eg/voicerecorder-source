@@ -1,0 +1,7 @@
+en229: Actual Kotlin/JNI Vorbis short-tail host qualification
+
+Thirty-six fixtures: 44.1/48 kHz, mono/stereo, 1/63/255/256/257/1023/1024/1025/11025 input frames, 137-frame encode chunks, 128 kbps. Uses actual compiled VorbisRuntime and retained native bridge/library, no APK.
+
+All files report correct Vorbis codec, rate, channels and Ogg granule duration. Independent system libvorbisfile decoder returns exactly the source frame count for all 36. Host FFmpeg 4.4.2 raw PCM decode yields extra frames for 33, despite correct granule duration. Example one-frame source has granule duration 1; libvorbisfile returns 1, FFmpeg returns 576. This is a decoder-dependent discrepancy, not established encoder corruption. Do not silently trim encoded content or change valid granules based on this result. Android/Media3 decode behavior remains unverified.
+
+Added reproducible Java/shell and independent libvorbisfile count test. Script reports FFmpeg counts as diagnostics and fails on bad metadata or libvorbisfile length mismatch. Requires local Linux FFmpeg/ffprobe, JDK17, matching Kotlin stdlib, system libvorbisfile/libvorbis/libogg sonames and prior app class compilation. It does not add those dependencies to the app. No production code change, no listening/device/UI/TalkBack acceptance. JVM suite remains 468, compile/lint pass.

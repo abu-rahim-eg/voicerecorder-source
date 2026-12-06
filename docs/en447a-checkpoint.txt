@@ -1,0 +1,8 @@
+Studio Pro en447a checkpoint (source only, no APK)
+New Settings category "App limits" with 12 adjustable values, each with default, range, per-item reset and Reset all:
+free space kept (16 MB), edit history size (64 MB) and files (64), snapshots kept (200) and size (32 MB), crossfade preview (3 s),
+fade preview (5 s), deleted-part preview (5 s), starting fade (20 ms), starting crossfade (100 ms), model update check (24 h), export job storage (1024 MB).
+Old fixed constants now read these values; defaults equal the old numbers. Changes apply the next time the work starts.
+Tests 1276 passed, 0 failed (3 new). Lint BUILD SUCCESSFUL, 0 errors. Nothing device-tested.
+Not yet in en447: background until Exit, screen-off safe mode with spoken low-battery warning, safe Exit during recording (en447b).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

@@ -1,0 +1,3 @@
+en268: Validate capture finalization constraints before file mutation
+CaptureWavFinalization checked frame alignment before truncating the tail,but left rate and RIFF-size validation to WavIO.header after setLength. An invalid rate could therefore truncate the file before failing;an overflowing committed length could bypass the physical-size comparison.
+Rate and RIFF-size limits now fail before setLength,seek,padding or header writes. Existing committed-audio length/alignment checks and valid finalization behavior remain. Two regressions verify byte-for-byte file preservation for invalid rates and overflowing/oversize commit lengths. Compile,517JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

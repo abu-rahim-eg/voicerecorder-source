@@ -1,0 +1,7 @@
+en306 review checkpoint: worker failure preservation and shutdown regressions
+
+Live adapter retirement now uses failure-preserving cleanup, so a backend throwing the same exception object from process and close cannot trigger self-suppression and hide the primary error. Initial clock access moved inside the guarded worker action: an injected clock failure now retires an already-created backend instead of leaving READY state after failure. Production engine gates are unchanged and remain closed.
+
+Four regressions cover shared process/close exception identity, clock failure retirement, DeepFilter close waiting for an in-flight owned buffer, and repeated DeepFilter close failure preserving one native close. Compilation, all 617 JVM tests, lint and source guards pass. No APK assembled. Worker tests use injected backends, not Android/native runtime qualification. Live blocked-call/deadline and close coordination limits from en297 remain.
+
+Remaining review work: async/disposal source controller checks and final UI/policy/diff reconciliation. No full-review completion or device acceptance claim in this checkpoint.

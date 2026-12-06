@@ -1,0 +1,5 @@
+en222: Silero VAD visibility in the existing Models and licenses dialog.
+
+Silero was already used by speech detection but missing from this manager. Added its installed asset, exact byte count/SHA256, pinned upstream revision and bundled MIT license entry. The existing verification button uses the small-asset path, with no download, inference, model replacement or storage migration. Added explicit limitations of the partial model-storage migration.
+
+Verified actual bundled Silero bytes: 2327524, SHA256 1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3. Bundled license exists. Compared against docs/SILERO-QUALIFICATION.json and SileroRuntime. Existing JVM suite: 459 tests pass. No APK assembled. Android dialog rendering, TalkBack and device inference remain unverified. No engine integration.

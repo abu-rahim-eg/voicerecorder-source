@@ -1,0 +1,7 @@
+VoiceRecorder en358: inference input cleanup and cache validation
+
+GTCRN and Silero input tensor cleanup now attempts every allocated tensor even if an earlier close fails. A primary inference/shape failure is kept, with cleanup failures attached, instead of being replaced by the first input-close failure. Successful execution still surfaces a cleanup failure rather than silently ignoring it.
+
+GTCRN validates finite input values and all next cache tensors before committing any cache. Silero likewise validates its next state and score before assigning next state/context. A malformed later output no longer leaves an earlier cache assignment from that same result. This is validation atomicity only, not rollback after a result-close failure; callers still treat inference failure as terminal for the draft.
+
+Internal Kotlin compilation, existing 763 JVM cases, lint and authored-source guard completed. Existing ResourceCleanup failure-injection cases exercise independent releases and primary/suppressed errors; no new case pretends to execute ONNX on Android. Packager checks payload membership, CRC and hashes. No model bytes, pins, enabled-engine policy, UI or APK changes.

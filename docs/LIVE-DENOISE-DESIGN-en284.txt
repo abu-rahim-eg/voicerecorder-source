@@ -1,0 +1,21 @@
+en284: Live denoise design and non-enabling qualification preflight
+
+Current source state
+- Speex/WebRTC NSx and spectral-profile paths remain disabled by user decision. Their code remains. NSNet and WPE stay removed.
+- Existing capture owns PCM, range/automatic/silence handling, denoise, EQ and exporter. No new engine inserted.
+- GTCRN is an offline engine. Its streaming spectral hop is256samples at16kHz; this is NOT total audible delay.
+- DeepFilter remains external qualification plus unused session/worker abstractions. Candidate frame480samples at48kHz mono PCM16; frame size is NOT measured algorithm delay. Actual Android JNI execution, sustained speed and speech delay are unverified.
+
+Proposed boundary, not execution
+1. Fix one explicitly selected engine and settings per capture. Require supported native rate/depth/channel format; no automatic mono conversion or resampling. Mono-only first qualification does not remove stereo capture from the recorder.
+2. Initialize/verify pinned model and session before accepting recording audio. Keep native state on one owner worker, including create/process/destroy. One serial ordered queue, no unbounded buffering. Capture callback never performs model loading.
+3. Preserve current raw-level detector semantics. Range/automatic/silence boundaries must drain accepted audio exactly once, then reset engine/EQ state at the existing manual/automatic discontinuity. Verify the actual pipeline order against RecorderService before wiring; do not change gate decisions to denoised level.
+4. Use engine-specific bounded PCM framing. Preserve exact input/output frame accounting, stereo policy explicit. Measure speech delay on Android, queue dry reference to the same timeline for wet/dry/removed audition. No guessed impulse-delay compensation. Store/export uses user-selected wet result, listening-only gains never enter capture/export.
+5. A failed/late frame retires the session. Never retry partially mutated native state, never silently switch engines or save dry audio as if processed. Preserve recoverable accepted PCM and report the failed stage. Do not delete a completed output on late cancellation.
+6. Backpressure must be explicit: sustained overload stops processing safely and preserves accepted recording, not unlimited queued latency or silent dropping. Queue bound and deadline need actual device measurement before choosing numerical values.
+7. Device gate: Android engine execution, speech alignment, long capture with thermal/memory checks, repeated pause/resume and automatic thresholds, tail drain once, cancel/error recovery, screen-reader controls and live/recorded A/B. No APK or live enable until the existing user release gate and engine adoption authority are satisfied.
+
+LiveDenoiseDesign is a pure, unused assessment helper. Disabled engines stay refused. Candidate engines stay refused even with all qualification booleans true because no approved live adapter exists. These booleans do not grant authority or supply device evidence.
+Three JVM regressions cover these non-enabling gates and explicit unsupported-format diagnostics. This checkpoint is design only, not live denoise implementation.
+
+Verification: compile PASS,568JVMtests PASS,lint PASS,sourceguards PASS. NoAPK/UIchange/device/visual/TalkBack/listeningclaim.

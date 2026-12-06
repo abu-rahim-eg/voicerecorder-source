@@ -1,0 +1,20 @@
+en314: Bounded native FLAC STREAMINFO inspection and host fixtures
+
+Added a metadata-only parser with a 1 MiB inspection limit. STREAMINFO must
+be first and exactly 34 bytes. Duplicate STREAMINFO and invalid type 127
+are refused. Other metadata is skipped with bounded scratch storage. This
+is not a full FLAC conformance validator and does not decode audio.
+
+Two deterministic PCM16 fixtures cover 16 kHz mono / 257 frames and 48 kHz
+stereo / 5003 frames. Host ffmpeg encoding followed by decoding produced
+byte-identical interleaved PCM. The fixture manifest records hashes and
+counts. JVM tests check declared format/count/MD5, unknown zero count,
+truncation, marker, metadata bound, and stream position after metadata.
+
+Declared sample count or MD5 alone is not decoded-timeline proof. No
+production decoder call site was added. Android codec gapless behavior,
+actual PCM counts/digest, provider behavior and continuation remain
+unverified. No non-WAV continuation or live engine gate was enabled.
+
+Verification: Kotlin compile, 644 JVM tests, Android lint and English-source
+guard pass. No APK was built. No visual or device acceptance is claimed.

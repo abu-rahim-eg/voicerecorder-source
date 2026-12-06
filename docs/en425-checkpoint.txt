@@ -1,0 +1,11 @@
+en425 checkpoint: pitch in quarter-semitone steps. Source only, no APK, nothing run on a phone.
+- Pitch is stored and handled as whole quarter steps (4 = one semitone), range -48..+48 quarters = minus 12 to plus 12 semitones. No float drift.
+- Pitch control (ui/PitchQuarterControl.kt): slider swipe 0.25 semitone, minus and plus buttons 0.25 semitone (hold repeats), typed value accepts multiples of 0.25 only (1.25, +1.25, -0.5, 1,25), spoken error otherwise.
+- TalkBack: "plus 1.25 semitones", "minus 0.5 semitones", "plus 1 semitone", "0 semitones". Buttons: "Increase pitch by 0.25 semitones".
+- Tempo unchanged: whole percent, 50 to 200, same control as en424 (buttons 1 percent).
+- Remembered values: key pitch_quarters (new). en424 key pitch_semitones is no longer read (never shipped).
+- File names keep quarters apart: _t100_p+1.25, _t100_p-0.5, _t100_p+1.
+- Tests: PitchStepsTest 5 (spoken, exact steps, parse, suffix, Sonic 0.25 semitone measured by zero crossings). Settings tests updated.
+Verification: full JVM suite 1120 tests, 0 failures. lintDebug build successful, 0 errors. Native untouched.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Unverified: touch and TalkBack on a device.

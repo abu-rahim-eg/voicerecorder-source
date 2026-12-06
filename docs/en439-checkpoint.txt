@@ -1,0 +1,6 @@
+en439 checkpoint: multitrack basics (source only, no APK)
+Tests: 1225 run, 0 failures, 0 errors. Lint: BUILD SUCCESSFUL (0 errors).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: MultitrackImport.kt (default names "Track N", rename, first-clip-name rule, arrange modes), MultitrackImportTest.kt.
+Changed: MultitrackProject (ripple field, default ALL), MultitrackProjectFile (v7, ripple byte; v1..v6 load as ALL), ui/MultitrackDialog.kt (Add empty track, Rename track, per-track Import clips with multi-pick and two-choice dialog, Delete clip with ripple, ripple now saved with project), legacy tests adjusted for new file size.
+Not device-tested.

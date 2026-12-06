@@ -1,0 +1,8 @@
+{
+  "input": "synthetic deterministic two-tone PCM16, no user recording",
+  "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+  "runtime": "1.23.2",
+  "frames": 9,
+  "samples": 2049,
+  "scope": "real host CPU inference reference, not Android execution or listening judgment"
+}

@@ -1,0 +1,32 @@
+VoiceRecorder en379 source checkpoint, 25 November 2026
+
+This is a bounded FILTER-LIST SOURCE checkpoint, not completion of all requested filters or the multitrack redesign. No APK. No claim of visual, TalkBack, device or listening acceptance.
+
+Added source paths
+- Independent ordered lists for ordinary local WAV files, each project track, each project clip and master.
+- Categorized multi-select Add filters, explicit execution order, move up/down, remove, item bypass and whole-list bypass retaining item settings.
+- 18 kinds: GTCRN, Room, Silero; hum, click, breath and plosive repair; EQ; compressor, saturation, de-esser, limiter; Normalize, fixed gain, original sample-peak match; gap/silence removal, selected silence and selected deletion.
+- Category order is an editorial starting order by likely common use, not measured personal frequency. No history-driven ranking or automatic order changes.
+- Relevant existing parameter controls reused; EQ has a separate full-screen edit dialog. Generic wet mix is refused for tools where it would be ignored or misrepresent time edits. Dynamics, Silero, interval and gap tools retain their own amount controls.
+- Ordered render uses each preceding result, never merely reorders labels. JVM check demonstrates gain/Normalize order changes actual output.
+- Project v4 saves exact independent lists and settings; v1-v3 remain readable. Split clones clip lists; removal prunes orphan routes. Bounded explicit binary schema, no Java object deserialization.
+- Offline disk-backed multitrack adapter prepares selected clip audio, applies legacy clip EQ then clip list, sums track with legacy track EQ, applies track list, sums gain/balance/master EQ, then master list. Source identities rechecked before final separate publication; no input overwritten. Legacy renderer refuses lists rather than silently ignoring them.
+- Muted project extent preserved in render-only tail decisions. Clip shortening changes rendered clip length but keeps other clip starts; track shortening changes that track result's timeline, not other tracks. Timeline ripple is separate and NOT WIRED in this checkpoint.
+- Single-file list preview/separate float WAV save. Project preview/export use the new adapter. Source originals remain read-only.
+
+Still unfinished, do not call all filters complete
+- FullSubNet and DeepFilterNet are not ready Android filter entries. Host auditions do not establish mobile integration, listening approval or live capture qualification.
+- No per-stage audition/difference or instant uninterrupted live preview in new list editor yet. Single-file list owns a rendered preview player. Existing old enhancement remains.
+- Neural filters enforce their supported rate/channel inputs. Track processing is stereo; mono-only neural engines can reject that target. No implicit downmix/resampling. Universal formats request therefore remains work, not full parity.
+- Ordinary list is in-window and not a reusable saved preset. Project lists persist with project decisions.
+- New clip EQ list path can use offline region mute; legacy project EQ editor keeps its existing subset. No claim of unified full EQ UI parity.
+- Selection toolbar, drag movement, repeat/narration, lock/snap/ripple/markers not wired. MultitrackEdits/TimelineMovement pure groundwork only, with tests.
+- More Reaper/OSARA research/proposals still pending beyond original official-page review.
+- All-format continuation/editing/render/export pending unified verified PCM pipeline and codec-specific timing/encoder qualification. No promise of every format or every model on every rate/channel arrangement.
+- No visual inspection: adb has no connected device; SDK has no emulator/image or usable Compose layout renderer. No APK made as a workaround. This blocks claiming UI readiness.
+
+Internal verification
+Compilation, 843 JVM cases (0 failed/error/skipped), lint completed. These do not prove Android pixels, focus, provider execution, model speed or audible quality. New source/journals remain protected by reviewed publication checks, not filesystem locks. Repository paths preserve original Arabic filenames/references and existing ordinary-file flow.
+
+Deliverable scope
+This checkpoint preserves reviewed reversible source progress while larger work continues. It is NOT the final filter milestone, nor permission to build an APK. The user build gate remains unchanged.

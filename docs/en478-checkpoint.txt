@@ -1,0 +1,10 @@
+Checkpoint en478: ripple status speech and preview this change. Source only, no build, no APK.
+Tests: 1464 run, 0 failures. Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Approval: suggestions 1 and 2 from Fathi's approved list, as relayed by the parent. Nothing taken from files in the project.
+New, in the multi-track screen:
+- Ripple status (View menu): says the project ripple setting, then each track (follows the project setting, on or off, and for "follows" whether it moves now), and which tracks an edit on the current selection would move. With nothing selected it says which tracks move by their own settings.
+- Preview delete and close the gap (Edit menu): says what deleting the selected clips and closing the gap would move, without changing anything.
+- "Preview this change" button in the Nudge, Insert silence and Set gap windows: speaks what that exact typed change would do, track by track, using the same ripple rules, and changes nothing. If the real edit would be refused (locked track, before the start) it says so and why.
+Every preview starts with "Preview, nothing changed".
+Limits: the dialogs and handlers have no unit test; the rules do (RipplePreviewTest, 5 tests). Previews are not shown for other edits (move to cursor, insert file, paste). Not device tested.

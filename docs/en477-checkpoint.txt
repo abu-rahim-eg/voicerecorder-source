@@ -1,0 +1,9 @@
+Checkpoint en477: duplicate clip, fade across a joint, set gap between clips. Source only, no build, no APK.
+Tests: 1459 run, 0 failures. Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Approval: suggestions 8, 9 and 10 from Fathi's approved list, as relayed by the parent. Nothing taken from files in the project.
+Three new commands in the Edit menu, after "Insert silence at the cursor":
+- Duplicate clip: select one clip. Buttons "Right after it" and "At the cursor". Fades, gain and mute are copied. Nothing else moves. If the copy overlaps another clip on the track it says so. The copy becomes the selection.
+- Fade across a joint: select one clip (the clip after it is used) or two clips on the same track. Type a fade time such as 50ms or 0.2. The first clip fades out and the second fades in over that time. Equal power curve switch, on by default. Clips do not move. It says if there is a gap (the sound dips to silence), if they touch, or if they overlap. Refuses if the fade is longer than either clip, if a clip is muted, or if the track is locked.
+- Set gap between clips: same selection. Type the gap, such as 0, 500ms or 1.5. The second clip moves, and later clips follow the ripple rules (the track's own setting wins over the project setting) and it speaks what moved. A gap of 0 makes them touch. Same gap as now: nothing changes and it says so. Negative gap refused. Overlap after the move is allowed with a spoken warning.
+Limits: the dialogs and handlers have no unit test; the rules do (ClipJointsTest, 10 tests). A fade across a gap is a dip, not a true crossfade; for a real crossfade the clips must overlap (the older crossfade rule). Duplicate does not push later clips. Overlap warning counts only clips on the same track. Not device tested.

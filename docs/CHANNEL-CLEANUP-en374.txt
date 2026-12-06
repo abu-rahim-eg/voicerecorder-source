@@ -1,0 +1,8 @@
+en374: provider WAV position restoration
+
+If WAV parsing or document hashing fails and restoring the caller's channel
+position also fails, retain the original parsing/read/cancellation failure
+and attach the restoration failure as suppressed diagnostic evidence. After
+an otherwise successful operation, a restoration failure still surfaces.
+
+No format, source ownership, UI, DSP, provider write or APK changes.

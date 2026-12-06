@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(vrtempo C)
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Os -ffunction-sections -fdata-sections")
+add_library(vrsonic SHARED sonic/sonic.c sonic/sonic_jni.c)
+target_link_options(vrsonic PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384)
+target_link_libraries(vrsonic m)

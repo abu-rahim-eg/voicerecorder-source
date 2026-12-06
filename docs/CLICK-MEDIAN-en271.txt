@@ -1,0 +1,3 @@
+en271: Prevent finite-neighbor median overflow in click repair
+ClickRepair added two Float neighbors before dividing by2.0. A same-sign large finite pair could overflow during that Float addition,resulting in an infinite median and silently preventing an isolated impulse from being detected. The pair is now promoted to Double before addition. No threshold,contrast,radius or amount changes.
+Regression uses a finite high-headroom constant neighborhood with one opposite impulse,and verifies exactly one repair with preserved source bytes. Existing ordinary impulse,steady input,zero-amount and cancellation tests remain. Compile,521JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

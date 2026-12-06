@@ -1,0 +1,380 @@
+{
+  "earlier_qualification": {
+    "scope": "research only, not integrated, no speech/listening/Android qualification",
+    "artifacts": [
+      {
+        "source": "https://github.com/Xiaobin-Rong/gtcrn/blob/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73/stream/onnx_models/gtcrn.onnx",
+        "revision": "502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73",
+        "bytes": 352084,
+        "sha256": "f648b02f2d7ff96ebcb0eec2219688a08ed12fe7e3d50f248605a90eba8cad17",
+        "opsets": [
+          {
+            "domain": "",
+            "version": 11
+          }
+        ],
+        "inputs": [
+          {
+            "name": "mix",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              257,
+              1,
+              2
+            ]
+          },
+          {
+            "name": "conv_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              16,
+              16,
+              33
+            ]
+          },
+          {
+            "name": "tra_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              3,
+              1,
+              1,
+              16
+            ]
+          },
+          {
+            "name": "inter_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              33,
+              16
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "enh",
+            "dtype": "FLOAT",
+            "shape": [
+              "Transposeenh_dim_0",
+              "Transposeenh_dim_1",
+              "Transposeenh_dim_2",
+              "Transposeenh_dim_3"
+            ]
+          },
+          {
+            "name": "conv_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              "ScatterNDconv_cache_out_dim_0",
+              "ScatterNDconv_cache_out_dim_1",
+              "ScatterNDconv_cache_out_dim_2",
+              "ScatterNDconv_cache_out_dim_3",
+              "ScatterNDconv_cache_out_dim_4"
+            ]
+          },
+          {
+            "name": "tra_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              "ScatterNDtra_cache_out_dim_0",
+              "ScatterNDtra_cache_out_dim_1",
+              "ScatterNDtra_cache_out_dim_2",
+              "ScatterNDtra_cache_out_dim_3",
+              "ScatterNDtra_cache_out_dim_4"
+            ]
+          },
+          {
+            "name": "inter_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              "ScatterNDinter_cache_out_dim_0",
+              "ScatterNDinter_cache_out_dim_1",
+              "ScatterNDinter_cache_out_dim_2",
+              "ScatterNDinter_cache_out_dim_3"
+            ]
+          }
+        ],
+        "checker": "pass"
+      },
+      {
+        "source": "https://github.com/Xiaobin-Rong/gtcrn/blob/502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73/stream/onnx_models/gtcrn_simple.onnx",
+        "revision": "502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73",
+        "bytes": 535190,
+        "sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+        "opsets": [
+          {
+            "domain": "",
+            "version": 11
+          }
+        ],
+        "inputs": [
+          {
+            "name": "mix",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              257,
+              1,
+              2
+            ]
+          },
+          {
+            "name": "conv_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              16,
+              16,
+              33
+            ]
+          },
+          {
+            "name": "tra_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              3,
+              1,
+              1,
+              16
+            ]
+          },
+          {
+            "name": "inter_cache",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              33,
+              16
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "enh",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              257,
+              1,
+              2
+            ]
+          },
+          {
+            "name": "conv_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              16,
+              16,
+              33
+            ]
+          },
+          {
+            "name": "tra_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              3,
+              1,
+              1,
+              16
+            ]
+          },
+          {
+            "name": "inter_cache_out",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              33,
+              16
+            ]
+          }
+        ],
+        "checker": "pass"
+      }
+    ],
+    "synthetic_host_trials": [
+      {
+        "file": "gtcrn.onnx",
+        "runtime": "1.23.2",
+        "platform": "host CPU only",
+        "frames": 12,
+        "finite": true,
+        "output_shape": [
+          1,
+          257,
+          12,
+          2
+        ],
+        "state_bytes": 72192,
+        "reset_vs_retained_max_difference": 0.09827220439910889,
+        "scope": "synthetic spectral frames only, not speech audio, Android performance or listening verdict"
+      },
+      {
+        "file": "gtcrn_simple.onnx",
+        "runtime": "1.23.2",
+        "platform": "host CPU only",
+        "frames": 12,
+        "finite": true,
+        "output_shape": [
+          1,
+          257,
+          12,
+          2
+        ],
+        "state_bytes": 72192,
+        "reset_vs_retained_max_difference": 0.09827220439910889,
+        "scope": "synthetic spectral frames only, not speech audio, Android performance or listening verdict"
+      }
+    ]
+  },
+  "full_duration_demo": {
+    "scope": "host research only, not Android or user listening approval",
+    "input_sha256": "8d47e1d03eeb457c2549be79c8ec33a349ccd79f21c3add05f946f8f760c5a99",
+    "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+    "runtime": "1.23.2",
+    "samples_in": 156302,
+    "samples_out": 156302,
+    "bypass_roundtrip_max_error": 6.128387725068407e-08,
+    "model_frames": 611,
+    "peak": 0.4634814071200939,
+    "host_frame_ms_mean": 0.6041915793534254,
+    "host_frame_ms_max": 1.1236959999223473,
+    "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+    "output_sha256": "cf6374e0ccc6fec8dd667130a8414165f9fdd75db10407063d6de279ce208c1f"
+  },
+  "boundary_trials": [
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "e8db618b7ff105b4d1ed5d8c97973aaff7d19310f5ee938dae4091a21aa5888b",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 1,
+      "samples_out": 1,
+      "bypass_roundtrip_max_error": 0.0,
+      "model_frames": 1,
+      "peak": 0.015849893912672997,
+      "host_frame_ms_mean": 1.0668819995771628,
+      "host_frame_ms_max": 1.0668819995771628,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "c5415cbfddc126364909caeea8fa9a79f614e9d2c7594a3b240f1749845479ef"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "443ce2753c28ec9ad56e274cb578634682355a99b76a5721ffa2f45c44663816",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 255,
+      "samples_out": 255,
+      "bypass_roundtrip_max_error": 1.2557580496286302e-09,
+      "model_frames": 1,
+      "peak": 0.009966490790247917,
+      "host_frame_ms_mean": 0.9594869998181821,
+      "host_frame_ms_max": 0.9594869998181821,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "5247da18c48e1e6a76f6f476ed10d2414ab9b3682bdaedefc0580b4bea538419"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "c0f9a86ed67f60243aee851f3f00fae81a49f6c8d210f58090434ec3faae1d1e",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 256,
+      "samples_out": 256,
+      "bypass_roundtrip_max_error": 7.896377128557841e-10,
+      "model_frames": 2,
+      "peak": 0.009966231882572174,
+      "host_frame_ms_mean": 0.852785499773745,
+      "host_frame_ms_max": 0.9554739999657613,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "87cebf0e9f8ab9cd12376b1e4b39c2ad2962649824e33a7c93170f9a1b0facee"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "f63d8fcb533e26fb0477b82e60ca2230b8586d1a22ea6e479928a41855ec738c",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 257,
+      "samples_out": 257,
+      "bypass_roundtrip_max_error": 0.0,
+      "model_frames": 2,
+      "peak": 0.009966826066374779,
+      "host_frame_ms_mean": 0.9341419995507749,
+      "host_frame_ms_max": 1.0252599995510536,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "20e7b917b16a361f1df7f942b9aed224911d813cbd0ae592b8825ae3c6701f46"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "d50ed94e83977e67d3d518aeb93824e807a8b06ef62a47b0e1a556003d9daae1",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 511,
+      "samples_out": 511,
+      "bypass_roundtrip_max_error": 1.2557580496286302e-09,
+      "model_frames": 2,
+      "peak": 0.009966826066374779,
+      "host_frame_ms_mean": 0.8676239999658719,
+      "host_frame_ms_max": 0.9559939999235212,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "e1208bacbdd22ac9e7cbcece5612b3fec3242c3aa460d3fe2442e0998585f06c"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "3fffdc051080c8471979a0e37603632f89ccc619c4afd322096d4ea61a488110",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 512,
+      "samples_out": 512,
+      "bypass_roundtrip_max_error": 7.899948681333591e-10,
+      "model_frames": 3,
+      "peak": 0.009966826066374779,
+      "host_frame_ms_mean": 0.8009906669030897,
+      "host_frame_ms_max": 1.031544999932521,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "86c218c959c4edc691e61d00e7dec2bcc83d31497a2d763dc053976f8623ac6c"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "ddad869a0a97261b270a4355a2bb5d2cf3aa691aeaed19545780f6dd451325ac",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 513,
+      "samples_out": 513,
+      "bypass_roundtrip_max_error": 0.0,
+      "model_frames": 3,
+      "peak": 0.009966826066374779,
+      "host_frame_ms_mean": 0.7944100001016826,
+      "host_frame_ms_max": 0.9610639999664272,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "9b51457cf9409c98992f7c94f6f9d8161d8da5ccfbe77ea784ce5e87d41787c8"
+    },
+    {
+      "scope": "host research only, not Android or user listening approval",
+      "input_sha256": "4fb14e136e8d7c3159663e740975b5cdc8b17cf5491a4dc0877a73869538c3b0",
+      "model_sha256": "b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87",
+      "runtime": "1.23.2",
+      "samples_in": 1025,
+      "samples_out": 1025,
+      "bypass_roundtrip_max_error": 0.0,
+      "model_frames": 5,
+      "peak": 0.009966826066374779,
+      "host_frame_ms_mean": 0.7055508000121335,
+      "host_frame_ms_max": 1.0024930006693467,
+      "boundary": "centered reflect padding, sqrt periodic Hann, output length explicitly equals input",
+      "output_sha256": "372168e24e07ab6b52338c8840b4b5c4e7a7446e48ea5cdfac5458669082ca98"
+    }
+  ]
+}

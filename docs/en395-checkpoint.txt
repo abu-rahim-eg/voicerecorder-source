@@ -1,0 +1,8 @@
+SOURCE CHECKPOINT en395, 2026-11-25
+No APK built. Advisory decoded-storage preflight, not storage reservation.
+
+Platform decoder now estimates float WAV bytes from positive container duration, rate and preserved mono/stereo channels before starting its codec. Arithmetic rounds fractional frames upward and refuses overflow/estimated RIFF overflow. It checks free bytes plus16MiB reserve. During decoding it checks available space at roughly4MiB output intervals, using actual upcoming chunk bytes plus reserve. Existing decoder failure cleanup removes its partial file, keeping original compressed audio unchanged. Missing/zero duration cannot support a full-size estimate; periodic checks still apply. Filesystem zero free-space reports remain treated as unknown, not proof of enough storage.
+
+Advisory only: metadata may under/overestimate duration, other processes consume space, no filesystem reservation, checks are periodic. It does not estimate all later arrangements/filter-stage copies/cache/export space and does not fix crash leftovers. Actual Android MediaExtractor/codec/storage failures remain unverified. No sample rate/channel conversion is added. No APK.
+
+Validation: compileDebugKotlin,916 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC guards and archive manifest. Seven new tests cover stereo float size, upward frame rounding, huge duration, reserve boundary/unknown availability, low space, addition overflow and multichannel refusal. Android decoder path cannot be exercised by plain JVM tests.

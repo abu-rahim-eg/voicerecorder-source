@@ -1,0 +1,7 @@
+en303 review checkpoint: verify normalization before accepting draft stage
+
+Non-limiter normalization called renderLevel, which accepted and journaled the new stage before its achieved loudness/ceiling verification. A measurement error or rejected ceiling could therefore report failure while leaving the unverified result as the accepted draft, invalidating prior downstream audio. It now renders and verifies the pending output first, then accepts once all checks pass. Failed verification discards only pending work and retains accepted stage/pairs. Peak-only normalization remains the same gain algorithm with no extra loudness analysis.
+
+An injected loudness measurement boundary defaults to the unchanged production implementation and enables a deterministic second-measurement failure regression. The regression proves the previously accepted audio and stage pair survive. First test attempt incorrectly tried native loudness measurement under the JVM stub and was corrected to an explicit deterministic measurement fixture, not a weakened assertion.
+
+Compilation, all 611 JVM tests, lint and source guards pass. No APK assembled. No device/audio listening claim. Full source review continues, with peak-match acceptance/source checking also queued for inspection.

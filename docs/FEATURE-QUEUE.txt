@@ -1,0 +1,3 @@
+Feature queue, updated2026-11-23
+Authorized order: add remaining filters/features except source separation, qualify/test, then larger multitrack interface. No APK until explicit release request.
+Multitrack design only, not implemented: Project -> named track list -> items with source ranges/start times. Item FX feeds track FX, then master. Numeric trim/move/split, mute/solo/level/pan, screen-reader labels, keyboard navigation and always-present transport. Save edit decisions and stable source references, explicit missing-source relink, nondestructive mixdown to new file with clipping/loudness check. Must preserve recordings and existing functions. Implement only after outstanding filter/control/add picker work is done and tested.

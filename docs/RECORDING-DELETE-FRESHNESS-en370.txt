@@ -1,0 +1,7 @@
+VoiceRecorder en370: stale delete action refuses changed target
+
+The confirmed recording-delete action now rechecks that the listed path is a regular non-symlink file and still matches its listed size and modification time. A changed file or a path replaced by a directory/symlink is refused, logged and returned through the existing UI failure flow. The explicit delete confirmation is unchanged; no automatic deletion or retry is introduced.
+
+This is a metadata freshness guard, not cryptographic identity or an atomic filesystem deletion lock. Same-size/same-timestamp changes and a race after the final check are not claimed prevented.
+
+Three regressions cover unchanged deletion, stale size/time refusal, and directory/symlink replacement preservation. Internal compilation, 778 JVM cases, lint and authored-source guards completed. Packager verifies membership, CRC and hashes. No APK or UI arrangement changes.

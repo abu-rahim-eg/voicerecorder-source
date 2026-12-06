@@ -1,0 +1,11 @@
+en305 review checkpoint: report both same-start overlap and preceding gap
+
+The audio-first summary used a mutually exclusive relation branch: equal-start overlap suppressed any preceding gap description. A pair starting after leading silence therefore omitted that gap. Relations now describe both. Overlap amount is derived from the union of actual intersections with earlier/equal-start clips, avoiding double counts and respecting current clip boundaries. A new regression covers an equal-start pair after leading silence.
+
+Compilation, all 613 JVM tests, lint and authored-source guards pass. No APK assembled. Actual screen-reader announcement/focus and visual layout remain unverified.
+
+Review coverage to date: compared the live source tree against en250 and identified 49 changed/new production source files. Reviewed publication diffs for dynamics/limiter/saturation, GTCRN/VAD/mono, repair/time/EQ/gap, room/decode; preview mixing/acquisition/handoff/release; capture finalization/import; multitrack project validation/persistence/sources/mixer/renderer/EQ/relink/library/timeline; continuation contract and model storage policy. Fixes in en300..305 address mixer retry state, pair cleanup failure retention, document-format pinning, normalization and peak-match acceptance order, and timeline relation omission.
+
+Review not yet closed: finish targeted concurrency/disposal failure checks on live adapter, DeepFilter worker and multitrack async UI; compare remaining UI diffs and new regression coverage against the original en250 payload; inspect archive/source policy consistency. Passing tests do not prove the review found every issue.
+
+Device-free work that can advance after review: lifecycle/controller extraction with deterministic cancellation/close tests; model-store migration planning and non-mutating inventory with no user-model deletion; bounded provider reader session optimization with injected I/O tests; accessible timeline navigation/selection tests; gapless container metadata parsers and host decoder/encoder sample-count fixtures. None alone certifies Android neural execution, real provider permission behavior, speech delay, TalkBack, thermal/realtime performance or non-WAV continuation. Production gates must remain closed until that evidence exists.

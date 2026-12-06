@@ -1,0 +1,11 @@
+{
+  "scope": "HostCLI0.5.6 exact mobilemodel, NOT Android JNI. random fixture not listening quality",
+  "attenuation_db": 100,
+  "frames": 48000,
+  "best_lag_samples": 1441,
+  "best_lag_ms": 30.020833333333332,
+  "normalized_correlation": 0.04990306750957563,
+  "zero_lag_correlation": 0.00034628354418829763,
+  "searched_lags": 4801,
+  "qualification": "Inconclusive: low correlation; do not certify Android/model latency from this fixture"
+}

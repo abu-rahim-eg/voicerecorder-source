@@ -1,0 +1,17 @@
+en329: Existing-request import cancellation review
+
+Code-first assessment confirms file/folder import and explicit collision
+choices already have source paths. Review found AudioImport opened source
+and created temporary output before checking pre-cancellation. It now checks
+at entry and again before staging/open. Three regressions cover no-open/
+no-stage pre-cancel, source-close failure preventing publication, and
+mid-read cancellation preserving the previous destination and closing input.
+No format conversion or source deletion was added. Atomic replace rules and
+byte verification remain unchanged. Cancellation racing final publication
+is not a rollback guarantee. Provider blocking still needs device acceptance.
+
+Compile, all 703 JVM tests, lint and source guards pass. No APK/device/UI/
+TalkBack/provider acceptance. Existing-recording/source preservation checked
+with deterministic host files, not a real Android provider.
+Next: review folder import/UI disposal and error/action logging consistency
+against the same user request before moving to other recorder features.

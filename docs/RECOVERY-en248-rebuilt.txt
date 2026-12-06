@@ -1,0 +1,9 @@
+en248-rebuilt recovery checkpoint, November 25, 2026.
+Rebuilt from the verified en245 Drive archive after temporary storage loss.
+This is a new checkpoint, not the lost en247 archive or its hash.
+Reapplied disable-only policy for Speex, WebRTC and spectral noise profile. Code, native libraries and licences remain. Persisted parameters are retained while effective processing is disabled.
+Reapplied permanent active-project removal of NSNet16 and NSNet48, their model files, runtime adapters, controls and tests. Historical documents and backups are not rewritten.
+GTCRN and shared analysis/editing code remain. WPE is not restored.
+Validation: compileDebugKotlin, testDebugUnitTest and lintDebug passed. Source guards passed.
+No APK assembled. No device, listening-quality, TalkBack or visual UI validation claimed.
+{'tests': 473, 'failures': 0, 'errors': 0, 'skipped': 0}

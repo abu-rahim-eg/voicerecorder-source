@@ -1,0 +1,10 @@
+en372: private store listing failures
+
+Primary-capture registry, publication journal, URI transaction journal, capture
+evidence history and EQ preset listing now distinguish a never-created store
+from an existing store that is a non-directory or cannot be listed. Missing
+stores still read as empty without creating directories. Existing unreadable
+stores throw rather than looking empty. Directory symlinks are refused.
+
+No provider operations, recovery retries, audio changes, UI rearrangement or
+APK build. Existing per-entry validation and corruption reporting remain.

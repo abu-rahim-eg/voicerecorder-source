@@ -1,0 +1,5 @@
+VoiceRecorder en356: final pinned-model cancellation boundary
+
+PinnedModelBytes now checks cancellation after the final EOF probe and after digest acceptance before returning model bytes. A provider read that returns EOF after cancellation no longer hands verified-but-cancelled bytes onward for subsequent work. Existing exact-size/hash checks, storage policy and bytes are unchanged. This does not implement automatic download, model update, migration or missing-file repair.
+
+Two regressions cover a stop arriving during the EOF probe and at the final return gate. Internal compilation, 756 JVM cases, lint and source guards completed. Archive membership, CRC and payload hashes checked by packager. No APK or UI changes.

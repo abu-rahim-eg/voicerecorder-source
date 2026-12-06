@@ -1,0 +1,5 @@
+en444: live track/clip/master filters, chunked (L3).
+Added: LiveFilterChunks.kt (chunkable rule, project slice, fade-safe widening, cache key), ChunkCache (RAM LRU + disk LRU, byte limits), LiveFilteredMixer.kt (chunk reads, prefetch ahead, wait mode or play-unfiltered mode, one "Waiting for filters" / "Filters ready" per stall), LiveFilterRenderer.kt (slice rendered through the same offline filter path as the mixed render), LiveMixEngine Mixer factory, LiveMixBar uses the settings (chunk seconds, ahead, RAM MB, disk MB, wait mode), dialog uses the live bar for chunkable filters.
+Chunkable: EQ, noise gate, compressor, multiband, saturation, de-esser, limiter, gain, balance, hum repair, click repair. NOT live yet (old render-then-play bar stays): neural filters, Normalize, Match peak, length-changing filters, breath/plosive/interval repair (L5).
+Chunks render with 2 s warm-up so filter memory settles. Limit: not run on a device; first play of a new filter waits for the first chunk.
+Tests 1262/0, lint BUILD SUCCESSFUL. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

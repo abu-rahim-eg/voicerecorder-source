@@ -1,0 +1,9 @@
+en285 source checkpoint: first multitrack window and explicit mixed preview
+
+Files now opens a multitrack project dialog. Add existing local WAV recordings without moving or copying originals. Each source is hashed and pinned through the existing relink verification path. Different rates are rejected rather than silently resampled. Track gain, balance, mute and solo are connected to the project decisions. Clip start is entered in milliseconds and converted to project frames. Slider accessibility descriptions include the track name.
+
+Render mixed preview explicitly renders a temporary stereo float WAV through the existing verified mixer, then offers the existing paused player. It does not start playback automatically or save a recording. Changed project decisions invalidate the displayed preview. Source identity is checked by the renderer before and after rendering. Temporary workspace cleanup waits for an active worker to terminate. Saved private .vrm projects contain decisions and source references, not embedded audio. Each save is a new version, never an overwrite.
+
+Limits: this is a first integration checkpoint, not a completed multitrack editor. No project-open UI yet, no mixdown export UI, no trim/split/transfer UI, no external-provider picker. Existing cores support more operations than this window exposes. Preview files remain until the window closes. A long project can require substantial cache storage. Float master overrange is reported, not limited; playback may clamp.
+
+Verification: Kotlin compilation, all 568 JVM tests, Android lint and authored-source guards passed. No APK assembled. Actual Android window pixels, TalkBack behavior, source-player playback and cache cleanup under Android lifecycle conditions have not been verified. Do not treat source checks as device or visual acceptance.

@@ -1,0 +1,16 @@
+en326: Baseline save pre-commit cancellation review fix
+
+Review found that UI cancellation was checked only before entering the
+synchronous save. Added store cancellation before creating a directory,
+while serializing rows, before creating temporary data, and after readback
+immediately before the atomic commit. UI supplies its coroutine state.
+Two regressions prove pre-cancellation creates nothing and cancellation
+with a staged temporary file preserves the prior baseline and cleans temp.
+A cancellation racing after the final check can still leave a completed
+atomic save, so the existing warning remains accurate. No rollback promise.
+
+Compile, all 694 JVM tests, lint and source guards pass. No APK or Android
+pixels/device acceptance. Saved history remains historical only. No model
+write, migration, cleanup or automatic baseline save was introduced.
+Next: finish the source review of bounds/corruption across history persistence,
+then return to existing recorder requests before adding another feature.

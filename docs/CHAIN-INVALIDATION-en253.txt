@@ -1,0 +1,3 @@
+en253: Clear downstream comparison references on EQ removal
+removeEq invalidated and deleted every stage at1or later but removed only pair1from the comparison map. Later gain/match comparison references could still point at deleted files. It now clears all invalidated downstream pairs, retaining earlier denoise comparison and accepted audio. Regression test covers EQ+gain+peak-match removal, deleted stage files, retained earlier pair/latest, whole-chain comparison and unchanged original.
+Compile,483JVMtests,lint,sourceguards pass. No UI change,newengine,APK,device/listening claim.

@@ -1,0 +1,7 @@
+en427 checkpoint, source only, no APK. Fade and fade out stage added to the comprehensive filter list (Time edits).
+- New kind FADE: fade in ms, fade out ms (0 to 10000), linear or equal power curve. Float32 render, no 16-bit step, keeps frames and stereo.
+- Chain file schema is now version 6 (fade fields). Versions 1 to 5 still load with default fade.
+- Editor: fade in, fade out choices (5 to 60 ms plus custom) and a curve button.
+- Tests: new FadeChainTest (5), three older old-schema tests adjusted for the 9 new bytes.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Lint not run for en427.

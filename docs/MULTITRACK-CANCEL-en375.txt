@@ -1,0 +1,10 @@
+en375: multitrack inspection cancellation boundaries
+
+Source-status inspection rechecks cancellation after each resolver returns,
+including the final source, before reporting READY or another status. Source
+attachment checks cancellation before provider work and directly after it.
+Batch attachment likewise checks directly after inspection, before validation.
+This prevents delayed cancellation from becoming a ready result or an unrelated
+format error when a resolver returns after cancellation.
+
+No UI, audio algorithms, file changes, permissions, engine gates or APK build.

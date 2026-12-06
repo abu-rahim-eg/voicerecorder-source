@@ -1,0 +1,3 @@
+en272: Prevent overflow in high-rate gap duration conversion
+GapShortening multiplied Int milliseconds by Int sample rate before converting to Double. Valid long durations could overflow,including60seconds at44.1/48/96/192kHz,turning a minimum gap into a negative or much shorter threshold and causing unintended edits or all-audio-removal refusal. Retained duration used the same unsafe multiplication.
+Both products now use Long before division/ceiling. One parameterized regression covers60second minimum with0and60second retention across44.1/48/96/192kHz on a1second silent fixture:all remain unedited byte-for-byte and report zero cuts. Existing ordinary gap tests remain. Compile,522JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

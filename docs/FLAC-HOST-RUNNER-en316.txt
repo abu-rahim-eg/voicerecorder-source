@@ -1,0 +1,24 @@
+en316: Reproducible host-only codec fixture runner
+
+Run from any directory with Python 3 standard library and ffmpeg installed:
+  python verification/check_flac_host.py
+  python -m unittest discover -s verification -p test_flac_host.py -v
+An alternate executable is accepted with --ffmpeg. The runner reports its
+actual version. It reads the tracked manifest and checks stored FLAC SHA256
+and deterministic expected PCM MD5. It decodes each tracked fixture, then
+independently re-encodes the generated PCM and decodes that result. Both
+paths must match exact sample rate, channel count, bit depth, frame count
+and every PCM byte. No resampling/channel conversion is requested.
+
+Encoded bytes are not required to match across ffmpeg versions. The fixed
+fixture hashes pin the input; decoded PCM equality is the invariant. All
+work files live in a disposable temporary directory. Fixtures, recordings,
+app outputs and models are not changed. Missing executable, invalid
+manifest, path escape, out-of-bounds formats, codec failure, hash mismatch
+or decoded mismatch fail the command. Subprocesses have a 30-second limit.
+
+Actual host run: both fixtures passed on ffmpeg 4.4.2. Machine-readable
+result in FLAC-HOST-RESULT-en316.json. Six runner unit tests passed.
+Production/Kotlin/tests are unchanged since the verified en315 checkpoint:
+650 JVM tests and lint passed there. Source guards pass again here.
+No APK, Android codec run, gapless certificate, pixels or live enablement.

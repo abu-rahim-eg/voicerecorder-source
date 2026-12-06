@@ -1,0 +1,86 @@
+[
+  {
+    "name": "b24c2l5",
+    "exact": true,
+    "raw_bytes": 120000,
+    "flac_bytes": 21633,
+    "error": ""
+  },
+  {
+    "name": "b24c1l0",
+    "exact": true,
+    "raw_bytes": 60000,
+    "flac_bytes": 11565,
+    "error": ""
+  },
+  {
+    "name": "b24c1l8",
+    "exact": true,
+    "raw_bytes": 60000,
+    "flac_bytes": 11302,
+    "error": ""
+  },
+  {
+    "name": "b16c1l5",
+    "exact": true,
+    "raw_bytes": 40000,
+    "flac_bytes": 5954,
+    "error": ""
+  },
+  {
+    "name": "b16c2l5",
+    "exact": true,
+    "raw_bytes": 80000,
+    "flac_bytes": 11786,
+    "error": ""
+  },
+  {
+    "name": "b24c1l5",
+    "exact": true,
+    "raw_bytes": 60000,
+    "flac_bytes": 11302,
+    "error": ""
+  },
+  {
+    "name": "b24c2l0",
+    "exact": true,
+    "raw_bytes": 120000,
+    "flac_bytes": 22885,
+    "error": ""
+  },
+  {
+    "name": "b16c2l0",
+    "exact": true,
+    "raw_bytes": 80000,
+    "flac_bytes": 14070,
+    "error": ""
+  },
+  {
+    "name": "b24c2l8",
+    "exact": true,
+    "raw_bytes": 120000,
+    "flac_bytes": 20933,
+    "error": ""
+  },
+  {
+    "name": "b16c1l0",
+    "exact": true,
+    "raw_bytes": 40000,
+    "flac_bytes": 7145,
+    "error": ""
+  },
+  {
+    "name": "b16c1l8",
+    "exact": true,
+    "raw_bytes": 40000,
+    "flac_bytes": 5954,
+    "error": ""
+  },
+  {
+    "name": "b16c2l8",
+    "exact": true,
+    "raw_bytes": 80000,
+    "flac_bytes": 11786,
+    "error": ""
+  }
+]

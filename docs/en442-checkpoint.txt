@@ -1,0 +1,5 @@
+en442: Settings "Live mixer" + live engine L1.
+Added: LiveMixSettings.kt (8 settings, defaults, ranges, per-key and all reset, SharedPreferences "live_mixer"), ui/LiveMixerSettingsSection.kt (Settings category "Live mixer"), LiveMixEngine.kt (block-by-block live mix, pending project swap with 256-frame ramp, loop, seek, pause with exact position), AudioTrackSink.kt (float stereo stream), MultitrackMixer.Session.startAt.
+NOT yet wired into the project dialog (en443 wires with auto-pause). Ordered filter lists not applied live yet (L3).
+Limit: after a live seek with EQ, filter memory starts from silence (small transient possible).
+Tests 1248/0, lint BUILD SUCCESSFUL. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

@@ -1,0 +1,7 @@
+en289 source checkpoint: per-clip mute/gain and track transfer
+
+Expanded clip-edit section adds explicit clip mute, gain and transfer to another existing track. Transfer preserves the current clip timeline position and source span. Only edit decisions change, not source audio. Existing renderer already honors clip mute/gain. Existing immutable transfer core preserves clip EQ mapping by identity. In-window undo covers these changes.
+
+Loaded gains outside the window's -60 to +12 dB slider range are preserved and displayed as their real values. Slider thumb is clamped for display only; project gain changes only when the slider is used. This avoids passing an out-of-range value to Compose for valid projects authored by another compatible editor.
+
+Verification: Kotlin compilation, all 578 JVM tests including prior transfer and mixer gain/mute coverage, lint and authored-source guards pass. No APK assembled. UI pixels, TalkBack, Android provider and playback behavior remain unverified. This is still partial multitrack integration, not a completed editor. Mixed-master export, track removal, EQ editing, waveform timeline and device verification remain. Standalone external-folder editing, compressed continuation and live-denoise adoption remain separate work.

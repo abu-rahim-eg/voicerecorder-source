@@ -1,0 +1,8 @@
+en430 checkpoint, source only, no APK. Trim window step 3: the screen and the file options menu entry.
+- New entry "Trim start and end (new copy)" under Time edits in each file's options menu, for every audio format. Opens the Trim window.
+- Window: two editable time boxes (start and end of the kept part, h:mm:ss.mmm), two millisecond fields (cut from start, cut from end), plus and minus per side (tap = step, default 10 ms; long press = list 1,5,10,20,50,100,250,500,1000,5000 ms plus typed value, applied once and kept as the step), Play 3 s around the last edited edge, Loop checkbox (repeats that piece, restarts after every edit), Play kept part (up to 60 s), Play deleted part (up to 5 s from each cut end), Undo last change, Reset to original, Apply to a new copy, save format choice.
+- Boxes apply as he types once the text is a valid time inside the file; leaving the box snaps out of range values and refuses bad text. Unchanged text moves nothing.
+- Writer FileTrim: streams the kept range into a new WAV, FLAC or MP3 copy, name rec_trim_<start>ms_<end>ms, original untouched, cancel leaves no file.
+- Tests: new FileTrimTest (8). Full JVM suite 1151 tests, 0 failures. Lint not run yet for this piece.
+- Unverified: the window layout, TalkBack announcements and playback on a device.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

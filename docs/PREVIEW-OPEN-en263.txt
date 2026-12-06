@@ -1,0 +1,3 @@
+en263: Close first preview input if second input fails to open
+AlignedPreviewPcm opened dry and wet handles as independent initializers. If the second open failed after the format checks,the first handle leaked because construction never reached the cleanup init block. Pair acquisition now closes the first handle on second-open failure. A cleanup failure is suppressed on the original open failure so the cause is retained.
+An internal opener parameter permits deterministic regression injection without Android or timing races. The test verifies first-handle closure and preservation of both failure records. Compile,506JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

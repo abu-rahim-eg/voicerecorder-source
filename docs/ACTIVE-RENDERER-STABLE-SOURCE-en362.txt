@@ -1,0 +1,5 @@
+VoiceRecorder en362: remaining active renderer snapshot boundaries
+
+GTCRN, Silero gate, Room dereverb, hum repair, explicit mono/rate preparation, time-selection edits and the qualified DeepFilter PCM boundary now capture WAV format and identity from VerifiedWavSource. Their previous format-before-first-identity ordering was replaced; final source checks remain. Engine availability and qualification gates, pins and algorithms are unchanged. This does not install or enable DeepFilter/live denoise.
+
+The shared source-mutation regression now covers eleven processors, adding hum, time edit, identity GTCRN processor and preparation. Existing Room, Silero and qualified-DeepFilter tests continue, with no claim of real Android model execution. Internal compilation, 765 JVM cases, lint and authored-source guards completed. Count is unchanged because the parameterized mutation case was extended. Packager verifies payload membership, CRC and hashes. No APK/UI changes.

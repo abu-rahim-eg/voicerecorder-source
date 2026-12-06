@@ -1,0 +1,6 @@
+SOURCE CHECKPOINT en396, 2026-11-25
+No APK built. Named private decision snapshots, not portable audio export or unlimited undo.
+
+The existing Save decisions route accepts a readable snapshot name, stored with unique timestamp/UUID. Same names never replace previous snapshots. The browser shows the readable title plus exact stored name. Existing .ved decision schema/identity validation is unchanged; original required, no embedded audio. Snapshot writer enforces200 .ved files and32MiB combined saved-decision size, no automatic pruning/deletion. Rejects slashes, control characters, empty/overlong names and symbolic folder/snapshot entries. Existing anonymous .ved files count toward limits and remain readable. Limits protect future writes, do not erase earlier oversized data.100 local undo remains unchanged.
+
+Validation: compileDebugKotlin,921 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC guards and archive manifest. Five new tests cover duplicate labels/no replacement/roundtrip, unsafe labels, file cap, byte cap and symbolic-entry refusal. Actual Android field/browser/TalkBack/focus/pixels remain unverified. No APK.

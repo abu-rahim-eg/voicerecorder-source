@@ -1,0 +1,1 @@
+PASS injected NS-state allocation failure and FFT allocation failure; later fresh create/init/free succeeds.

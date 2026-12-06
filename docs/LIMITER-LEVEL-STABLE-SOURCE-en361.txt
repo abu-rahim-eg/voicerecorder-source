@@ -1,0 +1,5 @@
+VoiceRecorder en361: stable source in limiter, oversampling and gain renderers
+
+LookaheadLimiter, OversampledSaturation and LevelWavRender now capture WAV format and identity through VerifiedWavSource, removing their header-before-first-identity gap. Their final source rechecks and separate-output publication remain. No limiter envelope, ceiling, latency compensation, oversampling kernel, dry/wet or gain algorithm changed.
+
+The shared source-mutation regression now exercises seven draft processors, including these three: changed input refuses publication and leaves no temporary render stage. Internal compilation, 765 JVM cases, lint and authored-source guards completed. Test count is unchanged because the existing parameterized case was extended. Packager verifies payload membership, CRC and hashes. No APK or UI changes.

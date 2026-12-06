@@ -1,0 +1,4 @@
+en264: Fail closed on overflowing preview ranges and empty-save mix validation
+Preview read previously validated start+count,which could overflow Long and admit an impossible range before seeking. It now bounds start first and compares count against remaining frames by subtraction. Block byte allocation also has an explicit Int-size bound. EOF zero-length reads remain supported.
+Mix save now checks mix before creating a temporary file. Previously an empty aligned pair never called read,and could therefore publish an empty WAV with an invalid mix argument. Valid empty-WAV policy is unchanged.
+Two regressions cover overflow/out-of-bounds requests with subsequent valid read,and invalid mix on empty pair without output/temp creation. Compile,508JVMtests,lint,sourceguards pass. NoAPK/UIchange/engineadoption/device/listeningclaim.

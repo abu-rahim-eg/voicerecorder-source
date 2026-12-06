@@ -1,0 +1,7 @@
+VoiceRecorder en368: suppressed cleanup errors visible in diagnostics
+
+ErrorSummary now includes bounded suppressed cleanup errors along with primary/cause failures and source location. The earlier cleanup reviews retained those errors on Throwable but the old formatter omitted them, making secondary release failures invisible in the saved app log.
+
+Traversal is identity-cycle-safe, limited to eight unique failures and at most four suppressed children per node, with the existing 2000-character output cap. No raw audio, tensor contents or full runtime state is logged. Primary failure is still first. Long output may be truncated deliberately.
+
+Three regressions cover cleanup alongside primary cause, cyclic suppressed links and node-count bounds. Internal compilation, 773 JVM cases, lint and authored-source guards completed. Packager verifies membership, CRC and hashes. No APK/UI or audio-processing change.

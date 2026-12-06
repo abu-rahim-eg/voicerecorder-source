@@ -1,0 +1,1 @@
+PASS 31 retained upstream source/header hashes after removing only the reviewed allocation guard; exact notices and four ABI ELF LOAD alignments. Not binary/source reproducibility or Android execution proof.

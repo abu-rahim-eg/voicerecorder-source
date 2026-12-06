@@ -1,0 +1,7 @@
+VoiceRecorder en357: bounded reusable Room model folder discovery
+
+Room model loading/downloading previously used uncapped provider listings without cancellation between rows, while manual inventory had its own bounded implementation. All three Room paths now share ModelFolderScan: inspect at most 4096 document entries, check cancellation before and after each provider row, reject duplicate matching names, blank/repeated identities and over-limit folders. It finishes scanning before deciding that a unique match exists. Provider calls themselves can still block until returning.
+
+The pre-create inventory also uses the shared bounded scan and reuses an exact matching model discovered at that stage instead of creating another same-name document. Existing exact-byte/digest verification and no-overwrite/provider-new-empty-file safeguards remain. No migration, deletion of existing model files, automatic updates or new download source introduced.
+
+Seven regressions cover exact discovery plus all identities, established missing, duplicate names, hard row cap, invalid identities, cancellation during a provider step and initial cancellation. Internal compilation, 763 JVM cases, lint and authored-source guards completed. Packager verifies exact payload membership, CRC and hashes. No APK or UI change.

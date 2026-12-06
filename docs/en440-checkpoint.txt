@@ -1,0 +1,6 @@
+en440 checkpoint: multitrack player bar, spoken status, A/B, bypass one filter, clip alone (source only, no APK)
+Tests: 1236 run, 0 failures, 0 errors. Lint: BUILD SUCCESSFUL (0 errors).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: MultitrackStatus.kt, MultitrackTransport.kt, ui/MultitrackPlayerBar.kt, MultitrackStatusTest.kt, MultitrackTransportTest.kt.
+Changed: ui/MultitrackDialog.kt.
+Render-then-play, not instant live mixing. Not device-tested.

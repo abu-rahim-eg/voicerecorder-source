@@ -1,0 +1,439 @@
+Encoded 54 actual Kotlin export+JNI MP3 tail fixtures, with final LAME tag. Decode/count verification still required.
+tail-16000-1-1.mp3 sourceFrames=1 ffmpegDecodedFrames=530
+tail-16000-1-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-16000-1-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-16000-1-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-16000-1-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-16000-1-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-16000-1-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-16000-1-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-16000-1-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+tail-16000-2-1.mp3 sourceFrames=1 ffmpegDecodedFrames=530
+tail-16000-2-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-16000-2-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-16000-2-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-16000-2-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-16000-2-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-16000-2-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-16000-2-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-16000-2-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+tail-44100-1-1.mp3 sourceFrames=1 ffmpegDecodedFrames=1
+tail-44100-1-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-44100-1-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-44100-1-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-44100-1-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-44100-1-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-44100-1-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-44100-1-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-44100-1-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+tail-44100-2-1.mp3 sourceFrames=1 ffmpegDecodedFrames=1
+tail-44100-2-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-44100-2-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-44100-2-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-44100-2-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-44100-2-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-44100-2-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-44100-2-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-44100-2-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+tail-48000-1-1.mp3 sourceFrames=1 ffmpegDecodedFrames=1
+tail-48000-1-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-48000-1-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-48000-1-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-48000-1-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-48000-1-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-48000-1-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-48000-1-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-48000-1-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+tail-48000-2-1.mp3 sourceFrames=1 ffmpegDecodedFrames=1
+tail-48000-2-11025.mp3 sourceFrames=11025 ffmpegDecodedFrames=11025
+tail-48000-2-1151.mp3 sourceFrames=1151 ffmpegDecodedFrames=1151
+tail-48000-2-1152.mp3 sourceFrames=1152 ffmpegDecodedFrames=1152
+tail-48000-2-1153.mp3 sourceFrames=1153 ffmpegDecodedFrames=1153
+tail-48000-2-575.mp3 sourceFrames=575 ffmpegDecodedFrames=575
+tail-48000-2-576.mp3 sourceFrames=576 ffmpegDecodedFrames=576
+tail-48000-2-577.mp3 sourceFrames=577 ffmpegDecodedFrames=577
+tail-48000-2-63.mp3 sourceFrames=63 ffmpegDecodedFrames=63
+Decoder count mismatches: 2 of 54
+Metadata/decode succeeded. Printed counts are evidence, not a blanket gapless/device/listening acceptance claim.
+[
+  {
+    "file": "tail-16000-1-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-1-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "tail-16000-2-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-16000-2-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 16000,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-1-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-1-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 44100,
+    "channels": 1
+  },
+  {
+    "file": "tail-44100-2-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-44100-2-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 44100,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-1-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-1-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 48000,
+    "channels": 1
+  },
+  {
+    "file": "tail-48000-2-1.mp3",
+    "source_frames": 1,
+    "mpg123_decoded_frames": 1,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-11025.mp3",
+    "source_frames": 11025,
+    "mpg123_decoded_frames": 11025,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-1151.mp3",
+    "source_frames": 1151,
+    "mpg123_decoded_frames": 1151,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-1152.mp3",
+    "source_frames": 1152,
+    "mpg123_decoded_frames": 1152,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-1153.mp3",
+    "source_frames": 1153,
+    "mpg123_decoded_frames": 1153,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-575.mp3",
+    "source_frames": 575,
+    "mpg123_decoded_frames": 575,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-576.mp3",
+    "source_frames": 576,
+    "mpg123_decoded_frames": 576,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-577.mp3",
+    "source_frames": 577,
+    "mpg123_decoded_frames": 577,
+    "rate": 48000,
+    "channels": 2
+  },
+  {
+    "file": "tail-48000-2-63.mp3",
+    "source_frames": 63,
+    "mpg123_decoded_frames": 63,
+    "rate": 48000,
+    "channels": 2
+  }
+]
+libmpg123 mismatches 0 of 54
+PASS LAME JNI frame bounds, overflow/short-array refusal and subsequent valid call. Host only.

@@ -1,0 +1,148 @@
+{
+  "scope": "Research only, no app integration, weights license unresolved, not Android/listening acceptance",
+  "models": [
+    {
+      "artifact": {
+        "bytes": 24674693,
+        "sha256": "e7386855e8cb99b8b502eedb891a243e8746c019b6d29327633e2344ca520453",
+        "source": "https://github.com/microsoft/DNS-Challenge/blob/b5e1e136858183e83d20d679f29ce2499a7354ef/NSNet2-baseline/nsnet2-20ms-48k-baseline.onnx",
+        "ir_version": 7,
+        "opsets": [
+          {
+            "domain": "",
+            "version": 13
+          }
+        ],
+        "inputs": [
+          {
+            "name": "input",
+            "type": "FLOAT",
+            "shape": [
+              "batch_size",
+              "time",
+              513
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "output",
+            "type": "FLOAT",
+            "shape": [
+              "batch_size",
+              "time",
+              "Clipoutput_dim_2"
+            ]
+          }
+        ],
+        "operations": [
+          "Add",
+          "Clip",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "GRU",
+          "Gather",
+          "MatMul",
+          "Relu",
+          "Shape",
+          "Sigmoid",
+          "Slice",
+          "Squeeze",
+          "Transpose",
+          "Unsqueeze"
+        ],
+        "checker": "pass",
+        "metadata": {}
+      },
+      "host_synthetic_trial": {
+        "file": "nsnet2-20ms-48k-baseline.onnx",
+        "runtime": "1.23.2",
+        "platform": "host CPU, not Android",
+        "shape": [
+          1,
+          8,
+          513
+        ],
+        "finite": true,
+        "range": [
+          0.0001494288444519043,
+          0.9729499220848083
+        ],
+        "whole_vs_reset_chunks_max_difference": 0.8098920583724976,
+        "meaning": "synthetic feature tensor test only; no audio or quality verdict"
+      }
+    },
+    {
+      "artifact": {
+        "bytes": 10752263,
+        "sha256": "88429b6253600be840ab816f46f466811d20078142fb12bff8cafe2b27bd4ca9",
+        "source": "https://github.com/microsoft/DNS-Challenge/blob/b5e1e136858183e83d20d679f29ce2499a7354ef/NSNet2-baseline/nsnet2-20ms-baseline.onnx",
+        "ir_version": 6,
+        "opsets": [
+          {
+            "domain": "",
+            "version": 11
+          }
+        ],
+        "inputs": [
+          {
+            "name": "input",
+            "type": "FLOAT",
+            "shape": [
+              "batch_size",
+              "frames",
+              161
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "output",
+            "type": "FLOAT",
+            "shape": [
+              "batch_size",
+              "frames",
+              161
+            ]
+          }
+        ],
+        "operations": [
+          "Add",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "GRU",
+          "Gather",
+          "MatMul",
+          "Relu",
+          "Shape",
+          "Sigmoid",
+          "Slice",
+          "Squeeze",
+          "Transpose",
+          "Unsqueeze"
+        ],
+        "checker": "pass",
+        "metadata": {}
+      },
+      "host_synthetic_trial": {
+        "file": "nsnet2-20ms-baseline.onnx",
+        "runtime": "1.23.2",
+        "platform": "host CPU, not Android",
+        "shape": [
+          1,
+          8,
+          161
+        ],
+        "finite": true,
+        "range": [
+          0.004453182220458984,
+          0.6388370990753174
+        ],
+        "whole_vs_reset_chunks_max_difference": 0.42103496193885803,
+        "meaning": "synthetic feature tensor test only; no audio or quality verdict"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+en318: Bounded read-only model byte inventory
+
+Added ModelInventoryScanner for explicitly supplied locations of known
+pinned artifacts. Uses 16 KiB scratch memory, reads at most pinned size
+plus one byte per candidate, checks exact length/SHA256 and closes streams.
+Null from the opener means established missing. I/O/security errors,
+including failed close, mean unavailable rather than missing/corrupt.
+Cancellation propagates without returning a partial report. No directory
+search, fallback, inference loading, copy, move, delete or download occurs.
+Unknown/conflicting artifact pins and duplicate candidate locations fail
+before open. Maximum 128 candidates, location labels bounded to 1024 chars.
+
+Eight JVM tests cover actual pinned GTCRN asset bytes, resource cleanup,
+missing/unavailable distinction, short/excess/corrupt bytes, cancellation,
+close failure, zero-progress reads, bounded excess input and invalid pins.
+
+This is a byte-reading implementation beyond en313's supplied-status
+policy, but it is still unused by Android UI/storage code. It is NOT an
+actual inventory of the user's device. Authoritative-location flags come
+from the caller's explicit mapping, not inferred from alternate bytes.
+An Android asset/private-file mapper and explicit report UI remain to do.
+No migration or cleanup is authorized or performed.
+
+Verification: production Kotlin compilation completed before a combined
+run exceeded its external time limit; separate test retry passed all 666
+JVM tests. Lint and source guards pass. No APK or device/pixel acceptance.

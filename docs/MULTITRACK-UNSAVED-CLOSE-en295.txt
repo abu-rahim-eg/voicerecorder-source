@@ -1,0 +1,7 @@
+en295 source checkpoint: unsaved project close guard
+
+The project window compares current decisions with the last opened/successfully saved snapshot. Close/back/outside-dismiss asks for explicit discard when they differ. Return to project is the safe option. Saving updates the baseline only after successful new-file save. Reopening establishes the loaded snapshot baseline. Undo comparison uses actual decisions, not a monotonic dirty flag. Preview/export does not count as saving the edit project. Original audio and saved versions are never removed by discard.
+
+Verification: Kotlin compilation, all 586 JVM tests and authored-source guards pass. Lint first exhausted its 512 MiB heap during analysis; rerun with a 640 MiB heap passed. No APK assembled. Actual dialog pixels, TalkBack/back behavior and process/configuration recreation remain unverified. Guard covers explicit dialog dismissal, not process death; no automatic draft persistence is claimed.
+
+Continuation inspection: recording service still WAV-only. Existing generic compressed decoder produces float working WAV but does not certify a sample timeline with encoder delay/padding excluded. It is not a safe drop-in continuation adapter. Existing lossless FLAC verification is not an input continuation adapter either. Non-WAV continuation remains unavailable, pending decoder/encoder adapters, exact-timeline qualification, service hookup and recovery/publication policy. No gapless checks were weakened to pretend completion.

@@ -1,0 +1,5 @@
+VoiceRecorder en367: preview worker failure shuts down its executor
+
+ContinuousPreview now shuts down its executor from its own terminal finally block, before the other independent resource releases. Previously the executor was shut down only when a caller invoked close; an internal playback/setup failure could leave an idle executor thread alive until later UI disposal. Shutdown does not interrupt or skip current-pair, lease, replacement or AudioTrack cleanup.
+
+Existing close remains idempotent at the executor level. No mixing, transport, output, latency or UI behavior changes. Internal compilation, existing 770 JVM cases, lint and authored-source guards completed. No JVM claim of AudioTrack execution. Packager verifies membership, CRC and hashes. No APK.

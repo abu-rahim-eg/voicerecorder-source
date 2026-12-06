@@ -1,0 +1,51 @@
+package com.fathi.voicerecorder
+
+/** Ordered immutable effect decisions, reusable for a file, track or clip.
+ * No disabled/removed engines. Order is execution order, not a presentation preference. */
+internal data class OrderedAudioEffects(val items:List<Item> = emptyList(),val bypass:Boolean=false) {
+ enum class Category(val label:String){NEURAL("Neural cleanup"),REPAIR("Sound repair"),TONE("Tone and EQ"),DYNAMICS("Dynamics"),LEVEL("Level and normalization"),TIME("Time edits")}
+ enum class Kind(val label:String,val category:Category){
+  DEEPFILTER("DeepFilterNet3 standard",Category.NEURAL),FULLSUBNET("FullSubNet denoise",Category.NEURAL),GTCRN("GTCRN denoise",Category.NEURAL),ROOM("Neural room dereverb",Category.NEURAL),SILERO("Silero speech gate",Category.NEURAL),
+  HUM("Mains hum repair",Category.REPAIR),CLICK("Isolated click repair",Category.REPAIR),BREATH("Selected breath repair",Category.REPAIR),PLOSIVE("Selected plosive repair",Category.REPAIR),
+  EQ("Equalizer",Category.TONE),NOISE_GATE("Noise gate",Category.DYNAMICS),MULTIBAND("Multiband compressor",Category.DYNAMICS),COMPRESSOR("Compressor",Category.DYNAMICS),SATURATION("Saturation",Category.DYNAMICS),DEESSER("De-esser",Category.DYNAMICS),LIMITER("Limiter",Category.DYNAMICS),
+  NORMALIZE("Normalize",Category.LEVEL),GAIN("Fixed gain",Category.LEVEL),BALANCE("Balance left and right",Category.LEVEL),PAN_RANGE("Pan range mute",Category.LEVEL),PEAK_MATCH("Match original sample peak",Category.LEVEL),GAPS("Gap / silence removal",Category.TIME),CROSSFADE("Crossfade at a point",Category.TIME),SILENCE("Silence time selection",Category.TIME),DELETE("Delete time selection",Category.TIME),FADE("Fade in and fade out",Category.TIME),TRIM("Trim start and end",Category.TIME),TEMPO_PITCH("Tempo and pitch",Category.TIME)
+ }
+ data class Item(val id:String,val kind:Kind,val bypass:Boolean=false,val mix:Int=100,
+  val eq:EqSnapshot=EqSnapshot.capture(EqEngine()),
+  val dynamics:DynamicsAudio.Parameters=DynamicsAudio.Parameters(DynamicsAudio.Kind.COMPRESSOR),
+  val click:ClickRepair.Parameters=ClickRepair.Parameters(),val hum:HumRepair.Parameters=HumRepair.Parameters(),
+  val interval:IntervalRepair.Parameters=IntervalRepair.Parameters(),val silero:SileroAudio.Parameters=SileroAudio.Parameters(),
+  val gaps:GapShortening.Parameters=GapShortening.Parameters(),val gainDb:Double=0.0,
+  val normalization:Normalization.Request=Normalization.Request(Normalization.Mode.PEAK,-1.0),
+  val startMs:Long=0,val endMs:Long=500,val deepFilter:DeepFilterSettings=DeepFilterSettings(),val noiseGate:NoiseGateAudio.Parameters=NoiseGateAudio.Parameters(),val multiband:MultibandCompressor.Parameters=MultibandCompressor.Parameters(),val fade:FileFade.Params=FileFade.Params(),val trimStartMs:Long=0,val trimEndMs:Long=0,val tempoPercent:Int=100,val pitchQuarters:Int=0,val keepPitch:Boolean=true,val balancePercent:Int=0,val crossfade:CrossfadeAudio.Params=CrossfadeAudio.Params(),val pan:PanRangeMute.Parameters=PanRangeMute.Parameters(),val deess:Deesser.Parameters=Deesser.Parameters(),val lim:Limiter.Parameters=Limiter.Parameters()) {
+  /** Generic wet/dry applies only to these aligned renders. Other tools expose their own
+   * amount or have no meaningful wet/dry timeline. Never accept an ignored mix setting. */
+  val hasWetMix:Boolean get()=kind in setOf(Kind.DEEPFILTER,Kind.FULLSUBNET,Kind.GTCRN,Kind.ROOM,Kind.EQ,Kind.CLICK,Kind.HUM,Kind.SILENCE,Kind.PAN_RANGE)
+  fun validate(){
+   require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")) && mix in 0..100)
+   require(hasWetMix || mix==100){"This tool has its own amount control or changes time; generic wet mix is unavailable"}
+   require(tempoPercent in 50..200 && pitchQuarters in PitchSteps.MIN..PitchSteps.MAX){"Tempo must be 50 to 200 percent and pitch -12 to 12 semitones"}
+   require(trimStartMs in 0..MAX_TRIM_MS && trimEndMs in 0..MAX_TRIM_MS){"Trim must be between 0 and "+MAX_TRIM_MS+" milliseconds"}
+   require(fade.inMs in 0..FileFade.MAX_MS && fade.outMs in 0..FileFade.MAX_MS){"Fade must be between 0 and "+FileFade.MAX_MS+" milliseconds"}
+   crossfade.validate();pan.validate();deess.validate();lim.validate()
+   require(balancePercent in BalanceAudio.MIN..BalanceAudio.MAX){"Balance must be between 100 left and 100 right"}
+   require(gainDb.isFinite() && gainDb in -120.0..60.0)
+   require(startMs>=0 && endMs>startMs)
+   require(interval.startMs>=0 && interval.endMs>interval.startMs && interval.reductionDb in -120..0 && interval.cutoffHz in 20..1000 && interval.fadeMs in 0..1000 && interval.amount in 0..100)
+   deepFilter.validate();noiseGate.validate();multiband.validate(192000)
+   EqSnapshot.decode(eq.encode());click.validate();hum.validate();silero.validate();gaps.validate()
+   // This is schema validation only. Render validates against the actual source rate.
+   dynamics.validate(192000)
+   val expected=when(kind){Kind.COMPRESSOR->DynamicsAudio.Kind.COMPRESSOR;Kind.SATURATION->DynamicsAudio.Kind.SATURATION;Kind.DEESSER->DynamicsAudio.Kind.DEESSER;Kind.LIMITER->DynamicsAudio.Kind.LIMITER;else->null}
+   require(expected==null || dynamics.kind==expected){"Dynamics kind does not match the selected tool"}
+  }
+ }
+ init{require(items.size<=64 && items.map{it.id}.distinct().size==items.size);items.forEach{it.validate()}}
+ companion object{const val MAX_TRIM_MS=3_600_000L}
+ fun add(kinds:List<Kind>):OrderedAudioEffects {require(kinds.isNotEmpty());return copy(items=items+kinds.map{kind->Item("f"+java.util.UUID.randomUUID().toString().replace("-",""),kind,dynamics=DynamicsAudio.Parameters(when(kind){Kind.SATURATION->DynamicsAudio.Kind.SATURATION;Kind.DEESSER->DynamicsAudio.Kind.DEESSER;Kind.LIMITER->DynamicsAudio.Kind.LIMITER;else->DynamicsAudio.Kind.COMPRESSOR}))})}
+ fun move(id:String,direction:Int):OrderedAudioEffects {require(direction in listOf(-1,1));val at=items.indexOfFirst{it.id==id};require(at>=0 && at+direction in items.indices);val next=items.toMutableList();java.util.Collections.swap(next,at,at+direction);return copy(items=next)}
+ /** A copy of the filter right after the original, with the same settings and its own id. */
+ fun duplicate(id:String):OrderedAudioEffects {val at=items.indexOfFirst{it.id==id};require(at>=0){"Unknown filter"};require(items.size<64){"At most 64 filters"};val copy=items[at].copy(id="f"+java.util.UUID.randomUUID().toString().replace("-",""));return copy(items=items.take(at+1)+copy+items.drop(at+1))}
+ fun remove(id:String):OrderedAudioEffects {require(items.any{it.id==id});return copy(items=items.filterNot{it.id==id})}
+ fun replace(value:Item):OrderedAudioEffects {require(items.any{it.id==value.id});return copy(items=items.map{if(it.id==value.id)value else it})}
+}

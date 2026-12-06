@@ -1,0 +1,18 @@
+[
+  {
+    "file": "16000-1-257.flac",
+    "rate": 16000,
+    "channels": 1,
+    "frames": 257,
+    "pcm_md5": "f5734cbec05b389405824e3227f7d856",
+    "flac_sha256": "f3880baaec2cd4ecdf041714cb12815101224e000b9b891a2607cfc431935878"
+  },
+  {
+    "file": "48000-2-5003.flac",
+    "rate": 48000,
+    "channels": 2,
+    "frames": 5003,
+    "pcm_md5": "d550a581ed2be2fac4d9844cb2be0e7d",
+    "flac_sha256": "d909d5671334b2d17477aee8f21694e5c81b2f0e5d92a15e2ea0eabd4a986e4b"
+  }
+]

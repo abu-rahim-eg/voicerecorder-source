@@ -1,0 +1,6 @@
+en470 checkpoint: Bounce clip to a new file (idea 23). Source only, no build, no APK.
+What changed: Edit menu "Bounce clip to a new file". Select exactly one clip, confirm, and the app writes that clip as a new stereo 32-bit float WAV at the project rate in the recordings folder. It keeps the clip gain, fades and filters and the track gain, pan and filters. It leaves out master gain, master filters, sends, ducking and groups. The project, the original file and the clip are not changed. A muted clip is refused. Nothing selected, or more than one clip, says what to select.
+Files: ClipBounce.kt, MultitrackCommands.kt (BOUNCE_CLIP), ui/MultitrackDialog.kt, test ClipBounceTest.
+Tests: 1392 run, 0 failures. One earlier run had a single failure in LiveMixEngineTest.pumpAppliesPendingProjectWithShortRamp (a thread-timing race in an unrelated file); it passed on rerun.
+Lint: OK. Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Limits: WAV float only. Not device tested. Project file stays v11.

@@ -1,0 +1,8 @@
+VoiceRecorder en350 source review
+
+Vorbis finalization cancellation
+Cancellation is now checked before acquiring an encoder, before native finish after the final PCM block, and after finish before structural verification. A stop request after the last block no longer initiates native finalization unnecessarily. Encoder closure and temporary-directory cleanup remain owned on every exit.
+
+An injected encoder seam exercises the renderer without loading a native encoder. Five regressions cover cancellation after the final block, initial cancellation, cancellation during finish, encoder acquisition failure, and preservation of the original encode error when close also fails. Each checks that output is not published and staging is removed. Source audio remains unchanged.
+
+Internal verification: debug Kotlin compilation and 737 JVM tests completed. Source guard passed. Final lint rerun completed in the combined en351 package. No APK built. No UI route or arrangement changes.

@@ -1,0 +1,14 @@
+[
+  {
+    "model": "nsnet2-20ms-baseline",
+    "frames": 233,
+    "chunk_frames": 1,
+    "max_error": 0.0
+  },
+  {
+    "model": "nsnet2-20ms-48k-baseline",
+    "frames": 233,
+    "chunk_frames": 1,
+    "max_error": 0.0
+  }
+]

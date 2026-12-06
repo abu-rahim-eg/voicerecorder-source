@@ -1,0 +1,11 @@
+en480: Clip details (source only, no build, no APK, nothing device tested)
+New Edit menu command "Clip details" for exactly one selected clip.
+- A selectable box with start, length, end, source offset, source length, longest possible lengths, gain, mute, fades, curve, track ripple and track gain. Times are in seconds and milliseconds. "Copy all details" copies it.
+- Boxes "Start on the track" and "Length" (1.5, 1.5s or 250ms). Buttons Set start, Set length, Apply (both) and Close.
+- Length trims the END by default. A switch "Change length from the start" keeps the end. Speed is never changed.
+- Longer than the source is refused and says the longest possible length. A locked track is refused.
+- Later clips follow the ripple rules (track setting wins over project setting) and the move is spoken. Overlap is allowed with a spoken warning. Fades are cut down to fit and it says so. One undo per change.
+Files: ClipDetails.kt, ui/ClipDetailsDialog.kt, MultitrackCommands.kt, ui/MultitrackDialog.kt, ClipDetailsTest.kt (8 tests).
+Tests: 1472 run, 0 failures. Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Limits: dialog has no unit test. Frame words still appear elsewhere until en481. Not device tested.

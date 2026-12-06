@@ -1,0 +1,7 @@
+en300 review checkpoint: fail closed after partially advanced mixer session
+
+Review of en251 onward found MultitrackMixer.Session could be retried after reader/DSP/cancellation failure even though clip/track/master EQ state may already have advanced. Cursor was updated only on success, allowing a retry at the old start with changed filter history. Session now becomes terminal after any failure inside the processing region. Preflight range/seek rejection before processing does not poison untouched state. Callers must create a new session to restart from frame zero. Renderer already abandons its session on failure, so successful render behavior is unchanged.
+
+Three new regressions cover reader failure, late cancellation after processing, and safe preflight rejection. Source offset arithmetic is parenthesized to subtract timeline position before adding source offset. Prior arithmetic relied on JVM modular cancellation but no wrong final offset was demonstrated; this is readability hardening, not a claimed audio fix.
+
+Verification: compilation, all 607 JVM tests, lint and authored-source guards pass. No APK assembled. Android visuals/accessibility/audio/provider behavior remain unverified. Full requested source review is ongoing; this checkpoint does not claim every component has been reviewed or every bug found.

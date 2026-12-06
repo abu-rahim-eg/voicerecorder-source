@@ -1,0 +1,5 @@
+en227: Model-store preflight before filesystem or seed access
+
+Persistent model inspect/load now validates exact-size/hash metadata before touching storage and checks prior cancellation before creating folders or opening a bundled/download seed. Previously a cancelled load or invalid hash could create folders and open the seed before PinnedModelBytes rejected it. Shared metadata validation keeps the same 64 MiB bound and lowercase SHA256 contract.
+
+One new JVM test covers invalid zero/oversized/hash metadata plus pre-cancelled inspect/load and asserts no seed open or directory creation. 468 JVM tests, compile and lint pass. No model byte changes, download destination changes, full storage migration or new engine. No APK, Android/UI/TalkBack/device/listening acceptance. Concurrent publication and external shared-storage races are not solved by this small preflight change.

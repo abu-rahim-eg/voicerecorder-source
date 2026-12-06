@@ -1,0 +1,13 @@
+SOURCE CHECKPOINT en380,2026-11-25
+No APK built. This is partial source progress, not all-filter or device acceptance.
+
+Ordered filter list auditions now retain immutable per-stage immediate input/result files and an aligned input-minus-result preview. Stages bypassed by list/item settings also have an unchanged pair. Semantically time-changing stages refuse subtraction, even if a particular render happens to keep the same duration.
+File filter lists include stage browsing and audition from the editor. Clip/track/master list editors use the actual upstream render input, including upstream effects and legacy EQ, rather than an isolated dry approximation. Frozen auditions do not save project decisions. Muted/unreachable targets refuse instead of substituting another signal.
+This does NOT yet establish every legacy filter/settings surface has the control. Audit and wiring remain for all such windows, including legacy project EQ settings. Player switching restarts playback; this is not seamless live preview.
+
+Compatibility preflight rejects unsupported rates/channels before render allocation. Stereo track/master cannot silently run mono GTCRN/Silero.
+External Room network recovery is user-initiated only. Background maintenance may verify/reuse locally pinned bytes, not download replacement external weights. DeepFilterNet3 standard and FullSubNet remain unselectable qualification work, not bundled models.
+
+FullSubNet qualification-only disk adapter has an Engine interface and global offline-normalization passes. Identity-mask tail tests pass with20micro-unit float tolerance. It is not yet connected to learned ONNX inference or accepted on Android. Prior separate host ONNX parity is not this adapter's acceptance.
+
+Validation: compile,851 JVM cases with zero failures/errors/skips, lintDebug and model-maintenance/English source guards passed. Archive hashes checked by packager. Visual pixels, TalkBack, Android inference/capture/resources and listening quality remain unverified. No device/emulator route was available at the prior check.

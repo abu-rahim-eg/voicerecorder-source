@@ -1,0 +1,83 @@
+package com.fathi.voicerecorder.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import kotlinx.coroutines.delay
+
+/** Integer effect value with one-step taps, hold-repeat and checked direct entry. */
+@Composable
+internal fun EffectValueControl(label: String,value: Int,range: IntRange,unit: String,enabled: Boolean,sliderStep: Int=1,onChange: (Int)->Unit) {
+    var editing by remember { mutableStateOf(false) }
+    var input by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    Column {
+        Text(label+": "+value+unit)
+        Slider(value=value.toFloat(),onValueChange={ onChange(if(sliderStep>1)(range.first+Math.round((it-range.first)/sliderStep)*sliderStep).coerceIn(range) else it.toInt().coerceIn(range)) },valueRange=range.first.toFloat()..range.last.toFloat(),steps=if(sliderStep>1)(range.last-range.first)/sliderStep-1 else 0,enabled=enabled,modifier=Modifier.sliderA11y(label,value.toString()+unit).valueActions(label,value.toDouble(),com.fathi.voicerecorder.ValueSpec(range.first.toDouble(),range.last.toDouble(),maxOf(1,sliderStep).toDouble(),maxOf(1,(range.last-range.first)/10).toDouble(),null,false){it.toInt().toString()+unit},enabled,onExact={ input=value.toString();error=false;editing=true }){onChange(it.toInt().coerceIn(range))})
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            EffectStepButton("-","Decrease "+label,enabled && value>range.first) { onChange((value-1).coerceIn(range)) }
+            TextButton(enabled=enabled,modifier=Modifier.semantics {contentDescription="Enter "+label},onClick={ input=value.toString();error=false;editing=true }) { Text("Enter value") }
+            EffectStepButton("+","Increase "+label,enabled && value<range.last) { onChange((value+1).coerceIn(range)) }
+        }
+    }
+    if(editing) AlertDialog(onDismissRequest={ editing=false },title={ Text(label) },text={
+        Column {
+            OutlinedTextField(value=input,onValueChange={ input=it;error=false },singleLine=true,label={ Text(range.first.toString()+" to "+range.last+unit) },isError=error,keyboardOptions=KeyboardOptions(keyboardType=if(range.first<0) KeyboardType.Ascii else KeyboardType.Number))
+            if(error) Text("Enter a whole number in the shown range.",color=MaterialTheme.colorScheme.error)
+        }
+    },confirmButton={ TextButton(onClick={
+        val parsed=input.toIntOrNull()
+        if(parsed==null || parsed !in range) error=true else { onChange(parsed);editing=false }
+    }) { Text("Apply") } },dismissButton={ TextButton(onClick={ editing=false }) { Text("Cancel") } })
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun EffectStepButton(symbol: String,label: String,enabled: Boolean,step: ()->Unit) {
+    val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var resumed by remember { mutableStateOf(lifecycle.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) }
+    DisposableEffect(lifecycle) {
+        val observer=androidx.lifecycle.LifecycleEventObserver { _,_ -> resumed=lifecycle.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
+    val interactions=remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val latest by rememberUpdatedState(step)
+    var repeating by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed,repeating,enabled,resumed) {
+        if(!pressed || !enabled || !resumed) repeating=false
+        while(pressed && repeating && enabled && resumed) { latest();delay(150) }
+    }
+    Box(Modifier.minimumInteractiveComponentSize().combinedClickable(enabled=enabled,interactionSource=interactions,indication=LocalIndication.current,role=Role.Button,onClickLabel=label,onLongClickLabel="Repeat until released",onClick=step,onLongClick={ repeating=true }).semantics { contentDescription=label },contentAlignment=Alignment.Center) { Text(symbol,color=if(enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.38f)) }
+}
+
+/** Decimal EQ entry and repeat steps; caller retains its own linear/logarithmic slider. */
+@Composable
+internal fun EffectFineControl(label: String,value: Float,minimum: Float,maximum: Float,step: Float,unit: String,onChange: (Float)->Unit) {
+    var editing by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    Row(verticalAlignment=Alignment.CenterVertically) {
+        EffectStepButton("-","Decrease "+label+" by "+step+unit,value>minimum) { onChange(com.fathi.voicerecorder.NumericEffectValue.step(value,-step,minimum,maximum)) }
+        TextButton(modifier=Modifier.semantics {contentDescription="Enter "+label},onClick={ text=value.toString();error=false;editing=true }) { Text("Enter value") }
+        EffectStepButton("+","Increase "+label+" by "+step+unit,value<maximum) { onChange(com.fathi.voicerecorder.NumericEffectValue.step(value,step,minimum,maximum)) }
+    }
+    if(editing) AlertDialog(onDismissRequest={ editing=false },title={ Text(label) },text={ Column {
+        OutlinedTextField(value=text,onValueChange={ text=it;error=false },singleLine=true,isError=error,label={ Text(minimum.toString()+" to "+maximum+unit) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii))
+        if(error) Text("Enter a finite number in the shown range.",color=MaterialTheme.colorScheme.error)
+    } },confirmButton={ TextButton(onClick={
+        val parsed=com.fathi.voicerecorder.NumericEffectValue.parse(text,minimum,maximum)
+        if(parsed==null) error=true else { onChange(parsed);editing=false }
+    }) { Text("Apply") } },dismissButton={ TextButton(onClick={ editing=false }) { Text("Cancel") } })
+}

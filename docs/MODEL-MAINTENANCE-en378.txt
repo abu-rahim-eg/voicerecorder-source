@@ -1,0 +1,71 @@
+en378: model maintenance, exact-pin repair and safe Room migration
+
+IMPLEMENTED IN SOURCE
+- On each foreground launch/resume cycle, verify the installed GTCRN and Silero
+  readers plus the authoritative reusable Room location. The old empty
+  LargeModelCatalog launch check is no longer the active launcher path.
+- Missing current pinned bytes can be downloaded from their fixed original
+  owner sources. Good exact bytes are reused, not downloaded again.
+- A failed bundled/private model can be repaired into app-private storage with
+  the exact same size and SHA256 pin. Inference and inventory use that reader.
+  The original bundled asset remains in the APK; no attempt to edit the APK.
+- Invalid regular default Room/private repair files are preserved under unique
+  backup names before a new verified exact pin is installed. Links and directory
+  targets are refused. Concurrent changes detected before moving are refused.
+- If a custom Room folder is selected, verified default Room bytes can be copied
+  there as a migration seed only if its authoritative model needs restoration.
+  The default source remains untouched. Otherwise the pinned source is fetched.
+- A corrupt custom-folder Room model is NOT overwritten or deleted. A unique
+  new model is created, checked for provider identity/name/zero-size before
+  writing, fully re-read and verified, then its active name is stored. The old
+  object remains for inspection. Incomplete/uncertain new objects also remain;
+  diagnostics identifies them instead of silently deleting a provider object.
+- Once-daily fixed owner metadata checks for Silero/GTCRN model objects and the
+  Room repository revision. Bounded JSON; no followed metadata redirects; no
+  remote download URL/text is used as an instruction. A changed object is only
+  UPSTREAM_CHANGE_REQUIRES_REVIEW. Installed pins and model adapters do not change.
+- Persisted Android daily network-constrained job, plus foreground opportunity.
+  At most one metadata attempt per 24h, with clock rollback recovery. Existing
+  schedule is reused; no duplicate job. Maintenance is serialized in-process
+  and cancels/defers when recording begins. Results go to existing Diagnostics.
+- No GUI reorganization, extra model-selection controls, APK or signing change.
+  Existing model dialog text was corrected to describe maintenance/repair.
+
+BOUNDARIES AND REMAINING ACCEPTANCE
+- Android jobs are best effort, not an exact wall-clock daily delivery promise.
+  OEM battery restrictions, no network, revoked provider grants and storage
+  permission can delay/block maintenance. No background permission dialog.
+- Missing selected folder permission is UNAVAILABLE, not reason to select a new
+  folder or silently run inference from a legacy model.
+- Repair is not a filesystem lock or provider transaction. Exact pins are checked
+  before publication; same-directory preserved backups survive publication or
+  cancellation failure. A race after checks cannot be ruled out on every store.
+- New version detection is not qualification or automatic upgrade. Changed model
+  shapes, adapter compatibility, licences and listening behavior require review.
+- Small models remain bundled. No unknown-model migration, whole-device scan,
+  automatic legacy cleanup or NSNet/WPE restoration. No recordings are moved.
+- Android job execution, provider behavior, installed-asset failure recovery and
+  phone inference are not certified by JVM/source checks. Existing screen pixel
+  layout was not rendered; only explanatory strings changed, controls unchanged.
+
+LIVE SOURCE CHECKS USED FOR WATCH PINS, 25 NOVEMBER 2026
+- Silero pinned object Git blob 80c5592ef1f4c9ede3e357bbd02eb863358a6a9d,
+  2,327,524 bytes, matches bundled bytes. Latest owner object observed as
+  f3aa68d990e039c19832edc9c04f79e473bf71b3, 2,204,103 bytes: review candidate,
+  not installed. Owner history mentions v6.3; this is not a quality verdict.
+  https://api.github.com/repos/snakers4/silero-vad/contents/src/silero_vad/data/silero_vad.onnx?ref=066409f3d9db45a30d21dfcbf9147826ffdd7052
+  https://api.github.com/repos/snakers4/silero-vad/contents/src/silero_vad/data/silero_vad.onnx
+- GTCRN pinned/latest object both 015454eef64bd4328e6ff4946c231d4a4a632e93,
+  535,190 bytes, matches bundled bytes.
+  https://api.github.com/repos/Xiaobin-Rong/gtcrn/contents/stream/onnx_models/gtcrn_simple.onnx?ref=502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73
+  https://api.github.com/repos/Xiaobin-Rong/gtcrn/contents/stream/onnx_models/gtcrn_simple.onnx
+- Room owner metadata still b4c2d14da9f2199099656195b06fd8253fd16e1d.
+  https://huggingface.co/api/models/audiojs/dereverb-room
+  Exact downloaded model in the separate audio task matched current app SHA256
+  99797e086a71d1cb57d50f3b5be93dcb7c89c49d1537c60487a488a24aaee9ee.
+
+Source review order after this checkpoint
+The user's new categorized, multi-select, reorderable single-file/track/clip
+filter-chain request is next, including move-up/down and missing track/group
+movement. Non-WAV continuation and neural live-capture qualification follow.
+Removed/disabled engines are not reintroduced by the all-filter request.

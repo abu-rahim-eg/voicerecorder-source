@@ -1,0 +1,8 @@
+en376: final content-check cancellation
+
+Read-only primary-document and seekable document-WAV content checks recheck
+cancellation after EOF and before returning a verified result. Cancellation
+arriving during a provider's final blocking EOF read cannot be reported as a
+successful content match. Document-WAV caller position restoration is retained.
+
+No UI, file writes, formats, DSP changes or APK build.

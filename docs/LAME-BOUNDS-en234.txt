@@ -1,0 +1,5 @@
+en234: LAME frame-boundary overflow guard
+
+Review found the native PCM length check multiplied arbitrary signed jint frames by channels without a prior bound. A huge direct JNI call could overflow that multiplication before reaching the encoder. JNI now accepts 1..65536 frames before multiplication, matching the bounded app path. Kotlin wrapper checks that range, original channel count, short-array length and nonempty output too. Current callers use much smaller blocks.
+
+Host reflection test directly invokes private JNI with negative/zero/oversized/Integer.MAX_VALUE/overflow values and undersized arrays: all refused; subsequent valid call succeeds. All 54 MP3 fixtures still decode to exact original count with independent libmpg123. FFmpeg discrepancy remains as documented. Rebuilt only libvrlame bridge for four Android ABIs, not libmp3lame engine; LOAD alignment checked separately in adjacent JSON. No APK or Android execution. 469 JVM tests/compile/lint pass, no device/UI/listening acceptance.

@@ -1,0 +1,5 @@
+en250: DeepFilter future PCM adapter output ownership
+Source-only continuation. DeepFilter is still not connected or selectable.
+The adapter previously opened the requested output directly and deleted it on failure. A destination created after initial validation could be truncated or deleted. It now renders to its own temporary sibling, checks source identity and cancellation, then moves without REPLACE_EXISTING. Failure cleans only its temporary, never an unrelated destination. Odd-byte mono PCM16 data is explicitly rejected.
+Three regression tests cover a destination created by inference, a native failure on the second frame with one-time cleanup, and an already-existing destination. Partial-frame and qualified-delay tests still pass.
+Compile, all 476 JVM tests, lint and source guards passed. No APK assembled. No Android native execution, device, UI, TalkBack, listening or real-time readiness claim. Safe native binding and actual Android model/delay qualification remain open. Disabled and removed engine decisions unchanged.

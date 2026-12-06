@@ -1,0 +1,6 @@
+en433 checkpoint, source only, no APK. Tempo and pitch is now a stage of the comprehensive filter list (Time edits).
+- New kind TEMPO_PITCH: tempo 50 to 200 percent (editor slider steps of 5), pitch in quarter semitones (-12 to 12) with the plus and minus control, keep-voice-height or tape style mode.
+- Float WAV in, float WAV out, through Sonic. Limits, disclosed in the editor text and the progress line: Sonic keeps audio as 16-bit inside, so samples are rounded to 16-bit steps at its input; values beyond full scale are clipped and counted. Output length follows the tempo. Same save path as Delete (full effect only). Timeline-changing in the audition. 100 percent and 0 pitch copies the stage unchanged.
+- Chain file schema version 8. Versions 1 to 7 still load.
+- Tests: TempoPitchChainTest 8 new, five older old-schema tests adjusted. Full JVM suite (tests, failures, errors): 1172 0 0. Lint not re-run.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

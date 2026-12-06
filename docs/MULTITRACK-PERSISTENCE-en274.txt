@@ -1,0 +1,4 @@
+en274: Versioned bounded multitrack project save/load core
+MultitrackProjectFile serializes all current project/track/clip decisions and exact source references,without opening or embedding source audio. Binary version/magic,16MiB actual-byte limits during encode/decode,source/track/aggregate clip count bounds,full model validation and trailing-data rejection. New-project publication uses owned same-directory temporary file,sync,decode/readback and no-replace move;existing project files are never overwritten.
+Four tests cover exact content-URI/decision roundtrip,new-file save,collision preservation,truncation/trailing/version rejection,count bounds,and oversize stream reads capped at limit+1. Compile,531JVMtests,lint,sourceguards pass.
+Still unused source groundwork. No project picker/UI,source resolution/relink,playback,FX routing,record-into-track or mixdown. Existing recorder unchanged. NoAPK/device/visual/TalkBack/listening claim.

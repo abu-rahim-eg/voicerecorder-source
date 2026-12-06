@@ -1,0 +1,17 @@
+en424 checkpoint: tempo/pitch window plan implemented, plus the new file fade window.
+Sonic only. No APK. Nothing run on a phone; JVM tests and lint only.
+
+Tempo and pitch window (ui/TempoPitchPanel.kt)
+- Keep pitch switch (default on). On: Sonic speed plus separate pitch. Off: tape style, Sonic rate, speed and voice height together; pitch control hidden and spoken as "Pitch follows tempo". Params gain keepPitch; file suffix _tNNN_tape.
+- Ranges tempo 50..200 percent, pitch -12..12 semitones.
+- Preview with changes checkbox (default checked) replaces the separate live preview switch. Checked: Play plays the edited 5 seconds with current settings. Unchecked: plays the original. Toggling during playback restarts from the same spot. TalkBack: role checkbox, state checked or not checked, long description.
+- Remembered values, global, in app preferences "tempo_pitch": tempo, pitch, keep pitch, preview checkbox, save format. Reset button, Forget remembered values button.
+- Compressed files: one private decoded copy per open window, reused by every preview and by Save; deleted when the window closes. Not a rolling cache around the position.
+File fade window (ui/FileFadePanel.kt, FileFade.kt)
+- Fade in and fade out separate, milliseconds, default 20 each. Buttons Off, 5, 10, 15, 20, 30, 40, 50, 60, plus Custom value (0..10000 ms). Both fades together must fit in the file; otherwise a spoken refusal.
+- Curve linear (default) or equal power, same maths as multitrack clip fades.
+- Play first 5 seconds, Play last 5 seconds, Replay with current settings, Stop playing. Preview with changes checkbox as above. Short files play whole.
+- Save as WAV, FLAC or MP3 to a new numbered copy: name_fade_in20_out20.ext. Original untouched. Values remembered in preferences "file_fade".
+Tests added: FileFadeTest 10, TempoPitchSettingsTest 3, TempoPitchTapeParamsTest 2 (Sonic tape vs keep pitch measured by zero crossings).
+Toolchain: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Unverified: all touch and TalkBack behaviour on a device, replay delay, audio quality by ear.

@@ -1,0 +1,8 @@
+SOURCE CHECKPOINT en391, 2026-11-25
+No APK built. Accessibility source wiring, not TalkBack/visual acceptance.
+
+The non-destructive arrangement list now exposes selected semantics and per-segment custom accessibility actions: select, duplicate, delete decisions (when more than one remains), move earlier/later within bounds. Split at the numeric field is offered only on the selected segment, preventing use of another segment's field offsets. Existing explicit buttons remain available. Each row describes exact source boundaries, arrangement boundaries, duration in frames and display milliseconds; end bounds are explicitly excluded. Integer frame edits remain exact; milliseconds do not alter boundaries and long counts use overflow-safe display arithmetic.
+
+Successful edits reset the numeric fields to the selected result and announce the result plus its position/duration. Reorder follows the moved segment, duplicate selects the duplicate. Failure announces not applied. Undo resets fields and announces undo; still100 local undo steps. These are source-connected Android accessibility APIs, not evidence of spoken output on a device. Stable accessibility focus across delete/reorder, verbosity/announcement timing, pixels, Android performance and actual TalkBack gestures remain unverified because no device/emulator is connected. No claim of complete UI acceptance.
+
+Validation: compileDebugKotlin,903 JVM tests no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source checks and archive manifest. Five new tests exercise arranged vs source offsets, exact frames plus milliseconds, near-Long-limit display safety, duplicate/reorder offsets and invalid display rate. UI focus/action execution requires Android acceptance.

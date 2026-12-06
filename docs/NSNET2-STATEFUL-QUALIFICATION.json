@@ -1,0 +1,24 @@
+[
+  {
+    "source": "nsnet2-20ms-baseline.onnx",
+    "source_sha256": "88429b6253600be840ab816f46f466811d20078142fb12bff8cafe2b27bd4ca9",
+    "derived": "nsnet2-20ms-baseline-stateful.onnx",
+    "derived_sha256": "47ffd1e9fea73c65ed3fe6d0a03a961cb0f192ae658f9ea7d16597260ef6a02b",
+    "change": "Expose two existing GRU initial states as inputs and final states as outputs; weights and all processing nodes otherwise unchanged.",
+    "fixture": "seed123 Gaussian logpower input97frames,7-frame chunks",
+    "max_mask_error_vs_full_sequence": 0.0,
+    "runtime": "1.23.2",
+    "scope": "host technical qualification only. Not Android or listening acceptance."
+  },
+  {
+    "source": "nsnet2-20ms-48k-baseline.onnx",
+    "source_sha256": "e7386855e8cb99b8b502eedb891a243e8746c019b6d29327633e2344ca520453",
+    "derived": "nsnet2-20ms-48k-baseline-stateful.onnx",
+    "derived_sha256": "ae2e1fe273e542e40e010aee4fb3c49ac131974e350141e4128f38038a0b0410",
+    "change": "Expose two existing GRU initial states as inputs and final states as outputs; weights and all processing nodes otherwise unchanged.",
+    "fixture": "seed123 Gaussian logpower input97frames,7-frame chunks",
+    "max_mask_error_vs_full_sequence": 0.0,
+    "runtime": "1.23.2",
+    "scope": "host technical qualification only. Not Android or listening acceptance."
+  }
+]

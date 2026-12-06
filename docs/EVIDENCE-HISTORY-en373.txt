@@ -1,0 +1,10 @@
+en373: capture evidence history ordering and linked entries
+
+Bounded history pages sort the generated numeric time prefix numerically, so
+crossing a digit boundary does not select older entries ahead of newer ones.
+Linked evidence files and directory-shaped entries are unreadable entries,
+not accepted evidence or silently skipped. Appending to a linked evidence
+directory is refused, matching the listing guard.
+
+No audio files, environment qualification, listening acceptance or GUI changes.
+Source only, no APK. The history remains advisory, not a device approval.

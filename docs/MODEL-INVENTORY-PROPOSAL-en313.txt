@@ -1,0 +1,7 @@
+en313 non-mutating placement inventory/proposal policy
+
+Added a pure report builder consuming explicit read-only artifact/location/status observations. It identifies authority conflicts, missing/corrupt authority, possible legacy duplicates and unknown artifacts. Every action is preservation/verification/proposal only; it never scans, downloads, copies, moves or deletes. Alternate verified bytes do not become a silent fallback. Legacy cleanup requires backup, exact-byte verification and separate explicit approval.
+
+Corrected stale Models dialog text that still implied bundled recovery/large-model fallback after the single-location policy removed that path. It now describes the actual two small bundled assets and Room's explicit selected/default reusable location, with no automatic migration/update/deletion. The dialog clearly does not claim to scan the device for duplicates.
+
+Four JVM tests cover duplicate proposals, corrupt authority refusal, unknown preservation and conflicting authority. Compilation, all 639 JVM tests, lint and source guards pass. No APK assembled. This is report-policy preparation and current-location UI wording, not a live inventory of this user's device, not a migration executor and not visual/device acceptance. No user files were inspected or changed.

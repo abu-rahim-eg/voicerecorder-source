@@ -1,0 +1,7 @@
+-- Configuring ogg 1.3.6
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /tmp/speex-live-qualification/build
+Consolidate compiler generated dependencies of target vrspeex
+[100%] Built target vrspeex
+PASS 150 host actual JNI+compiled SpeexCaptureStream cases; all output bytes match independent block reference. No Android/device/realtime/listening claim.

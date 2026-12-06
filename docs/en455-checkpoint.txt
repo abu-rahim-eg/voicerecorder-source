@@ -1,0 +1,4 @@
+en455: ducking
+Tests 1336/0, lint OK (0 errors). Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+New: DuckingEngine (pure core: threshold, ratio mode, attack/hold/release, look-ahead, ignore short noises, hold between sentences, music floor, curves, presets Podcast/Video/Gentle, voice-threshold measure, spoken report), DuckRules and DuckingMix (project rules, per-target amount, trigger analysis, cache), mixer integration (render and live both follow it), project file v9 (rules before groups; v1-8 load with none), ui/DuckingDialog.kt, Track menu "Ducking".
+Limits: whole trigger audio is analysed before play, long projects wait; trigger analysis ignores track filters and EQ; max 8 rules. "Hear the trigger tracks alone" solos them. Legacy tests adjusted (+4 bytes, reject version 10). Not device-tested.

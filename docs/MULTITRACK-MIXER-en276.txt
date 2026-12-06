@@ -1,0 +1,4 @@
+en276: Bounded multitrack stereo block mixer core
+Adds stateless mixer with injected read-only PCM source reader. Honors clip source offsets/timeline overlaps/gaps,clip/track mute,track solo,clip+track+master gain and explicit linear stereo balance. Mono duplicates to both channels;center is unity,pan attenuates opposite side. No resampling/FX/limiting/normalization. Finite overrange preserved;unrepresentable output rejected. Max8192frames/block,fixed stereo output,Double accumulation. Source identity must be present;actual byte verification remains reader/renderer responsibility.
+Five tests cover exact offsets/block boundaries/overlap,gain-pan-mute-solo,unpinned/muted sources,invalid PCM/ranges/cancellation,and headroom behavior. Compile,541JVMtests,lint,sourceguards pass.
+Unused source core only. No file mixdown,device playback,UI,provider PCM adapter,FXrouting or record-into-track. Existing recorder unchanged. NoAPK/device/visual/TalkBack/listening claim.

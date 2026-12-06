@@ -1,0 +1,11 @@
+en483 checkpoint: Record screen layout, TalkBack, Quick recording settings (source only, nothing device-tested)
+RecordScreen.kt rewritten (previous copy /tmp/RecordScreen.kt.en482pre, en481 copy kept).
+- One scrolling column. Swipe order: status, timer, level, Stop, Record, Discard, current settings line, Quick recording settings button, Open multitrack.
+- Stop: real square red button, spoken "Stop and save recording". Red is used only for Stop. Record button turns the secondary colour while recording.
+- Record button has one label per state: Start recording (long press for timer), Pause recording, Resume recording, Encoding. Long press label "Choose recording timer".
+- Discard sits on its own row, 64 dp below the Record row, and ALWAYS asks. The "Do not ask again" box is removed.
+- Timer is spoken as "N minutes M seconds recorded". Level text and bar are one item with a value (range info). Spoken progress every 30 seconds while recording.
+- Quick recording settings button opens a list: format and quality (disabled and announced "unavailable while recording"/"locked while recording"), channels note (stereo/mono changed in app Settings), open-enhancement-after-WAV toggle, automatic capture, RMS range, noise gate toggles with their detail buttons, timer, format notes. Same Settings class values as app Settings (one source of truth).
+SettingsScreen.kt: the row "Confirm before discarding recording" is replaced by a note that discard always asks. Settings.confirmRecordingDiscard removed.
+Tests: 1471 run, 0 failures. Lint: BUILD SUCCESSFUL (7m 27s).
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1. No signingConfig, versionCode 1.

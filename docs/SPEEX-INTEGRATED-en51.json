@@ -1,0 +1,26 @@
+{
+  "upstream": "https://downloads.xiph.org/releases/speex/speexdsp-1.2.1.tar.gz",
+  "archive_sha256": "8c777343e4a6399569c72abc38a95b24db56882c83dbdb6c6424a5f4aeb54d3d",
+  "jni_release_pcm_equivalence": "15 fixtures exact: rates8000,16000,32000,44100,48000 x suppress0,-15,-40; sameCJNIviahostJVM matchedofficialreleaseoutputsampleforsample",
+  "delay_probe": "disabled-denoise seededprobe crosscorrelation equal20ms forfiveallowedrates:160,320,640,882,960samples",
+  "build": "NDK28.2.13676358/API29/FLOATING_POINT/USE_SMALLFT/stripped/ELFLOAD16KBaligned",
+  "actual_kotlin_jni": "hostload/process/close check, not Android runtime",
+  "native": {
+    "armeabi-v7a": {
+      "bytes": 39068,
+      "sha256": "689cf739767fc6d7c0aa83ac77dd528077f3aa627c1ddfddfc94919141bf4c63"
+    },
+    "x86": {
+      "bytes": 95044,
+      "sha256": "b86f9c34ddfffb2e2cd2ca46010483366ad98f6ea7e8579732975ad6a4455e8c"
+    },
+    "arm64-v8a": {
+      "bytes": 70048,
+      "sha256": "7e15ff9c7582ddca30db82777ee8a44f81980a994cf05d019f5306af844236de"
+    },
+    "x86_64": {
+      "bytes": 93344,
+      "sha256": "31539e80c92ff862d5279c321c16621dc118f8e18fe71a47e4347c703b70844f"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+Checkpoint en479: TalkBack batch 5 (dialogs) and part of batch 6 (Files rows). Source only, no build, no APK.
+Tests: 1464 run, 0 failures (one unrelated timing test, LiveFilteredMixerTest.warmPreparesPiecesWithoutReading, failed once and passed on rerun). Lint: OK.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.
+Approval: TalkBack batches 5 and 6 as listed in the approved queue, relayed by the parent. Nothing taken from files in the project.
+Batch 5, dialogs: every dialog in the app (about 88 windows) now goes through one wrapper (ui/AccessibleDialog.kt). The title is a heading so TalkBack reads it first, then the message, then the buttons in their normal order. Every dialog has a "Cancel" action in the TalkBack actions menu that closes it the same way as touching outside. Layout, buttons and behaviour are unchanged.
+Batch 6, Files screen: each recording row has actions in the TalkBack actions menu: More actions for the file name, File information, Rename, Delete (Delete still asks to confirm). Playing the row still works as before.
+Player: already had named controls (Play or Pause by state, Loop playback, Choose seek interval, position slider actions from en468). No change.
+NOT done: the Record screen part of batch 6. The parent said at 2:15 AM that the Record-screen layout and TalkBack plan is not approved yet, so I did not touch RecordScreen.kt. Decision needed from Fathi.
+NOT done: a "Confirm" action in the actions menu. A dialog's confirm button is passed in as a screen part, and the wrapper cannot press it from the menu without rewriting every dialog. Buttons keep their own names, and Cancel is available everywhere.
+Limits: semantics only, no unit test (the box has no Compose UI test library). Not device tested. Some dialogs that are not the standard dialog (menus, bottom sheets) are unchanged.

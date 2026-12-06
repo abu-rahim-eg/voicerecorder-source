@@ -1,0 +1,14 @@
+SOURCE CHECKPOINT en400, 2026-11-25
+AAC-LC/M4A and Opus/Ogg platform export adapters plus independent MP3 format choice.
+
+PlatformCompressedExport uses MediaCodec encoder discovery for exact input rate/channels/selected bitrate, PCM16 input, AAC-LC profile and real MediaMuxer MPEG4/Ogg containers. Bounded input feeding, frame-derived timestamps, output format identity checks, stall timeout, cancellation, proper encoder EOS and muxer stop, source revalidation and no-replace publication. Reopens container with MediaExtractor to verify one track, MIME/rate/channels and readable packets. This is structural packet validation, not sample-exact codec delay/padding or decoded audio quality certification. Runtime encoder declarations gate AAC/Opus choices. Opus route supports unchanged48kHz only; AAC supports listed8..48kHz common rates. No resample/downmix, no raw AAC renamed .m4a. Device codec paths have no per-encode library fee, platform codecs are used.
+
+Both routes use explicit lossy/PCM16 conversion consent and bitrate choices32/48/64/96/128/160/192/256/320kbps subject to device capability. Modal/durable foreground retry codec keys connected. MP3 LAME is now independently selectable for any compatible decoded original, not only a source MP3; app bitrates128/192/256/320 at44.1/48kHz and128 at16kHz, exact supported selection checked. Native LAME source/licences remain. MP3/M4A import already allowed by AudioImport and ordinary picker/decoder route, not removed or replaced.
+
+Added DAW-CANDIDATE-PROPOSALS.md grouped by editing/dynamics/metering/projects with purpose and TalkBack/audio-first route. Proposals only, no desktop project or cancelled keyboard-shortcut work. Audacity included; spectral-profile engine remains disabled despite new noise-profile proposal.
+
+Validation: compileDebugKotlin,949 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and archive manifest. Six contract tests cover AAC rates/stereo, Opus48k, refused hidden conversion/unsupported bitrate and overflow-safe timestamps. Actual MediaCodec/MediaMuxer/availability/packet verification require Android acceptance and are not exercised by JVM tests. No device/emulator/pixel/TalkBack listening acceptance, no APK. FLAC24 is next priority, not implemented in this checkpoint. FullSubNet model bundling request is queued next; currently still separate explicit external pin download.
+
+Official source checks2026-11-25:
+https://developer.android.com/reference/android/media/MediaMuxer.OutputFormat
+https://developer.android.com/media/platform/supported-formats

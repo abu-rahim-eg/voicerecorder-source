@@ -1,0 +1,11 @@
+en371: stale-source rename guard
+
+The local recording rename path now checks listed size and modification time,
+regular-file shape, and absence of a source symlink immediately before moving.
+It shares the en370 deletion guard. Destination naming rules are unchanged;
+existing destinations are not replaced. A refused rename is logged by the
+existing repository error handler. Success is also logged.
+
+This is a metadata check, not an atomic filesystem identity lock. Same-size,
+same-timestamp substitutions and a race after the check are not excluded.
+No GUI, DSP, format, package or signing changes. Source only; no APK built.

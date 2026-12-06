@@ -1,0 +1,10 @@
+SOURCE CHECKPOINT en389, 2026-11-25
+No APK built. Persistent single-source edit decisions, not compressed packet-cut completion.
+
+Ordered file tools now have a non-destructive segment arrangement before the filter list. Split, trim, delete, duplicate and reorder alter source-frame references, not source audio. Private previews render those decisions in list order, preserving rate/stereo channels, then run ordered filters; final compressed export remains one encode. Exact frozen previews remain the Save source. Source identity and frame bounds are checked. Normal PCM16/24 input gets a private neutral float workspace without resampling/downmixing. User filenames and originals stay unchanged.
+
+Arrangement plus all ordered filter settings can be saved as a bounded versioned private project decision file. No audio/cache paths embedded. Reopen requires the same original identity and decoded rate/channels/frame count, no silent relinking. Project decisions survive ordinary workspace deletion; original audio is still required. Arrangement editor has 100 local undo steps. Persistent global/unlimited undo, named snapshots, relinking/import/export of decision files and regional preview caching remain unfinished. Current saved-decision browser lists up to200 files.
+
+Limits: arrangement is sequential source segments, no fades, overlaps or generated silence; filters apply to the assembled arrangement, not independently per segment. Decoded source frames are not proof of exact compressed packet/gapless boundaries. Lossless MP3/AAC frame-copy optimization is NOT implemented or advertised. Save decisions is not a portable audio bundle. UI pixels/TalkBack/device decoder/resource/listening remain unverified. No APK.
+
+Validation: compileDebugKotlin,894 JVM cases no failures/errors/skips,lintDebug,English/model-maintenance/WebRTC source guards and archive hashes. Six new tests cover edit references/immutability, invalid/empty plans, exact stereo frame-order rendering, bounded schema roundtrip, corrupt/trailing/version refusal and no-replace persistence.

@@ -1,0 +1,13 @@
+Studio Pro en450 checkpoint (source only, no APK)
+Project save window and ZIP project with audio (multi-track screen: new buttons "Save project" and "Open project from the Project folder").
+- Save window: project name (starts as the project name, "New project" if unnamed), Save as ZIP with audio or project file only, keep unused sources (shows how many are unused; default off, so unused sources are left out), older versions kept (default 3, range 1 to 20), auto-save (OFF by default; minutes 1 to 60, default 5), Remember my settings (on by default), reset to defaults.
+- ZIP holds project.vrm, audio/<source>.wav for each kept source, and a manifest. Source bytes are checked against the project's recorded identity while saving; a changed source refuses the save. The saved project is decoded back and compared before it is accepted.
+- Written straight into the Project folder through a temporary file in the same folder. Saving the same name again keeps the older file as name.zip.bak1 (newest) up to the chosen count. A failed or cancelled save leaves no partial file.
+- Open from the Project folder: lists .zip and .vrm files, newest first (up to 200). A ZIP extracts its audio into a new folder "<name> audio" (numbered if taken) and never replaces files. Entry names in a ZIP are checked, so a hostile ZIP cannot write outside that folder.
+- Spoken summary after saving: file, folder, kind, tracks, sources with audio and size, unused left out, versions kept.
+- Auto-save runs only while the multi-track window is open and the project changed since the last save, using the last Save window choices.
+- Hear-with-filter state is not part of a project and is never saved.
+- Settings, new category "Projects": Project folder as a full path (default <storage>/Studio Pro/Projects), reset, remember switch, reset all.
+- Limits: nothing device-tested. Folder is a plain typed path (needs the all-files permission the app already asks for). Sources opened from Android's document picker are copied into the ZIP; a project file only keeps their references. Existing private "Save project decisions" is unchanged.
+Tests 1303 passed, 0 failed (11 new). Lint BUILD SUCCESSFUL, 0 errors.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

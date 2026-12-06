@@ -1,0 +1,10 @@
+SOURCE CHECKPOINT en383,2026-11-25
+No APK built. Partial source progress, not Android acceptance.
+
+DeepFilterNet3 standard native controls now exposed in the shared ordered filter settings: attenuation0-100dB, enable post-filter, beta with direct entry/repeat steps, advanced minimum/DF/ERB local-SNR thresholds, and reset. Generic app wet mix remains distinct. Beta0-1 and threshold-100 to100 are app-supported bounds, not claimed upstream optimum ranges. Native default values restored by reset. Mono-only adapter does not display a meaningless multichannel mask control.
+
+Zero attenuation uses an exact unchanged float workspace copy, not native no-delay pass-through followed by incorrect1440sample cropping. Nonzero attenuation starts fresh state and configures native controls before the first frame. JNI repeats finite/range/order validation. Settings persist per filter through explicit schema v3, with v1/v2 default read compatibility.
+
+Host real speech tests establish attenuation/post-filter/threshold settings each change actual native output. Mean absolute output changes vs default:0.010314,0.001387,0.041061 respectively. Invalid nonfinite beta refused, defaults match previous native output. These are wiring checks, not perceptual preference tests.
+
+Validation: compile,854 JVM tests with no failures/errors/skips, lintDebug, native host and Android arm64 cross-compile passed. No APK. Pixel/TalkBack/device execution, RAM/speed and listening acceptance remain open. Native library still unoptimized qualification build. Filter removed-part control audit across remaining legacy/settings windows is next. Other unfinished work remains as en382.

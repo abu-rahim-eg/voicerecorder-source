@@ -1,0 +1,7 @@
+en437: filter list upgrades (every filter-list editor: file, track, clip, master, batch).
+- FilterOrder.kt (pure logic) + FilterOrderTest (8 tests): move selected filters up or down keeping relative order, insert next to a filter, numbering, spoken announcements.
+- Move up / Move down now have spoken labels with the filter name and number ("Move up Compressor, number 3 of 5") and announce the new position after the move.
+- New button "Numbered filter list, select and reorder": window listing all filters by number, check one or several, Move selected up / down, Select all, Clear selection; numbers update after every move and the new numbers are announced.
+- Normalize: "Add Normalize at the end" button, and per filter "Add Normalize before" / "Add Normalize after". Already present: strip Normalize / settings, file menu Normalize draft. Single-purpose windows (trim, fade etc.) unchanged.
+- Track gain in the multitrack screen: slider replaced by +/- (1 dB), typed value and slider, -60 to +12 dB.
+Tests 1205, 0 failures. Lint BUILD SUCCESSFUL.

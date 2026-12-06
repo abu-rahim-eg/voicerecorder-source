@@ -1,0 +1,6 @@
+en428 checkpoint, source only, no APK. Trim window step 1: TrimPlan logic (pure, no UI yet).
+- Start and end of the kept part stored as sample frames of the original. Time boxes (h:mm:ss.mmm), millisecond fields, kept length and loop range are all derived from them.
+- Plus/minus per side (plus cuts more, minus gives back, never beyond the original), 100 ms minimum kept, typed text parsing (h:mm:ss.mmm, mm:ss.mmm, seconds), snapping of out of range values, last edited side, 3 s loop around the last edited edge, kept and deleted ranges, reset.
+- Unchanged text in a box is a no-op (frames are finer than shown ms).
+- Tests: TrimPlanTest, 14 tests, 0 failures (one found a 1 ms drift on re-applying shown text at 44.1 kHz; fixed). Full suite not re-run for this piece; lint not run.
+Pins: JDK 17.0.21.1, Gradle 8.7, Kotlin 1.9.24, Compose compiler 1.5.14, compileSdk 34, minSdk 29, NDK 28.2.13676358, CMake 3.22.1.

@@ -1,0 +1,15 @@
+en334: Shared transport seek bounds
+
+Shared PreviewControls previously sent forward positions beyond duration
+and trusted each caller to clamp them; some callers did not. It now clamps
+slider/skip requests at the shared boundary with a pure saturating Long
+position helper. Negative/unknown durations stay at zero, and overflow
+cannot turn a very large forward request negative. Five-second defaults,
+hold-repeat and restart behavior are unchanged. No encoded-frame precision,
+gapless timeline or Android seek accuracy is implied by millisecond bounds.
+
+Four tests cover ordinary endpoints, negative/unknown duration, Long limits
+and a cross-product of boundary values with direction/range invariants.
+Compile, all 711 JVM tests, lint and source guards pass. No APK/device/UI/
+TalkBack/listening acceptance. Next: existing local player/source-switch
+state review, keeping background-play behavior unchanged absent user evidence.
