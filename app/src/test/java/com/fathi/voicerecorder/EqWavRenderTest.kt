@@ -30,7 +30,7 @@ class EqWavRenderTest {
  }
  @Test fun cancelledExportAndOccupiedPathPreserveSource() {
   val root=Files.createTempDirectory("eq-cancel").toFile();val a=source(root);val before=a.readBytes();val out=File(root,"out");var checks=0
-  try { EqWavRender.render(a,out,EqSnapshot.capture(EqEngine())) { ++checks>=5 };fail() } catch(_: java.util.concurrent.CancellationException) {}
+  try { EqWavRender.render(a,out,EqSnapshot.capture(EqEngine()),cancelled={ ++checks>=5 });fail() } catch(_: java.util.concurrent.CancellationException) {}
   assertFalse(out.exists());assertArrayEquals(before,a.readBytes());out.writeText("keep")
   try { EqWavRender.render(a,out,EqSnapshot.capture(EqEngine()));fail() } catch(_: IllegalArgumentException) {}
   assertEquals("keep",out.readText())
@@ -39,12 +39,12 @@ class EqWavRenderTest {
   val root=Files.createTempDirectory("eq-source-change").toFile()
   try{
    val input=source(root);val output=File(root,"out.wav");var changed=false
-   try{EqWavRender.render(input,output,EqSnapshot.capture(EqEngine())){
+   try{EqWavRender.render(input,output,EqSnapshot.capture(EqEngine()),cancelled={
     if(!changed && root.listFiles()!!.any{it.name.startsWith(".eq_render_")}){
      RandomAccessFile(input,"rw").use{it.seek(44);it.write(1)};changed=true
     }
     false
-   };fail()}catch(_:IllegalStateException){}
+   });fail()}catch(_:IllegalStateException){}
    assertTrue(changed);assertFalse(output.exists());assertEquals(listOf("source"),root.list()!!.toList())
   }finally{root.deleteRecursively()}
  }

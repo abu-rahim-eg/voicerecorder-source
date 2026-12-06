@@ -29,13 +29,13 @@ class MultitrackWavRenderTest {
  @Test fun lateDestinationAndCancellationLeaveOnlyTheirOwnFiles() {
   for(collision in listOf(false,true)) {
    val(p,root)=fixture();val out=File(root,"out.wav");val before=File(p.sources[0].reference).readBytes();var triggered=false
-   try{MultitrackWavRender.render(p,out){if(!triggered && root.list()!!.any{it.startsWith(".multitrack_")}){triggered=true;if(collision)out.writeText("external")};triggered && !collision};fail()}catch(_:CancellationException){assertFalse(collision)}catch(_:java.nio.file.FileAlreadyExistsException){assertTrue(collision)}
+   try{MultitrackWavRender.render(p,out,cancelled={if(!triggered && root.list()!!.any{it.startsWith(".multitrack_")}){triggered=true;if(collision)out.writeText("external")};triggered && !collision});fail()}catch(_:CancellationException){assertFalse(collision)}catch(_:java.nio.file.FileAlreadyExistsException){assertTrue(collision)}
    assertTrue(triggered);assertFalse(root.list()!!.any{it.startsWith(".multitrack_")});assertArrayEquals(before,File(p.sources[0].reference).readBytes());if(collision)assertEquals("external",out.readText())else assertFalse(out.exists())
   }
  }
  @Test fun sourceMutationDuringRenderFailsPostVerificationWithoutPublishing() {
   val(p,root)=fixture();val out=File(root,"out.wav");var changed=false
-  try{MultitrackWavRender.render(p,out){if(!changed && root.list()!!.any{it.startsWith(".multitrack_")}){changed=true;RandomAccessFile(File(p.sources[0].reference),"rw").use{it.seek(44);it.writeInt(1)}};false};fail()}catch(_:IllegalStateException){}
+  try{MultitrackWavRender.render(p,out,cancelled={if(!changed && root.list()!!.any{it.startsWith(".multitrack_")}){changed=true;RandomAccessFile(File(p.sources[0].reference),"rw").use{it.seek(44);it.writeInt(1)}};false});fail()}catch(_:IllegalStateException){}
   assertTrue(changed);assertFalse(out.exists());assertFalse(root.list()!!.any{it.startsWith(".multitrack_")})
  }
 }
