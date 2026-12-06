@@ -460,7 +460,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   PreviewControls(recording.name,position,duration,playing,loop,
    onSeek={ continuous?.seekTo(it) ?: player.seekTo(it) },
    onToggle={ continuous?.let { it.togglePlaying() } ?: run { if(player.isPlaying) player.pause() else { if(player.playbackState==androidx.media3.common.Player.STATE_ENDED) player.seekTo(0);player.play() } } },
-   onLoop={ loop=it;continuous?.loop=it;player.repeatMode=if(it) androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_OFF }),sourcePath=recording.file.absolutePath
+   onLoop={ loop=it;continuous?.loop=it;player.repeatMode=if(it) androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_OFF },sourcePath=recording.file.absolutePath)
  } },confirmButton={ TextButton(enabled=ready && !busy && (peak?.let { it<1 || overrange }==true),onClick={
   val accepted=draft ?: return@TextButton;busy=true;saving=true
   job=scope.launch { try {

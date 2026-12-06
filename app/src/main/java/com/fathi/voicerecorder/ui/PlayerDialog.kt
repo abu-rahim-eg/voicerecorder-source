@@ -238,7 +238,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
         PreviewControls(recording.name,position,duration,isPlaying,loop,
             onSeek={ player.seekTo(it.coerceIn(0L,duration.coerceAtLeast(0))) },
             onToggle=togglePlay,
-            onLoop={ loop=it;player.repeatMode=if(it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }),sourcePath=recording.file.absolutePath
+            onLoop={ loop=it;player.repeatMode=if(it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF },sourcePath=recording.file.absolutePath)
     }
     exportEq?.let { snapshot -> EqExportDialog(recording,snapshot,transport=fixedTransport) { exportEq=null } }
     if (showEq) EqDialog(engine, recording.name, audition = { eqProcessor.audition = it }, transport = fixedTransport,analysisFile=recording.file,onOpenFileEdit={player.pause()}) {

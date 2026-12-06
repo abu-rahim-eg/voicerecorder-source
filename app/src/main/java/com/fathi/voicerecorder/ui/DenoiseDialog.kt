@@ -110,7 +110,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                             val coroutine=kotlin.coroutines.coroutineContext
                             val output=File(directory,"processed_"+UUID.randomUUID()+".wav");produced=output
                             DenoiseAvailability.requireAvailable(selectedEngine)
-                            if(skipDenoise) EqWavRender.render(recording.file,output,EqSnapshot.capture(EqEngine())) { !coroutine.isActive }
+                            if(skipDenoise) EqWavRender.render(recording.file,output,EqSnapshot.capture(EqEngine()),cancelled={ !coroutine.isActive })
                             else if(selectedEngine=="SpeexDSP") {
                                 val info=WavIO.read(recording.file)
                                 require(info.sampleRate in SpeexAudio.rates && info.bits==16 && info.encoding==1) { "Speex requires 16-bit PCM WAV at 8/16/32/44.1/48 kHz. Prepared float copies are for neural engines, not Speex." }
@@ -204,7 +204,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
             PreviewControls(recording.name,position,duration,playing,loop,
                 onSeek={ continuous?.seekTo(it) ?: player.seekTo(it) },
                 onToggle={ continuous?.let { it.togglePlaying() } ?: run { if(player.isPlaying) player.pause() else { if(player.playbackState==androidx.media3.common.Player.STATE_ENDED) player.seekTo(0);player.play() } } },
-                onLoop={ loop=it;continuous?.loop=it;player.repeatMode=if(it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }),sourcePath=recording.file.absolutePath
+                onLoop={ loop=it;continuous?.loop=it;player.repeatMode=if(it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF },sourcePath=recording.file.absolutePath)
         }
     },confirmButton={
         TextButton(enabled=result!=null && !busy,onClick={

@@ -47,5 +47,5 @@ internal fun FilePreviewPlayer(file: File, startLooped: Boolean = false) {
  PreviewControls("Source: "+file.name,position,duration,playing,loop,
   onSeek={player.seekTo(it.coerceIn(0L,duration))},
   onToggle={if(player.isPlaying)player.pause() else {if(player.playerError!=null){error=null;player.prepare()};if(player.playbackState==Player.STATE_ENDED)player.seekTo(0);player.play()}},
-  onLoop={loop=it;player.repeatMode=if(it)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF}),sourcePath=file.absolutePath
+  onLoop={loop=it;player.repeatMode=if(it)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF},sourcePath=file.absolutePath)
 }

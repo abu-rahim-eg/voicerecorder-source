@@ -184,7 +184,7 @@ private fun NoiseRegionSolo(file:File,regions:List<SpectralNoise.Region>,index:I
   try {
    withContext(Dispatchers.IO) {
     val coroutine=kotlin.coroutines.coroutineContext
-    com.fathi.voicerecorder.EqWavRender.render(file,working,com.fathi.voicerecorder.EqSnapshot.capture(com.fathi.voicerecorder.EqEngine())) {!coroutine.isActive}
+    com.fathi.voicerecorder.EqWavRender.render(file,working,com.fathi.voicerecorder.EqSnapshot.capture(com.fathi.voicerecorder.EqEngine()),cancelled={!coroutine.isActive})
     SpectralNoise.renderRegionAudition(working,output,region) {!coroutine.isActive}
    }
    ensureActive();player.setMediaItem(MediaItem.fromUri(Uri.fromFile(output)));player.repeatMode=androidx.media3.common.Player.REPEAT_MODE_ONE;player.prepare();player.play()

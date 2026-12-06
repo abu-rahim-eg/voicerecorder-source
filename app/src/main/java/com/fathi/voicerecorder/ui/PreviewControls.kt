@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.fathi.voicerecorder.ClockFields
 import com.fathi.voicerecorder.ClockPosition
@@ -39,17 +40,17 @@ internal fun PreviewControls(filename: String,position: Long,duration: Long,play
  var focusBack by remember{mutableStateOf<FocusRequester?>(null)}
  fun purpose(name:String)= if(name=="Start") "Where the file starts. The cursor and playback start there."
    else "Where the file ends. Playback stops there, and anything that runs to the end of the file stops there too."
- fun openBoxes(name:String){
-  val ms=if(name=="Start") startMs else endMs
-  announce(name+", "+ClockFields.speak(ms)+". "+purpose(name))
-  boxes=name
- }
  val view=LocalView.current
  val announce:(String)->Unit = { view.announceForAccessibility(it) }
  // One start and one end for this window. They survive a rotation and are gone when the window is opened again.
  var startMs by rememberSaveable(filename){mutableStateOf(0L)}
  var endMs by rememberSaveable(filename){mutableStateOf(0L)}
  var endChosen by rememberSaveable(filename){mutableStateOf(false)}
+ fun openBoxes(name:String){
+  val ms=if(name=="Start") startMs else endMs
+  announce(name+", "+ClockFields.speak(ms)+". "+purpose(name))
+  boxes=name
+ }
  // With the repeat box off there is no pair, so nothing is bounded: the whole file plays, seeks and renders.
  val boundStart=if(loop) startMs else 0L
  val boundEnd=if(loop) endMs else 0L

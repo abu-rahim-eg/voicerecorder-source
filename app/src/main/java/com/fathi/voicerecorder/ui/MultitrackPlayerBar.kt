@@ -102,7 +102,7 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
    ClockBoundField("Start",mixFromMs,
     check={ ClockFields.checkStart(it,mixToMs,totalMs) },
     onCommit={ ms -> applyPair(ms,mixToMs);say("Start of the mix, "+ClockFields.speak(mixFromMs)+". Playback starts there.") },
-    announce=say,onOpenBoxes={ openBoxes("Start") },boxesFocus=startBoxesFocus,modifier=Modifier.width(170.dp))
+    announce={ say(it) },onOpenBoxes={ openBoxes("Start") },boxesFocus=startBoxesFocus,modifier=Modifier.width(170.dp))
    TextButton(onClick={if(player.playbackState==Player.STATE_ENDED){transport.moveCursor(transport.mixStart);player.seekTo(transport.toMs(transport.mixStart))};player.play();transport.playFromCursor()},modifier=Modifier.semantics{contentDescription="Play from here"}){Text("Play")}
    TextButton(onClick={stopHere();say(MultitrackStatus.spoken(transport.cursor,project,false))},modifier=Modifier.semantics{contentDescription="Stop where it is"}){Text("Stop")}
    TextButton(onClick={player.seekTo(transport.toMs(transport.playFromStopWithPreroll()));player.play()},modifier=Modifier.semantics{contentDescription="Play from last stop, two seconds earlier"}){Text("From last stop")}
@@ -110,10 +110,10 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
    ClockBoundField("End",mixToMs,
     check={ ClockFields.checkEnd(it,mixFromMs,totalMs) },
     onCommit={ ms -> applyPair(mixFromMs,ms);say("End of the mix, "+ClockFields.speak(mixToMs)+". Playback stops there and the rendered file ends there.") },
-    announce=say,onOpenBoxes={ openBoxes("End") },boxesFocus=endBoxesFocus,modifier=Modifier.width(170.dp))
+    announce={ say(it) },onOpenBoxes={ openBoxes("End") },boxesFocus=endBoxesFocus,modifier=Modifier.width(170.dp))
    TextButton(onClick={transport.moveCursor(frame());scrubbing=true},enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear a short loop around the cursor"}){Text("Scrub")}
-   TextButton(onClick={try{transport.setLoopStart(frame());say("Loop start set at "+ClockFields.speak(transport.toMs(transport.loopStart)))}catch(e:Exception){say(e.message ?: "Refused")}},modifier=Modifier.semantics{contentDescription="Set loop start here, between the start and the end of the mix"}){Text("Loop in")}
-   TextButton(onClick={try{transport.setLoopEnd(frame());say("Loop end set at "+ClockFields.speak(transport.toMs(transport.loopEnd)))}catch(e:Exception){say(e.message ?: "Refused")}},modifier=Modifier.semantics{contentDescription="Set loop end here, between the start and the end of the mix"}){Text("Loop out")}
+   TextButton(onClick={try{val f=frame();transport.setLoopStart(f);say("Loop start set at "+ClockFields.speak(transport.toMs(f)))}catch(e:Exception){say(e.message ?: "Refused")}},modifier=Modifier.semantics{contentDescription="Set loop start here, between the start and the end of the mix"}){Text("Loop in")}
+   TextButton(onClick={try{val f=frame();transport.setLoopEnd(f);say("Loop end set at "+ClockFields.speak(transport.toMs(f)))}catch(e:Exception){say(e.message ?: "Refused")}},modifier=Modifier.semantics{contentDescription="Set loop end here, between the start and the end of the mix"}){Text("Loop out")}
    TextButton(onClick={try{transport.setLoop(!transport.loopOn);say(if(transport.loopOn)"Region loop on" else "Region loop off")}catch(e:Exception){say(e.message ?: "Refused")}},modifier=Modifier.semantics{contentDescription="Region loop on or off"}){Text("Loop")}
    TextButton(onClick={say(MultitrackStatus.spoken(frame(),project,player.isPlaying))},modifier=Modifier.semantics{contentDescription="Say position, percent and muted and solo tracks"}){Text("Status")}
    TextButton(enabled=!busy,onClick={onUnmuteAll();say("All tracks unmuted. Render again to hear it.")},modifier=Modifier.semantics{contentDescription="Unmute all tracks"}){Text("Unmute all")}
@@ -137,7 +137,7 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
      boxes=""
      say(boxes0+" of the mix is "+ClockFields.written(ms)+", "+ClockFields.speak(ms)+".")
     },
-    announce = say)
+    announce = { say(it) })
   }
   LaunchedEffect(focusBack){ focusBack?.let{ runCatching { it.requestFocus() }; focusBack=null } }
  }

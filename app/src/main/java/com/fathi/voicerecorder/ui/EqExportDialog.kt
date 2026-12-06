@@ -34,7 +34,7 @@ internal fun EqExportDialog(recording: Recording,snapshot: EqSnapshot,transport:
                 val folder=File(context.cacheDir,"eq_export_"+UUID.randomUUID());check(folder.mkdirs());workspace=folder
                 val result=withContext(Dispatchers.IO) {
                     val coroutine=kotlin.coroutines.coroutineContext;val out=File(folder,"equalized.wav")
-                    out to EqWavRender.render(recording.file,out,snapshot) { !coroutine.isActive }
+                    out to EqWavRender.render(recording.file,out,snapshot,cancelled={ !coroutine.isActive })
                 };file=result.first;peak=result.second.samplePeak
             } catch(e: CancellationException) { throw e }
             catch(e: Exception) { AppLog.error("EQ export failed",e);issue=e.message ?: "EQ export failed. Original unchanged." }
