@@ -24,6 +24,7 @@ internal object ModelFolder {
             check(cursor.moveToFirst() && cursor.getString(0) == D.Document.MIME_TYPE_DIR) { "That is not a folder. Choose a folder for the models." }
         } ?: error("That folder could not be opened. Choose it again.")
         check(prefs(context).edit().putString("tree", tree.toString()).commit()) { "Could not save the models folder choice" }
+        AppLog.log("Models folder chosen: " + describe(context))
     }
 
     fun clear(context: Context) {
@@ -65,7 +66,9 @@ internal object ModelFolder {
     fun read(context: Context, name: String, bytes: Int, sha: String, cancelled: () -> Boolean = { false }): ByteArray? {
         val uri = find(context, name, cancelled) ?: return null
         val stream = context.contentResolver.openInputStream(uri) ?: throw java.io.IOException("The model " + name + " could not be opened from the models folder.")
-        return stream.use { PinnedModelBytes.read(it, bytes, sha, cancelled) }
+        val data = stream.use { PinnedModelBytes.read(it, bytes, sha, cancelled) }
+        AppLog.log("Model read from the chosen models folder: " + name + ", " + data.size + " bytes")
+        return data
     }
 
     /** Saves a verified model into the folder. An existing file is never overwritten. */
@@ -93,6 +96,7 @@ internal object ModelFolder {
                 ?: error("The saved model could not be read back")
             check(written.size == bytes.size) { "The saved model does not match its pin" }
             complete = true
+            AppLog.log("Model saved into the chosen models folder: " + name + ", " + bytes.size + " bytes")
             return made
         } finally {
             if (!complete) runCatching { D.deleteDocument(resolver, made) }
