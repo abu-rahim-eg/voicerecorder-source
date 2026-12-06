@@ -11,7 +11,7 @@ on:
     branches: [ main, master ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Note the start time
+        run: echo "CI_START=$(date -u +%s)" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -73,3 +76,42 @@ jobs:
         with:
           name: VoiceRecorder-debug-apk-new-ci-signer-not-update-compatible
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # Writes this run's outcome into the repository so it can be read over git,
+      # without the Actions API and without a browser session.
+      - name: Record the run result on the ci-status branch
+        if: always()
+        env:
+          RUN_RESULT: ${{ job.status }}
+          RUN_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_EVENT: ${{ github.event_name }}
+          RUN_REF: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STATUS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          end="$(date -u +%s)"
+          start="${CI_START:-$end}"
+          duration=$(( end - start ))
+          work="$(mktemp -d)"
+          cd "$work"
+          git init -q
+          git config user.name "ci-status"
+          git config user.email "ci-status@users.noreply.github.com"
+          cat > last-run.json <<JSON
+          {
+            "result": "${RUN_RESULT}",
+            "commit": "${RUN_SHA}",
+            "short": "${RUN_SHA:0:7}",
+            "run_id": "${RUN_ID}",
+            "run_url": "${RUN_URL}",
+            "event": "${RUN_EVENT}",
+            "ref": "${RUN_REF}",
+            "duration_seconds": ${duration},
+            "written_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          JSON
+          git add last-run.json
+          git commit -qm "CI ${RUN_RESULT} for ${RUN_SHA:0:7}"
+          git push -f "https://x-access-token:${STATUS_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-status
