@@ -25,6 +25,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 15:32 | f0de578 | failure | 47829856371 | Kotlin compiled, lint ran, 1700 unit tests ran and one failed: MultiImportSummaryTest counted how many times the sentence says "files were not copied" and expected zero while the same test expected the sentence to be there. The assertion was wrong, not the message; corrected in the next commit. |
 | 2026-12-07 | b09dc3b | superseded | - | Ledger row only, overtaken by the next push; the newest commit carries the verdict for its code. |
 | 2026-12-07 15:47 | dd1dd5b | failure | 47833553237 | Compile stopped on one line in the project render pre-check: the lambda in the skip loop used `c` where the parameter is implicit. Fixed in the next commit. |
+| 2026-12-07 16:11 | 120818d | **success** | 47837413519 | Green: Kotlin compiled, the whole unit-test suite passed (1700 tests), lint passed, BUILD SUCCESSFUL in seven minutes fifty-two seconds. Carries the one-message multi-file import summary, the project window converting each stage to its own rate, and the corrected room dereverb rate sentence. |
 
 ## Rule from here on
 
