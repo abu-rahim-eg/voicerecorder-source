@@ -43,6 +43,30 @@ class ConversionPlanTest {
   assertTrue(plan.skipped.isEmpty())
   assertEquals("", plan.skippedSentence())
  }
+ @Test fun twoFiltersAtOneRateShareASingleConversion(){
+  val stages=ConversionPlan.stages(chain(OrderedAudioEffects.Kind.GTCRN,OrderedAudioEffects.Kind.FULLSUBNET),44100,2)
+  assertEquals(4,stages.size)
+  assertEquals(ConversionPlan.Stage.Convert(16000),stages[0])
+  assertTrue(stages[1] is ConversionPlan.Stage.Filter)
+  assertTrue(stages[2] is ConversionPlan.Stage.Filter)
+  assertEquals(ConversionPlan.Stage.Convert(44100),stages[3])
+ }
+ @Test fun aFilterAtTheFileRateIsTheWholeChain(){
+  val stages=ConversionPlan.stages(chain(OrderedAudioEffects.Kind.EQ),44100,2)
+  assertEquals(1,stages.size)
+  assertTrue(stages.single() is ConversionPlan.Stage.Filter)
+ }
+ @Test fun theAudioComesBackBeforeTheNextFilterThatRunsAtTheFileRate(){
+  val stages=ConversionPlan.stages(chain(OrderedAudioEffects.Kind.DEEPFILTER,OrderedAudioEffects.Kind.EQ),44100,2)
+  assertEquals(listOf("Convert48000","Filter","Convert44100","Filter"),stages.map{
+   when(it){is ConversionPlan.Stage.Convert->"Convert"+it.toRate;is ConversionPlan.Stage.Filter->"Filter"}
+  })
+ }
+ @Test fun aFilterThatCannotRunAddsNoStages(){
+  val started=chain(OrderedAudioEffects.Kind.BALANCE)
+  val mono=started.copy(items=listOf(started.items.single().copy(balancePercent=30)))
+  assertTrue(ConversionPlan.stages(mono,44100,1).isEmpty())
+ }
  @Test fun aFailureSaysNothingWasWritten(){
   val text = ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER), 44100, 2).failureExplanation("the device ran out of space")
   assertTrue(text, text.contains("nothing was written"))

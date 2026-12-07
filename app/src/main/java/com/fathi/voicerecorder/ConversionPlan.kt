@@ -61,6 +61,29 @@ internal object ConversionPlan {
         else -> fileRate
     }
 
+    /** One stage of the rendered chain: either a filter, or the conversion that puts the audio at a filter's rate. */
+    sealed class Stage {
+        data class Convert(val toRate: Int) : Stage()
+        data class Filter(val itemId: String, val kind: OrderedAudioEffects.Kind) : Stage()
+    }
+
+    /**
+     * The chain as it will actually run. Consecutive filters that need the same rate share one conversion,
+     * and the audio always comes back to the file's own rate at the end.
+     */
+    fun stages(chain: OrderedAudioEffects, fileRate: Int, channels: Int): List<Stage> {
+        val plan = plan(chain, fileRate, channels)
+        val usable = plan.steps.filter { it.skippedBecause == null }
+        val out = mutableListOf<Stage>()
+        var current = fileRate
+        for (step in usable) {
+            if (step.runRate != current) { out += Stage.Convert(step.runRate); current = step.runRate }
+            out += Stage.Filter(step.itemId, step.kind)
+        }
+        if (current != fileRate && out.isNotEmpty()) out += Stage.Convert(fileRate)
+        return out
+    }
+
     fun plan(chain: OrderedAudioEffects, fileRate: Int, channels: Int): Plan {
         require(fileRate in 8000..192000 && channels in 1..2) { "A file must be between 8000 and 192000 Hz with one or two channels" }
         val steps = chain.items.mapNotNull { item ->
