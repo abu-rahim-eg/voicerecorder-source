@@ -16,6 +16,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 12:08 | 644ba7f | failure | 47797056077 | Job stopped in fifteen seconds with no Gradle log: the English-and-retention check asserted that the legacy recordings fallback still lived inside RecorderService, and it had moved to StudioPro. The check now guards the new home and still requires the old folder to be read. |
 | 2026-12-07 | a97e6df, f73f530, c900d97, d61a9d0 | superseded | - | Cancelled or overtaken by the newer push once one run per branch was set; the newest commit carries the verdict for their code. |
 | 2026-12-07 12:36 | ad784b2 | failure | 47800419192 | Application code compiled and lint ran; the unit-test compile stopped on one line: the new missing-source test built a project without its required tracks list. Fixed in f0a3e80 with named arguments. |
+| 2026-12-07 13:12 | d1e3c5d | failure | 47805831751 | Application code compiled and 1672 unit tests ran; 7 failed in PersistentModelStoreTest because the model folder became an English one and that test still named the Arabic folder for the write path. Fixed in 05ce1b4: the English folder is the write target, the Arabic folder in the same root is still read and reused, nothing is created when a verified copy already exists, and the test now covers the old folder being read. |
 
 ## Rule from here on
 
