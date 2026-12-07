@@ -12,6 +12,8 @@ import java.util.concurrent.CancellationException
 internal object AudioImport {
     enum class Choice { NEW, REPLACE, NUMBERED }
     private val extensions=setOf("flac","mp3","wav","m4a","amr","ogg","aac","opus")
+    /** True when the library would accept this file name as it is. Nothing is converted. */
+    fun accepts(name: String): Boolean = File(name).extension.lowercase() in extensions
     fun target(root: File,name: String): File {
         require(name.isNotBlank() && name==name.trim() && name!="." && name!=".." &&
             name.none { it=='/' || it=='\\' || it.code<32 } && !name.startsWith("temp_")) { "Choose a plain filename that does not start with temp_" }

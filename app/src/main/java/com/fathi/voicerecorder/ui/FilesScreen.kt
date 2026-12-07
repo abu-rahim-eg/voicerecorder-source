@@ -84,10 +84,12 @@ fun FilesScreen() {
     var multitrack by remember { mutableStateOf(false) }
     var addChoice by remember { mutableStateOf(false) }
     var pendingFile by remember { mutableStateOf<Uri?>(null) }
+    var pendingFiles by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var linkedRevision by remember { mutableStateOf(0) }
     var linkError by remember { mutableStateOf<String?>(null) }
     val linkedLibrary=remember { LinkedAudioLibrary(ctx) }
     val importPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> pendingFile=uri }
+    val multiPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if(uris.isNotEmpty())pendingFiles=uris }
     val folderPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if(uri!=null) scope.launch { try { withContext(Dispatchers.IO) {linkedLibrary.add(uri,true)};linkedRevision++;linkError=null } catch(e: kotlinx.coroutines.CancellationException) {throw e} catch(e: Exception) {AppLog.error("Folder link failed",e);linkError="Could not link selected folder: "+(e.message ?: "permission unavailable")} }
     }
@@ -149,6 +151,7 @@ fun FilesScreen() {
 
     if(addChoice) AlertDialog(onDismissRequest={addChoice=false},title={Text("Add to My Recordings")},text={Text("Choose File or Folder. A file can be linked read-only or explicitly copied. A folder is linked for browsing without copying its contents. Originals are never moved or deleted.")},confirmButton={Column {
         TextButton(onClick={addChoice=false;importPicker.launch(arrayOf("audio/*"))}) {Text("File: choose an audio file")}
+        TextButton(onClick={addChoice=false;multiPicker.launch(arrayOf("audio/*"))}) {Text("Several files at once: choose more than one")}
         TextButton(onClick={addChoice=false;folderPicker.launch(null)}) {Text("Folder: choose a folder to link")}
     }},dismissButton={TextButton(onClick={addChoice=false}) {Text("Cancel")}})
     pendingFile?.let { uri ->AlertDialog(onDismissRequest={pendingFile=null},title={Text("Add selected audio file")},text={Text("Link opens the source read-only without copying. Copy opens an explicit import dialog for editing a separate copy. The source is never moved or deleted.")},confirmButton={Column {
@@ -156,6 +159,7 @@ fun FilesScreen() {
         TextButton(onClick={pendingFile=null;importUri=uri}) {Text("Copy to recordings for editing")}
     }},dismissButton={TextButton(onClick={pendingFile=null}) {Text("Cancel")}}) }
     importUri?.let { uri -> AudioImportDialog(uri,onDismiss={ importUri=null },onImported={ reload() }) }
+    if(pendingFiles.isNotEmpty())MultiImportDialog(pendingFiles,onDismiss={pendingFiles=emptyList()},onImported={pendingFiles=emptyList();reload()})
     if(batchOpen)AudioBatchDialog(recordings){batchOpen=false;reload()}
     if(multitrack) MultitrackDialog(recordings,initialLinked=multitrackLinked,onDismiss={multitrack=false;multitrackLinked=null;reload()})
     val folderName = remember { com.fathi.voicerecorder.RecorderService.recordingsDir().name }
