@@ -24,6 +24,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 15:14 | 9f245e8 | **success** | 47826289269 | Green: Kotlin compiled, the whole unit-test suite passed (1697 tests, the same count the previous run reported), lint passed, BUILD SUCCESSFUL in eleven minutes twenty-five seconds. This commit carries the rate conversion pass running inside the filter list, the share-sheet import, the saved placement choice, the mono wording pass, review pass 4, and the corrections from the two red runs before it. |
 | 2026-12-07 15:32 | f0de578 | failure | 47829856371 | Kotlin compiled, lint ran, 1700 unit tests ran and one failed: MultiImportSummaryTest counted how many times the sentence says "files were not copied" and expected zero while the same test expected the sentence to be there. The assertion was wrong, not the message; corrected in the next commit. |
 | 2026-12-07 | b09dc3b | superseded | - | Ledger row only, overtaken by the next push; the newest commit carries the verdict for its code. |
+| 2026-12-07 15:47 | dd1dd5b | failure | 47833553237 | Compile stopped on one line in the project render pre-check: the lambda in the skip loop used `c` where the parameter is implicit. Fixed in the next commit. |
 
 ## Rule from here on
 

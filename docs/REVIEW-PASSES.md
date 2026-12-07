@@ -62,7 +62,11 @@ Findings:
    the conversion pass and all were corrected: the filter list window, the speech denoise window, the Silero settings,
    the DeepFilter settings, both model descriptions in the models window, the two lines of the installed model
    catalogue, the per-filter note in the list editor, and the mono conversion window with its menu entry.
-5. The mono conversion window is now called what it is: optional. It says every filter already works on a stereo
+5. The same search was run for every window that says a filter needs a particular rate. One more was wrong: the
+   neural room dereverb said it requires a 44.1 kHz file with no resampling. It now says it runs at 44.1 kHz and a
+   working copy is converted there and back. The rate lines that stayed are export and encoder limits (MP3, FLAC,
+   Opus), parameter ranges that must fit the file, and the two disabled engines' own contracts.
+6. The mono conversion window is now called what it is: optional. It says every filter already works on a stereo
    file, that it averages the two channels into one, and that a stereo file loses its stereo. The window is kept.
 
 Check added: `StereoCoverageTest` fails if any filter kind starts reporting a channel or stereo complaint on a stereo

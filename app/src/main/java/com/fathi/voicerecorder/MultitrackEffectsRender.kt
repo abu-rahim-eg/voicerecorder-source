@@ -48,7 +48,7 @@ internal object MultitrackEffectsRender {
   // cannot run even after that stops the render, and it is named with its reason.
   val cannotRun=mutableListOf<String>()
   fun plan(chain:OrderedAudioEffects,channels:Int){
-   ConversionPlan.plan(chain,p.rate,channels).skipped.forEach{cannotRun.add(c.kind.label+" ("+c.skippedBecause+")")}
+   ConversionPlan.plan(chain,p.rate,channels).skipped.forEach{step->cannotRun.add(step.kind.label+" ("+step.skippedBecause+")")}
   }
   for(track in p.tracks){
    for(clip in track.clips)if(!clip.muted && track.id in p.audibleTrackIds())plan(p.effects.clips[clip.id] ?: OrderedAudioEffects(),p.sources.single{it.id==clip.sourceId}.channels)
