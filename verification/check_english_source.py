@@ -197,6 +197,9 @@ for notice in ('WebRTC-NSx-LICENSE.txt','WebRTC-NSx-PATENTS.txt','WebRTC-NSx-AUT
 print('PASS: WebRTC file/chain/live engine routes, bounded rate/policy selection and notices present in source; no device/visual acceptance')
 
 assert 'ListeningMixMatch.gains(recording.file,output,EffectBypass.mix(mix.toInt(),bypass))' in standalone
+ordered=(package/'OrderedEffectsRender.kt').read_text()
+assert 'Normalize could not reach the requested loudness' in ordered and 'normalized.plan.capped' in ordered
+print('PASS: the ordered filter list speaks when the ceiling stops a loudness target being reached')
 assert 'Save processed copy' in standalone and 'Reset WebRTC settings' in standalone
 assert 'preview.setListeningGains(gains.first,gains.second);preview.matchLevels=true' in standalone
 # Saving always uses the processed pair/mix, never side or listening gain.

@@ -113,7 +113,8 @@ class AutoMix(
     private fun nextGain(current: Double, peak: Double, manual: Double?, attack: Double, release: Double): Double {
         if (manual != null) return manual
         if (!settings.automatic) return 0.0
-        val peakDb = 20.0 * log10(max(peak, 1e-9))
+        // Measured against full scale: a 16-bit sample is compared with 32768, not with 1.0.
+        val peakDb = 20.0 * log10(max(peak, 1e-9) / 32768.0)
         // Nothing above the quiet floor to level against: hold, do not amplify the noise floor.
         if (peakDb < quietFloorDb) return current
         val wanted = (targetPeakDb - peakDb).coerceIn(-maxCutDb, maxBoostDb)

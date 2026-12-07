@@ -11,7 +11,7 @@ import org.junit.Test
 class AutoMixTest {
     private val rate = 48000
     private val frames = 1024
-    private val ceilingSamples = 29200 // -1 dBFS
+    private val ceilingSamples = Math.floor(32767.0 * Math.pow(10.0, -1.0 / 20.0)).toInt() // -1 dBFS
 
     private fun sine(amplitude: Double, hz: Double): ShortArray =
         ShortArray(frames) { (amplitude * 32767.0 * sin(2.0 * Math.PI * hz * it / rate)).toInt().toShort() }
@@ -34,7 +34,9 @@ class AutoMixTest {
         }
         assertTrue("the mix clipped at $peak", peak <= 32767)
         assertTrue("the mix has to stay under the ceiling, peak was $peak", peak <= ceilingSamples)
-        assertTrue("the notice has to say the mix was lowered", mixer.notice().contains("held under the ceiling"))
+        assertTrue("the notice has to say leveling is on", mixer.notice().contains("Automatic leveling is on"))
+        assertTrue("both sources have to be lowered, microphone " + mixer.micGainDb + " system audio " + mixer.systemGainDb,
+            mixer.micGainDb < 0.0 && mixer.systemGainDb < 0.0)
     }
 
     @Test
