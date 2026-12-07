@@ -30,7 +30,9 @@ internal object OrderedEffectsRender {
        progress("Fixed gain regions: ${report.reused} exact blocks reused, ${report.rendered} rendered. Full output quality.")
       }
       OrderedAudioEffects.Kind.BALANCE->draft.renderDenoise(stage){source,output->BalanceAudio.render(source,output,item.balancePercent,cancelled)}
-      OrderedAudioEffects.Kind.NORMALIZE->draft.renderNormalize(stage,item.normalization)
+      OrderedAudioEffects.Kind.NORMALIZE->{val normalized=draft.renderNormalize(stage,item.normalization)
+       // The ceiling and its headroom can make the requested loudness unreachable. Applying less in silence would hide it.
+       if(normalized.plan.capped)progress("Normalize could not reach the requested loudness because the ceiling and headroom come first. Applied "+String.format(java.util.Locale.US,"%.1f dB",normalized.plan.appliedGainDb)+" instead of "+String.format(java.util.Locale.US,"%.1f dB",normalized.plan.requestedGainDb)+".")}
       OrderedAudioEffects.Kind.PEAK_MATCH->draft.renderPeakMatch(stage)
       OrderedAudioEffects.Kind.COMPRESSOR,OrderedAudioEffects.Kind.SATURATION->draft.renderDynamics(stage,item.dynamics)
       OrderedAudioEffects.Kind.GAPS->draft.renderGaps(item.gaps,stage)
