@@ -15,6 +15,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 12:08 | c3c3630 | failure | 47790534143 | Unit-test compile stopped: OrderRuleTest called the order rank as if it were a static member, seven unresolved references. Fixed by moving the rank into the companion. |
 | 2026-12-07 12:08 | 644ba7f | failure | 47797056077 | Job stopped in fifteen seconds with no Gradle log: the English-and-retention check asserted that the legacy recordings fallback still lived inside RecorderService, and it had moved to StudioPro. The check now guards the new home and still requires the old folder to be read. |
 | 2026-12-07 | a97e6df, f73f530, c900d97, d61a9d0 | superseded | - | Cancelled or overtaken by the newer push once one run per branch was set; the newest commit carries the verdict for their code. |
+| 2026-12-07 12:36 | ad784b2 | failure | 47800419192 | Application code compiled and lint ran; the unit-test compile stopped on one line: the new missing-source test built a project without its required tracks list. Fixed in f0a3e80 with named arguments. |
 
 ## Rule from here on
 
