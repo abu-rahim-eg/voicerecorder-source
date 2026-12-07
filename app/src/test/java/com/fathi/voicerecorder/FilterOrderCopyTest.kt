@@ -29,6 +29,11 @@ class FilterOrderCopyTest {
   assertTrue(lines[position-1].contains("Equalizer 2"))
   assertTrue(lines[position-1].startsWith(position.toString()+". "))
  }
+ @Test fun theAddListOpensInRunningOrder(){
+  val kinds=FilterOrder.orderedKinds()
+  assertEquals(OrderedAudioEffects.Kind.values().size,kinds.size)
+  assertEquals(kinds.sortedBy{OrderedAudioEffects.rank(it)},kinds)
+ }
  @Test fun aMovedCopyKeepsItsCopyNumberWithItsSettings(){
   val c=chain()
   val eq2=c.items.filter{it.kind==OrderedAudioEffects.Kind.EQ}[1]

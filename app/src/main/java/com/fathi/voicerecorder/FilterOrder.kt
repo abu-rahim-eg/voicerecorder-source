@@ -33,6 +33,8 @@ internal object FilterOrder {
   if(chain.items.count{it.kind==item.kind}<2)return item.kind.label
   return item.kind.label+" "+chain.items.take(at+1).count{it.kind==item.kind}
  }
+ /** Every filter in the order it logically runs, so the add list opens in that order and never in declaration order. */
+ fun orderedKinds():List<OrderedAudioEffects.Kind> = OrderedAudioEffects.Kind.values().sortedBy{OrderedAudioEffects.rank(it)}
  /** One line per filter: position first, then the fixed copy name. */
  fun numbered(chain:OrderedAudioEffects):List<String> = chain.items.mapIndexed{i,it->(i+1).toString()+". "+copyLabel(chain,it.id)+if(it.bypass)", bypassed" else ""}
  /** Spoken result after a move, for example "Compressor is now number 2 of 5". */

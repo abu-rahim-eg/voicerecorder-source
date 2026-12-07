@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.fathi.voicerecorder.*
 
@@ -25,7 +26,12 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  var numbering by remember{mutableStateOf(false)}
  var searching by remember{mutableStateOf(false)}
  var templating by remember{mutableStateOf(false)}
+ var presetsOpen by remember{mutableStateOf(false)}
+ var presetName by remember{mutableStateOf("")}
+ var presetList by remember{mutableStateOf<List<EnhancementPreset>>(emptyList())}
+ var presetNote by remember{mutableStateOf<String?>(null)}
  val view=LocalView.current
+ val context=LocalContext.current
  fun speak(text:String){view.announceForAccessibility(text)}
  fun moveOne(id:String,direction:Int){val next=FilterOrder.moveSelected(chain,setOf(id),direction);if(next!=null){chain=next;speak(FilterOrder.announceMove(next,setOf(id))+next.misplaced().firstOrNull()?.let{". "+it} ?: "")}}
  /** Adds at the logical place and speaks where it landed. */
@@ -48,6 +54,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
   TextButton(onClick={templating=true}){Text("Noise-reduction templates, add or save")}
   TextButton(onClick={addNormalize(null,false)}){Text("Add Normalize at the end")}
   TextButton(enabled=chain.items.isNotEmpty(),onClick={numbering=true}){Text("Numbered filter list, select and reorder")}
+  TextButton(onClick={presetNote=null;presetList=EnhancementPresets.list(context.filesDir);presetsOpen=true}){Text("Named presets, save or open")}
   if(rate!=null && channels!=null)OrderedEffectsCompatibility.issues(chain.copy(bypass=wholeBypass),rate,channels).forEach{Text(it,color=MaterialTheme.colorScheme.error)}
   chain.misplaced().forEach{Text(it)}
   if(chain.items.isEmpty())Text("No filters")
@@ -98,15 +105,46 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
    }
   }},confirmButton={TextButton(onClick={numbering=false}){Text("Done")}})
  }
+ if(presetsOpen){
+  AlertDialog(onDismissRequest={presetsOpen=false},title={Text("Named presets")},text={Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrollState())){
+   Text("A preset stores every filter in this list with every value and detail, and restores it exactly. One file per preset.")
+   OutlinedTextField(value=presetName,onValueChange={presetName=it},singleLine=true,label={Text("Preset name")})
+   TextButton(enabled=presetName.isNotBlank() && chain.items.isNotEmpty(),onClick={
+    try{
+     EnhancementPresets.save(context.filesDir,presetName,chain)
+     presetList=EnhancementPresets.list(context.filesDir)
+     val note="Preset saved: "+presetName.trim()+", "+chain.items.size+" filters"
+     presetNote=note;speak(note)
+    }catch(e:Exception){presetNote=e.message;speak(e.message ?: "The preset was not saved")}
+   }){Text("Save this list as a preset")}
+   presetNote?.let{Text(it)}
+   if(presetList.isEmpty())Text("No presets saved yet")
+   for(preset in presetList){
+    TextButton(onClick={
+     try{
+      val loaded=EnhancementPresets.load(context.filesDir,preset.name)
+      if(loaded==null){val note="That preset could not be opened";presetNote=note;speak(note)}
+      else{
+       chain=loaded.chain;wholeBypass=loaded.chain.bypass;selected=loaded.chain.items.firstOrNull()?.id
+       val note=(loaded.note() ?: "Preset "+loaded.name+" opened, "+loaded.chain.items.size+" filters")+" Apply to keep it."
+       presetNote=note;speak(note)
+      }
+     }catch(e:Exception){presetNote=e.message;speak(e.message ?: "That preset could not be opened")}
+    }){Text("Open preset "+preset.name)}
+    TextButton(onClick={try{EnhancementPresets.delete(context.filesDir,preset.name);presetList=EnhancementPresets.list(context.filesDir);speak("Preset deleted: "+preset.name)}catch(e:Exception){presetNote=e.message}}){Text("Delete preset "+preset.name)}
+   }
+  }},confirmButton={TextButton(onClick={presetsOpen=false}){Text("Close")}})
+ }
  if(adding){
   var choices by remember{mutableStateOf(setOf<OrderedAudioEffects.Kind>())}
   AlertDialog(onDismissRequest={adding=false},title={Text("Add filters")},text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())){
    Text("Common editing tasks first within each group. This is a starting order, not measured personal usage. You control execution order after adding.")
-   for(category in OrderedAudioEffects.Category.values()){
+   val orderedKinds=FilterOrder.orderedKinds()
+   for(category in orderedKinds.map{it.category}.distinct()){
     Text(category.label,style=MaterialTheme.typography.titleSmall)
-    OrderedAudioEffects.Kind.values().filter{it.category==category}.forEach{k->BypassControl(k.label,k in choices){choices=if(it)choices+k else choices-k}}
+    orderedKinds.filter{it.category==category}.forEach{k->BypassControl(k.label,k in choices){choices=if(it)choices+k else choices-k}}
    }
-  }},confirmButton={TextButton(enabled=choices.isNotEmpty(),onClick={try{chain=chain.add(OrderedAudioEffects.Kind.values().filter{it in choices});adding=false;issue=null}catch(e:Exception){issue=e.message}}){Text("Add selected")}},dismissButton={TextButton(onClick={adding=false}){Text("Cancel")}})
+  }},confirmButton={TextButton(enabled=choices.isNotEmpty(),onClick={try{chain=chain.add(FilterOrder.orderedKinds().filter{it in choices});adding=false;issue=null}catch(e:Exception){issue=e.message}}){Text("Add selected")}},dismissButton={TextButton(onClick={adding=false}){Text("Cancel")}})
  }
 }
 
