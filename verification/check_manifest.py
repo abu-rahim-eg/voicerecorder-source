@@ -2,9 +2,12 @@
 from pathlib import Path
 import hashlib
 import json
+import sys
 
 root = Path(__file__).resolve().parents[1]
-manifest = json.loads((root / 'SOURCE-SHA256.json').read_text())
+# The stage manifest lives beside an extracted tree, not inside the repository, so its path can be given.
+manifest_path = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'SOURCE-SHA256.json'
+manifest = json.loads(manifest_path.read_text())
 for name, expected in manifest.items():
     relative = Path(name)
     assert not relative.is_absolute() and '..' not in relative.parts, name

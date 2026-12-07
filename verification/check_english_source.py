@@ -37,15 +37,26 @@ assert 'applicationId = "com.fathi.voicerecorder"' in (root/'app/build.gradle.kt
 print('PASS: English authored text, legacy-directory retention, continuation pairing, sharing paths and application ID')
 
 # No embedded signing material or machine-local paths in the versioned manifest.
+# The stage manifest is an artefact kept beside the tree, not part of it, so it is normally absent here.
+# Then the same exclusion is checked against the files this repository actually tracks, never a silent pass.
 import json
-manifest = json.loads((root/'SOURCE-SHA256.json').read_text())
+import subprocess
+manifest_path = root/'SOURCE-SHA256.json'
+if manifest_path.exists():
+    names = list(json.loads(manifest_path.read_text()))
+    inspected = 'the stage manifest beside the tree'
+else:
+    listed = subprocess.run(['git', 'ls-files'], cwd=root, capture_output=True, text=True, check=True)
+    names = [line for line in listed.stdout.splitlines() if line]
+    inspected = 'the files this repository tracks'
+assert names, 'the signing-exclusion check had no files to inspect'
 assert not any(name.endswith(('.keystore', '.jks', '.p12', '.pem')) or
-               name == 'local.properties' for name in manifest)
+               name == 'local.properties' or name.endswith('/local.properties') for name in names), inspected
 workflow = (root/'.github/workflows/build.yml').read_text()
 assert "inputs.build_apk" in workflow and "default: false" in workflow
 assert ':app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug' in workflow
 assert not re.search('[\u0600-\u06ff]', (root/'README.txt').read_text())
-print('PASS: source-only CI default, explicit manual build gate, English README and archive signing exclusions')
+print('PASS: source-only CI default, explicit manual build gate, English README and archive signing exclusions in '+inspected)
 
 # Wiring invariants are source checks only, not actual Android interaction proof.
 files = (main/'java/com/fathi/voicerecorder/ui/FilesScreen.kt').read_text()

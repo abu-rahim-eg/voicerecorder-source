@@ -36,6 +36,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 18:07 | d0f423a | success | 47860346957 | BUILD SUCCESSFUL in 12m 24s: every listening path in the project window that speaks the conversion sentence compiles and the suite plus lint stayed green. |
 | 2026-12-07 18:26 | 731dd92 | success | 47863827153 | BUILD SUCCESSFUL in 11m 13s: the two new project checks (a refused filter stops the render and is named with nothing written, and the project counts its clip, track and master filter lists) pass with the suite and lint green. |
 | 2026-12-07 18:44 | 14ac153 | success | 47867701930 | BUILD SUCCESSFUL in 9m 25s: pass 5 written down in docs/REVIEW-PASSES.md, suite and lint green. |
+| 2026-12-08 00:26 | a039893 | **success** | 47934092854 | BUILD SUCCESSFUL with the whole unit suite green (1734 tests) after the part 1 and part 2 repairs and the spoken 24-bit refusal. |
+| 2026-12-08 01:01 | 0db954c | failure | 47940082858 | Failed in twelve seconds, before Gradle: the English source checker read `SOURCE-SHA256.json` from the repository root, and this commit had just removed that file from the tree, so the checker stopped with a missing file. My own doing. Fixed in the next commit: the checker now inspects the files git tracks when no manifest sits beside the tree, refuses to pass with nothing inspected, and fails if a keystore or `local.properties` appears either way. |
 
 ## Rule from here on
 
