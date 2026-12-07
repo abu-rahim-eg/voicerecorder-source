@@ -21,6 +21,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 14:44 | bfdc2a3 | failure | 47820922637 | The build stopped on one compile line in the new conversion plan: it named the compatibility check `OrderedAudioEffectsCompatibility`, and the object is `OrderedEffectsCompatibility`. Nothing else was reached. Fixed in 3f46cf0. |
 | 2026-12-07 15:02 | 3f46cf0 | failure | 47823142001 | Kotlin compiled, lint ran, 1697 unit tests ran and 3 failed: both AlignedRateConversion tests and one ConversionPlan test. The conversion handed its preparation a file that already existed, and the conversion refuses to write over an existing file; one explanation expectation looked for 48 kHz where the sentence says 48000 Hz. Both corrected in the next commit. |
 | 2026-12-07 | 413ca68, c700e91, c1e8d0f | superseded | - | Overtaken by later pushes on the same branch; the newest commit carries the verdict for their code. |
+| 2026-12-07 15:14 | 9f245e8 | **success** | 47826289269 | Green: Kotlin compiled, the whole unit-test suite passed (1697 tests, the same count the previous run reported), lint passed, BUILD SUCCESSFUL in eleven minutes twenty-five seconds. This commit carries the rate conversion pass running inside the filter list, the share-sheet import, the saved placement choice, the mono wording pass, review pass 4, and the corrections from the two red runs before it. |
 
 ## Rule from here on
 
