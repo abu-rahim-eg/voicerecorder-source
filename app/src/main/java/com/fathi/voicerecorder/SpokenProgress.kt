@@ -40,7 +40,7 @@ internal object SpokenProgress {
     fun notice(kind: CaptureNotice): String = when (kind) {
         CaptureNotice.CONTINUE_NOT_WAV -> "This file cannot be continued: only WAV files can be continued."
         CaptureNotice.CONTINUE_UNSUPPORTED -> "This file cannot be continued with the current source and settings."
-        CaptureNotice.CONTINUE_NEEDS_ANDROID_12 -> "24-bit recording needs Android 12 or later, so this file was not continued."
+        CaptureNotice.CONTINUE_NEEDS_ANDROID_12 -> "A 24-bit recording needs Android 12 or later, so this file was not continued."
         CaptureNotice.READ_ERROR_KEPT_AUDIO -> "Recording stopped early: the microphone returned a read error. Everything captured before the error is saved."
         CaptureNotice.NOTHING_CAPTURED -> "No audio was captured, so no file was saved. Check that no other app is using the microphone."
         CaptureNotice.ENCODER_COULD_NOT_FINISH -> "The encoder could not finish this recording because it was empty or too short, so no file was saved."
