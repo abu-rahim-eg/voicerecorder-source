@@ -92,7 +92,7 @@ internal object ConversionPlan {
             val wanted = runRate(item.kind, fileRate)
             val reason = when {
                 wanted !in PREPARABLE -> "its rate of " + wanted + " Hz cannot be prepared"
-                else -> OrderedAudioEffectsCompatibility.issues(OrderedAudioEffects(listOf(item)), wanted, channels).firstOrNull()
+                else -> OrderedEffectsCompatibility.issues(OrderedAudioEffects(listOf(item)), wanted, channels).firstOrNull()
             }
             Step(item.id, item.kind, if (reason == null) wanted else 0, reason)
         }
