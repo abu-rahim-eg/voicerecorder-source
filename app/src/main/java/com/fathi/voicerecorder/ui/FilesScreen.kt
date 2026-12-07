@@ -156,9 +156,12 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
     // permission does not survive the app being closed. One message carries the count and every name.
     LaunchedEffect(sharedUris) {
         if (sharedUris.isEmpty()) return@LaunchedEffect
-        val dir = com.fathi.voicerecorder.RecorderService.recordingsDir()
         val imported = mutableListOf<String>()
         val skipped = mutableListOf<String>()
+        var stopped: String? = null
+        // A share can arrive before storage access is granted, so a failure here must be said, never thrown at the app.
+        try {
+        val dir = com.fathi.voicerecorder.RecorderService.recordingsDir()
         withContext(Dispatchers.IO) {
             for (uri in sharedUris) {
                 val name = runCatching {
@@ -175,9 +178,13 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                 catch (e: Exception) { AppLog.error("Shared file import failed", e); skipped += name }
             }
         }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { AppLog.error("Shared files could not be imported", e); stopped = e.message ?: e.javaClass.simpleName }
         val done = if (imported.size == 1) "Imported one shared file: " else "Imported " + imported.size + " shared files: "
         val left = if (skipped.size == 1) "one was skipped: " else skipped.size.toString() + " were skipped: "
         shareMessage = when {
+            stopped != null && imported.isEmpty() -> "Nothing was imported: " + stopped + "."
+            stopped != null -> done + imported.joinToString(", ") + ". Then it stopped: " + stopped + "."
             imported.isEmpty() && skipped.isEmpty() -> null
             skipped.isEmpty() -> done + imported.joinToString(", ") + "."
             imported.isEmpty() -> "Nothing was imported. " + (if (skipped.size == 1) "One shared file was skipped: " else skipped.size.toString() + " shared files were skipped: ") + skipped.joinToString(", ") + "."

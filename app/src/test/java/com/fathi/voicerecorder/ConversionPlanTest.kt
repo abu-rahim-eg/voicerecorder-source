@@ -62,6 +62,12 @@ class ConversionPlanTest {
    when(it){is ConversionPlan.Stage.Convert->"Convert"+it.toRate;is ConversionPlan.Stage.Filter->"Filter"}
   })
  }
+ @Test fun aLowRateFileGivesSileroEightThousandWhichCanBePrepared(){
+  val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.SILERO),11025,2)
+  assertTrue(plan.skipped.isEmpty())
+  assertEquals(8000,plan.converted.single().runRate)
+  assertEquals(2,ConversionPlan.stages(chain(OrderedAudioEffects.Kind.SILERO),11025,2).size)
+ }
  @Test fun aFilterThatCannotRunAddsNoStages(){
   val started=chain(OrderedAudioEffects.Kind.BALANCE)
   val mono=started.copy(items=listOf(started.items.single().copy(balancePercent=30)))
