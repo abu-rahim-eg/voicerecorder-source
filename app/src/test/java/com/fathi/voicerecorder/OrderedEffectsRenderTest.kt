@@ -78,6 +78,7 @@ class OrderedEffectsRenderTest {
    val deep=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.DEEPFILTER))
    val p=MultitrackProject("Project",16000,listOf(source),listOf(MultitrackProject.Track("a","A",listOf(MultitrackProject.Clip("c","s",0,16000,0)))),effects=MultitrackEffects(mapOf("c" to deep)))
    val plans=MultitrackEffectsRender.conversionPlans(p)
+   assertEquals(3,plans.size)
    assertEquals(1,plans.count{it.needsConversion})
    assertEquals(48000,plans.first{it.needsConversion}.converted.single().runRate)
    ConversionPlan.forgetSpokenSession()
@@ -85,6 +86,23 @@ class OrderedEffectsRenderTest {
    assertTrue(sentence,sentence.contains("48 kHz"))
    assertTrue(sentence,sentence.contains("Your project is not changed"))
    ConversionPlan.forgetSpokenSession()
+  }finally{root.deleteRecursively()}
+ }
+
+ @Test fun aFilterThatCannotRunStopsTheProjectAndNamesIt(){
+  val(input,root)=fixture()
+  try{
+   val identity=DraftJournal.identity(input)
+   val source=MultitrackProject.Source("s",input.absolutePath,16000,16000,1,MultitrackProject.ContentIdentity(identity.length,identity.sha256))
+   val balance=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.BALANCE)).let{c->c.replace(c.items.single().copy(balancePercent=30))}
+   val p=MultitrackProject("Project",16000,listOf(source),listOf(MultitrackProject.Track("a","A",listOf(MultitrackProject.Clip("c","s",0,16000,0)))),effects=MultitrackEffects(mapOf("c" to balance)))
+   val out=File(root,"result.wav")
+   var message:String?=null
+   try{MultitrackEffectsRender.renderIn(null,root,p,out,MultitrackSourceAccess.local);fail()}catch(e:IllegalArgumentException){message=e.message}
+   assertTrue(message ?: "",(message ?: "").contains("Balance left and right"))
+   assertTrue(message ?: "",(message ?: "").contains("nothing was written"))
+   assertFalse(out.exists())
+   assertEquals(setOf(input.name),root.list()!!.toSet())
   }finally{root.deleteRecursively()}
  }
 }
