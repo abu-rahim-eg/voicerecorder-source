@@ -13,9 +13,13 @@ import java.util.concurrent.CancellationException
 internal class PersistentModelStore(private val root: File, private val legacyRoot: File? = null) {
     enum class Status { MISSING, VERIFIED, INVALID, UNAVAILABLE }
     private fun modelsFolder() = File(root, MODELS)
+    /** Where a model may already be: the English folder first, then the Arabic folder an earlier version used in the same root, then the app-private one. */
     private fun modelFolders(): List<File> {
-        val legacy = legacyRoot?.let { File(it, LEGACY_MODELS) }
-        return if (legacy == null || legacy.absolutePath == modelsFolder().absolutePath) listOf(modelsFolder()) else listOf(modelsFolder(), legacy)
+        val out = mutableListOf(modelsFolder())
+        for (candidate in listOf(File(root, LEGACY_MODELS), legacyRoot?.let { File(it, LEGACY_MODELS) })) {
+            if (candidate != null && out.none { it.absolutePath == candidate.absolutePath }) out += candidate
+        }
+        return out
     }
     /** Read-only open check. Never creates, overwrites or removes a user file. */
     fun inspect(name: String,size: Int,sha: String,cancelled: () -> Boolean = {false}): Status {
@@ -44,21 +48,21 @@ internal class PersistentModelStore(private val root: File, private val legacyRo
         PinnedModelBytes.validateMetadata(size,sha)
         if(cancelled()) throw CancellationException("Model loading cancelled")
         check(!Files.isSymbolicLink(root.toPath())) { "Model root must not be a symbolic link" }
-        check(root.isDirectory || root.mkdirs()) { "Model folder unavailable" }
         val models = modelsFolder()
-        val tools = File(root, TOOLS)
-        for (folder in listOf(models, tools)) {
-            check(!Files.isSymbolicLink(folder.toPath()) && (folder.isDirectory || folder.mkdir())) { "Model/tools folder unavailable" }
-        }
         val target = File(models, name)
         fun checked(file: File) = file.inputStream().use { PinnedModelBytes.read(it, size, sha, cancelled) }
-        // A verified copy in any known folder is reused where it is: never copied, never replaced.
+        // A verified copy in any known folder is reused where it is: never copied, never replaced, and no folder is created for it.
         for (folder in modelFolders()) {
             val existing = File(folder, name)
             if (!existing.exists() && !Files.isSymbolicLink(existing.toPath())) continue
             check(existing.isFile && !Files.isSymbolicLink(existing.toPath())) { "Existing model is not a regular file; unchanged" }
             return try { checked(existing) } catch (e: CancellationException) { throw e }
             catch (e: Exception) { throw IllegalStateException("Existing model failed integrity checks; kept unchanged: " + existing.name, e) }
+        }
+        check(root.isDirectory || root.mkdirs()) { "Model folder unavailable" }
+        val tools = File(root, TOOLS)
+        for (folder in listOf(models, tools)) {
+            check(!Files.isSymbolicLink(folder.toPath()) && (folder.isDirectory || folder.mkdir())) { "Model/tools folder unavailable" }
         }
         if(cancelled()) throw CancellationException("Model loading cancelled")
         val bytes = seed().use { PinnedModelBytes.read(it, size, sha, cancelled) }
