@@ -23,7 +23,7 @@ class QuickFiltersUsableTest {
   for(rate in listOf(8000,16000,22050,44100,48000,96000))for(ch in 1..2){
    val shown=QuickFilters.usable(QuickFilters.DEFAULT,rate,ch)
    for(kind in shown){
-    val issues=OrderedEffectsCompatibility.issues(OrderedAudioEffects(listOf(OrderedAudioEffects.Item("quick_test",kind))),rate,ch)
+    val issues=OrderedEffectsCompatibility.issues(OrderedAudioEffects().add(listOf(kind)),rate,ch)
     assertTrue(kind.name+" at "+rate+" Hz, "+ch+" channels: "+issues,issues.isEmpty())
    }
   }

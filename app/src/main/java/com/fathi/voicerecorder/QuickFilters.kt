@@ -13,7 +13,7 @@ internal object QuickFilters {
  fun usable(list:List<OrderedAudioEffects.Kind>,rate:Int?,channels:Int?):List<OrderedAudioEffects.Kind>{
   if(rate==null || channels==null || rate !in 8000..192000 || channels !in 1..2)return list
   val key=Triple(list,rate,channels);usableCache[key]?.let{return it}
-  val kept=list.filter{kind->OrderedEffectsCompatibility.issues(OrderedAudioEffects(listOf(OrderedAudioEffects.Item("quick_"+kind.name.lowercase(),kind))),rate,channels).isEmpty()}
+  val kept=list.filter{kind->OrderedEffectsCompatibility.issues(OrderedAudioEffects().add(listOf(kind)),rate,channels).isEmpty()}
   if(usableCache.size>64)usableCache.clear()
   usableCache[key]=kept;return kept
  }
