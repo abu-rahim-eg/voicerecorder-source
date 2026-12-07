@@ -21,7 +21,9 @@ class OrderRuleTest {
  @Test fun addingNeverReordersWhatIsAlreadyThere(){
   val start=OrderedAudioEffects().add(listOf(K.LIMITER,K.EQ))
   val next=start.addInPlace(listOf(K.NORMALIZE))
-  assertEquals(listOf(K.LIMITER,K.EQ,K.NORMALIZE),next.items.map{it.kind})
+  // The two that were already there keep their order; the new one lands at its own rank, before the limiter.
+  assertEquals(listOf(K.NORMALIZE,K.LIMITER,K.EQ),next.items.map{it.kind})
+  assertEquals(listOf(K.LIMITER,K.EQ),next.items.filter{it.kind!=K.NORMALIZE}.map{it.kind})
  }
  @Test fun duplicatesLandBesideTheirTwinAndKeepTheirOwnIdentity(){
   val chain=OrderedAudioEffects().addInPlace(listOf(K.EQ)).addInPlace(listOf(K.EQ))

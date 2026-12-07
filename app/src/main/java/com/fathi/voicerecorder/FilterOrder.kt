@@ -31,7 +31,8 @@ internal object FilterOrder {
   require(at>=0){"Unknown filter"}
   val item=chain.items[at]
   if(chain.items.count{it.kind==item.kind}<2)return item.kind.label
-  return item.kind.label+" "+chain.items.take(at+1).count{it.kind==item.kind}
+  val copy=chain.items.take(at+1).count{it.kind==item.kind}
+  return if(copy==1)item.kind.label else item.kind.label+" "+copy
  }
  /** Every filter in the order it logically runs, so the add list opens in that order and never in declaration order. */
  fun orderedKinds():List<OrderedAudioEffects.Kind> = OrderedAudioEffects.Kind.values().sortedBy{OrderedAudioEffects.rank(it)}
