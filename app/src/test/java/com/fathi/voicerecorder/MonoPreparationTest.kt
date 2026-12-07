@@ -63,4 +63,20 @@ class MonoPreparationTest {
         try { MonoPreparation.render(a,out,16000);fail() } catch(_: IllegalArgumentException) {}
         assertEquals("keep",out.readText())
     }
+
+    @Test fun eightThousandIsAcceptedAndKeepsStereoApart() {
+        val root=Files.createTempDirectory("rate-8000").toFile()
+        try {
+            val a=wav(root,"a",44100,2,4410) {_,c ->if(c==0).4f else -.4f}
+            val out=File(root,"out");MonoPreparation.renderChannels(a,out,8000,true)
+            val info=WavIO.read(out)
+            assertEquals(8000,info.sampleRate);assertEquals(2,info.channels)
+            assertEquals((4410L*8000+22050)/44100,info.dataSize/info.frameSize)
+            val v=values(out)
+            assertEquals(.4f,v[0],0.001f);assertEquals(-.4f,v[1],0.001f)
+            val mono=File(root,"mono");MonoPreparation.renderChannels(a,mono,8000,false)
+            val m=values(mono)
+            assertEquals(1,WavIO.read(mono).channels);assertEquals(0f,m[0],0.001f)
+        } finally { root.deleteRecursively() }
+    }
 }

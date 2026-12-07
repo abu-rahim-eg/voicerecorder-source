@@ -1,6 +1,7 @@
 package com.fathi.voicerecorder
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
@@ -119,6 +120,38 @@ class AlignedRateConversionTest {
             val input = source(root, 100, 16000, 1)
             assertThrows(IllegalArgumentException::class.java) {
                 AlignedRateConversion.render(input, File(root, "out.wav"), 16000, 100L)
+            }
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun aFinishedConversionLeavesOnlyItsResult() {
+        val root = Files.createTempDirectory("rate-clean").toFile()
+        try {
+            val input = source(root, 1000, 44100, 1)
+            AlignedRateConversion.render(input, File(root, "out.wav"), 16000, 363L)
+            assertEquals(listOf("out.wav", "source.wav"), root.list()!!.sorted())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun aCancelledConversionLeavesNoOutputAndNoTemporaryFiles() {
+        val root = Files.createTempDirectory("rate-cancel").toFile()
+        try {
+            val input = source(root, 2000, 44100, 1)
+            val output = File(root, "out.wav")
+            assertThrows(CancellationException::class.java) {
+                AlignedRateConversion.render(input, output, 16000, 726L) { true }
+            }
+            assertFalse(output.exists())
+            assertEquals(listOf("source.wav"), root.list()!!.sorted())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun aRateNoFilterCanRunAtIsRefused() {
+        val root = Files.createTempDirectory("rate-odd").toFile()
+        try {
+            val input = source(root, 100, 44100, 1)
+            assertThrows(IllegalArgumentException::class.java) {
+                AlignedRateConversion.render(input, File(root, "out.wav"), 22050, 50L)
             }
         } finally { root.deleteRecursively() }
     }

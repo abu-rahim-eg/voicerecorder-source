@@ -20,7 +20,8 @@ internal object OrderedEffectsRender {
    effects.items.forEachIndexed{index,item->
     if(cancelled())throw java.util.concurrent.CancellationException("Filter chain cancelled")
     progress(OrderedEffectsProgress.stage(index,effects.items.size,item.kind.label,effects.bypass || item.bypass || item.mix==0))
-    val step=plan.steps.firstOrNull{it.itemId==item.id}
+    // A filter the plan refused is named above and must not run: running it would throw, or run at the wrong rate.
+    val step=plan.steps.firstOrNull{it.itemId==item.id && it.skippedBecause==null}
     if(!effects.bypass && step!=null){val stage=index+1;val runRate=step.runRate
      when(item.kind){
       OrderedAudioEffects.Kind.EQ->draft.renderEq(item.eq,item.mix,stage)
@@ -66,7 +67,7 @@ internal object OrderedEffectsRender {
         }
         if(item.kind==OrderedAudioEffects.Kind.DELETE || item.kind==OrderedAudioEffects.Kind.TRIM || item.kind==OrderedAudioEffects.Kind.CROSSFADE || item.kind==OrderedAudioEffects.Kind.TEMPO_PITCH) {
          require(item.mix==100){"Time deletion requires full effect"}
-         val saved=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,stageFrames,cancelled)}else wet
+         val saved=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,AlignedRateConversion.framesAt(WavIO.read(wet).let{w->w.dataSize/w.frameSize},runRate,info.sampleRate),cancelled)}else wet
          VerifiedAudioCopy.save(saved,DraftJournal.identity(saved,cancelled),output,cancelled=cancelled)
         } else {
          val back=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,stageFrames,cancelled)}else wet
