@@ -17,6 +17,21 @@ Platform note for every entry: nothing in this project has ever run on a phone o
    Check: `GapShorteningDefaultTest` (the default is minus 60; a two second room-tone gap is left alone by the default and cut by the minus 40 preset; the original file is unchanged). Linux: not run. CI: unit tests.
    Wording note: minus 60 is the conservative one and minus 40 cuts more, so the preset is named "Minus 40 dB preset, also removes room tone", not "gentler".
 
+4. A refused relink said only "Relink format/duration mismatch", which names nothing he can act on.
+   Check: `MultitrackSourceMessageTest` (a different rate, channel count or length each produce their own sentence; a matching file produces none). A file that cannot be read at all now gets a sentence saying its format is different or the file is unreadable, and always ends with choosing another file. The length is still refused, as he decided.
+
+5. A missing project source was named by its internal id, one line per source, so he could not tell which file to look for.
+   Check: `MultitrackSourceMessageTest` (the name is the file name, never a path or an id; one message carries the count and every not-ready name; a ready source is not listed; the message says nothing was deleted).
+
+6. Two copies of the same filter read identically in the list, and the add list opened in declaration order rather than the order the filters run in.
+   Check: `FilterOrderCopyTest` (the second copy is "Equalizer 2" while the first stays "Equalizer"; position and copy number are separate; a moved copy keeps its own number and its own settings; the add list is sorted by running order).
+
+7. A manual file export was written next to the original file instead of the export folder he asked for.
+   Check: none on Linux. The destination is now Studio Pro/Exports, the folder is created at the first real export and never when the window opens, and a folder that refuses a write falls back to the old place with the reason spoken. Nothing device-tested.
+
+8. Models were only ever read from the app-private folder (with an Arabic subfolder), and the Studio Pro root had no Models section.
+   Check: none on Linux. New downloads go to Studio Pro/Models, a copy an earlier version installed stays readable and is reused where it is, and a folder that refuses a write falls back to app storage with the reason logged. Nothing device-tested.
+
 ## Suspicions examined and dismissed
 
 1. "A filter should resample on its own." Dismissed as a per-filter fault: no filter does resampling, and that is a planned separate pass, not a defect in any one filter.
