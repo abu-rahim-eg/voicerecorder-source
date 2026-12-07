@@ -133,8 +133,11 @@ class RecorderService : Service() {
             NotificationChannel(channelId, "Recording", NotificationManager.IMPORTANCE_LOW)
         )
         val n = recordingNotification()
-        var type = if (config.source == Source.SYSTEM_ONLY) 0 else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        if (config.needsSystemAudio && projectionData != null) {
+        // Never ask for no type at all: Android 14 refuses a foreground start without one, and that
+        // refusal would reach the person as a generic start error instead of a clear message.
+        var type = if (config.source == Source.SYSTEM_ONLY) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        if (config.needsSystemAudio) {
             type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         }
         startForeground(1, n, type)
@@ -235,16 +238,19 @@ class RecorderService : Service() {
         if (session.state != RecordingSession.State.IDLE || thread?.isAlive == true) return
         val info = try { WavIO.read(existing) } catch (e: Exception) { null }
         if (existing.extension.lowercase() != "wav" || info == null) {
+            lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.CONTINUE_NOT_WAV)
             AppLog.error("Continue recording supports valid WAV files only")
             leaveForeground()
             return
         }
         val s = try { selected.continuing(info) } catch (e: IllegalArgumentException) {
+            lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.CONTINUE_UNSUPPORTED)
             AppLog.error("Cannot continue this file with the selected source", e)
             leaveForeground()
             return
         }
         if (s.bitDepth == 24 && Build.VERSION.SDK_INT < 31) {
+            lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.CONTINUE_NEEDS_ANDROID_12)
             AppLog.error("24-bit WAV capture requires Android 12 or later")
             leaveForeground()
             return
@@ -289,6 +295,7 @@ class RecorderService : Service() {
         val primaryDestination=RecordingDestination.primary(this)
         automaticWrittenMs=-1;automaticWaiting=false;shorteningOnly=false
         recordingFailed = false;lastCaptureMessage=null;encodingResult=false;copyingDestination=false;interrupted=false;inputLevel=null;levelAtMs=0
+        var enhancementSkipped=false
         val startedMonotonic=android.os.SystemClock.elapsedRealtime()
         val generation=++timerGeneration
         running = true
@@ -338,7 +345,7 @@ class RecorderService : Service() {
                 if(publishDestination && selectedDestination!=null && !recordingFailed && !session.cancelled && !interrupted) {
                     try{encodingResult=true;copyingDestination=true;refreshNotification();val saved=completedFile();val destinationIdentity=if(primaryDestination)DraftJournal.identity(saved)else null;val publication=if(primaryDestination)PrimaryCaptureLibrary.start(this,selectedDestination,saved,destinationIdentity!!)else null;val uri=RecordingDestination.publish(this,saved,selectedDestination,{interrupted || session.cancelled},{made->if(publication!=null)PrimaryCaptureLibrary.journal(this).advance(publication.id,PrimaryPublicationJournal.Phase.CREATED,made.toString())});if(primaryDestination){PrimaryCaptureLibrary.recordVerified(this,uri,saved,destinationIdentity!!,publication!!);lastCaptureMessage="Saved primary recording to selected folder. Local recovery retained separately in recordings; local edits do not change the primary document.";AppLog.log("Verified primary capture URI registered: "+uri)}else AppLog.log("Verified additional destination copy: "+uri)}catch(e:Exception){lastCaptureMessage="Recording saved locally, but destination publication or registration failed. Check diagnostics and unresolved primary records before any manual retry.";AppLog.error("Selected destination copy failed; local recording retained",e)}
                 }
-                if(primaryDestination && postEnhancement) AppLog.log("Automatic enhancement handoff skipped for primary mode; explicitly edit the retained local recovery copy instead. Primary document is unchanged.")
+                if(primaryDestination && postEnhancement) { enhancementSkipped=true; AppLog.log("Automatic enhancement handoff skipped for primary mode; explicitly edit the retained local recovery copy instead. Primary document is unchanged.") }
                 if(postEnhancement && !primaryDestination && !recordingFailed && !session.cancelled && !interrupted) {
                     try {
                         val saved=completedFile()
@@ -349,7 +356,7 @@ class RecorderService : Service() {
                     } catch(e: Exception) { AppLog.error("Recording kept, but enhancement handoff failed",e) }
                 }
                 if(lastCaptureMessage==null && !recordingFailed && !session.cancelled && !interrupted) {
-                    try { val done=completedFile(); if(done.isFile && done.length()>0) lastCaptureMessage=savedLine(done) } catch(e: Exception) { AppLog.error("Saved message could not be prepared",e) }
+                    try { val done=completedFile(); if(done.isFile && done.length()>0) lastCaptureMessage=savedLine(done)+if(enhancementSkipped) " "+SpokenProgress.notice(SpokenProgress.CaptureNotice.ENHANCEMENT_SKIPPED_PRIMARY) else "" } catch(e: Exception) { AppLog.error("Saved message could not be prepared",e) }
                 }
                 } catch(problem:Throwable) {
                     recordingFailed=true
@@ -588,6 +595,7 @@ class RecorderService : Service() {
                     }
                 } else if (n < 0) {
                     recordingFailed = true
+                    lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.READ_ERROR_KEPT_AUDIO)
                     AppLog.error("Audio read error: " + n)
                     break
                 }
@@ -614,6 +622,7 @@ class RecorderService : Service() {
                 file.delete()
                 if (!session.cancelled) {
                     recordingFailed = true
+                    lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.NOTHING_CAPTURED)
                     AppLog.error("No audio frames were saved")
                 }
             }
@@ -682,6 +691,7 @@ class RecorderService : Service() {
             } catch (e: RuntimeException) {
                 AppLog.error("Recording is empty or too short", e)
                 recordingFailed = true
+                lastCaptureMessage=SpokenProgress.notice(SpokenProgress.CaptureNotice.ENCODER_COULD_NOT_FINISH)
                 file.delete()
             }
         } catch (e: Exception) {

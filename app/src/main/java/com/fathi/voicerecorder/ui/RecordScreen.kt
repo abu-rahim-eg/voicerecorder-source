@@ -178,6 +178,9 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
         else -> "Input level: unavailable"
     }
     val compressed = format.bitDepths.isEmpty()
+    // With system audio the file is always 16-bit WAV, so the settings line must not claim otherwise.
+    val systemAudioNote = if (settings.source == Source.SYSTEM_ONLY || settings.source == Source.MIC_AND_SYSTEM)
+        ". " + com.fathi.voicerecorder.SpokenProgress.systemAudioNote() else ""
     val qualityUnit = if (compressed) " kbps" else " bit"
     val currentQuality = qualityVersion.let { if (compressed) settings.bitRate else settings.bitDepth }
     val qualityOptions = if(checkingQuality) emptyList() else qualityChoices
@@ -257,8 +260,8 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
         Spacer(Modifier.height(32.dp))
         Text(com.fathi.voicerecorder.SpokenProgress.rangeNote(captureRange.enabled, captureRange.lowerDb, captureRange.upperDb), modifier = Modifier.padding(bottom = 8.dp))
         Text(
-            "Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) " (unavailable)" else "") + ", " + (if (settings.stereo) "stereo" else "mono"),
-            modifier = Modifier.semantics { contentDescription = "Current settings. Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) ", unavailable" else "") + ", " + (if (settings.stereo) "stereo" else "mono") }
+            "Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) " (unavailable)" else "") + ", " + (if (settings.stereo) "stereo" else "mono") + systemAudioNote,
+            modifier = Modifier.semantics { contentDescription = "Current settings. Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) ", unavailable" else "") + ", " + (if (settings.stereo) "stereo" else "mono") + systemAudioNote }
         )
         Button(onClick = { quickSettings = true }) { Text("Quick recording settings") }
         Spacer(Modifier.height(16.dp))

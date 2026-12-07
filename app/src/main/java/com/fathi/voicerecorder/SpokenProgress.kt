@@ -31,6 +31,25 @@ internal object SpokenProgress {
         return "Capture range on. Sound quieter than " + db(lowerDb) + louder + " is skipped."
     }
 
+    /** One line for each capture event that used to reach only the diagnostic log. */
+    enum class CaptureNotice {
+        CONTINUE_NOT_WAV, CONTINUE_UNSUPPORTED, CONTINUE_NEEDS_ANDROID_12,
+        READ_ERROR_KEPT_AUDIO, NOTHING_CAPTURED, ENCODER_COULD_NOT_FINISH, ENHANCEMENT_SKIPPED_PRIMARY
+    }
+
+    fun notice(kind: CaptureNotice): String = when (kind) {
+        CaptureNotice.CONTINUE_NOT_WAV -> "This file cannot be continued: only WAV files can be continued."
+        CaptureNotice.CONTINUE_UNSUPPORTED -> "This file cannot be continued with the current source and settings."
+        CaptureNotice.CONTINUE_NEEDS_ANDROID_12 -> "24-bit recording needs Android 12 or later, so this file was not continued."
+        CaptureNotice.READ_ERROR_KEPT_AUDIO -> "Recording stopped early: the microphone returned a read error. Everything captured before the error is saved."
+        CaptureNotice.NOTHING_CAPTURED -> "No audio was captured, so no file was saved. Check that no other app is using the microphone."
+        CaptureNotice.ENCODER_COULD_NOT_FINISH -> "The encoder could not finish this recording because it was empty or too short, so no file was saved."
+        CaptureNotice.ENHANCEMENT_SKIPPED_PRIMARY -> "The enhancement window was skipped because this recording was published as a primary copy."
+    }
+
+    /** Said on the Record screen whenever the chosen source is system audio, because the file is WAV then. */
+    fun systemAudioNote(): String = "System audio is recorded as 16-bit WAV, whatever format is chosen."
+
     fun startFailure(error: Throwable): String {
         val raw = (error.message ?: "").replace(Regex("\\s+"), " ").trim().trimEnd('.', ' ')
         val reason = if (raw.isEmpty()) "No reason was reported" else raw.take(200)
