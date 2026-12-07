@@ -14,7 +14,7 @@ internal object DeepFilterAudio {
  fun render(input:File,output:File,settings:DeepFilterSettings=DeepFilterSettings(),cancelled:()->Boolean={false}){
   settings.validate()
   val snapshot=VerifiedWavSource.capture(input,cancelled);val info=snapshot.info
-  require(info.sampleRate==48000 && info.channels==1 && info.bits==32 && info.encoding==3){"DeepFilter requires48000Hz mono float workspace; no automatic resampling"}
+  require(info.sampleRate==48000 && info.channels==1 && info.bits==32 && info.encoding==3){"DeepFilter requires 48000 Hz mono float workspace; no automatic resampling"}
   require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
   if(settings.attenuationDb<.01f){VerifiedAudioCopy.save(input,snapshot.identity,output,cancelled=cancelled);return}
   // First use installs the fixed standard model itself, once; he never places a model file by hand.

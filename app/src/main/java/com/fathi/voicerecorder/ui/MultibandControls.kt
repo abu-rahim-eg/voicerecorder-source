@@ -31,11 +31,11 @@ internal fun MultibandControls(p:MultibandCompressor.Parameters,onChange:(Multib
   EffectValueControl("Parallel wet mix",p.mix,0..100,"%",true){onChange(p.copy(mix=it))}
   EffectValueControl("Output gain",p.outputDb.toInt(),-60..24," dB",true){onChange(p.copy(outputDb=it.toDouble()))}
   BypassControl("Auto makeup estimate",p.autoMakeup){onChange(p.copy(autoMakeup=it))}
-  Text("Auto makeup adds half the static0dBFS gain reduction estimate per band,not measured loudness normalization. It can raise noise/peaks.")
+  Text("Auto makeup adds half the static 0 dBFS gain reduction estimate per band, not measured loudness normalization. It can raise noise/peaks.")
   EffectValueControl("Detector-only high-pass,0 means off",p.detectorHighpassHz,0..2000," Hz",true){onChange(p.copy(detectorHighpassHz=it))}
   EffectValueControl("Compensated look-ahead",p.lookaheadMs,0..50," ms",true){onChange(p.copy(lookaheadMs=it))}
   BypassControl("Final linked sample-ceiling limiter",p.limiter){onChange(p.copy(limiter=it))}
   if(p.limiter)EffectValueControl("Final sample ceiling",p.ceilingDb.toInt(),-24..0," dBFS,not dBTP",true){onChange(p.copy(ceilingDb=it.toDouble()))}
-  Text("Final limiter is5ms look-ahead,100ms release and sample safety cap after parallel mix/output gain. Not a true-peak guarantee or distortion-free promise. Independent stereo compression can shift the stereo image. Crossovers above49% of rate are refused,never silently clamped.")
+  Text("Final limiter is 5 ms look-ahead, 100 ms release and sample safety cap after parallel mix/output gain. Not a true-peak guarantee or distortion-free promise. Independent stereo compression can shift the stereo image. Crossovers above 49% of rate are refused, never silently clamped.")
  }
 }

@@ -22,7 +22,7 @@ internal object AudioExportJobs {
   val folder=root(base);val existing=list(base)
   require(existing.size<3){"Keep at most3 export jobs. Remove a finished job in Export jobs first."}
   val used=folder.walkTopDown().onEnter{require(!Files.isSymbolicLink(it.toPath()));true}.filter{it.isFile}.fold(0L){a,f->require(!Files.isSymbolicLink(f.toPath()));Math.addExact(a,f.length())}
-  require(source.length()<=LIMIT-used){"Export job storage limit1GiB reached. No jobs deleted."}
+  require(source.length()<=LIMIT-used){"Export job storage limit 1 GiB reached. No jobs deleted."}
   AudioStorageBudget.requireFree(folder.usableSpace,source.length())
   check(DraftJournal.identity(File(original.path),cancelled)==original){"Original changed before queuing export"}
   val dir=File(folder,UUID.randomUUID().toString()).apply{check(mkdir())}

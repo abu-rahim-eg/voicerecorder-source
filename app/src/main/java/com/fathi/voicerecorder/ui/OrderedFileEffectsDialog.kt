@@ -143,7 +143,7 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
      view.announceForAccessibility(status);return@launch
     }
     pendingAnnouncement?.cancel()
-    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(sameFormat)"${exportSupport?.codec?.label},${exportBitrate} kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz,${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;val done=if(speechPlan==null)"" else ConversionPlan.spokenAfter(speechPlan);status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged."+(if(done.isBlank())"" else " "+done);view.announceForAccessibility(status)}
+    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(sameFormat)"${exportSupport?.codec?.label}, $exportBitrate kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz,${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;val done=if(speechPlan==null)"" else ConversionPlan.spokenAfter(speechPlan);status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged."+(if(done.isBlank())"" else " "+done);view.announceForAccessibility(status)}
    }catch(e:CancellationException){if(owner.current(token))view.announceForAccessibility("Processing cancelled");throw e}catch(e:Exception){val reason=e.message ?: "Unknown error";view.announceForAccessibility(if(!save && speechPlan!=null && speechPlan.needsConversion)speechPlan.failureExplanation(reason) else "Processing failed. "+reason);AppLog.error("Ordered file effects failed",e);status=e.message ?: "Filter operation failed"}finally{pendingAnnouncement?.cancel();if(owner.current(token))busy=false}
   }
   job=launch;launch.invokeOnCompletion{owner.complete(token)};owner.attach(token){launch.cancel()};launch.start()
@@ -151,12 +151,12 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("File filter list")},text={Column(Modifier.heightIn(max=560.dp)){
  Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())){
   Text(recording.name);Text("${chain.items.size} filters. Rendered preview, not live processing. Save creates a separate result. Time-changing comparisons use separate timelines.")
-  Text("Regional reuse: exact fixed-gain PCM blocks only, up to256 blocks /64 MiB per window. Stateful/model/EQ/dynamics/global-statistics tools rerender fully; no guessed warm-up or reduced-quality substitution.")
-  Text("Cache index: up to3 full-quality decisions /256 MiB. This is not a total temporary disk limit. Other previews stay until close to protect playback. No reduced-quality export substitution.")
+  Text("Regional reuse: exact fixed-gain PCM blocks only, up to 256 blocks, 64 MiB per window. Stateful/model/EQ/dynamics/global-statistics tools rerender fully; no guessed warm-up or reduced-quality substitution.")
+  Text("Cache index: up to 3 full-quality decisions, 256 MiB. This is not a total temporary disk limit. Other previews stay until close to protect playback. No reduced-quality export substitution.")
   Text("Arrangement: "+(editPlan?.segments?.size ?: 0)+" source segments. Arrangement is rendered before this filter list.")
   TextButton(enabled=!busy && editPlan!=null,onClick={arrangementEditor=true}){Text("Split / trim / delete / reorder without rewriting source")}
   OutlinedTextField(value=snapshotName,onValueChange={snapshotName=it},enabled=!busy,singleLine=true,label={Text("Private snapshot name")})
-  Text("Named decisions only, no audio embedded. Up to200 snapshots /32 MiB. No automatic deletion. Original is required.")
+  Text("Named decisions only, no audio embedded. Up to 200 snapshots, 32 MiB. No automatic deletion. Original is required.")
   TextButton(enabled=!busy && editPlan!=null,onClick={
    val token=owner.begin()
    if(token!=null){busy=true;val task=scope.launch(start=CoroutineStart.LAZY){try{
@@ -211,14 +211,14 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
     Text("Same-format Save makes one new lossy generation using PCM16 input, losing precision versus float editing. No metadata/artwork copying, original bitrate recovery or certified exact delay/padding round trip. No hidden gain: overrange output is refused. Set explicit normalization/limiter before rendering if needed.")
     val rates=if(codec==CompressedEditExport.Codec.MP3)inputInfo?.first?.let{Mp3WavExport.bitrates(it)} ?: emptyList() else if(inputInfo?.first in listOf(44100,48000))listOf(64,96,128,160,192) else emptyList()
     rates.forEach{value->TextButton(enabled=!busy,onClick={exportBitrate=value;exportAccepted=false}){Text((if(value==exportBitrate)"Selected: " else "")+value+" kbps")}}
-    Text("Same-format output: ${codec.label},$exportBitrate kbps,${inputInfo?.first} Hz,${inputInfo?.second} channels preserved. This button ignores the separate format/rate controls below.")
+    Text("Same-format output: ${codec.label}, $exportBitrate kbps, ${inputInfo?.first} Hz, ${inputInfo?.second} channels preserved. This button ignores the separate format/rate controls below.")
     BypassControl("I accept lossy re-encoding and PCM16 precision for this new copy",exportAccepted,!busy){exportAccepted=it}
     TextButton(enabled=!busy && audition!=null && exportAccepted && exportBitrate in rates,onClick={render(true,true)}){Text("Save edited "+codec.label+" copy")}
     if(rates.isEmpty())Text("This decoded sample rate has no supported same-format exporter here. Choose WAV explicitly or prepare another rate separately.")
    }
   }
   Text("File export format. Highest retained precision first. WAV/FLAC at equal integer depth have equal PCM quality. Lossy quality also depends on bitrate/content, not only format order.")
-  Text("Output sample rate: "+(inputInfo?.first?.toString() ?: "inspecting")+" Hz source. Output channels: "+(inputInfo?.second?.let{if(it==2)"Stereo,2channels" else "Mono,1channel"} ?: "inspecting")+". Channels are preserved; selected rate conversion is shown below.")
+  Text("Output sample rate: "+(inputInfo?.first?.toString() ?: "inspecting")+" Hz source. Output channels: "+(inputInfo?.second?.let{if(it==2)"Stereo, 2 channels" else "Mono, 1 channel"} ?: "inspecting")+". Channels are preserved; selected rate conversion is shown below.")
   listOf(0,16000,44100,48000).forEach{value->TextButton(enabled=!busy,onClick={targetRate=value;rateAccepted=false;precisionAccepted=false}){Text((if(targetRate==value)"Selected: " else "")+if(value==0)"Keep original sample rate" else "Output $value Hz, preserve channels")}}
   if(targetRate!=0 && targetRate!=inputInfo?.first)BypassControl("I confirm sample-rate conversion; stereo stays stereo",rateAccepted,!busy){rateAccepted=it}
   inputInfo?.let{info->Text(ExportConversionNotice.describe(fileFormat,info.first,if(targetRate==0)info.first else targetRate,info.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel))}
@@ -229,17 +229,17 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
    BypassControl("I accept integer precision conversion and lossy encoding when selected",precisionAccepted,!busy){precisionAccepted=it}
   }
   if(FrozenFileExport.Format.AAC !in platformAvailable)Text("AAC/M4A unavailable for this phone encoder, current rate/channels and selected bitrate.")
-  if(FrozenFileExport.Format.OPUS !in platformAvailable)Text("Opus/Ogg unavailable for this phone encoder, current rate/channels and selected bitrate. This route needs48000Hz input.")
-  Text("AAC/M4A and Opus/Ogg are enabled only when this device declares an encoder for the selected output rate, preserved channels and bitrate. Opus route requires48kHz. No sample-exact delay/padding guarantee, original bitrate or metadata preservation.")
+  if(FrozenFileExport.Format.OPUS !in platformAvailable)Text("Opus/Ogg unavailable for this phone encoder, current rate/channels and selected bitrate. This route needs 48000 Hz input.")
+  Text("AAC/M4A and Opus/Ogg are enabled only when this device declares an encoder for the selected output rate, preserved channels and bitrate. Opus route requires 48 kHz. No sample-exact delay/padding guarantee, original bitrate or metadata preservation.")
   if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3)){
    (if(fileFormat==FrozenFileExport.Format.MP3)inputInfo?.first?.let{Mp3WavExport.bitrates(if(targetRate==0)it else targetRate)} ?: emptyList() else listOf(32,48,64,96,128,160,192,256,320)).forEach{value->TextButton(enabled=!busy,onClick={platformBitrate=value;precisionAccepted=false}){Text((if(value==platformBitrate)"Selected: " else "")+value+" kbps")}}
   }
   if(fileFormat in setOf(FrozenFileExport.Format.FLAC16,FrozenFileExport.Format.FLAC24)){
-   Text("FLAC compression0..8 changes size/speed, not integer PCM quality.16/24-bit FLAC uses bundled free libFLAC with lossless verification. Float is explicitly quantized to the selected depth.")
+   Text("FLAC compression 0 to 8 changes size/speed, not integer PCM quality. 16 and 24-bit FLAC uses bundled free libFLAC with lossless verification. Float is explicitly quantized to the selected depth.")
    Row{TextButton(enabled=!busy && flacLevel>0,onClick={flacLevel--}){Text("Less compression")};Text("Level $flacLevel");TextButton(enabled=!busy && flacLevel<8,onClick={flacLevel++}){Text("More compression")}}
   }
   BypassControl("Background export from durable frozen input",backgroundExport,!busy){backgroundExport=it}
-  Text("Background mode copies the frozen input into private job storage before starting. Up to3 jobs /1 GiB. Interrupted exports require explicit retry from the beginning. No partial recording is published. Foreground notification has Cancel. Initial staging still needs this window open.")
+  Text("Background mode copies the frozen input into private job storage before starting. Up to 3 jobs, 1 GiB. Interrupted exports require explicit retry from the beginning. No partial recording is published. Foreground notification has Cancel. Initial staging still needs this window open.")
   TextButton(onClick={exportJobsOpen=true}){Text("Export jobs / recovery")}
   TextButton(enabled=!busy && (fileFormat!=FrozenFileExport.Format.MP3 || platformBitrate in (inputInfo?.first?.let{Mp3WavExport.bitrates(if(targetRate==0)it else targetRate)} ?: emptyList())) && (targetRate==0 || targetRate==inputInfo?.first || rateAccepted) && audition!=null && (!fileFormat.precisionLoss || precisionAccepted) && (fileFormat !in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS) || fileFormat in platformAvailable),onClick={render(true)}){Text("Save separate "+fileFormat.label+" result")}
   if(busy)progressText?.let{Text(it)}

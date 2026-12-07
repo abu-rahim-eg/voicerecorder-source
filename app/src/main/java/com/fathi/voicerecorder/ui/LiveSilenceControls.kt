@@ -11,7 +11,7 @@ internal fun LiveSilenceControls(settings:Settings) {
  var threshold by remember{mutableIntStateOf(config?.thresholdDb ?: -40)}
  var retain by remember{mutableIntStateOf(config?.retainedSeconds ?: 2)}
  Column {
-  Text("Live silence shortening removes excess quiet time while recording. Off until explicitly enabled. It does not mute sound or add padding. Raw linked-channel RMS is measured in20ms windows; retained bytes stay unchanged before the capture range/EQ. Suggestions shown here are not active until saved and enabled. Next recording only.")
+  Text("Live silence shortening removes excess quiet time while recording. Off until explicitly enabled. It does not mute sound or add padding. Raw linked-channel RMS is measured in 20 ms windows; retained bytes stay unchanged before the capture range/EQ. Suggestions shown here are not active until saved and enabled. Next recording only.")
   if(config!=null)BypassControl("Enable live silence shortening",enabled){settings.liveSilenceEnabled=it;enabled=it}
   EffectValueControl("Live silence raw RMS threshold",threshold,-90..-10," dBFS",true){threshold=it}
   EffectValueControl("Maximum quiet time retained per gap",retain,1..60," seconds",true){retain=it}

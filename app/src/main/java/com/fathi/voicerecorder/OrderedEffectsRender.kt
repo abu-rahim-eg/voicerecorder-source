@@ -27,7 +27,7 @@ internal object OrderedEffectsRender {
       OrderedAudioEffects.Kind.EQ->draft.renderEq(item.eq,item.mix,stage)
       OrderedAudioEffects.Kind.GAIN->if(regionalCache==null)draft.renderGain(item.gainDb,stage) else draft.renderDenoise(stage){source,output->
        val report=regionalCache.renderGain(source,output,LevelWavRender.factor(item.gainDb),root,cancelled)
-       progress("Fixed gain regions: ${report.reused} exact blocks reused,${report.rendered} rendered. Full output quality.")
+       progress("Fixed gain regions: ${report.reused} exact blocks reused, ${report.rendered} rendered. Full output quality.")
       }
       OrderedAudioEffects.Kind.BALANCE->draft.renderDenoise(stage){source,output->BalanceAudio.render(source,output,item.balancePercent,cancelled)}
       OrderedAudioEffects.Kind.NORMALIZE->draft.renderNormalize(stage,item.normalization)

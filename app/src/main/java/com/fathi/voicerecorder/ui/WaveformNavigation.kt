@@ -24,7 +24,7 @@ internal fun WaveformNavigation(file:File,position:Long,onSelect:((Long,Long)->U
  Column {
   TextButton(enabled=!busy,onClick={expanded=!expanded}){Text(if(expanded)"Hide waveform navigation" else "Waveform navigation")}
   if(expanded){
-  Text("Waveform landmarks,read-only. Silence starts:at least200ms at/below-60dBFS on every channel. Local peaks:20ms linked peak envelope turning points above that threshold,not clipping or speech recognition. No playback start. Analysis is relative to position when pressed.")
+  Text("Waveform landmarks, read-only. Silence starts: at least 200 ms at or below -60 dBFS on every channel. Local peaks: 20 ms linked peak envelope turning points above that threshold, not clipping or speech recognition. No playback start. Analysis is relative to position when pressed.")
   TextButton(enabled=!busy,onClick={find(true,false)}){Text("Previous silence")}
   TextButton(enabled=!busy,onClick={find(true,true)}){Text("Next silence")}
   TextButton(enabled=!busy,onClick={find(false,false)}){Text("Previous loud peak")}

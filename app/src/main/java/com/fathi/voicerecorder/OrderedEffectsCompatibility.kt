@@ -9,8 +9,8 @@ internal object OrderedEffectsCompatibility {
   return effects.items.filter{!it.bypass && it.mix>0}.mapNotNull{i->
    val reason=when(i.kind){
     OrderedAudioEffects.Kind.MULTIBAND->try{i.multiband.validate(rate);null}catch(e:IllegalArgumentException){e.message ?: "Unsupported multiband crossovers"}
-    OrderedAudioEffects.Kind.DEEPFILTER->if(rate!=48000)"requires48000Hz; stereo uses independent channel models, no downmix" else null
-    OrderedAudioEffects.Kind.FULLSUBNET->if(rate!=16000)"requires 16000 Hz and more than256samples/channel; stereo uses independent models" else null
+    OrderedAudioEffects.Kind.DEEPFILTER->if(rate!=48000)"requires 48000 Hz; stereo uses independent channel models, no downmix" else null
+    OrderedAudioEffects.Kind.FULLSUBNET->if(rate!=16000)"requires 16000 Hz and more than 256 samples per channel; stereo uses independent models" else null
     OrderedAudioEffects.Kind.GTCRN->if(rate!=16000)"requires 16000 Hz; stereo uses independent models, no resampling/downmix" else null
     OrderedAudioEffects.Kind.ROOM->if(rate!=44100)"requires 44100 Hz; no automatic resampling" else null
     OrderedAudioEffects.Kind.SILERO->if(rate !in listOf(8000,16000))"requires 8000 or 16000 Hz; stereo uses independent models, no conversion" else null

@@ -25,7 +25,7 @@ internal fun AudioBatchDialog(recordings:List<Recording>,onDismiss:()->Unit){
  DisposableEffect(Unit){onDispose{latest.value?.cancel()}}
  if(editing){OrderedEffectsEditor("Common batch filter list",chain,onApply={chain=it;editing=false;accepted=false},onDismiss={editing=false});return}
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("Batch processing")},text={Column(Modifier.heightIn(max=560.dp).verticalScroll(rememberScrollState())){
-  Text("Up to100 selected library files,sequentially,one frozen common filter list. Outputs are separate WAV float32 copies at each input's decoded rate and mono/stereo channels. No hidden resampling or downmix. Unsupported format/model rate fails that file and continues. Originals unchanged.")
+  Text("Up to 100 selected library files, one after another, one frozen common filter list. Outputs are separate WAV float32 copies at each input's decoded rate and mono/stereo channels. No hidden resampling or downmix. Unsupported format/model rate fails that file and continues. Originals unchanged.")
   Text("This batch runs while this window is open,not a durable background job. Closing the screen cancels remaining work;completed copies stay. No crash resume. Temporary decode/effects may need substantial disk space. Compressed decoder may supply16-bit precision,no restored detail.")
   Text("Selected: "+selected.size+". Common filters: "+chain.items.size)
   if(!busy)choices.forEach{rec->BypassControl(rec.name,rec.file.absolutePath in selected){checked->selected=if(checked)selected+rec.file.absolutePath else selected-rec.file.absolutePath;accepted=false}}

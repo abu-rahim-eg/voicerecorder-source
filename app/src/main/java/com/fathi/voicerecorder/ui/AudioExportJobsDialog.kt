@@ -20,7 +20,7 @@ import kotlinx.coroutines.*
  var busy by remember{mutableStateOf(false)}
  LaunchedEffect(Unit){while(true){try{jobs=withContext(Dispatchers.IO){AudioExportJobs.list(context.filesDir)}}catch(e:CancellationException){throw e}catch(e:Exception){error=e.message};delay(1500)}}
  AlertDialog(onDismissRequest=onDismiss,title={Text("Export jobs")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())){
-  Text("Exports use a frozen private input independent of the editor. Retry restarts encoding from the beginning after verification, not a codec-state resume. Up to3 saved jobs /1 GiB input storage. Remove finished or stopped jobs to release private input. Published recordings are never removed here.")
+  Text("Exports use a frozen private input independent of the editor. Retry restarts encoding from the beginning after verification, not a codec-state resume. Up to 3 saved jobs, 1 GiB input storage. Remove finished or stopped jobs to release private input. Published recordings are never removed here.")
   if(jobs.isEmpty())Text("No export jobs")
   jobs.forEach{job->
    val active=AudioExportService.activeId==job.id

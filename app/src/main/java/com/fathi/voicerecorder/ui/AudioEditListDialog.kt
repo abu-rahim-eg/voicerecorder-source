@@ -86,7 +86,7 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
   }
   TextButton(enabled=!busy && diskReady && plan.segments.size<10000,onClick={edit("Segment duplicated",nextIndex=selected+1){plan.duplicate(selected)}}){Text("Duplicate segment")}
   TextButton(enabled=!busy && diskReady && plan.segments.size>1,onClick={edit("Segment decisions deleted; source unchanged"){plan.remove(selected)}}){Text("Delete segment decisions")}
-  Text("Undo / redo: up to100 changes. Revision $historyVersion. Selection is saved with the next edit.")
+  Text("Undo / redo: up to 100 changes. Revision $historyVersion. Selection is saved with the next edit.")
   TextButton(enabled=!busy && diskReady && history.canUndo,onClick={change("Arrangement change undone"){it.undo()}}){Text("Undo arrangement change")}
   TextButton(enabled=!busy && diskReady && history.canRedo,onClick={change("Arrangement change redone"){it.redo()}}){Text("Redo arrangement change")}
   feedback?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
