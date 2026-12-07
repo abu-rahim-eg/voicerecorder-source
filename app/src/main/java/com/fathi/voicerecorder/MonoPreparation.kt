@@ -10,7 +10,7 @@ import kotlin.math.*
 internal object MonoPreparation {
     fun render(source: File, output: File, targetRate: Int, cancelled: () -> Boolean = {false}) = renderChannels(source,output,targetRate,false,cancelled)
     fun renderChannels(source: File, output: File, targetRate: Int,preserveChannels: Boolean,cancelled: () -> Boolean = {false}) {
-        require(targetRate==16000 || targetRate==44100 || targetRate==48000)
+        require(targetRate==8000 || targetRate==16000 || targetRate==44100 || targetRate==48000)
         require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && source.canonicalFile!=output.canonicalFile)
         val sourceSnapshot=VerifiedWavSource.capture(source,cancelled);val info=sourceSnapshot.info;val frames=info.dataSize/info.frameSize
         require(frames>0)

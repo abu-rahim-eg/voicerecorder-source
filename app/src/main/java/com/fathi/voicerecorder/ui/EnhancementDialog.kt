@@ -267,7 +267,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   if(denoise) {
    BypassControl(if(engine=="WebRTC NSx")"Bypass WebRTC NSx" else "Bypass denoise stage",bypassDenoise,!saving) { bypassDenoise=it;invalidate() }
    for(name in listOf("Spectral profile","SpeexDSP","WebRTC NSx","GTCRN").filter {DenoiseAvailability.available(it)}) TextButton(enabled=!saving,onClick={ engine=name;invalidate() }) { Text((if(engine==name) "Selected: " else "")+name) }
-   if(engine!="WebRTC NSx")Text("Neural stages require matching mono WAV: GTCRN at16 kHz. No automatic resampling. Speex uses original PCM16 at8/16/32/44.1/48 kHz, mono or stereo, with separate state per channel; AGC off.")
+   if(engine!="WebRTC NSx")Text("Neural stages run at their own rate: GTCRN and FullSubNet at 16 kHz, DeepFilterNet at 48 kHz, Silero at 8 or 16 kHz. Studio Pro converts a working copy to that rate and back to the file rate afterwards, one resample in each direction, and keeps stereo: each channel gets a fresh model, never averaged. Your file is not changed. Speex uses the original PCM16 at 8/16/32/44.1/48 kHz, mono or stereo, with separate state per channel; AGC off.")
    if(engine=="Spectral profile") {
     SpectralNoiseControls(spectralSettings,!saving && !busy,recording.file,{player.pause();continuous?.playing=false}) {spectralSettings=it;invalidate()}
     TextButton(enabled=!saving,onClick={spectralSettings=SpectralNoise.Parameters();invalidate()}) {Text("Reset spectral profile settings")}

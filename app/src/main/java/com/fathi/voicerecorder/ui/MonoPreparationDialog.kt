@@ -30,19 +30,19 @@ fun MonoPreparationDialog(recording: Recording,onDismiss: () -> Unit) {
     DisposableEffect(Unit) { onDispose { job?.cancel() } }
  val speechView=LocalView.current
  LaunchedEffect(message){message?.let{speechView.announceForAccessibility(it)}}
-    AlertDialog(onDismissRequest={ job?.cancel();onDismiss() },title={ Text("Prepare mono WAV copy") },text={
+    AlertDialog(onDismissRequest={ job?.cancel();onDismiss() },title={ Text("Mono conversion, optional") },text={
         Column(Modifier.heightIn(max=600.dp)) {
         Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())) {
             FileEffectsStrip(recording.file,!busy)
-            Text("Explicit conversion, not denoising. Saves a separate 32-bit float WAV. Original filename and audio stay unchanged.")
-            Text("Stereo channels are averaged. Opposite-polarity channels can cancel. Sample-rate conversion uses a low-pass filter; it does not restore missing detail.")
-            TextButton(enabled=!busy,onClick={ rate=16000;accepted=false }) { Text(if(rate==16000) "Selected: 16 kHz mono for GTCRN" else "16 kHz mono for GTCRN") }
-            TextButton(enabled=!busy,onClick={ rate=48000;accepted=false }) { Text(if(rate==48000) "Selected: 48 kHz mono working copy" else "48 kHz mono working copy") }
-            TextButton(enabled=!busy,onClick={rate=44100;accepted=false}) {Text(if(rate==44100) "Selected: 44.1 kHz mono for neural room dereverb" else "44.1 kHz mono for neural room dereverb")}
+            Text("Optional mono conversion, not denoising. Every filter already works on a stereo file, so nothing here is needed for a filter. Saves a separate 32-bit float WAV. Original filename and audio stay unchanged.")
+            Text("The two channels are averaged into one, so a stereo file loses its stereo and opposite-polarity channels can cancel each other. Sample-rate conversion uses a low-pass filter; it does not restore missing detail.")
+            TextButton(enabled=!busy,onClick={ rate=16000;accepted=false }) { Text(if(rate==16000) "Selected: 16 kHz mono" else "16 kHz mono") }
+            TextButton(enabled=!busy,onClick={ rate=48000;accepted=false }) { Text(if(rate==48000) "Selected: 48 kHz mono" else "48 kHz mono") }
+            TextButton(enabled=!busy,onClick={rate=44100;accepted=false}) {Text(if(rate==44100) "Selected: 44.1 kHz mono" else "44.1 kHz mono")}
             sourceInfo?.let{Text(it)}
             Text("Output: $rate Hz,32-bit float,mono. Channel averaging can change or cancel stereo content.")
             BypassControl("I explicitly accept mono averaging and sample-rate conversion",accepted,!busy){accepted=it}
-            Text("After saving, choose the new recording, then Speech denoise. No model is run by this conversion.")
+            Text("After saving, choose the new recording to use it. No model is run by this conversion.")
             message?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
             if(busy) Text("Preparing locally. Close to cancel before publication.")
         }

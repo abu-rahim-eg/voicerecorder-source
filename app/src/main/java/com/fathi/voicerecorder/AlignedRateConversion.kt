@@ -1,0 +1,55 @@
+package com.fathi.voicerecorder
+
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.file.Files
+import java.util.concurrent.CancellationException
+
+/** Conversion for a filter that only runs at another rate.
+ * The result comes back at the file's own rate and at exactly the frame count it started with, because every later
+ * stage and the aligned preview compare it with the file frame by frame. A round trip can land a frame short or long,
+ * so the end is trimmed or padded with silence. Nothing at the start moves. */
+internal object AlignedRateConversion {
+    fun render(source: File, output: File, targetRate: Int, cancelled: () -> Boolean = {false}) {
+        val before = WavIO.read(source)
+        require(before.channels in 1..2 && before.dataSize > 0) { "Rate conversion needs a mono or stereo file with audio" }
+        require(targetRate != before.sampleRate) { "This file is already at " + targetRate + " Hz" }
+        val frames = before.dataSize / before.frameSize
+        val prepared = File.createTempFile(".rate_", ".wav.part", output.absoluteFile.parentFile)
+        val exact = File.createTempFile(".rate_exact_", ".wav.part", output.absoluteFile.parentFile)
+        try {
+            MonoPreparation.renderChannels(source, prepared, targetRate, true, cancelled)
+            val converted = WavIO.read(prepared)
+            require(converted.channels == before.channels) { "Rate conversion changed the channel count" }
+            require(converted.sampleRate == targetRate) { "Rate conversion did not reach " + targetRate + " Hz" }
+            val have = converted.dataSize / converted.frameSize
+            val frameBytes = converted.frameSize
+            RandomAccessFile(prepared, "r").use { input -> RandomAccessFile(exact, "rw").use { out ->
+                out.write(ByteArray(44))
+                input.seek(converted.dataOffset)
+                val block = ByteArray(64 * 1024 / frameBytes * frameBytes)
+                val perBlock = block.size / frameBytes
+                var copied = 0L
+                val keep = minOf(have, frames)
+                while (copied < keep) {
+                    if (cancelled()) throw CancellationException("Rate conversion cancelled")
+                    val n = minOf(perBlock.toLong(), keep - copied).toInt()
+                    input.readFully(block, 0, n * frameBytes)
+                    out.write(block, 0, n * frameBytes)
+                    copied += n
+                }
+                var pad = frames - keep
+                while (pad > 0) {
+                    if (cancelled()) throw CancellationException("Rate conversion cancelled")
+                    val n = minOf(perBlock.toLong(), pad).toInt()
+                    java.util.Arrays.fill(block, 0, n * frameBytes, 0)
+                    out.write(block, 0, n * frameBytes)
+                    pad -= n
+                }
+                WavIO.header(out, frames * frameBytes, converted.sampleRate, converted.channels, converted.bits)
+                out.fd.sync()
+            } }
+            Files.move(exact.toPath(), output.toPath())
+        } finally { prepared.delete();exact.delete() }
+    }
+}

@@ -40,3 +40,33 @@ Findings:
 4. Every other message already names the reason or the range, for example the track is locked, choose 1 to 100 files, the amount must be 3 to 30 dB, and the end must be after the start with both times given.
 
 Check added: `MessageClarityTest` fails if a repeated batch file stops being named, if an impossible clip length stops giving its numbers, or if a kept part past the end stops saying how long the clip is.
+
+## Pass 4: stereo and mono, in the filters and in every window that mentions them
+
+Covered, on 7 December, by reading the source: the channel handling of every filter kind in the ordered list, the
+neural channel adapter, the capture-time denoise path, the listening path used before a filter is applied, the
+playback channel selection, and every window text that says mono.
+
+Findings:
+
+1. All 28 filter kinds accept a stereo file. Four model cores read one channel (DeepFilterNet, FullSubNet, GTCRN and
+   Silero); `StereoModelAdapter` gives each channel its own model, joins them back, and refuses the result if a
+   channel comes back at a different length or format. Nothing is averaged and nothing is crossfed.
+2. Balance and pan range need a stereo file, which is the opposite complaint, and the mid and side options of the
+   limiter and the de-esser need one too. No filter refuses stereo.
+3. The only mono-only code is `DeepFilterPcm` and `LiveDenoiseAdapter`, and neither is called by anything in the
+   application: one is an unused adapter, the other a qualification harness for live engines that are not connected.
+   The live capture path that does exist, `DenoiseCaptureSession`, keeps a separate engine state for each channel.
+   Nothing a person can reach refuses stereo, so nothing there was changed.
+4. Ten places in the windows said a filter needs a mono file, or that the rate cannot change. All were wrong after
+   the conversion pass and all were corrected: the filter list window, the speech denoise window, the Silero settings,
+   the DeepFilter settings, both model descriptions in the models window, the two lines of the installed model
+   catalogue, the per-filter note in the list editor, and the mono conversion window with its menu entry.
+5. The mono conversion window is now called what it is: optional. It says every filter already works on a stereo
+   file, that it averages the two channels into one, and that a stereo file loses its stereo. The window is kept.
+
+Check added: `StereoCoverageTest` fails if any filter kind starts reporting a channel or stereo complaint on a stereo
+file, or if the conversion plan starts skipping a filter because of its channel count.
+
+Not covered by this pass: nothing ran on a device, no audio was heard, and the two disabled live engines were not
+exercised.

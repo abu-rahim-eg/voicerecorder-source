@@ -299,7 +299,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                                     onClick = { menuFor=null;mp3Target=rec }
                                 )
                                 if (rec.ext.equals("wav", ignoreCase = true)) DropdownMenuItem(
-                                    text = { Text("Prepare mono WAV copy") },
+                                    text = { Text("Convert to mono, optional") },
                                     onClick = { menuFor=null;prepareTarget=rec }
                                 )
                                 val isWav = rec.ext.equals("wav", ignoreCase = true)

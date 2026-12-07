@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
 
     private var quickRequest by mutableStateOf(false)
 
-    /** Files another app shared with Studio Pro. Copied into the recordings folder as soon as they arrive. */
+    /** Audio another app shared with Studio Pro. Copied into the recordings folder as soon as it arrives. */
     private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
 
     override fun onNewIntent(intent: Intent) {

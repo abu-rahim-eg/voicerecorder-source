@@ -49,7 +49,7 @@ print('PASS: source-only CI default, explicit manual build gate, English README 
 
 # Wiring invariants are source checks only, not actual Android interaction proof.
 files = (main/'java/com/fathi/voicerecorder/ui/FilesScreen.kt').read_text()
-assert 'Text("Prepare mono WAV copy")' in files and 'prepareTarget=rec' in files
+assert 'Text("Convert to mono, optional")' in files and 'prepareTarget=rec' in files
 assert 'MonoPreparationDialog(rec)' in files
 assert 'Text("Speech denoise")' in files and 'DenoiseDialog(rec)' in files
 assert 'Export current EQ to separate WAV' in player and 'EqExportDialog(recording,snapshot,transport=fixedTransport)' in player

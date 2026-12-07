@@ -11,8 +11,8 @@ internal object InstalledModelCatalog {
   }
  }
  val models=listOf(
-  Model("Silero VAD","silero_vad.onnx",2327524,"1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3","8 or 16 kHz mono WAV","Silero Team revision 066409f3d9db45a30d21dfcbf9147826ffdd7052; unchanged ONNX; speech detection, not denoise or speaker separation",listOf("Silero-MIT.txt")),
-  Model("GTCRN","gtcrn_simple.onnx",535190,"b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87","16 kHz mono WAV","Owner streaming export, revision502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73",listOf("GTCRN-MIT.txt"))
+  Model("Silero VAD","silero_vad.onnx",2327524,"1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3","8 or 16 kHz working rate","Silero Team revision 066409f3d9db45a30d21dfcbf9147826ffdd7052; unchanged ONNX; speech detection, not denoise or speaker separation",listOf("Silero-MIT.txt")),
+  Model("GTCRN","gtcrn_simple.onnx",535190,"b4718df6228e7bdf1a8a435cf98f838636eb2fd331acabf86ba87c5192ebcb87","16 kHz working rate","Owner streaming export, revision502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73",listOf("GTCRN-MIT.txt"))
  )
  val silero get()=models.single {it.asset=="silero_vad.onnx"}
  val gtcrn get()=models.single {it.asset=="gtcrn_simple.onnx"}

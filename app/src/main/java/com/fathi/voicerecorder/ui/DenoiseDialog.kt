@@ -168,7 +168,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                     continuous?.invalidateResult();engine=label;result=null;saved=null;side="Original while updating preview"
                 }) { Text(if(engine==label) "Selected: "+label else label) }
             }
-            if(engine!="WebRTC NSx")Text(if(engine=="SpeexDSP") "Requires 16-bit PCM WAV,8/16/32/44.1/48 kHz,mono orstereo. Independent channel states. No model file. AGC off." else "Requires 16 kHz mono.")
+            if(engine!="WebRTC NSx")Text(if(engine=="SpeexDSP") "Requires 16-bit PCM WAV,8/16/32/44.1/48 kHz,mono orstereo. Independent channel states. No model file. AGC off." else "Runs at 16 kHz. A working copy is converted there and back to the file rate, and stereo is kept: each channel gets a fresh model, never averaged.")
             if(engine=="WebRTC NSx") {WebrtcPolicyControls(webPolicy,!saving){webPolicy=it;continuous?.invalidateResult();result=null;saved=null;side="Original while updating preview"};BypassControl("Match listening level",matchListening,result!=null && !saving){matchListening=it};if(matchBusy)Text("Matching listening level");TextButton(enabled=!saving,onClick={webPolicy=WebrtcControls.DEFAULT_POLICY;mix=100f;bypass=false;matchListening=false;continuous?.matchLevels=false;continuous?.invalidateResult();result=null;saved=null;renderRequest++}){Text("Reset WebRTC settings")}}
             if(engine=="SpeexDSP") {
                 Text("Maximum noise suppression: "+suppression.toInt()+" dB. More negative can remove speech. Native spectral noise control, not voice isolation.")

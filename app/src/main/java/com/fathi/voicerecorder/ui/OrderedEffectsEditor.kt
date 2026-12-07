@@ -151,7 +151,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
 @Composable
 private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAudioEffects.Kind?)->Unit)?=null,onAudition:((OrderedAudioEffects.Item)->Unit)?=null,onPanSolo:((String,PanRangeMute.Parameters)->Unit)?=null,change:(OrderedAudioEffects.Item)->Unit){
  if(i.hasWetMix)EffectValueControl("Wet mix",i.mix,0..100,"%",true){change(i.copy(mix=it))}
- if(i.kind in setOf(OrderedAudioEffects.Kind.DEEPFILTER,OrderedAudioEffects.Kind.GTCRN,OrderedAudioEffects.Kind.SILERO))Text("Stereo uses a fresh model for each channel, never averaged to mono. Rate stays fixed; independent processing may alter stereo balance/image. Android quality remains unqualified.")
+ if(i.kind in setOf(OrderedAudioEffects.Kind.DEEPFILTER,OrderedAudioEffects.Kind.GTCRN,OrderedAudioEffects.Kind.SILERO))Text("Stereo uses a fresh model for each channel, never averaged to mono. The rate is converted for this stage and returned afterwards; independent processing may alter stereo balance/image. Android quality remains unqualified.")
  when(i.kind){
   OrderedAudioEffects.Kind.EQ->{
    var editingEq by remember(i.id){mutableStateOf(false)}
