@@ -41,21 +41,23 @@ internal data class OrderedAudioEffects(val items:List<Item> = emptyList(),val b
   }
  }
  init{require(items.size<=64 && items.map{it.id}.distinct().size==items.size);items.forEach{it.validate()}}
- companion object{const val MAX_TRIM_MS=3_600_000L}
+ companion object{
+  const val MAX_TRIM_MS=3_600_000L
+ /** The editing-logic rank of each kind. These are the numbers the enhancement window already uses, so both windows agree. */
+  fun rank(kind:Kind):Int=when(kind){
+   Kind.TRIM->800;Kind.FADE->810;Kind.CROSSFADE->820;Kind.TEMPO_PITCH->850
+   Kind.DEEPFILTER->900;Kind.FULLSUBNET->910;Kind.GTCRN->920
+   Kind.ROOM->950;Kind.GAPS->975;Kind.SILENCE->980;Kind.DELETE->985
+   Kind.CLICK->1350;Kind.HUM->1400;Kind.PLOSIVE->1410;Kind.BREATH->1420
+   Kind.SILERO->1500;Kind.NOISE_GATE->1550
+   Kind.EQ->1900;Kind.MULTIBAND->2000;Kind.COMPRESSOR->2100;Kind.SATURATION->2200;Kind.DEESSER->2300
+   Kind.GAIN->2900;Kind.BALANCE->2950;Kind.PAN_RANGE->2960
+   Kind.PEAK_MATCH->3900;Kind.NORMALIZE->4800;Kind.LIMITER->4900
+  }
+ }
  /** One new stage with the defaults its kind needs. */
  private fun newItem(kind:Kind)=Item("f"+java.util.UUID.randomUUID().toString().replace("-",""),kind,dynamics=DynamicsAudio.Parameters(when(kind){Kind.SATURATION->DynamicsAudio.Kind.SATURATION;Kind.DEESSER->DynamicsAudio.Kind.DEESSER;Kind.LIMITER->DynamicsAudio.Kind.LIMITER;else->DynamicsAudio.Kind.COMPRESSOR}))
  fun add(kinds:List<Kind>):OrderedAudioEffects {require(kinds.isNotEmpty());return copy(items=items+kinds.map{newItem(it)})}
- /** The editing-logic rank of each kind. These are the numbers the enhancement window already uses, so both windows agree. */
- fun rank(kind:Kind):Int=when(kind){
-  Kind.TRIM->800;Kind.FADE->810;Kind.CROSSFADE->820;Kind.TEMPO_PITCH->850
-  Kind.DEEPFILTER->900;Kind.FULLSUBNET->910;Kind.GTCRN->920
-  Kind.ROOM->950;Kind.GAPS->975;Kind.SILENCE->980;Kind.DELETE->985
-  Kind.CLICK->1350;Kind.HUM->1400;Kind.PLOSIVE->1410;Kind.BREATH->1420
-  Kind.SILERO->1500;Kind.NOISE_GATE->1550
-  Kind.EQ->1900;Kind.MULTIBAND->2000;Kind.COMPRESSOR->2100;Kind.SATURATION->2200;Kind.DEESSER->2300
-  Kind.GAIN->2900;Kind.BALANCE->2950;Kind.PAN_RANGE->2960
-  Kind.PEAK_MATCH->3900;Kind.NORMALIZE->4800;Kind.LIMITER->4900
- }
  /** Adds at the logical place instead of at the end: after every stage whose rank is not greater. Duplicates are allowed and land beside their twin. */
  fun addInPlace(kinds:List<Kind>):OrderedAudioEffects {
   require(kinds.isNotEmpty()){"Choose at least one filter"}

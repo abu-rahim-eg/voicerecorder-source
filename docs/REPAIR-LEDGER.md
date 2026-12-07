@@ -44,6 +44,8 @@ Platform note for every entry: nothing in this project has ever run on a phone o
 
 1. Three windows and one test referred to the gap preset as GapShortening.GENTLE, but it lives on the nested Parameters type, so the compile failed (CI run 47787458066, three unresolved references). Fixed to GapShortening.Parameters.GENTLE. The check is the compiler itself: :app:compileDebugKotlin fails if it comes back. Never run on a phone; caught by CI, not by anything on my Linux side.
 
+3. `OrderRuleTest` and the new add-list order called `OrderedAudioEffects.rank` as a static member, but the rank was an instance member, so the unit-test compile failed with seven unresolved references (CI run 47790534143, commit c3c3630). Fixed by moving the rank into the companion object, where it belongs since it never reads instance state. The compiler is the check; the order test then proves the numbers.
+
 ## Decisions recorded, not work
 
 1. Deleting the three disabled engines (Spectral profile, SpeexDSP, WebRTC NSx): considered, costed (about twenty Kotlin files, the native speexdsp and webrtc-nsx trees, their JNI files, the verification checker and the docs), and declined by him on 7 December at 11:24. They stay disabled and are not deleted, and nothing in those files is touched. Do not reopen.
