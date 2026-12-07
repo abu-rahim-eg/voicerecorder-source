@@ -21,7 +21,7 @@ internal object ConversionPlan {
             if (!needsConversion) return "Every filter in this list runs at this file's rate, so no conversion is needed."
             val rates = converted.map { it.runRate }.distinct().sorted().joinToString(", ") { rate(it) }
             return "This file is " + rate(fileRate) + " " + layout(channels) + ". " + filters(converted.size) +
-                " run at " + rates + ", so I convert a copy of the audio to " + rates + ", run " + them(converted.size) +
+                runs(converted.size) + rates + ", so I convert a copy of the audio to " + rates + ", run " + them(converted.size) +
                 " there, then convert the result back to " + rate(fileRate) + ". Your file is not changed, and the conversion adds one resample in each direction." +
                 skippedSentence()
         }
@@ -36,11 +36,46 @@ internal object ConversionPlan {
         fun failureExplanation(reason: String): String =
             "Conversion failed, so no filter ran and nothing was written. Your file is unchanged. Reason: " + reason
         /** The filters that cannot run at all, counted once with their names and reasons. */
-        fun skippedSentence(): String {
-            if (skipped.isEmpty()) return ""
-            val names = skipped.joinToString(", ") { it.kind.label + " (" + it.skippedBecause + ")" }
-            return " Not run: " + skipped.size + " " + (if (skipped.size == 1) "filter" else "filters") + ": " + names + "."
+        fun skippedSentence(): String = skippedListSentence(skipped)
+    }
+
+    /** One sentence for a whole project, where each clip, track and master list can need its own conversion. */
+    fun projectExplanation(plans: List<Plan>, projectRate: Int): String {
+        val converted = plans.flatMap { it.converted }
+        val parts = ArrayList<String>()
+        if (converted.isNotEmpty()) {
+            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
+            parts += "This project is " + rate(projectRate) + ". " + filters(converted.size) + runs(converted.size) + rates +
+                ", so I convert a copy of each affected track to " + rates + ", run " + them(converted.size) +
+                " there, then convert the result back to " + rate(projectRate) + ". Your project is not changed."
         }
+        val skip = skippedListSentence(plans.flatMap { it.skipped })
+        if (skip.isNotEmpty()) parts += skip
+        return parts.joinToString(" ")
+    }
+
+    /** The short project line for the second and later times in the same session. */
+    fun projectShortExplanation(plans: List<Plan>, projectRate: Int): String {
+        val converted = plans.flatMap { it.converted }
+        val skip = skippedListSentence(plans.flatMap { it.skipped })
+        if (converted.isEmpty()) return skip
+        val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
+        return "I will convert to " + rates + " and back to " + rate(projectRate) + "; your project is not changed." + skip
+    }
+
+    /** The project sentence spoken before a render: full the first time in a session, the short line after that. */
+    fun projectSpokenBefore(plans: List<Plan>, projectRate: Int): String {
+        if (plans.none { it.needsConversion }) return skippedListSentence(plans.flatMap { it.skipped })
+        val text = if (saidFullInSession) projectShortExplanation(plans, projectRate) else projectExplanation(plans, projectRate)
+        saidFullInSession = true
+        return text
+    }
+
+    /** The skipped list for steps gathered from more than one filter list. */
+    private fun skippedListSentence(skipped: List<Step>): String {
+        if (skipped.isEmpty()) return ""
+        val names = skipped.joinToString(", ") { it.kind.label + " (" + it.skippedBecause + ")" }
+        return " Not run: " + skipped.size + " " + (if (skipped.size == 1) "filter" else "filters") + ": " + names + "."
     }
 
     /** The sentence spoken before a run: the full explanation the first time in a session, the short line after
@@ -67,6 +102,7 @@ internal object ConversionPlan {
     fun layout(channels: Int): String = if (channels == 2) "stereo" else "mono"
     private fun filters(count: Int): String = count.toString() + " " + (if (count == 1) "filter" else "filters")
     private fun them(count: Int): String = if (count == 1) "it" else "them"
+    private fun runs(count: Int): String = if (count == 1) " runs at " else " run at "
 
     /** The rate this filter has to run at, or the file's own rate when it adapts. */
     fun runRate(kind: OrderedAudioEffects.Kind, fileRate: Int): Int = when (kind) {

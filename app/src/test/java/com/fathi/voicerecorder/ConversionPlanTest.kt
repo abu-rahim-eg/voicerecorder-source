@@ -102,4 +102,23 @@ class ConversionPlanTest {
   assertEquals(plan.fullExplanation(),ConversionPlan.spokenBefore(plan))
   ConversionPlan.forgetSpokenSession()
  }
+
+ @Test fun aProjectSaysWhatItConvertsOnceAndThenShort(){
+  ConversionPlan.forgetSpokenSession()
+  val clip=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER),44100,2)
+  val track=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.GTCRN),44100,2)
+  val full=ConversionPlan.projectSpokenBefore(listOf(clip,track),44100)
+  assertTrue(full,full.contains("2 filters"))
+  assertTrue(full,full.contains("48 kHz"))
+  assertTrue(full,full.contains("16 kHz"))
+  assertTrue(full,full.contains("project is not changed"))
+  val short=ConversionPlan.projectSpokenBefore(listOf(clip,track),44100)
+  assertTrue(short,short.contains("I will convert to"))
+  assertEquals("",ConversionPlan.projectSpokenBefore(listOf(ConversionPlan.plan(chain(OrderedAudioEffects.Kind.EQ),44100,2)),44100))
+  ConversionPlan.forgetSpokenSession()
+ }
+ @Test fun oneFilterIsSaidInTheSingular(){
+  val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER),44100,2)
+  assertTrue(plan.fullExplanation(),plan.fullExplanation().contains("1 filter runs at"))
+ }
 }

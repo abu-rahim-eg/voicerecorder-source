@@ -147,6 +147,8 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    else if(r!=loopRange){hub.clipLoop(r,false);loopRange=r;accessibilityView.announceForAccessibility("Loop now "+String.format(java.util.Locale.US,"%.3f",r.start.toDouble()/p.rate)+" to "+String.format(java.util.Locale.US,"%.3f",r.end.toDouble()/p.rate)+" seconds")}
   }
  }
+ // The conversion is explained out loud before a render: in full the first time in a session, one short line after.
+ fun speakConversion(p:MultitrackProject){val text=ConversionPlan.projectSpokenBefore(MultitrackEffectsRender.conversionPlans(p),p.rate);if(text.isNotBlank()){status=text;accessibilityView.announceForAccessibility(text)}}
  fun perform(action:suspend ()->Unit) {
   val token=operationOwner.begin() ?: return
   busy=true;issue=null
@@ -625,9 +627,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(enabled=!busy,onClick={renderOpen=true}){Text("Render")}
    TextButton(enabled=!busy,onClick={saveOpen=true}){Text("Save project")}
    TextButton(enabled=!busy,onClick={perform{folderList=withContext(Dispatchers.IO){ProjectSaver.list(ProjectSaveOptions.store(context).folder())}}}){Text("Open project from the Project folder")}
-   TextButton(enabled=!busy,onClick={exportTarget=File(RecorderService.recordingsDir(),"Multitrack_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+".wav")}){Text("Save separate mixed master")}
+   TextButton(enabled=!busy,onClick={speakConversion(p);exportTarget=File(RecorderService.recordingsDir(),"Multitrack_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+".wav")}){Text("Save separate mixed master")}
    TextButton(enabled=!busy && MultitrackStatus.filters(p).isNotEmpty(),onClick={bypassPick=true}){Text("Hear with one filter bypassed")}
-   TextButton(enabled=!busy,onClick={preview=null;perform{
+   TextButton(enabled=!busy,onClick={speakConversion(p);preview=null;perform{
     val snapshot=p;val output=File(directory,"preview_"+UUID.randomUUID()+".wav")
     val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,output,opener){!isActive}}
     currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="mixed, with filters";resumeMs=0;preview=output;status="Mixed preview ready. Sample peak ${report.samplePeak}, overrange samples ${report.overrangeSamples}. Playback clamps overrange; no limiter applies unless you added one."

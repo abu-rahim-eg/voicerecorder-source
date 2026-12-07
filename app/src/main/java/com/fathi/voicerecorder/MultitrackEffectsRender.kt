@@ -39,6 +39,19 @@ internal object MultitrackEffectsRender {
             startFrame:Long=0L,endFrame:Long=-1L,cancelled:()->Boolean={false}):MultitrackWavRender.Report {
   return renderIn(context,context.cacheDir,p,output,opener,cancelled,startFrame,endFrame)
  }
+  /** Every filter list in the project with the conversion it needs, in the order the render meets them. */
+  fun conversionPlans(p:MultitrackProject):List<ConversionPlan.Plan>{
+   val out=ArrayList<ConversionPlan.Plan>()
+   for(track in p.tracks){
+    for(clip in track.clips)if(!clip.muted && track.id in p.audibleTrackIds()){
+     val source=p.sources.firstOrNull{it.id==clip.sourceId} ?: continue
+     out+=ConversionPlan.plan(p.effects.clips[clip.id] ?: OrderedAudioEffects(),p.rate,source.channels)
+    }
+    if(track.id in p.audibleTrackIds())out+=ConversionPlan.plan(p.effects.tracks[track.id] ?: OrderedAudioEffects(),p.rate,2)
+   }
+   out+=ConversionPlan.plan(p.effects.master,p.rate,2)
+   return out
+  }
  internal fun renderIn(context:Context?,cache:File,p:MultitrackProject,output:File,opener:MultitrackSourceAccess.Opener,cancelled:()->Boolean={false},
                        startFrame:Long=0L,endFrame:Long=-1L,observe:((Target,File,OrderedAudioEffects)->Unit)?=null):MultitrackWavRender.Report {
   val region=MixRegion.of(p.durationFrames,startFrame,endFrame)

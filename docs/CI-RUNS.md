@@ -30,6 +30,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 | c5e3ba1 | superseded | - | Ledger row only, overtaken by the next push. |
 | 2026-12-07 16:46 | 46ffa23 | failure | 47843496980 | Kotlin compiled, lint ran, 1705 unit tests ran and 1 failed: `OrderedEffectsRenderTest.aFilterThatCannotRunIsNamedAndTheRestOfTheListStillRuns`. It found a real defect: the render announced a filter as not run and then ran it anyway, so a pan range on a mono file threw instead of being left out. Fixed in the next commit; the test is its check. |
 | 2026-12-07 17:02 | 38aa5fd | failure | 47846493008 | Main source compiled and lint ran, then the test source failed to compile: `AlignedRateConversionTest.kt:141` used `CancellationException` without importing it. My own mistake in a test I added that run; the import is added in the next commit. |
+| 2026-12-07 17:19 | 61b7d87 | success | 47849990511 | BUILD SUCCESSFUL in 8m 11s: Kotlin compiled, the English source checker passed, lint ran (lintDebug) and the unit test task ran with no failures. Contains the two real repairs (the rate conversion taking the length it must produce, and a refused filter no longer running), the conversion explanation spoken in English, and five new checks. |
 
 ## Rule from here on
 

@@ -70,4 +70,21 @@ class OrderedEffectsRenderTest {
   val output=File(root,"ignored.wav");try{MultitrackWavRender.render(p,output);fail()}catch(_:IllegalArgumentException){};assertFalse(output.exists())
  }
 
+ @Test fun theProjectKnowsWhichFilterListsNeedAConversion(){
+  val(input,root)=fixture()
+  try{
+   val identity=DraftJournal.identity(input)
+   val source=MultitrackProject.Source("s",input.absolutePath,16000,16000,1,MultitrackProject.ContentIdentity(identity.length,identity.sha256))
+   val deep=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.DEEPFILTER))
+   val p=MultitrackProject("Project",16000,listOf(source),listOf(MultitrackProject.Track("a","A",listOf(MultitrackProject.Clip("c","s",0,16000,0)))),effects=MultitrackEffects(mapOf("c" to deep)))
+   val plans=MultitrackEffectsRender.conversionPlans(p)
+   assertEquals(1,plans.count{it.needsConversion})
+   assertEquals(48000,plans.first{it.needsConversion}.converted.single().runRate)
+   ConversionPlan.forgetSpokenSession()
+   val sentence=ConversionPlan.projectSpokenBefore(plans,16000)
+   assertTrue(sentence,sentence.contains("48 kHz"))
+   assertTrue(sentence,sentence.contains("Your project is not changed"))
+   ConversionPlan.forgetSpokenSession()
+  }finally{root.deleteRecursively()}
+ }
 }
