@@ -16,7 +16,7 @@ class MultitrackSourceMessageTest {
   assertNull(MultitrackSources.mismatch(100,48000,1,observed))
  }
  @Test fun everyNotReadySourceIsNamedOnceWithTheCount(){
-  val p=MultitrackProject("S",48000,listOf(
+  val p=MultitrackProject(name="S",rate=48000,tracks=emptyList(),sources=listOf(
    MultitrackProject.Source("s1","/a/one.wav",100,48000,1,observed.identity),
    MultitrackProject.Source("s2","/a/two.wav",100,48000,1,observed.identity),
    MultitrackProject.Source("s3","/a/three.wav",100,48000,1,observed.identity)))
