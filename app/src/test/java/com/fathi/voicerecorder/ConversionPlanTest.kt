@@ -121,4 +121,10 @@ class ConversionPlanTest {
   val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER),44100,2)
   assertTrue(plan.fullExplanation(),plan.fullExplanation().contains("1 filter runs at"))
  }
+
+ @Test fun twoDifferentRatesAreNotSaidAsOneConversion(){
+  val text=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER,OrderedAudioEffects.Kind.GTCRN),44100,2).fullExplanation()
+  assertTrue(text,text.contains("the rate each one needs"))
+  assertFalse(text,text.contains("to 16 kHz and 48 kHz"))
+ }
 }

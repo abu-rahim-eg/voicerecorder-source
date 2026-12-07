@@ -19,16 +19,19 @@ internal object ConversionPlan {
         val needsConversion: Boolean get() = converted.isNotEmpty()
         fun fullExplanation(): String {
             if (!needsConversion) return "Every filter in this list runs at this file's rate, so no conversion is needed."
-            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(", ") { rate(it) }
+            val distinctRates = converted.map { it.runRate }.distinct()
+            val rates = distinctRates.sorted().joinToString(", ") { rate(it) }
+            val where = if (distinctRates.size == 1) "a copy of the audio to " + rates else "a copy of the audio to the rate each one needs"
             return "This file is " + rate(fileRate) + " " + layout(channels) + ". " + filters(converted.size) +
-                runs(converted.size) + rates + ", so I convert a copy of the audio to " + rates + ", run " + them(converted.size) +
+                runs(converted.size) + rates + ", so I convert " + where + ", run " + them(converted.size) +
                 " there, then convert the result back to " + rate(fileRate) + ". Your file is not changed, and the conversion adds one resample in each direction." +
                 skippedSentence()
         }
         /** The short line for the second and later times in the same session. */
         fun shortExplanation(): String {
             if (!needsConversion) return ""
-            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
+            val distinctRates = converted.map { it.runRate }.distinct()
+            val rates = if (distinctRates.size == 1) rate(distinctRates.single()) else "the rate each filter needs"
             return "I will convert to " + rates + " and back to " + rate(fileRate) + "; your file is not changed." + skippedSentence()
         }
         fun afterExplanation(): String =
@@ -44,9 +47,11 @@ internal object ConversionPlan {
         val converted = plans.flatMap { it.converted }
         val parts = ArrayList<String>()
         if (converted.isNotEmpty()) {
-            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
+            val distinctRates = converted.map { it.runRate }.distinct()
+            val rates = distinctRates.sorted().joinToString(" and ") { rate(it) }
+            val where = if (distinctRates.size == 1) "a copy of each affected track to " + rates else "a copy of each affected track to the rate it needs"
             parts += "This project is " + rate(projectRate) + ". " + filters(converted.size) + runs(converted.size) + rates +
-                ", so I convert a copy of each affected track to " + rates + ", run " + them(converted.size) +
+                ", so I convert " + where + ", run " + them(converted.size) +
                 " there, then convert the result back to " + rate(projectRate) + ". Your project is not changed."
         }
         val skip = skippedListSentence(plans.flatMap { it.skipped })
@@ -59,7 +64,8 @@ internal object ConversionPlan {
         val converted = plans.flatMap { it.converted }
         val skip = skippedListSentence(plans.flatMap { it.skipped })
         if (converted.isEmpty()) return skip
-        val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
+        val distinctRates = converted.map { it.runRate }.distinct()
+        val rates = if (distinctRates.size == 1) rate(distinctRates.single()) else "the rate each filter needs"
         return "I will convert to " + rates + " and back to " + rate(projectRate) + "; your project is not changed." + skip
     }
 
