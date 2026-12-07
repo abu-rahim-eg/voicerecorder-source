@@ -230,7 +230,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  }
  relinkProposal?.let{proposal->AlertDialog(onDismissRequest={relinkProposal=null},title={Text("Relink checked source?")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
   Text("All clips using this source will use the selected document. Original files are not changed. A matching duration and format does not guarantee the same performance. Approve only the audio you intend.")
-  Text("Source: "+proposal.sourceId)
+  Text("Source: "+MultitrackSources.nameOf(proposal.original.sources.single{it.id==proposal.sourceId}.reference))
   Text("Old reference: "+proposal.original.sources.single{it.id==proposal.sourceId}.reference)
   Text("New reference: "+proposal.reference)
   Text("Verified SHA-256: "+proposal.observed.identity.sha256)
