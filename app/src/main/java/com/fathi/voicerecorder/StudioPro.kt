@@ -19,11 +19,11 @@ internal object StudioPro {
  /** Where recordings were written before this root. Read only, never written, never cleaned. */
  fun legacyRecordings():File{
   val base=Environment.getExternalStorageDirectory()
-  val old=File(base,"\u062a\u0633\u062c\u064a\u0644\u0627\u062a")
+  val old=File(base,"تسجيلات")
   return if(old.isDirectory)old else File(base,"Recordings")
  }
  /** Where earlier versions installed models. Read only. */
- fun legacyModels():File=File(Environment.getExternalStorageDirectory(),"\u0645\u0633\u062c\u0644 \u0627\u0644\u0635\u0648\u062a")
+ fun legacyModels():File=File(Environment.getExternalStorageDirectory(),"مسجل الصوت")
 
  fun recordings():Place=place("Recordings",legacyRecordings())
  fun projects():Place=place("Projects",null)

@@ -13,7 +13,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 ~11:18 | dbb3160 | failure | 47787458066 | Same three compile lines; the diagnostic step added in that commit did run and wrote the log to the status branch. |
 | 2026-12-07 11:28 | 7c9c261 | failure | 47788463656 | 1646 unit tests ran, 3 failed in QuickFiltersUsableTest; cause was a probe stage built by hand instead of through the app factory. Fixed in 5758ed8. |
 | 2026-12-07 12:08 | c3c3630 | failure | 47790534143 | Unit-test compile stopped: OrderRuleTest called the order rank as if it were a static member, seven unresolved references. Fixed by moving the rank into the companion. |
-| 2026-12-07 | a97e6df, f73f530, c900d97 | pending | - | Queued behind each other; the verdict for the newest of them covers the code of all three. |
+| 2026-12-07 12:08 | 644ba7f | failure | 47797056077 | Job stopped in fifteen seconds with no Gradle log: the English-and-retention check asserted that the legacy recordings fallback still lived inside RecorderService, and it had moved to StudioPro. The check now guards the new home and still requires the old folder to be read. |
+| 2026-12-07 | a97e6df, f73f530, c900d97, d61a9d0 | superseded | - | Cancelled or overtaken by the newer push once one run per branch was set; the newest commit carries the verdict for their code. |
 
 ## Rule from here on
 

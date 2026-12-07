@@ -46,6 +46,8 @@ Platform note for every entry: nothing in this project has ever run on a phone o
 
 3. `OrderRuleTest` and the new add-list order called `OrderedAudioEffects.rank` as a static member, but the rank was an instance member, so the unit-test compile failed with seven unresolved references (CI run 47790534143, commit c3c3630). Fixed by moving the rank into the companion object, where it belongs since it never reads instance state. The compiler is the check; the order test then proves the numbers.
 
+4. The verification script asserted that the legacy recordings fallback lived inside `RecorderService`; the storage pass moved that logic into `StudioPro`, so the check failed in fifteen seconds and the job never reached Gradle (CI run 47797056077, commit 644ba7f). The check now guards the new home: the legacy folder must still be read when it is a directory, the fallback name must still be there, the app must still write into the Studio Pro recordings section, and the two legacy folder names are whitelisted for this file only. The script is run locally before every push from now on, since it takes under a second.
+
 ## Decisions recorded, not work
 
 1. Deleting the three disabled engines (Spectral profile, SpeexDSP, WebRTC NSx): considered, costed (about twenty Kotlin files, the native speexdsp and webrtc-nsx trees, their JNI files, the verification checker and the docs), and declined by him on 7 December at 11:24. They stay disabled and are not deleted, and nothing in those files is touched. Do not reopen.

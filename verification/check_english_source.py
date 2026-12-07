@@ -14,6 +14,8 @@ for file in list(main.rglob('*.kt')) + list(main.rglob('*.xml')):
         'java/com/fathi/voicerecorder/LargeModelStore.kt': ('مسجل الصوت',),
         'java/com/fathi/voicerecorder/ui/ModelsDialog.kt': ('مسجل الصوت/النمازج', 'مسجل الصوت/الادوات'),
         'java/com/fathi/voicerecorder/ui/EnhancementDialog.kt': ('النمازج',),
+        # The two folders earlier versions wrote into, kept readable and never moved or cleaned.
+        'java/com/fathi/voicerecorder/StudioPro.kt': ('تسجيلات', 'مسجل الصوت'),
     }
     # Comments are not interface text: they are dropped before the search so an Arabic word in a comment
     # cannot fail the check and hide a real Arabic string later. Strings and code are still checked.
@@ -23,7 +25,10 @@ for file in list(main.rglob('*.kt')) + list(main.rglob('*.xml')):
     assert not re.search('[\u0600-\u06ff]', text), file
 service = (main / 'java/com/fathi/voicerecorder/RecorderService.kt').read_text()
 player = (main / 'java/com/fathi/voicerecorder/ui/PlayerDialog.kt').read_text()
-assert 'legacy.isDirectory' in service and '"Recordings"' in service
+studio = (main / 'java/com/fathi/voicerecorder/StudioPro.kt').read_text()
+assert 'old.isDirectory' in studio and '"Recordings"' in studio
+assert 'fun recordings():Place=place("Recordings"' in studio
+assert 'StudioPro.recordings()' in service
 assert 'mode == "before"' in service
 assert 'recording, "before"' in player and 'recording, "after"' in player
 paths = ET.parse(main / 'res/xml/file_paths.xml').getroot()
