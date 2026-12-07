@@ -25,12 +25,20 @@ internal object FilterOrder {
  }
  fun numberOf(chain:OrderedAudioEffects,id:String):Int=chain.items.indexOfFirst{it.id==id}+1
  fun label(chain:OrderedAudioEffects,id:String):String{val n=numberOf(chain,id);require(n>0);return n.toString()+". "+chain.items[n-1].kind.label}
- /** One line per filter, numbers first. */
- fun numbered(chain:OrderedAudioEffects):List<String> = chain.items.mapIndexed{i,it->(i+1).toString()+". "+it.kind.label+if(it.bypass)", bypassed" else ""}
+ /** "Equalizer" when it is the only one, "Equalizer 2" for the second copy of the same filter. The position is spoken separately. */
+ fun copyLabel(chain:OrderedAudioEffects,id:String):String{
+  val at=chain.items.indexOfFirst{it.id==id}
+  require(at>=0){"Unknown filter"}
+  val item=chain.items[at]
+  if(chain.items.count{it.kind==item.kind}<2)return item.kind.label
+  return item.kind.label+" "+chain.items.take(at+1).count{it.kind==item.kind}
+ }
+ /** One line per filter: position first, then the fixed copy name. */
+ fun numbered(chain:OrderedAudioEffects):List<String> = chain.items.mapIndexed{i,it->(i+1).toString()+". "+copyLabel(chain,it.id)+if(it.bypass)", bypassed" else ""}
  /** Spoken result after a move, for example "Compressor is now number 2 of 5". */
  fun announceMove(chain:OrderedAudioEffects,ids:Set<String>):String {
   val total=chain.items.size
-  val moved=chain.items.mapIndexedNotNull{i,it->if(it.id in ids)(i+1) to it.kind.label else null}
+  val moved=chain.items.mapIndexedNotNull{i,it->if(it.id in ids)(i+1) to copyLabel(chain,it.id) else null}
   return if(moved.size==1)moved[0].second+" is now number "+moved[0].first+" of "+total
   else moved.size.toString()+" filters moved. Now numbers "+moved.joinToString(", "){it.first.toString()}+" of "+total
  }

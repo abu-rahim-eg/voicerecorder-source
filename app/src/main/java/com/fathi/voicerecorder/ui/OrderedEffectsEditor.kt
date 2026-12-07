@@ -29,9 +29,9 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  fun speak(text:String){view.announceForAccessibility(text)}
  fun moveOne(id:String,direction:Int){val next=FilterOrder.moveSelected(chain,setOf(id),direction);if(next!=null){chain=next;speak(FilterOrder.announceMove(next,setOf(id))+next.misplaced().firstOrNull()?.let{". "+it} ?: "")}}
  /** Adds at the logical place and speaks where it landed. */
- fun addFilter(kind:OrderedAudioEffects.Kind){try{val before=chain.items.map{it.id}.toSet();val next=chain.addInPlace(listOf(kind));val added=next.items.first{it.id !in before};chain=next;selected=added.id;issue=null;speak(kind.label+" added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message;speak(e.message ?: "Cannot add this filter")}}
+ fun addFilter(kind:OrderedAudioEffects.Kind){try{val before=chain.items.map{it.id}.toSet();val next=chain.addInPlace(listOf(kind));val added=next.items.first{it.id !in before};chain=next;selected=added.id;issue=null;speak(FilterOrder.copyLabel(next,added.id)+" added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message;speak(e.message ?: "Cannot add this filter")}}
  fun addNormalize(anchor:String?,before:Boolean){try{val next=if(anchor==null)chain.add(listOf(OrderedAudioEffects.Kind.NORMALIZE)) else FilterOrder.insertNextTo(chain,anchor,OrderedAudioEffects.Kind.NORMALIZE,before)
-  val added=next.items.first{n->chain.items.none{it.id==n.id}};chain=next;selected=added.id;issue=null;speak("Normalize added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message}}
+  val added=next.items.first{n->chain.items.none{it.id==n.id}};chain=next;selected=added.id;issue=null;speak(FilterOrder.copyLabel(next,added.id)+" added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message}}
  fun replace(item:OrderedAudioEffects.Item){try{chain=chain.replace(item);issue=null}catch(e:Exception){issue=e.message}}
 
  AlertDialog(onDismissRequest=onDismiss,title={Text(title)},text={Column(Modifier.heightIn(max=560.dp)){
@@ -52,24 +52,27 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
   chain.misplaced().forEach{Text(it)}
   if(chain.items.isEmpty())Text("No filters")
   chain.items.forEachIndexed{index,item->
+   val name=FilterOrder.copyLabel(chain,item.id)
    HorizontalDivider()
+   // The name carries the copy number, the position is said separately, so two copies never read the same.
+   Text("Number "+(index+1)+" of "+chain.items.size+": "+FilterOrder.copyLabel(chain,item.id)+(if(item.bypass)" (bypassed)" else ""),style=MaterialTheme.typography.titleSmall)
    TextButton(modifier=Modifier.semantics{customActions=listOf(
-     CustomAccessibilityAction("Edit "+item.kind.label){selected=item.id;speak("Editing "+item.kind.label+", number "+(index+1));true},
-     CustomAccessibilityAction(if(item.bypass)"Enable "+item.kind.label else "Bypass "+item.kind.label){replace(item.copy(bypass=!item.bypass));speak(item.kind.label+if(item.bypass)" enabled" else " bypassed");true},
-     CustomAccessibilityAction("Move up "+item.kind.label){if(index>0){moveOne(item.id,-1);true}else false},
-     CustomAccessibilityAction("Move down "+item.kind.label){if(index<chain.items.lastIndex){moveOne(item.id,1);true}else false},
-     CustomAccessibilityAction("Duplicate "+item.kind.label){try{chain=chain.duplicate(item.id);issue=null;speak(item.kind.label+" duplicated, "+chain.items.size+" filters");true}catch(e:Exception){issue=e.message;speak(e.message ?: "Refused");false}},
-     CustomAccessibilityAction("Remove "+item.kind.label){chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left");true})},onClick={selected=if(selected==item.id)null else item.id}){Text("${index+1}. ${item.kind.label}"+(if(selected==item.id) ", selected" else ""))}
-   BypassControl("Bypass "+item.kind.label,item.bypass){replace(item.copy(bypass=it))}
+     CustomAccessibilityAction("Edit "+name){selected=item.id;speak("Editing "+name+", number "+(index+1));true},
+     CustomAccessibilityAction(if(item.bypass)"Enable "+name else "Bypass "+name){replace(item.copy(bypass=!item.bypass));speak(name+if(item.bypass)" enabled" else " bypassed");true},
+     CustomAccessibilityAction("Move up "+name){if(index>0){moveOne(item.id,-1);true}else false},
+     CustomAccessibilityAction("Move down "+name){if(index<chain.items.lastIndex){moveOne(item.id,1);true}else false},
+     CustomAccessibilityAction("Duplicate "+name){try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+chain.items.size+" filters");true}catch(e:Exception){issue=e.message;speak(e.message ?: "Refused");false}},
+     CustomAccessibilityAction("Remove "+name){chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left");true})},onClick={selected=if(selected==item.id)null else item.id}){Text("${index+1}. ${name}"+(if(selected==item.id) ", selected" else ""))}
+   BypassControl("Bypass "+name,item.bypass){replace(item.copy(bypass=it))}
    Row{
-    TextButton(enabled=index>0,modifier=Modifier.semantics{contentDescription="Move up "+item.kind.label+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,-1)}){Text("Move up")}
-    TextButton(enabled=index<chain.items.lastIndex,modifier=Modifier.semantics{contentDescription="Move down "+item.kind.label+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,1)}){Text("Move down")}
-    TextButton(modifier=Modifier.semantics{contentDescription="Duplicate "+item.kind.label+", number "+(index+1)},onClick={try{chain=chain.duplicate(item.id);issue=null;speak(item.kind.label+" duplicated, "+chain.items.size+" filters")}catch(e:Exception){issue=e.message}}){Text("Duplicate")}
-    TextButton(modifier=Modifier.semantics{contentDescription="Remove "+item.kind.label+", number "+(index+1)},onClick={chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left")}){Text("Remove")}
+    TextButton(enabled=index>0,modifier=Modifier.semantics{contentDescription="Move up "+name+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,-1)}){Text("Move up")}
+    TextButton(enabled=index<chain.items.lastIndex,modifier=Modifier.semantics{contentDescription="Move down "+name+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,1)}){Text("Move down")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Duplicate "+name+", number "+(index+1)},onClick={try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+chain.items.size+" filters")}catch(e:Exception){issue=e.message}}){Text("Duplicate")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Remove "+name+", number "+(index+1)},onClick={chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left")}){Text("Remove")}
    }
    Row{
-    TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize before "+item.kind.label+", number "+(index+1)},onClick={addNormalize(item.id,true)}){Text("Add Normalize before")}
-    TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize after "+item.kind.label+", number "+(index+1)},onClick={addNormalize(item.id,false)}){Text("Add Normalize after")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize before "+name+", number "+(index+1)},onClick={addNormalize(item.id,true)}){Text("Add Normalize before")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize after "+name+", number "+(index+1)},onClick={addNormalize(item.id,false)}){Text("Add Normalize after")}
    }
    if(selected==item.id)OrderedEffectSettings(item,onTools={kind->if(kind==null)adding=true else try{addFilter(kind)}catch(e:Exception){issue=e.message}},onAudition=onAudition?.let{audition->{value->audition(chain.replace(value).copy(bypass=wholeBypass))}},onPanSolo=onPanSolo){replace(it)}
   }
