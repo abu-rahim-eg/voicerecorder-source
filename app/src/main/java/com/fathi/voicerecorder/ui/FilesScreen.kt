@@ -14,6 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import com.fathi.voicerecorder.RecordingSort
 import com.fathi.voicerecorder.Settings
 import androidx.compose.ui.semantics.customActions
@@ -75,7 +77,7 @@ private fun shareRecording(ctx: Context, rec: Recording) {
 }
 
 @Composable
-fun FilesScreen() {
+fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var importUri by remember { mutableStateOf<Uri?>(null) }
@@ -87,6 +89,7 @@ fun FilesScreen() {
     var pendingFiles by remember { mutableStateOf<List<Uri>>(emptyList()) }
     var linkedRevision by remember { mutableStateOf(0) }
     var linkError by remember { mutableStateOf<String?>(null) }
+    var shareMessage by remember { mutableStateOf<String?>(null) }
     val linkedLibrary=remember { LinkedAudioLibrary(ctx) }
     val importPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> pendingFile=uri }
     val multiPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if(uris.isNotEmpty())pendingFiles=uris }
@@ -149,6 +152,41 @@ fun FilesScreen() {
     }
     LaunchedEffect(Unit) { reload() }
 
+    // Files another app shared are copied into the recordings folder straight away, because a shared file's read
+    // permission does not survive the app being closed. One message carries the count and every name.
+    LaunchedEffect(sharedUris) {
+        if (sharedUris.isEmpty()) return@LaunchedEffect
+        val dir = com.fathi.voicerecorder.RecorderService.recordingsDir()
+        val imported = mutableListOf<String>()
+        val skipped = mutableListOf<String>()
+        withContext(Dispatchers.IO) {
+            for (uri in sharedUris) {
+                val name = runCatching {
+                    ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                }.getOrNull() ?: uri.lastPathSegment ?: "Shared audio"
+                if (!com.fathi.voicerecorder.AudioImport.accepts(name)) { skipped += name; continue }
+                try {
+                    com.fathi.voicerecorder.AudioImport.copy(dir, name, com.fathi.voicerecorder.AudioImport.Choice.NUMBERED, open = {
+                        ctx.contentResolver.openInputStream(uri) ?: error("That shared file cannot be read")
+                    })
+                    imported += name
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { AppLog.error("Shared file import failed", e); skipped += name }
+            }
+        }
+        val done = if (imported.size == 1) "Imported one shared file: " else "Imported " + imported.size + " shared files: "
+        val left = if (skipped.size == 1) "one was skipped: " else skipped.size.toString() + " were skipped: "
+        shareMessage = when {
+            imported.isEmpty() && skipped.isEmpty() -> null
+            skipped.isEmpty() -> done + imported.joinToString(", ") + "."
+            imported.isEmpty() -> "Nothing was imported. " + (if (skipped.size == 1) "One shared file was skipped: " else skipped.size.toString() + " shared files were skipped: ") + skipped.joinToString(", ") + "."
+            else -> done + imported.joinToString(", ") + ". " + left + skipped.joinToString(", ") + "."
+        }
+        reload()
+        onSharedConsumed()
+    }
+
     if(addChoice) AlertDialog(onDismissRequest={addChoice=false},title={Text("Add to My Recordings")},text={Text("Choose File or Folder. A file can be linked read-only or explicitly copied. A folder is linked for browsing without copying its contents. Originals are never moved or deleted.")},confirmButton={Column {
         TextButton(onClick={addChoice=false;importPicker.launch(arrayOf("audio/*"))}) {Text("File: choose an audio file")}
         TextButton(onClick={addChoice=false;multiPicker.launch(arrayOf("audio/*"))}) {Text("Several files at once: choose more than one")}
@@ -173,6 +211,7 @@ fun FilesScreen() {
         PrimaryCaptureControl()
         LinkedAudioControl(linkedRevision,onImport={ importUri=it },onEditInPlace={multitrackLinked=it;multitrack=true})
         linkError?.let { Text(it) }
+        shareMessage?.let { message -> Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },

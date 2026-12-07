@@ -31,6 +31,12 @@ class Settings(ctx: Context) {
         get() = MicGate.Parameters(p.getBoolean("micGateEnabled",false),p.getBoolean("micGateBypass",false),p.getInt("micGateThreshold",-40),p.getInt("micGateHysteresis",6),p.getInt("micGateAttack",5),p.getInt("micGateHold",100),p.getInt("micGateRelease",100),p.getInt("micGateAttenuation",-60),p.getInt("micGateAmount",100))
         set(v) {v.validate();p.edit().putBoolean("micGateEnabled",v.enabled).putBoolean("micGateBypass",v.bypass).putInt("micGateThreshold",v.thresholdDb).putInt("micGateHysteresis",v.hysteresisDb).putInt("micGateAttack",v.attackMs).putInt("micGateHold",v.holdMs).putInt("micGateRelease",v.releaseMs).putInt("micGateAttenuation",v.attenuationDb).putInt("micGateAmount",v.amount).apply()}
 
+    /** Where several files imported at once go in a multitrack project. False means one after another on one
+     * track, which is the default because separate tracks play at the same time and would overlap. */
+    var multitrackImportOwnTracks: Boolean
+        get() = p.getBoolean("multitrackImportOwnTracks", false)
+        set(v) { p.edit().putBoolean("multitrackImportOwnTracks", v).apply() }
+
     /** Repair click command: how wide a stretch around the cursor is repaired, in milliseconds. Default 40. */
     var clickWindowMs: Int
         get() = p.getInt("clickWindowMs", ClickFix.DEFAULT_WINDOW_MS.toInt()).coerceIn(5, 500)

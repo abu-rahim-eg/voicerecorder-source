@@ -62,8 +62,28 @@ class MainActivity : ComponentActivity() {
 
     private var quickRequest by mutableStateOf(false)
 
+    /** Files another app shared with Studio Pro. Copied into the recordings folder as soon as they arrive. */
+    private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent);setIntent(intent);quickRequest=QuickRecordShortcut.accepts(this,intent)
+        sharedFiles=sharedFilesOf(intent)
+    }
+
+    /** A share carries one stream, a list of streams, clip data, or more than one of those. */
+    private fun sharedFilesOf(intent: Intent?): List<Uri> {
+        if (intent == null || !SharedAudio.accepts(intent.action)) return emptyList()
+        val raw = intent.extras?.get(Intent.EXTRA_STREAM)
+        val single = (raw as? Uri)?.toString()
+        val multiple = when (raw) {
+            is ArrayList<*> -> raw.filterIsInstance<Uri>().map { it.toString() }
+            is Array<*> -> raw.filterIsInstance<Uri>().map { it.toString() }
+            else -> emptyList()
+        }
+        val clip = intent.clipData?.let { data -> (0 until data.itemCount).mapNotNull { data.getItemAt(it).uri?.toString() } } ?: emptyList()
+        val files = SharedAudio.order(single, multiple, clip).map { Uri.parse(it) }
+        intent.removeExtra(Intent.EXTRA_STREAM);intent.clipData = null
+        return files
     }
 
     private var afterCapture: (() -> Unit)? = null
@@ -146,6 +166,7 @@ class MainActivity : ComponentActivity() {
         AppLog.log("Activity created")
         ModelMaintenance.schedule(this)
         quickRequest=QuickRecordShortcut.accepts(this,intent)
+        sharedFiles=sharedFilesOf(intent)
 
         val need = missingPermissions()
         if (need.isNotEmpty()) permissionLauncher.launch(need.toTypedArray()) else askAllFilesAccess()
@@ -232,6 +253,8 @@ class MainActivity : ComponentActivity() {
                 }
                 pendingEnhancement?.let { saved -> EnhancementDialog(saved) { pendingEnhancement=null } }
                 val pager = rememberPagerState(pageCount = { 4 })
+                // A shared file lands in the recordings tab, where it was copied.
+                LaunchedEffect(sharedFiles) { if (sharedFiles.isNotEmpty()) pager.scrollToPage(1) }
                 val scope = rememberCoroutineScope()
                 LaunchedEffect(pager.currentPage) { AppLog.log("Main page=" + pager.currentPage) }
                 Scaffold(
@@ -271,7 +294,7 @@ class MainActivity : ComponentActivity() {
                                 onCheckReady = { ensureReady() },
                                 onNeedCapture = { then -> askCapture(then) }
                             )
-                            1 -> FilesScreen()
+                            1 -> FilesScreen(sharedFiles) { sharedFiles = emptyList() }
                             2 -> SettingsScreen()
                             else -> com.fathi.voicerecorder.ui.ProjectTab(pager.currentPage == 3) { scope.launch { pager.scrollToPage(0) } }
                         }

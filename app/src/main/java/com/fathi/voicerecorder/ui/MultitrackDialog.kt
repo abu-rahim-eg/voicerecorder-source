@@ -38,6 +38,8 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  val movementRipple=project?.ripple ?: MultitrackEdits.Ripple.ALL
  var importTrack by remember{mutableStateOf<String?>(null)}
  var pendingUris by remember{mutableStateOf<List<android.net.Uri>>(emptyList())}
+ /** The saved choice for several files imported at once. One after another on one track unless he switched it. */
+ var importMode by remember{mutableStateOf(if(Settings(context).multitrackImportOwnTracks)MultitrackImport.Mode.OWN_TRACKS else MultitrackImport.Mode.ONE_AFTER_ANOTHER)}
  var renameFor by remember{mutableStateOf<String?>(null)}
  var trackPanel by remember{mutableStateOf<String?>(null)}
  var trackListen by remember{mutableStateOf<String?>(null)}
@@ -697,8 +699,20 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    confirmButton={TextButton(onClick={insertPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Pick file or files")}},
    dismissButton={TextButton(onClick={insertOpen=false}){Text("Cancel")}})
  }
- if(pendingUris.isNotEmpty())AlertDialog(onDismissRequest={pendingUris=emptyList()},title={Text(pendingUris.size.toString()+" clips picked")},text={Text("Choose how to place them. Nothing is copied or moved; the files stay where they are.")},
-  confirmButton={Column{TextButton(onClick={importPicked(MultitrackImport.Mode.OWN_TRACKS)}){Text("Each clip on its own new track")};TextButton(onClick={importPicked(MultitrackImport.Mode.ONE_AFTER_ANOTHER)}){Text("All clips one after another on the same track")}}},
+ if(pendingUris.isNotEmpty())AlertDialog(onDismissRequest={pendingUris=emptyList()},title={Text(pendingUris.size.toString()+" clips picked")},
+  text={Column(Modifier.verticalScroll(rememberScrollState())){
+   Text("Placing them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track")+". This is the saved choice; you can switch it below before adding.")
+   Text(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"Separate tracks play at the same time, so clips that follow one another will overlap." else "One after another never overlaps: each clip starts where the previous one ends, in the order they were picked.")
+   Text("Nothing is copied or moved; the files stay where they are.")
+  }},
+  confirmButton={Column{
+   TextButton(onClick={importPicked(importMode)}){Text("Add them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track"))}
+   TextButton(onClick={
+    importMode=if(importMode==MultitrackImport.Mode.OWN_TRACKS)MultitrackImport.Mode.ONE_AFTER_ANOTHER else MultitrackImport.Mode.OWN_TRACKS
+    Settings(context).multitrackImportOwnTracks=importMode==MultitrackImport.Mode.OWN_TRACKS
+    status="Now placing them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track")+". This is remembered."
+   }){Text("Switch to "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track"))}
+  }},
   dismissButton={TextButton(onClick={pendingUris=emptyList()}){Text("Cancel")}})
  renameFor?.let{tid->AlertDialog(onDismissRequest={renameFor=null},title={Text("Rename track")},text={OutlinedTextField(value=renameText,onValueChange={renameText=it},singleLine=true,label={Text("Track name")})},
   confirmButton={TextButton(onClick={try{project?.let{p->update(MultitrackImport.rename(p,tid,renameText))};renameFor=null}catch(e:Exception){issue=e.message}}){Text("Save name")}},dismissButton={TextButton(onClick={renameFor=null}){Text("Cancel")}})}
