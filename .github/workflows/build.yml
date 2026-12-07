@@ -50,7 +50,9 @@ jobs:
         run: python3 verification/check_english_source.py
 
       - name: Compile, test and lint without assembling an APK
-        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug --no-daemon
+        run: |
+          set -o pipefail
+          gradle :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
         env:
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
@@ -112,6 +114,11 @@ jobs:
             "written_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           JSON
-          git add last-run.json
+          if [ -f "${RUNNER_TEMP}/gradle.log" ]; then
+            { grep -nE "^e: |error:|FAILED|AssertionError|expected:|There were failing tests|Execution failed" "${RUNNER_TEMP}/gradle.log" | head -80 || true; echo "--- tail ---"; tail -n 80 "${RUNNER_TEMP}/gradle.log"; } > last-run-log.txt
+          else
+            echo "no gradle log was written" > last-run-log.txt
+          fi
+          git add last-run.json last-run-log.txt
           git commit -qm "CI ${RUN_RESULT} for ${RUN_SHA:0:7}"
           git push -f "https://x-access-token:${STATUS_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-status
