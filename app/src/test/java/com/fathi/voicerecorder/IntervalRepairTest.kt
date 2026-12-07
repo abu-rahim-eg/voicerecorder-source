@@ -35,4 +35,11 @@ class IntervalRepairTest {
   try {IntervalRepair.render(input,out,IntervalRepair.Parameters(0,1000,mode=IntervalRepair.Mode.PLOSIVE,fadeMs=0));fail()} catch(_:IllegalArgumentException) {}
   assertFalse(out.exists());assertArrayEquals(before,input.readBytes());assertFalse(root.list()!!.any{it.startsWith(".interval_render_")})
  }
+ @Test fun anImpossibleIntervalNamesTheFileLength() {
+  val f=fixture();val out=File(f.parentFile,"out.wav")
+  try {IntervalRepair.render(f,out,IntervalRepair.Parameters(endMs=2000));fail()} catch(e:IllegalArgumentException) {
+   assertTrue(e.message!!,e.message!!.contains("1000 milliseconds"))
+  }
+  assertFalse(out.exists())
+ }
 }
