@@ -12,3 +12,11 @@
 # Python bytecode from the local verification scripts
 __pycache__/
 *.pyc
+
+# Build artefacts and caches are never source and never belong in a stage.
+SOURCE-SHA256.json
+__pycache__/
+*.pyc
+*.pyo
+.cxx/
+.gradle/
