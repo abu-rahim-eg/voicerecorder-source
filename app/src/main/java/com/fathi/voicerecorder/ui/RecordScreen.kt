@@ -80,6 +80,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
     var captureRange by remember {mutableStateOf(settings.captureRange)}
     var rangeSettings by remember {mutableStateOf(false)}
     var gateSettings by remember {mutableStateOf(false)}
+    var mixSettings by remember {mutableStateOf(false)}
     var gate by remember {mutableStateOf(settings.micGate)}
     var timerDialog by remember { mutableStateOf(false) }
     var previousTimer by remember { mutableStateOf<RecordingTimer?>(null) }
@@ -326,6 +327,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
             BypassControl("Enable microphone noise gate",gate.enabled,!busy) {enabled ->val next=settings.micGate.copy(enabled=enabled);settings.micGate=next;gate=next}
             Text("Microphone gate applies to the next recording."+(if(gate.bypass)" Gate bypass is on, so enabling alone will not apply it." else ""))
             TextButton(onClick={quickSettings=false;gateSettings=true}) {Text("Live denoise and microphone noise gate settings")}
+            TextButton(enabled=!busy,onClick={quickSettings=false;mixSettings=true}) {Text("Microphone and system audio levels")}
             if(!isRecording) TextButton(onClick={ quickSettings=false;timerDialog=true }) { Text("Recording timer (off until chosen)") }
             Text("Every setting here is also in app Settings. Both use the same saved values.")
             if(format==Format.VORBIS) Text("Vorbis, not Opus: temporary 16-bit WAV, then local lossy Xiph encoding. Extra space needed. Failed encoding retains WAV. Android/listening acceptance pending. System audio remains WAV.")
@@ -339,6 +341,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
     if(automaticSettings) AlertDialog(onDismissRequest={automaticSettings=false},title={Text("Automatic capture settings")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {AutomaticCaptureControls(settings,!isRecording && !encoding)}},confirmButton={TextButton(onClick={automaticSettings=false}){Text("Close automatic capture settings")}})
     if(rangeSettings) AlertDialog(onDismissRequest={rangeSettings=false},title={Text("RMS capture range settings")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {CaptureRangeControls(settings,!isRecording && !encoding)}},confirmButton={TextButton(onClick={rangeSettings=false}) {Text("Close RMS range settings")}})
     if(gateSettings) AlertDialog(onDismissRequest={gateSettings=false;gate=settings.micGate},title={Text("Microphone noise gate settings")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {LiveDenoiseControls(settings);MicGateControls(settings)}},confirmButton={TextButton(onClick={gateSettings=false;gate=settings.micGate}) {Text("Close microphone noise gate settings")}})
+    if(mixSettings) AlertDialog(onDismissRequest={mixSettings=false},title={Text("Microphone and system audio levels")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())){MixLevelControls(settings)}},confirmButton={TextButton(onClick={mixSettings=false}){Text("Close level settings")}})
     if(timerDialog) RecordingTimerDialog(previousTimer,onDismiss={ timerDialog=false },onStart={ timer ->
         timerDialog=false
         if(timer!=null) previousTimer=timer

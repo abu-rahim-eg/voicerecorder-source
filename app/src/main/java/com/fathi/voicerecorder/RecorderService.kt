@@ -478,6 +478,10 @@ class RecorderService : Service() {
         val min = AudioRecord.getMinBufferSize(s.sampleRate, chMask, encoding)
         require(min > 0) { "These audio settings are not supported by this device" }
         val frame = ch * bits / 8
+        // Levels the two sources before they are added together, so a loud microphone plus loud system
+        // audio no longer clips. Only when both are recorded; one source alone is left exactly as it arrives.
+        val mixer = if (useMic && useSys) AutoMix(s.sampleRate, s.mixLevels) else null
+        var mixNoticeSaid = false
         val chunk = maxOf(frame, (min / frame) * frame)
 
         var sys: AudioRecord? = null
@@ -570,7 +574,9 @@ class RecorderService : Service() {
                     data = micBuf; n = nMic
                 } else {
                     n = if (nMic < 0) nMic else if (nSys < 0) nSys else minOf(nMic, nSys)
-                    if (n > 0) mix16(micBuf, sysBuf, n)
+                    if (n > 0) {
+                        if (mixer != null) mixer.mixBytes(micBuf, sysBuf, n) else mix16(micBuf, sysBuf, n)
+                    }
                     data = micBuf
                 }
                 if (n > 0) {
@@ -578,7 +584,11 @@ class RecorderService : Service() {
                     session.commitAudio(readBoundary) {
                     inputLevel=PcmLevelMeter.measure(data,n,bits,ch);levelAtMs=android.os.SystemClock.elapsedRealtime()
                     require(n % frame == 0) { "Unaligned audio read" }
-                    val raw=if(frameTimed)when {mic==null->sysBuf.copyOf(n);sys==null->rawMic ?: error("Raw microphone missing");else->(rawMic ?: error("Raw microphone missing")).copyOf(n).also{mix16(it,sysBuf,n)}}else data
+                    if (mixer != null && !mixNoticeSaid && total >= 2L * s.sampleRate * frame) {
+                        mixNoticeSaid = true
+                        lastCaptureMessage = mixer.notice()
+                    }
+                    val raw=if(frameTimed)when {mic==null->sysBuf.copyOf(n);sys==null->rawMic ?: error("Raw microphone missing");else->(rawMic ?: error("Raw microphone missing")).copyOf(n).also{if(mixer!=null)mixer.mixBytes(it,sysBuf,n) else mix16(it,sysBuf,n)}}else data
                     if(automatic==null)writeRange(range.process(silence?.process(data,n,raw) ?: data.copyOf(n))) else {
                         acceptSlices(automatic.process(data,n,raw))
                         val waiting=automatic.control.state in listOf(AutomaticCaptureControl.State.WAITING,AutomaticCaptureControl.State.AUTO_PAUSED)

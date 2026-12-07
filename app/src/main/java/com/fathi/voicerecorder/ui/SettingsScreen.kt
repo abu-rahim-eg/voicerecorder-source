@@ -151,6 +151,7 @@ fun SettingsScreen() {
         CaptureRangeControls(settings)
         LiveDenoiseControls(settings)
         MicGateControls(settings)
+        MixLevelControls(settings)
         Text("Off by default. Saves capture first, then opens the partial denoise/EQ draft while this app is foreground. Closing keeps the saved recording. Other formats stay saved without opening this WAV-only editor.")
 
         }

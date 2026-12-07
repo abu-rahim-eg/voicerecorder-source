@@ -5,6 +5,8 @@ import android.content.Context
 class Settings(ctx: Context) {
     private val p = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    private companion object { const val NO_MANUAL_LEVEL = -999 }
+
     var liveSilenceEnabled:Boolean
         get()=p.getBoolean("liveSilenceEnabled",false) && liveSilence!=null
         set(v){require(!v || liveSilence!=null);p.edit().putBoolean("liveSilenceEnabled",v).apply()}
@@ -30,6 +32,22 @@ class Settings(ctx: Context) {
     var micGate: MicGate.Parameters
         get() = MicGate.Parameters(p.getBoolean("micGateEnabled",false),p.getBoolean("micGateBypass",false),p.getInt("micGateThreshold",-40),p.getInt("micGateHysteresis",6),p.getInt("micGateAttack",5),p.getInt("micGateHold",100),p.getInt("micGateRelease",100),p.getInt("micGateAttenuation",-60),p.getInt("micGateAmount",100))
         set(v) {v.validate();p.edit().putBoolean("micGateEnabled",v.enabled).putBoolean("micGateBypass",v.bypass).putInt("micGateThreshold",v.thresholdDb).putInt("micGateHysteresis",v.hysteresisDb).putInt("micGateAttack",v.attackMs).putInt("micGateHold",v.holdMs).putInt("micGateRelease",v.releaseMs).putInt("micGateAttenuation",v.attenuationDb).putInt("micGateAmount",v.amount).apply()}
+
+    /** How the microphone and the system audio are levelled before they are added together. Automatic by
+     * default; a level set by hand wins over the automatic one for that source and is remembered. */
+    var mixLevels: AutoMix.Settings
+        get() = AutoMix.Settings(
+            p.getBoolean("mixAutomatic", true),
+            p.getInt("mixMicDb", NO_MANUAL_LEVEL).let { if (it == NO_MANUAL_LEVEL) null else it.toDouble() },
+            p.getInt("mixSystemDb", NO_MANUAL_LEVEL).let { if (it == NO_MANUAL_LEVEL) null else it.toDouble() }
+        )
+        set(v) {
+            v.validate()
+            p.edit().putBoolean("mixAutomatic", v.automatic)
+                .putInt("mixMicDb", v.micDb?.toInt() ?: NO_MANUAL_LEVEL)
+                .putInt("mixSystemDb", v.systemDb?.toInt() ?: NO_MANUAL_LEVEL)
+                .apply()
+        }
 
     /** Where several files imported at once go in a multitrack project. False means one after another on one
      * track, which is the default because separate tracks play at the same time and would overlap. */

@@ -13,7 +13,8 @@ data class CaptureConfig(
     val captureRange:CaptureRange.Parameters=CaptureRange.Parameters(),
     val automaticCapture:AutomaticCaptureControl.Settings?=null,
     val liveSilence:LiveSilenceShortener.Settings?=null,
-    val liveDenoise:LiveDenoise=LiveDenoise()
+    val liveDenoise:LiveDenoise=LiveDenoise(),
+    val mixLevels:AutoMix.Settings=AutoMix.Settings()
 ) {
     val needsSystemAudio: Boolean get() = source == Source.SYSTEM_ONLY || source == Source.MIC_AND_SYSTEM
 
@@ -29,7 +30,7 @@ data class CaptureConfig(
     }
 }
 
-fun Settings.captureConfig() = CaptureConfig(format, sampleRate, bitDepth, bitRate, stereo, source, playbackPackage,micGate,captureRange,if(automaticCaptureEnabled)automaticCapture else null,if(liveSilenceEnabled)liveSilence else null,liveDenoise)
+fun Settings.captureConfig() = CaptureConfig(format, sampleRate, bitDepth, bitRate, stereo, source, playbackPackage,micGate,captureRange,if(automaticCaptureEnabled)automaticCapture else null,if(liveSilenceEnabled)liveSilence else null,liveDenoise,mixLevels)
 
 /** Missing or false declarations must not silently select a processed fallback. */
 fun unprocessedDeclared(value: String?): Boolean = value == "true"
