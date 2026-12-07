@@ -74,3 +74,41 @@ file, or if the conversion plan starts skipping a filter because of its channel 
 
 Not covered by this pass: nothing ran on a device, no audio was heard, and the two disabled live engines were not
 exercised.
+
+## Pass 5: the conversion explanation, read out loud (7 December, after the spoken language was settled as English)
+
+Scope: every sentence the app says about converting the audio for a filter that only runs at another rate, and every
+place those sentences are spoken.
+
+What the copy now says, as it reads with one filter at 48 kHz from a 44.1 kHz stereo file:
+- Before the run, the first time in a session: "This file is 44.1 kHz stereo. 1 filter runs at 48 kHz, so I convert a
+  copy of the audio to 48 kHz, run it there, then convert the result back to 44.1 kHz. Your file is not changed, and
+  the conversion adds one resample in each direction."
+- Before the run, after that: "I will convert to 48 kHz and back to 44.1 kHz; your file is not changed."
+- When it finishes: "Conversion finished: the result is back at 44.1 kHz stereo, and your file is not changed."
+- When it fails: "Conversion failed, so no filter ran and nothing was written. Your file is unchanged. Reason: ..."
+- A filter that cannot run at all is added to all of those as one sentence: "Not run: 1 filter: <name> (<reason>)."
+
+Findings and what changed:
+1. The sentences existed and nothing in the app called them. Every caller was a test. The file filter list and the
+   project window now speak them.
+2. Rates were written as numbers, "48000 Hz". They are now said the way a person says them: "48 kHz", "44.1 kHz",
+   "16 kHz", "8 kHz".
+3. With one filter the sentence said "1 filter run at". It now says "1 filter runs at".
+4. With two filters at different rates the sentence said the audio is converted "to 16 kHz and 48 kHz", as if one
+   conversion reached both. It now says "to the rate each one needs", and the short line says the same.
+5. The project window needed its own sentence because each clip list, track list and master list can need its own
+   conversion, so it counts them together and says "Your project is not changed" instead of "Your file".
+
+Where it is spoken: the file filter list before a preview or a save, on success, on failure, and from a button that
+speaks the full explanation again; the project window before the mixed preview, before saving the mixed master, and
+before every listening path that renders filters (preview EQ, filter audition, hearing a clip alone in two places,
+the clip edges preview, bouncing a clip, hearing with one filter bypassed). The A and B plain comparison speaks
+nothing because it renders with no filters at all.
+
+Check added: `ConversionPlanTest` covers full then short, the repeat on demand, the finished line, the singular, the
+two-rate wording, and that hearing only a skipped filter does not count as hearing the conversion explanation.
+
+Not covered by this pass: nothing ran on a device, no audio was heard, and the sentences have not been listened to
+by a screen reader. The words are the ones above, nothing more.
+
