@@ -56,12 +56,12 @@ class RecorderService : Service() {
         @Volatile var projectionResultCode: Int = 0
 
         fun recordingsDir(): File {
-            val base = Environment.getExternalStorageDirectory()
-            // Keep existing recordings in place; new installs use an English folder name.
-            val legacy = File(base, "\u062a\u0633\u062c\u064a\u0644\u0627\u062a")
-            val d = if (legacy.isDirectory) legacy else File(base, "Recordings")
-            if (!d.exists()) d.mkdirs()
-            return d
+            // New recordings go into the Studio Pro root. If that folder cannot be used, the older folder
+            // is used instead and the reason is written to the log. Nothing is ever moved or deleted.
+            val place = StudioPro.recordings()
+            place.reason?.let { AppLog.log("Recordings folder fallback: " + it) }
+            if (!place.dir.exists()) place.dir.mkdirs()
+            return place.dir
         }
     }
 

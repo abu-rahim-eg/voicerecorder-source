@@ -527,12 +527,13 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(enabled=!busy,onClick={perform{
     val checked=withContext(Dispatchers.IO){MultitrackSources.inspect(p,resolver){!isActive}}
     currentCoroutineContext().ensureActive();sourceStatus=checked
-    status=if(checked.all{it.status==MultitrackSources.Status.READY})"All project sources match." else "Some sources are not ready. No references or audio have been changed."
+    status=MultitrackSources.summary(p,checked) ?: "All project sources match."
    }}){Text("Check source status")}
-   sourceStatus?.forEach{item->Text("Source "+item.sourceId+": "+item.status.name)}
+   sourceStatus?.let{list->MultitrackSources.summary(p,list)?.let{Text(it)}}
+   sourceStatus?.forEach{item->Text("Source "+MultitrackSources.nameOf(p.sources.first{it.id==item.sourceId}.reference)+": "+item.status.name)}
    for(source in p.sources){
     Text("Source "+source.id+": "+source.reference)
-    TextButton(enabled=!busy,onClick={relinkId=source.id;relinkPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Choose relink document: "+source.id)}
+    TextButton(enabled=!busy,onClick={relinkId=source.id;relinkPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Choose relink document for "+MultitrackSources.nameOf(source.reference))}
    }
    for(track in p.tracks)key(track.id){
     HorizontalDivider();Text(track.name,style=MaterialTheme.typography.titleSmall)

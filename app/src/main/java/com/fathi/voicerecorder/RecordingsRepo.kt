@@ -25,9 +25,25 @@ object RecordingsRepo {
         }
     }
 
+    /** The folders the library reads: the Studio Pro recordings folder first, then the older folder so nothing disappears. */
+    fun folders(): List<File> {
+        val primary = RecorderService.recordingsDir()
+        val legacy = StudioPro.legacyRecordings()
+        return listOf(primary) + if (legacy.isDirectory && legacy.canonicalFile != primary.canonicalFile) listOf(legacy) else emptyList()
+    }
+
     fun list(): List<Recording> {
-        val dir = RecorderService.recordingsDir()
-        return RecordingLibraryFiles.list(dir)
+        val seen = LinkedHashMap<String, File>()
+        var failure: java.io.IOException? = null
+        for (dir in folders()) {
+            try {
+                RecordingLibraryFiles.list(dir).forEach { seen.putIfAbsent(it.absolutePath, it) }
+            } catch (e: java.io.IOException) {
+                if (failure == null) failure = e
+            }
+        }
+        if (seen.isEmpty()) failure?.let { throw it }
+        return seen.values.sortedByDescending { it.lastModified() }
             .map {
                 Recording(it, it.name, it.length(), it.lastModified(), it.extension.lowercase(java.util.Locale.ROOT), duration(it))
             }
