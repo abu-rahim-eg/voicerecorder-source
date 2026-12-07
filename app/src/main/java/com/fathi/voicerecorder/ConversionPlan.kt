@@ -19,7 +19,7 @@ internal object ConversionPlan {
         val needsConversion: Boolean get() = converted.isNotEmpty()
         fun fullExplanation(): String {
             if (!needsConversion) return "Every filter in this list runs at this file's rate, so no conversion is needed."
-            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(", ") { it.toString() + " Hz" }
+            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(", ") { rate(it) }
             return "This file is " + rate(fileRate) + " " + layout(channels) + ". " + filters(converted.size) +
                 " run at " + rates + ", so I convert a copy of the audio to " + rates + ", run " + them(converted.size) +
                 " there, then convert the result back to " + rate(fileRate) + ". Your file is not changed, and the conversion adds one resample in each direction." +
@@ -28,7 +28,7 @@ internal object ConversionPlan {
         /** The short line for the second and later times in the same session. */
         fun shortExplanation(): String {
             if (!needsConversion) return ""
-            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { it.toString() }
+            val rates = converted.map { it.runRate }.distinct().sorted().joinToString(" and ") { rate(it) }
             return "I will convert to " + rates + " and back to " + rate(fileRate) + "; your file is not changed." + skippedSentence()
         }
         fun afterExplanation(): String =
@@ -42,6 +42,22 @@ internal object ConversionPlan {
             return " Not run: " + skipped.size + " " + (if (skipped.size == 1) "filter" else "filters") + ": " + names + "."
         }
     }
+
+    /** The sentence spoken before a run: the full explanation the first time in a session, the short line after
+     * that, and the skipped list whenever something was left out. Empty when there is nothing to say. */
+    fun spokenBefore(plan: Plan): String {
+        if (!plan.needsConversion) return plan.skippedSentence()
+        val text = if (saidFullInSession) plan.shortExplanation() else plan.fullExplanation()
+        saidFullInSession = true
+        return text
+    }
+    /** The sentence spoken when the conversion finished, or empty when nothing was converted. */
+    fun spokenAfter(plan: Plan): String = if (plan.needsConversion) plan.afterExplanation() else ""
+    /** The full explanation on demand, for hearing it again after the short line took over. */
+    fun spokenAgain(plan: Plan): String = plan.fullExplanation()
+    /** Only for tests: forget that the full explanation was spoken in this session. */
+    fun forgetSpokenSession() { saidFullInSession = false }
+    private var saidFullInSession = false
 
     fun rate(hz: Int): String = when {
         hz % 1000 == 0 -> (hz / 1000).toString() + " kHz"

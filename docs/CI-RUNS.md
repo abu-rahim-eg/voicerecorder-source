@@ -29,6 +29,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 16:29 | d2a9dbc | failure | 47840039277 | Kotlin compiled, lint ran, 1703 unit tests ran and 3 failed: the two new round-trip length tests and the Silero 8 kHz plan test. The length tests found a real defect: the conversion forced the result to the *source's* frame count, so converting a filter result back would have produced the wrong duration. The plan test expected two stages where a conversion in and back is three. Both fixed in the next commit. |
 | 2026-12-07 | c5e3ba1 | superseded | - | Ledger row only, overtaken by the next push. |
 | 2026-12-07 16:46 | 46ffa23 | failure | 47843496980 | Kotlin compiled, lint ran, 1705 unit tests ran and 1 failed: `OrderedEffectsRenderTest.aFilterThatCannotRunIsNamedAndTheRestOfTheListStillRuns`. It found a real defect: the render announced a filter as not run and then ran it anyway, so a pan range on a mono file threw instead of being left out. Fixed in the next commit; the test is its check. |
+| 2026-12-07 17:02 | 38aa5fd | failure | 47846493008 | Main source compiled and lint ran, then the test source failed to compile: `AlignedRateConversionTest.kt:141` used `CancellationException` without importing it. My own mistake in a test I added that run; the import is added in the next commit. |
 
 ## Rule from here on
 

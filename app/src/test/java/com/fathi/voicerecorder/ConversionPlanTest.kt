@@ -9,10 +9,10 @@ class ConversionPlanTest {
   val plan = ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER), 44100, 2)
   assertTrue(plan.needsConversion)
   assertEquals(48000, plan.converted.single().runRate)
-  assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("48000 Hz"))
+  assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("48 kHz"))
   assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("44.1 kHz"))
   assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("not changed"))
-  assertTrue(plan.shortExplanation(), plan.shortExplanation().contains("48000"))
+  assertTrue(plan.shortExplanation(), plan.shortExplanation().contains("48 kHz"))
  }
  @Test fun twoFiltersAreCountedAsTwo(){
   val plan = ConversionPlan.plan(chain(OrderedAudioEffects.Kind.GTCRN, OrderedAudioEffects.Kind.FULLSUBNET), 44100, 2)
@@ -77,5 +77,29 @@ class ConversionPlanTest {
   val text = ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER), 44100, 2).failureExplanation("the device ran out of space")
   assertTrue(text, text.contains("nothing was written"))
   assertTrue(text, text.contains("the device ran out of space"))
+ }
+
+ @Test fun theFullExplanationIsSpokenOnceAndTheShortLineAfterThat(){
+  ConversionPlan.forgetSpokenSession()
+  val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER),44100,2)
+  assertEquals(plan.fullExplanation(),ConversionPlan.spokenBefore(plan))
+  assertEquals(plan.shortExplanation(),ConversionPlan.spokenBefore(plan))
+  assertEquals(plan.fullExplanation(),ConversionPlan.spokenAgain(plan))
+  assertTrue(ConversionPlan.spokenAfter(plan).contains("Conversion finished"))
+  ConversionPlan.forgetSpokenSession()
+ }
+ @Test fun aListWithNothingToConvertSpeaksOnlyWhatWasLeftOut(){
+  ConversionPlan.forgetSpokenSession()
+  val eq=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.EQ),44100,2)
+  assertEquals("",ConversionPlan.spokenBefore(eq))
+  assertEquals("",ConversionPlan.spokenAfter(eq))
+  val started=chain(OrderedAudioEffects.Kind.BALANCE)
+  val mono=started.copy(items=listOf(started.items.single().copy(balancePercent=30)))
+  val skipped=ConversionPlan.plan(mono,44100,1)
+  assertEquals(skipped.skippedSentence(),ConversionPlan.spokenBefore(skipped))
+  // Hearing only a skip is not the same as hearing the conversion explanation: the next real conversion is full.
+  val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER),44100,2)
+  assertEquals(plan.fullExplanation(),ConversionPlan.spokenBefore(plan))
+  ConversionPlan.forgetSpokenSession()
  }
 }

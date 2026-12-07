@@ -9,6 +9,7 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.util.concurrent.CancellationException
 
 /** A filter that runs at another rate gets the audio there and back. What comes back must line up with the file
  * frame for frame, or every later stage and the aligned preview would refuse it. */

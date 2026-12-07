@@ -39,7 +39,10 @@ class OrderedEffectsAuditionTest {
   try{OrderedEffectsAudition.difference(a.pairs[0],File(root,"wrong.wav"));fail()}catch(_:IllegalArgumentException){}
   assertFalse(File(root,"wrong.wav").exists())
  }
- @Test fun compatibilityRefusesBeforeAllocatingDraftAndHonorsBypass(){
+ // A model filter that needs another rate is now prepared instead of refused, so in this environment the
+ // failure here comes from the missing model context, not from the compatibility list. What the check still
+ // proves: the compatibility list answers for bypass, and a failed audition leaves the folder as it was.
+ @Test fun compatibilityChecksAndACleanFailureLeaveNothingBehind(){
   val(input,root)=fixture();val c=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.ROOM))
   assertEquals(1,OrderedEffectsCompatibility.issues(c,16000,1).size)
   assertTrue(OrderedEffectsCompatibility.issues(c.copy(bypass=true),16000,1).isEmpty())
@@ -84,5 +87,17 @@ class OrderedEffectsAuditionTest {
    assertEquals(peak/2,WavAnalysis.measure(a.pairs.first().result).channels.first().samplePeak,.000001)
    DraftWorkspace.remove(a.directory)
   }
+ }
+
+ @Test fun aRefusedFilterIsLabelledNotRunAndTheRestStillHasPairs(){
+  val(input,root)=fixture()
+  val chain=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.PAN_RANGE,OrderedAudioEffects.Kind.GAIN))
+   .let{c->c.copy(items=c.items.map{if(it.kind==OrderedAudioEffects.Kind.GAIN)it.copy(gainDb=-6.020599913279624)else it})}
+  val a=OrderedEffectsAudition.render(null,input,root,chain)
+  assertEquals(3,a.pairs.size)
+  assertTrue(a.pairs[1].label,a.pairs[1].label.contains("not run"))
+  assertFalse(a.pairs[1].label.contains("bypassed"))
+  assertEquals(.125,WavAnalysis.measure(a.pairs[2].result).channels.single().samplePeak,.000001)
+  assertEquals(.25,WavAnalysis.measure(a.pairs[0].input).channels.single().samplePeak,.000001)
  }
 }

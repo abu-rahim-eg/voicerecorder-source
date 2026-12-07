@@ -82,8 +82,13 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
   previewCache.remember(cacheKey,result)
   return result
  }
+ fun conversionPlanNow():ConversionPlan.Plan?{val info=inputInfo ?: return null;return ConversionPlan.plan(chain,info.first,info.second)}
  fun render(save:Boolean,sameFormat:Boolean=false){
   val token=owner.begin() ?: return;busy=true;status=null;progressText=null
+  // The conversion is explained out loud before it runs: in full the first time in a session, one short line after that.
+  val speechPlan=conversionPlanNow()
+  val before=if(speechPlan==null)"" else ConversionPlan.spokenBefore(speechPlan)
+  if(before.isNotBlank()){status=before;view.announceForAccessibility(before)}
   var pendingAnnouncement:Job?=null
   fun reportProgress(message:String){scope.launch{if(owner.current(token)){progressText=message;pendingAnnouncement?.cancel();pendingAnnouncement=launch{delay(800);if(owner.current(token))view.announceForAccessibility(message)}}}}
   val launch=scope.launch(start=CoroutineStart.LAZY){
@@ -138,8 +143,8 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
      view.announceForAccessibility(status);return@launch
     }
     pendingAnnouncement?.cancel()
-    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(sameFormat)"${exportSupport?.codec?.label},${exportBitrate} kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz,${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged.";view.announceForAccessibility(status)}
-   }catch(e:CancellationException){if(owner.current(token))view.announceForAccessibility("Processing cancelled");throw e}catch(e:Exception){view.announceForAccessibility("Processing failed. "+(e.message ?: "Unknown error"));AppLog.error("Ordered file effects failed",e);status=e.message ?: "Filter operation failed"}finally{pendingAnnouncement?.cancel();if(owner.current(token))busy=false}
+    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(sameFormat)"${exportSupport?.codec?.label},${exportBitrate} kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz,${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;val done=if(speechPlan==null)"" else ConversionPlan.spokenAfter(speechPlan);status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged."+(if(done.isBlank())"" else " "+done);view.announceForAccessibility(status)}
+   }catch(e:CancellationException){if(owner.current(token))view.announceForAccessibility("Processing cancelled");throw e}catch(e:Exception){val reason=e.message ?: "Unknown error";view.announceForAccessibility(if(!save && speechPlan!=null && speechPlan.needsConversion)speechPlan.failureExplanation(reason) else "Processing failed. "+reason);AppLog.error("Ordered file effects failed",e);status=e.message ?: "Filter operation failed"}finally{pendingAnnouncement?.cancel();if(owner.current(token))busy=false}
   }
   job=launch;launch.invokeOnCompletion{owner.complete(token)};owner.attach(token){launch.cancel()};launch.start()
  }
@@ -173,6 +178,7 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
   }){Text("Open saved decisions for this original")}
   TextButton(enabled=!busy,onClick={editing=true}){Text("Edit ordered filter list")}
   TextButton(enabled=!busy,onClick={render(false)}){Text("Render list preview")}
+  TextButton(enabled=!busy,onClick={val p=conversionPlanNow();val text=if(p==null)"" else ConversionPlan.spokenAgain(p);if(text.isNotBlank()){status=text;view.announceForAccessibility(text)}}){Text("Hear the full conversion explanation again")}
   audition?.let{snapshot->
    snapshot.reports.forEach{Text(it)}
    val pair=snapshot.pairs[pairIndex]
