@@ -13,6 +13,12 @@ on:
 permissions:
   contents: write
 
+# One verification at a time per branch: a newer push cancels the older run, so the newest source is the one that
+# gets a verdict instead of waiting behind a queue of already superseded commits.
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
