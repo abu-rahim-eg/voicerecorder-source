@@ -37,7 +37,7 @@ internal object StudioPro {
   val reason=whyUnusable(dir)
   val result=when {
    reason==null->Place(dir,null)
-   fallback!=null && fallback.isDirectory->Place(fallback,"Studio Pro/"+section+" cannot be used because "+reason+", so the older folder "+fallback.name+" is used instead. Nothing was moved or deleted.")
+   fallback!=null && fallback.isDirectory->Place(fallback,"Studio Pro/"+section+" cannot be used because "+reason+", so the older folder at "+fallback.absolutePath+" is used instead. Nothing was moved or deleted.")
    else->Place(dir,reason)
   }
   checked[section]=result
