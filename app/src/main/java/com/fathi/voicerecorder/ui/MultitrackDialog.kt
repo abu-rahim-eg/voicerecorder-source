@@ -253,7 +253,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  eqEdit?.let{(kind,id,engine)->androidx.compose.ui.window.Dialog(onDismissRequest={eqEdit=null},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
   Surface(Modifier.fillMaxSize()){Column{
    Text("Project "+kind+" EQ. Frozen stage audition is available before downstream filters and master output gain. No live audition. Region mute is not supported in multitrack.")
-   TextButton(onClick={project?.let{eqAudition=Triple(it,MultitrackEffectsRender.Target(kind,id),EqSnapshot.capture(engine))}}){Text("Preview EQ input / result / removed")}
+   TextButton(onClick={project?.let{speakConversion(it);eqAudition=Triple(it,MultitrackEffectsRender.Target(kind,id),EqSnapshot.capture(engine))}}){Text("Preview EQ input / result / removed")}
    Row{TextButton(onClick={try{
     val current=requireNotNull(project);val snapshot=EqSnapshot.capture(engine)
     val next=when(kind){"clip"->current.eq.copy(clips=current.eq.clips+(requireNotNull(id) to snapshot));"track"->current.eq.copy(tracks=current.eq.tracks+(requireNotNull(id) to snapshot));else->current.eq.copy(master=snapshot)}
@@ -428,12 +428,12 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   onTransfer={target,atCursor->try{project?.let{q->val r=SelectionMoves.transfer(q,MultitrackEdits.Selection(clips=setOf(cid)),target,if(atCursor)hub.cursor() else null,movementLocks);update(r.project);say(SelectionMoves.speak(r.project,r,if(atCursor)"Clip moved to the other track, starting at the cursor" else "Clip moved to the other track, same start"))}}catch(e:Exception){say(e.message ?: "Clip transfer failed")}},
   onEq={project?.let{q->eqEdit=Triple("clip",cid,EqEngine().also{engine->q.eq.clips[cid]?.applyTo(engine)})}},
   onFilters={filterInitial=null;filterEdit="clip" to cid},onRemoveDecisions={removeDecision="clip" to cid},
-  onHearAlone={project?.let{q->perform{
+  onHearAlone={project?.let{q->speakConversion(q);perform{
    val out=File(directory,"clip_"+UUID.randomUUID()+".wav");val solo=MultitrackStatus.clipAlone(q,cid)
    withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="clip "+cid+" alone";preview=out;status="Clip "+cid+" alone is ready in the player below."}}},
   say={say(it)},onDismiss={panelClip=null})}}
- edgesClip?.let{cid->project?.let{p->ClipEdgesDialog(p,cid,onApply={update(it)},onHear={solo,label->perform{
+ edgesClip?.let{cid->project?.let{p->ClipEdgesDialog(p,cid,onApply={update(it)},onHear={solo,label->speakConversion(p);perform{
   val out=File(directory,"clip_"+UUID.randomUUID()+".wav")
   withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
   currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=label;preview=out;status="Preview of "+label+" is ready in the player below."}},say={say(it)},onDismiss={edgesClip=null})}}
@@ -465,7 +465,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  pauseClipId?.let{cid->val pp=project;if(pp!=null)PauseSplitDialog(pp,cid,opener,{update(it)},{pauseClipId=null})}
  bounceId?.let{cid->val bp=project;if(bp!=null)AlertDialog(onDismissRequest={bounceId=null},title={Text("Bounce clip to a new file?")},text={Column{
   Text("Saves "+ClipBounce.describe(bp,cid)+" as a new stereo 32-bit float WAV at the project rate. It keeps the clip gain, fades and filters and the track gain, pan and filters. It leaves out the master gain and filters, sends and ducking. The project and the original file are not changed.")
- }},confirmButton={TextButton(onClick={bounceId=null;val solo=try{ClipBounce.solo(bp,cid)}catch(e:Exception){say(e.message ?: "Cannot bounce this clip");null}
+ }},confirmButton={TextButton(onClick={bounceId=null;speakConversion(bp);val solo=try{ClipBounce.solo(bp,cid)}catch(e:Exception){say(e.message ?: "Cannot bounce this clip");null}
   if(solo!=null){val target=File(RecorderService.recordingsDir(),ClipBounce.fileName(bp,cid,System.currentTimeMillis()))
    perform{val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,target,opener){!isActive}}
     status="Bounced "+ClipBounce.describe(bp,cid)+" to "+target.absolutePath+". Sample peak "+report.samplePeak+", overrange samples "+report.overrangeSamples+"."}}
@@ -570,7 +570,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     EffectValueControl("Track balance, "+track.name+", "+BalanceAudio.describe(Math.round(track.pan*100).toInt())+", negative is left",Math.round(track.pan*100).toInt(),-100..100," percent",!busy){change(track.copy(pan=it/100.0))}
     for(clip in track.clips)key(clip.id){
      TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Delete clip "+clip.id+" from track "+track.name+", ripple "+movementRipple.name},onClick={try{update(MultitrackEdits.remove(p,clip.id,movementRipple,movementLocks));accessibilityView.announceForAccessibility("Clip deleted. Ripple "+movementRipple.name)}catch(e:Exception){issue=e.message}}){Text("Delete clip "+clip.id+" (ripple "+movementRipple.name+")")}
-     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear clip "+clip.id+" alone"},onClick={perform{
+     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear clip "+clip.id+" alone"},onClick={speakConversion(p);perform{
       val out=File(directory,"clip_"+UUID.randomUUID()+".wav");val solo=MultitrackStatus.clipAlone(p,clip.id)
       withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
       currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="clip "+clip.id+" alone";preview=out;status="Clip "+clip.id+" alone is ready in the player below."}}){Text("Hear clip alone: "+clip.id)}
@@ -628,7 +628,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(enabled=!busy,onClick={saveOpen=true}){Text("Save project")}
    TextButton(enabled=!busy,onClick={perform{folderList=withContext(Dispatchers.IO){ProjectSaver.list(ProjectSaveOptions.store(context).folder())}}}){Text("Open project from the Project folder")}
    TextButton(enabled=!busy,onClick={speakConversion(p);exportTarget=File(RecorderService.recordingsDir(),"Multitrack_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+".wav")}){Text("Save separate mixed master")}
-   TextButton(enabled=!busy && MultitrackStatus.filters(p).isNotEmpty(),onClick={bypassPick=true}){Text("Hear with one filter bypassed")}
+   TextButton(enabled=!busy && MultitrackStatus.filters(p).isNotEmpty(),onClick={speakConversion(p);bypassPick=true}){Text("Hear with one filter bypassed")}
    TextButton(enabled=!busy,onClick={speakConversion(p);preview=null;perform{
     val snapshot=p;val output=File(directory,"preview_"+UUID.randomUUID()+".wav")
     val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,output,opener){!isActive}}
@@ -734,7 +734,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val initial=remember(kind,id,filterInitial){filterInitial?.let{chain.addInPlace(listOf(it))} ?: chain}
   OrderedEffectsEditor("$kind filter list",initial,hearBox=true,initialSelected=if(filterInitial!=null)initial.items.lastOrNull()?.id else null,onApply={value->
    try{val fx=when(kind){"clip"->p.effects.copy(clips=p.effects.clips+(requireNotNull(id) to value));"track"->p.effects.copy(tracks=p.effects.tracks+(requireNotNull(id) to value));else->p.effects.copy(master=value)};update(p.copy(effects=fx));filterEdit=null}catch(e:Exception){issue=e.message}
-  },onDismiss={filterEdit=null},rate=p.rate,channels=channels,onAudition={filterAudition=Triple(p,MultitrackEffectsRender.Target(kind,id),it)})
+  },onDismiss={filterEdit=null},rate=p.rate,channels=channels,onAudition={speakConversion(p);filterAudition=Triple(p,MultitrackEffectsRender.Target(kind,id),it)})
  }}
 
  eqAudition?.let{(p,target,eq)->FilterAuditionDialog(render={root,cancel->MultitrackEffectsRender.auditionEq(context,root,p,target,eq,opener,cancel)},onDismiss={eqAudition=null})}
