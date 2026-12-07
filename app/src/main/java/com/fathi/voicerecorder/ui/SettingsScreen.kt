@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,7 @@ fun SettingsScreen() {
     var destination by remember{mutableStateOf(com.fathi.voicerecorder.RecordingDestination.selected(ctx))}
     val destinationPicker=androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()){tree->if(tree!=null)try{com.fathi.voicerecorder.RecordingDestination.choose(ctx,tree);destination=tree;destinationError=null}catch(e:Exception){destinationError=e.message ?: "Could not select recording destination";AppLog.error("Could not select recording destination",e)}}
     var format by remember { mutableStateOf(settings.format) }
+    var normalizeNote by remember { mutableStateOf<String?>(null) }
     var sampleRate by remember { mutableStateOf(settings.sampleRate) }
     var bitDepth by remember { mutableStateOf(settings.bitDepth) }
     var bitRate by remember { mutableStateOf(settings.bitRate) }
@@ -154,13 +157,15 @@ fun SettingsScreen() {
         if (category == "Format and quality") {
         PickerRow("Recording format", format.label, Format.values().toList(), { it.label }) { f ->
             settings.format = f
-            settings.normalize()
+            val note = settings.normalize()
+            normalizeNote = note
             format = settings.format
             sampleRate = settings.sampleRate
             bitDepth = settings.bitDepth
             bitRate = settings.bitRate
             stereo = settings.stereo
         }
+        normalizeNote?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
 
         if(format==Format.VORBIS) Text("Vorbis, not Opus: temporary16-bit WAV then local lossy Xiph encoding. Failure retains WAV. Extra space needed. Android/listening acceptance pending. System audio remains WAV.")
         if(format==Format.FLAC) Text("FLAC uses temporary 16-bit WAV and device lossless encoding after finish. Full decoded PCM is checked before saving; failure retains WAV. Device compatibility is unverified. System audio remains WAV.")

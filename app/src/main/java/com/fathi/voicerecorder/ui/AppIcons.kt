@@ -11,9 +11,10 @@ import androidx.compose.ui.unit.dp
  * (about 11,400 classes) to keep the APK small. Shapes are the standard Material 24 dp filled icons.
  */
 internal object AppIcons {
+    // White fill: the app draws on black, so an icon drawn without an explicit tint still shows up.
     private fun icon(name: String, path: String): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
-            .addPath(PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
+            .addPath(PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.White))
             .build()
 
     val Pause: ImageVector by lazy { icon("Pause", "M6,19h4V5H6v14zm8,-14v14h4V5h-4z") }

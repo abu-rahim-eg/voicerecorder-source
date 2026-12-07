@@ -7,8 +7,10 @@ internal class BoundedLogFile(private val file: File, private val limit: Long = 
   val value=line.take(4096)+"\n"
   if(file.exists() && file.length()+value.toByteArray(Charsets.UTF_8).size>limit) {
    val previous=File(file.parentFile,file.name+".previous")
-   if(previous.exists()) check(previous.delete()) { "Cannot rotate previous log" }
-   check(file.renameTo(previous)) { "Cannot rotate current log" }
+   val removed=!previous.exists() || previous.delete()
+   val rotated=removed && file.renameTo(previous)
+   // A log that cannot rotate still has to keep working: start this segment again instead of losing every later line.
+   if(!rotated) runCatching { file.writeText("") }
   }
   file.appendText(value,Charsets.UTF_8)
  }

@@ -26,4 +26,8 @@ internal object SharedAudio {
         }
         return all.distinct().take(MAX_FILES)
     }
+
+    /** Adds a new share to the files already waiting, newest last. A second share never replaces the first. */
+    fun merge(existing: List<String>, incoming: List<String>): List<String> =
+        (existing + incoming).filter { it.isNotBlank() && usable(it) }.distinct().take(MAX_FILES)
 }

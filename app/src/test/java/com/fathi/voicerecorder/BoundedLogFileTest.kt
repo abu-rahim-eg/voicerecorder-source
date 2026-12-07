@@ -22,5 +22,15 @@ class BoundedLogFileTest {
   val root=Files.createTempDirectory("logs-long").toFile();val file=File(root,"app.log")
   try{file.writeText("x".repeat(100000));assertTrue(BoundedLogFile(file,32).recentLines().isEmpty());assertEquals(100000L,file.length())}finally{root.deleteRecursively()}
  }
+ @Test fun aLogThatCannotRotateStillKeepsWriting(){
+  val root=Files.createTempDirectory("logs-blocked").toFile();val file=File(root,"app.log")
+  try{
+   val previous=File(root,"app.log.previous")
+   assertTrue(previous.mkdir());File(previous,"keep").writeText("x")
+   val log=BoundedLogFile(file,60)
+   repeat(10){log.append("event"+it+"y".repeat(20))}
+   assertTrue("the newest line must still be written when rotation is impossible",log.recentLines().last().startsWith("event9"))
+  }finally{root.deleteRecursively()}
+ }
 
 }

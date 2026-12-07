@@ -62,12 +62,26 @@ class MainActivity : ComponentActivity() {
 
     private var quickRequest by mutableStateOf(false)
 
+    /** One settings reader for the whole screen, instead of a new one on every poll. */
+    private val appSettings by lazy { Settings(this) }
+
+    private companion object { const val SHARED_FILES = "shared_files" }
+
     /** Audio another app shared with Studio Pro. Copied into the recordings folder as soon as it arrives. */
     private var sharedFiles by mutableStateOf<List<Uri>>(emptyList())
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent);setIntent(intent);quickRequest=QuickRecordShortcut.accepts(this,intent)
-        sharedFiles=sharedFilesOf(intent)
+        // A second share adds to the files still waiting; it never replaces them.
+        sharedFiles=mergeShared(sharedFiles.map{it.toString()},sharedFilesOf(intent).map{it.toString()})
+    }
+
+    private fun mergeShared(existing:List<String>,incoming:List<String>):List<Uri> =
+        SharedAudio.merge(existing,incoming).map{Uri.parse(it)}
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(SHARED_FILES,ArrayList(sharedFiles.map{it.toString()}))
     }
 
     /** A share carries one stream, a list of streams, clip data, or more than one of those. */
@@ -153,7 +167,11 @@ class MainActivity : ComponentActivity() {
         captureLauncher.launch(mpm.createScreenCaptureIntent())
     }
 
-    override fun onResume() { super.onResume(); AppLog.log("Activity resumed") }
+    override fun onResume() {
+        super.onResume(); AppLog.log("Activity resumed")
+        // A folder that was fixed while the app was away is tried again, so a fallback does not outlive its cause.
+        if (!RecorderService.isRecording) StudioPro.recheck()
+    }
     override fun onPause() { AppLog.log("Activity paused"); super.onPause() }
 
     @OptIn(ExperimentalFoundationApi::class)
@@ -166,7 +184,9 @@ class MainActivity : ComponentActivity() {
         AppLog.log("Activity created")
         ModelMaintenance.schedule(this)
         quickRequest=QuickRecordShortcut.accepts(this,intent)
-        sharedFiles=sharedFilesOf(intent)
+        // Files shared before the screen was rebuilt are kept instead of disappearing.
+        val restoredShared=savedInstanceState?.getStringArrayList(SHARED_FILES).orEmpty()
+        sharedFiles=mergeShared(restoredShared,sharedFilesOf(intent).map{it.toString()})
 
         val need = missingPermissions()
         if (need.isNotEmpty()) permissionLauncher.launch(need.toTypedArray()) else askAllFilesAccess()
@@ -241,7 +261,7 @@ class MainActivity : ComponentActivity() {
                 }
                 LaunchedEffect(Unit) {
                     while(true) {
-                        if(pendingEnhancement==null && !RecorderService.isRecording && Settings(this@MainActivity).postRecordingEnhancement && lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        if(pendingEnhancement==null && !RecorderService.isRecording && appSettings.postRecordingEnhancement && lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                             try {
                                 val file=withContext(Dispatchers.IO) { PostRecordingQueue(this@MainActivity).take() }
                                 if(file!=null) pendingEnhancement=Recording(file,file.name,file.length(),file.lastModified(),file.extension,0)

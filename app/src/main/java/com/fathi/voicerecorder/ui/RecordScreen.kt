@@ -47,6 +47,8 @@ import com.fathi.voicerecorder.PcmLevelMeter
 import com.fathi.voicerecorder.Format
 import com.fathi.voicerecorder.RecorderService
 import com.fathi.voicerecorder.Settings
+import com.fathi.voicerecorder.SettingsNormalization
+import com.fathi.voicerecorder.StudioPro
 import com.fathi.voicerecorder.Source
 import com.fathi.voicerecorder.RecordingTimer
 import kotlinx.coroutines.delay
@@ -90,6 +92,8 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
     var elapsedSec by remember { mutableStateOf(0) }
     var format by remember { mutableStateOf(settings.format) }
     var formatMenu by remember { mutableStateOf(false) }
+    var formatNote by remember { mutableStateOf<String?>(null) }
+    var folderNotice by remember { mutableStateOf("") }
     var qualityMenu by remember { mutableStateOf(false) }
     var qualityVersion by remember { mutableStateOf(0) }
     var qualityChoices by remember { mutableStateOf<List<Int>>(emptyList()) }
@@ -122,6 +126,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
             gate=settings.micGate
             configVersion=settings.captureConfig()
             format=settings.format
+            folderNotice=StudioPro.notices().joinToString(" ")
             paused = RecorderService.isPaused
             encoding = RecorderService.encodingResult
             captureMessage = RecorderService.lastCaptureMessage
@@ -248,11 +253,12 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
             }
         }
         captureMessage?.let { Text(it, modifier = Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }) }
+        if(folderNotice.isNotEmpty()) Text(folderNotice, modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
         Spacer(Modifier.height(32.dp))
         Text(com.fathi.voicerecorder.SpokenProgress.rangeNote(captureRange.enabled, captureRange.lowerDb, captureRange.upperDb), modifier = Modifier.padding(bottom = 8.dp))
         Text(
-            "Format " + format.label + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) " (unavailable)" else "") + ", " + (if (settings.stereo) "stereo" else "mono"),
-            modifier = Modifier.semantics { contentDescription = "Current settings. Format " + format.label + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) ", unavailable" else "") + ", " + (if (settings.stereo) "stereo" else "mono") }
+            "Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) " (unavailable)" else "") + ", " + (if (settings.stereo) "stereo" else "mono"),
+            modifier = Modifier.semantics { contentDescription = "Current settings. Format " + format.label + ", " + SettingsNormalization.rateText(settings.sampleRate) + ", quality " + currentQuality + qualityUnit + (if(qualityUnavailable) ", unavailable" else "") + ", " + (if (settings.stereo) "stereo" else "mono") }
         )
         Button(onClick = { quickSettings = true }) { Text("Quick recording settings") }
         Spacer(Modifier.height(16.dp))
@@ -276,11 +282,12 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
                         DropdownMenuItem(
                             text = { Text(f.label) },
                             leadingIcon = { if (f == format) Icon(Icons.Filled.Check, contentDescription = "Selected") },
-                            onClick = { format = f; settings.format = f; settings.normalize(); formatMenu = false }
+                            onClick = { format = f; settings.format = f; val note = settings.normalize(); formatNote = note; if (note != null) announceView.announceForAccessibility(note); formatMenu = false }
                         )
                     }
                 }
             }
+            formatNote?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             Box {
                 AssistChip(
                     onClick = { if (!isRecording) qualityMenu = true },

@@ -49,10 +49,22 @@ class Settings(ctx: Context) {
 
     /** Split at pauses: the saved starting values. Defaults 0.8 s, -45 dB, 0.5 s, 100 ms. */
     internal var pauseDefaults: PauseSplit.Params
-        get() = runCatching { PauseSplit.Params(p.getInt("pauseMs", 800), p.getFloat("pauseThresholdDb", -45f).toDouble(), p.getInt("pauseMinPieceMs", 500), p.getInt("pausePaddingMs", 100), true).also { it.validate() } }.getOrDefault(PauseSplit.Params())
-        set(v) { v.validate(); p.edit().putInt("pauseMs", v.pauseMs).putFloat("pauseThresholdDb", v.thresholdDb.toFloat()).putInt("pauseMinPieceMs", v.minPieceMs).putInt("pausePaddingMs", v.paddingMs).apply() }
+        get() = runCatching { PauseDefaults.decode(mapOf(
+            PauseDefaults.MS to p.getInt(PauseDefaults.MS, PauseSplit.Params().pauseMs),
+            PauseDefaults.THRESHOLD to p.getFloat(PauseDefaults.THRESHOLD, PauseSplit.Params().thresholdDb.toFloat()),
+            PauseDefaults.MIN to p.getInt(PauseDefaults.MIN, PauseSplit.Params().minPieceMs),
+            PauseDefaults.PAD to p.getInt(PauseDefaults.PAD, PauseSplit.Params().paddingMs),
+            PauseDefaults.KEEP to p.getBoolean(PauseDefaults.KEEP, PauseSplit.Params().keepPauses)
+        )) }.getOrDefault(PauseSplit.Params())
+        set(v) { v.validate(); val edit = p.edit(); PauseDefaults.encode(v).forEach { (key, value) ->
+            when (value) { is Int -> edit.putInt(key, value); is Float -> edit.putFloat(key, value); is Boolean -> edit.putBoolean(key, value) }
+        }; edit.apply() }
 
-    fun resetEditingDefaults() { p.edit().remove("clickWindowMs").remove("clickThresholdDb").remove("pauseMs").remove("pauseThresholdDb").remove("pauseMinPieceMs").remove("pausePaddingMs").apply() }
+    fun resetEditingDefaults() {
+        val edit = p.edit().remove("clickWindowMs").remove("clickThresholdDb")
+        PauseDefaults.keys().forEach { edit.remove(it) }
+        edit.apply()
+    }
 
     var format: Format
         get() = try {
@@ -100,14 +112,14 @@ class Settings(ctx: Context) {
         } catch (e: Exception) { Source.MIC_BOTTOM }
         set(v) = p.edit().putString("source", v.name).apply()
 
-    fun normalize() {
-        val f = format
-        if (sampleRate !in f.sampleRates) sampleRate = f.sampleRates.first()
-        val depths = f.availableBitDepths
-        if (depths.isNotEmpty() && bitDepth !in depths) bitDepth = depths.first()
-        if (f.bitRates.isNotEmpty() && bitRate !in f.bitRates) {
-            bitRate = f.bitRates.firstOrNull { it == 128 } ?: f.bitRates.first()
-        }
-        if (f == Format.AMR) stereo = false
+    /** Corrects a saved combination the chosen format cannot record, and says what it changed, so
+     * nothing about the recording is different from what was chosen without the person hearing it. */
+    fun normalize(): String? {
+        val result = SettingsNormalization.normalize(format, sampleRate, bitDepth, bitRate, stereo)
+        sampleRate = result.sampleRate
+        bitDepth = result.bitDepth
+        bitRate = result.bitRate
+        stereo = result.stereo
+        return if (result.changes.isEmpty()) null else result.changes.joinToString(" ")
     }
 }
