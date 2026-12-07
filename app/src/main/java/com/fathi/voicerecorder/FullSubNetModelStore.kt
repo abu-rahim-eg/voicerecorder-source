@@ -9,13 +9,13 @@ import java.util.concurrent.CancellationException
 /** Explicit download only. Reuses exact pins; never repairs or overwrites an existing invalid file. */
 internal object FullSubNetModelStore {
  private fun root():File{
-  val base=LargeModelStore.modelRoot();val models=File(base,"النمازج");val folder=File(models,"FullSubNet-58-v1")
+  val base=LargeModelStore.modelRoot();val models=File(base,PersistentModelStore.MODELS);val folder=File(models,"FullSubNet-58-v1")
   for(f in listOf(base,models,folder))check(!Files.isSymbolicLink(f.toPath())){"Model folder must not be a symbolic link"}
   return folder
  }
- fun open():Pair<File,File>{val folder=root();return checked(folder)}
+ fun open():Pair<File,File>{try{return checked(root())}catch(e:java.util.concurrent.CancellationException){throw e}catch(_:Exception){return checked(legacyFolder())}}
  /** Where an earlier version of the app installed these files. Read-only fallback, never moved. */
- fun legacyFolder():File=root()
+ fun legacyFolder():File=File(File(LargeModelStore.appPrivateRoot(),PersistentModelStore.LEGACY_MODELS),"FullSubNet-58-v1")
  /** Both pinned files read straight out of the folder he chose. No copy is written anywhere. */
  fun openBytesFromFolder(context:android.content.Context,cancelled:()->Boolean={false}):Pair<ByteArray,ByteArray>?{
   if(ModelFolder.selected(context)==null)return null

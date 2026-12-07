@@ -5,9 +5,18 @@ import java.io.InputStream
 import java.nio.file.Files
 import java.util.concurrent.CancellationException
 
-/** Immutable pinned data only, never executable libraries. Existing user files are never replaced. */
-internal class PersistentModelStore(private val root: File) {
+/**
+ * Immutable pinned data only, never executable libraries. Existing user files are never replaced.
+ * A new download goes into the English models folder under the Studio Pro root. A copy an earlier
+ * version installed in the app-private home stays readable there and is reused exactly as it is.
+ */
+internal class PersistentModelStore(private val root: File, private val legacyRoot: File? = null) {
     enum class Status { MISSING, VERIFIED, INVALID, UNAVAILABLE }
+    private fun modelsFolder() = File(root, MODELS)
+    private fun modelFolders(): List<File> {
+        val legacy = legacyRoot?.let { File(it, LEGACY_MODELS) }
+        return if (legacy == null || legacy.absolutePath == modelsFolder().absolutePath) listOf(modelsFolder()) else listOf(modelsFolder(), legacy)
+    }
     /** Read-only open check. Never creates, overwrites or removes a user file. */
     fun inspect(name: String,size: Int,sha: String,cancelled: () -> Boolean = {false}): Status {
         require(name.matches(Regex("[a-zA-Z0-9._-]+[.]onnx")))
@@ -15,14 +24,17 @@ internal class PersistentModelStore(private val root: File) {
         if(cancelled()) throw CancellationException("Model inspection cancelled")
         return try {
             if(Files.isSymbolicLink(root.toPath())) return Status.INVALID
-            val folder=File(root,"النمازج")
-            if(Files.isSymbolicLink(folder.toPath())) return Status.INVALID
-            val file=File(folder,name)
-            if(Files.isSymbolicLink(file.toPath())) return Status.INVALID
-            if(!file.exists()) return Status.MISSING
-            if(!file.isFile) return Status.INVALID
-            file.inputStream().use { PinnedModelBytes.read(it,size,sha,cancelled) }
-            Status.VERIFIED
+            var broken = false
+            for (folder in modelFolders()) {
+                if (Files.isSymbolicLink(folder.toPath())) { broken = true; continue }
+                val file = File(folder, name)
+                if (!file.exists()) continue
+                if (Files.isSymbolicLink(file.toPath()) || !file.isFile) { broken = true; continue }
+                try { file.inputStream().use { PinnedModelBytes.read(it,size,sha,cancelled) }; return Status.VERIFIED }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { broken = true }
+            }
+            if (broken) Status.INVALID else Status.MISSING
         } catch(e: CancellationException) {throw e}
         catch(_:SecurityException) {Status.UNAVAILABLE}
         catch(_:Exception) {Status.INVALID}
@@ -33,17 +45,20 @@ internal class PersistentModelStore(private val root: File) {
         if(cancelled()) throw CancellationException("Model loading cancelled")
         check(!Files.isSymbolicLink(root.toPath())) { "Model root must not be a symbolic link" }
         check(root.isDirectory || root.mkdirs()) { "Model folder unavailable" }
-        val models = File(root, "النمازج")
-        val tools = File(root, "الادوات")
+        val models = modelsFolder()
+        val tools = File(root, TOOLS)
         for (folder in listOf(models, tools)) {
             check(!Files.isSymbolicLink(folder.toPath()) && (folder.isDirectory || folder.mkdir())) { "Model/tools folder unavailable" }
         }
         val target = File(models, name)
         fun checked(file: File) = file.inputStream().use { PinnedModelBytes.read(it, size, sha, cancelled) }
-        if (target.exists() || Files.isSymbolicLink(target.toPath())) {
-            check(target.isFile && !Files.isSymbolicLink(target.toPath())) { "Existing model is not a regular file; unchanged" }
-            return try { checked(target) } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { throw IllegalStateException("Existing model failed integrity checks; kept unchanged: " + target.name, e) }
+        // A verified copy in any known folder is reused where it is: never copied, never replaced.
+        for (folder in modelFolders()) {
+            val existing = File(folder, name)
+            if (!existing.exists() && !Files.isSymbolicLink(existing.toPath())) continue
+            check(existing.isFile && !Files.isSymbolicLink(existing.toPath())) { "Existing model is not a regular file; unchanged" }
+            return try { checked(existing) } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { throw IllegalStateException("Existing model failed integrity checks; kept unchanged: " + existing.name, e) }
         }
         if(cancelled()) throw CancellationException("Model loading cancelled")
         val bytes = seed().use { PinnedModelBytes.read(it, size, sha, cancelled) }
@@ -60,5 +75,13 @@ internal class PersistentModelStore(private val root: File) {
             }
             return bytes
         } finally { temporary.delete() }
+    }
+    companion object {
+        /** The English section inside the Studio Pro root. */
+        const val MODELS = "models"
+        const val TOOLS = "tools"
+        /** The name earlier versions used inside the app-private home. Read only, never created here. */
+        const val LEGACY_MODELS = "\u0627\u0644\u0646\u0645\u0627\u0632\u062c"
+        fun modelsDir(root: File) = File(root, MODELS)
     }
 }

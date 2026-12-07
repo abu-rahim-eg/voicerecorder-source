@@ -159,8 +159,10 @@ fun FilesScreen() {
     if(batchOpen)AudioBatchDialog(recordings){batchOpen=false;reload()}
     if(multitrack) MultitrackDialog(recordings,initialLinked=multitrackLinked,onDismiss={multitrack=false;multitrackLinked=null;reload()})
     val folderName = remember { com.fathi.voicerecorder.RecorderService.recordingsDir().name }
+    val folderNote = remember { com.fathi.voicerecorder.StudioPro.recordings().reason }
     Column(Modifier.fillMaxSize()) {
         Text("Recordings are saved in the folder " + folderName + " in internal storage.", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        folderNote?.let { note -> Text(note, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { contentDescription = note }) }
         TextButton(onClick={multitrackLinked=null;multitrack=true}) { Text("Multitrack project") }
         TextButton(enabled=recordings.isNotEmpty(),onClick={batchOpen=true}){Text("Batch process files")}
         TextButton(onClick={ addChoice=true }) { Text("Add file or folder") }

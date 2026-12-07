@@ -13,17 +13,26 @@ internal object LargeModelStore {
     fun attach(context: Context) { privateBase = context.applicationContext.filesDir; appContext = context.applicationContext }
     /** The application context, for the folder he picked for the models. */
     fun context(): Context? = appContext
-    /** App-private home of every downloaded model. Presets and recordings stay in root(). */
-    fun modelRoot(): java.io.File = java.io.File(checkNotNull(privateBase) { "App storage is not ready yet" }, "models")
+    /** App-private home of every downloaded model before the Studio Pro root existed. Read fallback. */
+    fun appPrivateRoot(): java.io.File = java.io.File(checkNotNull(privateBase) { "App storage is not ready yet" }, "models")
+    /** Studio Pro models when that folder accepts a new file, otherwise the app-private home, with the reason logged. */
+    fun modelRoot(): java.io.File {
+        val place = StudioPro.models()
+        if (place.reason == null) return place.dir
+        AppLog.log("Models folder fell back to app storage: " + place.reason)
+        return appPrivateRoot()
+    }
+    /** The pinned store over the chosen models folder, still able to read the earlier app-private copies. */
+    fun store() = PersistentModelStore(modelRoot(), appPrivateRoot())
     fun checkExisting(cancelled: () -> Boolean = {false}) {
-        val store=PersistentModelStore(modelRoot())
+        val store=store()
         mutableStatus.value=LargeModelCatalog.models.associate { it.name to store.inspect(it.name,it.bytes,it.sha256,cancelled) }
         AppLog.log("Model open check: " + mutableStatus.value.entries.joinToString { it.key + "=" + it.value.name })
     }
     fun root() = java.io.File(Environment.getExternalStorageDirectory(), "مسجل الصوت")
     @Synchronized fun download(name: String,cancelled: () -> Boolean = {false}): ByteArray {
         val model=LargeModelCatalog.models.single {it.name==name}
-        val bytes=PersistentModelStore(modelRoot()).load(model.name,model.bytes,model.sha256, {
+        val bytes=store().load(model.name,model.bytes,model.sha256, {
             PinnedModelDownload.read(model.downloadUrl,model.bytes,model.sha256,cancelled).inputStream()
         },cancelled)
         mutableStatus.value=mutableStatus.value+(name to PersistentModelStore.Status.VERIFIED)

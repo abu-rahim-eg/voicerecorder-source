@@ -36,9 +36,9 @@ internal object RoomModel {
  const val BYTES=60241089
  const val SHA="99797e086a71d1cb57d50f3b5be93dcb7c89c49d1537c60487a488a24aaee9ee"
  const val URL="https://huggingface.co/audiojs/dereverb-room/resolve/b4c2d14da9f2199099656195b06fd8253fd16e1d/dereverb-room.fp16.onnx"
- private fun store()=PersistentModelStore(LargeModelStore.modelRoot())
+ private fun store()=LargeModelStore.store()
  fun repair(cancelled:()->Boolean={false}):ByteArray {
-  val directory=java.io.File(LargeModelStore.modelRoot(),"\u0627\u0644\u0646\u0645\u0627\u0632\u062c")
+  val directory=PersistentModelStore.modelsDir(LargeModelStore.modelRoot())
   return ModelRepairStore(directory).restore(NAME,BYTES,SHA,{PinnedModelDownload.read(URL,BYTES,SHA,cancelled).inputStream()},cancelled).bytes
  }
  fun status()=store().inspect(NAME,BYTES,SHA)
