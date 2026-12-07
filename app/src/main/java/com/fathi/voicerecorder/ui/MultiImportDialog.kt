@@ -58,8 +58,7 @@ internal fun MultiImportDialog(uris: List<Uri>, onDismiss: () -> Unit, onImporte
      } catch (e: CancellationException) { throw e }
      catch (e: Exception) { failed = failed + shown + ": " + (e.message ?: e.javaClass.simpleName) }
     }
-    val summary = "Copied " + copied.size + " of " + uris.size + " files into the recordings folder." +
-     (if (failed.isEmpty()) "" else " Not copied: " + failed.joinToString("; "))
+    val summary = MultiImportSummary.text(copied.size, uris.size, failed)
     line = summary
     view.announceForAccessibility(summary)
     onImported()
@@ -78,7 +77,7 @@ internal fun MultiImportDialog(uris: List<Uri>, onDismiss: () -> Unit, onImporte
    }
    line?.let { Text(it) }
    if (copied.isNotEmpty()) Text("Copied: " + copied.joinToString(", "))
-   failed.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
+   // The one summary line above already carries every skipped file and its reason, so no second line per file.
    if (busy) TextButton(onClick = { job?.cancel() }) { Text("Stop after this file") }
   }
  }, confirmButton = {
