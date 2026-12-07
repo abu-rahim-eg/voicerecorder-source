@@ -35,6 +35,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 17:52 | 77c49b7 | success | 47857267482 | BUILD SUCCESSFUL in 9m 40s: the corrected conversion wording compiles and the suite plus lint stayed green. |
 | 2026-12-07 18:07 | d0f423a | success | 47860346957 | BUILD SUCCESSFUL in 12m 24s: every listening path in the project window that speaks the conversion sentence compiles and the suite plus lint stayed green. |
 | 2026-12-07 18:26 | 731dd92 | success | 47863827153 | BUILD SUCCESSFUL in 11m 13s: the two new project checks (a refused filter stops the render and is named with nothing written, and the project counts its clip, track and master filter lists) pass with the suite and lint green. |
+| 2026-12-07 18:44 | 14ac153 | success | 47867701930 | BUILD SUCCESSFUL in 9m 25s: pass 5 written down in docs/REVIEW-PASSES.md, suite and lint green. |
 
 ## Rule from here on
 
