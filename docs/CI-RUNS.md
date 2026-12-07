@@ -38,6 +38,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-07 18:44 | 14ac153 | success | 47867701930 | BUILD SUCCESSFUL in 9m 25s: pass 5 written down in docs/REVIEW-PASSES.md, suite and lint green. |
 | 2026-12-08 00:26 | a039893 | **success** | 47934092854 | BUILD SUCCESSFUL with the whole unit suite green (1734 tests) after the part 1 and part 2 repairs and the spoken 24-bit refusal. |
 | 2026-12-08 01:01 | 0db954c | failure | 47940082858 | Failed in twelve seconds, before Gradle: the English source checker read `SOURCE-SHA256.json` from the repository root, and this commit had just removed that file from the tree, so the checker stopped with a missing file. My own doing. Fixed in the next commit: the checker now inspects the files git tracks when no manifest sits beside the tree, refuses to pass with nothing inspected, and fails if a keystore or `local.properties` appears either way. |
+| 2026-12-08 01:21 | 65ecec7 | failure | 47942706864 | The checker fix worked and Gradle ran, then the main source failed to compile on my own leveling code: `CaptureConfig` and `Settings` are public and both carry an `AutoMix.Settings` property, while `AutoMix` was declared internal. The earlier run never reached the compiler, so this was the first verdict on that code. Fixed in the next commit by making `AutoMix` public, which is what a public settings property requires. |
 
 ## Rule from here on
 

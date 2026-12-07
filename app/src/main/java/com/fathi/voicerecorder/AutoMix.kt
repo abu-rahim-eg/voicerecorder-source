@@ -13,7 +13,7 @@ import kotlin.math.pow
  * holds the sum under a ceiling, so a loud recording with both sources no longer distorts. A level set by hand
  * for a source replaces the automatic level for that source only, and the other source keeps being levelled.
  * Nothing here changes the sound without a word: [notice] is the sentence that says what it settled on. */
-internal class AutoMix(
+class AutoMix(
     private val sampleRate: Int,
     private val settings: Settings = Settings(),
     private val targetPeakDb: Double = -12.0,
