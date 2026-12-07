@@ -37,7 +37,7 @@ internal object StudioPro {
  fun exports():Place=place("Exports",null)
 
  /** Every section whose folder had to fall back or could not be used, in words a person can hear. */
- @Synchronized fun notices():List<String>=reasons.values.toList()
+ @Synchronized fun notices():List<String> = reasons.values.toList()
 
  @Synchronized internal fun place(section:String,fallback:File?):Place{
   checked[section]?.let{return it}
