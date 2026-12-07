@@ -6,7 +6,12 @@ import java.util.Locale
  * Start, end, percent trimmed from the start and percent trimmed from the end are always the same decision seen four ways.
  * Percent is of the clip's current length. Pure logic, no audio is changed until the project's trim is applied. */
 internal data class ClipEdges(val length:Long,val rate:Int,val start:Long=0,val end:Long=length) {
- init {require(length>0 && rate>0 && start in 0 until end && end<=length){"Clip edges are not valid"}}
+ init {
+  require(length>0 && rate>0){"A clip needs a positive length and rate, and this one has length "+length+" and rate "+rate}
+  require(start>=0){"The kept part cannot start before the beginning of the clip"}
+  require(end>start){"The kept part must end after it starts"}
+  require(end<=length){"The kept part cannot end after the clip, which is "+seconds(length)+" seconds long"}
+ }
  val kept:Long get()=end-start
  val startPercent:Double get()=start*100.0/length
  val endPercent:Double get()=(length-end)*100.0/length

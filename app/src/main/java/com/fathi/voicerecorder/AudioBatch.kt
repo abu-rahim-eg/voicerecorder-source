@@ -9,11 +9,12 @@ internal object AudioBatch {
  data class Result(val name:String,val destination:String?,val failure:String?)
  fun freeze(files:List<File>,cancelled:()->Boolean={false}):List<Input>{
   require(files.size in 1..100){"Choose1 to100 files"}
-  require(files.map{it.canonicalPath}.distinct().size==files.size){"Duplicate batch input"}
+  val repeated=files.groupBy{it.canonicalPath}.entries.firstOrNull{it.value.size>1}
+  require(repeated==null){"The same file is in the batch more than once: "+repeated!!.value.first().name+". Remove the extra copy."}
   return files.map{Input(DraftJournal.identity(it,cancelled),it.name)}
  }
  fun run(inputs:List<Input>,root:File,outputDirectory:File,cancelled:()->Boolean={false},progress:(Int,Result)->Unit={_,_->},render:(File,File,()->Boolean)->File):List<Result>{
-  require(inputs.size in 1..100 && inputs.map{it.identity.path}.distinct().size==inputs.size)
+  require(inputs.size in 1..100 && inputs.map{it.identity.path}.distinct().size==inputs.size){"A batch holds 1 to 100 files, each one once"}
   require(outputDirectory.isDirectory && !Files.isSymbolicLink(outputDirectory.toPath()))
   val results=mutableListOf<Result>()
   for((index,input) in inputs.withIndex()){
