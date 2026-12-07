@@ -714,7 +714,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  filterEdit?.let{(kind,id)->project?.let{p->
   val chain=when(kind){"clip"->p.effects.clips[id] ?: OrderedAudioEffects();"track"->p.effects.tracks[id] ?: OrderedAudioEffects();else->p.effects.master}
   val channels=if(kind=="clip")p.sources.single{source->source.id==p.tracks.flatMap{it.clips}.single{it.id==id}.sourceId}.channels else 2
-  val initial=remember(kind,id,filterInitial){filterInitial?.let{chain.add(listOf(it))} ?: chain}
+  val initial=remember(kind,id,filterInitial){filterInitial?.let{chain.addInPlace(listOf(it))} ?: chain}
   OrderedEffectsEditor("$kind filter list",initial,hearBox=true,initialSelected=if(filterInitial!=null)initial.items.lastOrNull()?.id else null,onApply={value->
    try{val fx=when(kind){"clip"->p.effects.copy(clips=p.effects.clips+(requireNotNull(id) to value));"track"->p.effects.copy(tracks=p.effects.tracks+(requireNotNull(id) to value));else->p.effects.copy(master=value)};update(p.copy(effects=fx));filterEdit=null}catch(e:Exception){issue=e.message}
   },onDismiss={filterEdit=null},rate=p.rate,channels=channels,onAudition={filterAudition=Triple(p,MultitrackEffectsRender.Target(kind,id),it)})

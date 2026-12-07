@@ -42,7 +42,41 @@ internal data class OrderedAudioEffects(val items:List<Item> = emptyList(),val b
  }
  init{require(items.size<=64 && items.map{it.id}.distinct().size==items.size);items.forEach{it.validate()}}
  companion object{const val MAX_TRIM_MS=3_600_000L}
- fun add(kinds:List<Kind>):OrderedAudioEffects {require(kinds.isNotEmpty());return copy(items=items+kinds.map{kind->Item("f"+java.util.UUID.randomUUID().toString().replace("-",""),kind,dynamics=DynamicsAudio.Parameters(when(kind){Kind.SATURATION->DynamicsAudio.Kind.SATURATION;Kind.DEESSER->DynamicsAudio.Kind.DEESSER;Kind.LIMITER->DynamicsAudio.Kind.LIMITER;else->DynamicsAudio.Kind.COMPRESSOR}))})}
+ /** One new stage with the defaults its kind needs. */
+ private fun newItem(kind:Kind)=Item("f"+java.util.UUID.randomUUID().toString().replace("-",""),kind,dynamics=DynamicsAudio.Parameters(when(kind){Kind.SATURATION->DynamicsAudio.Kind.SATURATION;Kind.DEESSER->DynamicsAudio.Kind.DEESSER;Kind.LIMITER->DynamicsAudio.Kind.LIMITER;else->DynamicsAudio.Kind.COMPRESSOR}))
+ fun add(kinds:List<Kind>):OrderedAudioEffects {require(kinds.isNotEmpty());return copy(items=items+kinds.map{newItem(it)})}
+ /** The editing-logic rank of each kind. These are the numbers the enhancement window already uses, so both windows agree. */
+ fun rank(kind:Kind):Int=when(kind){
+  Kind.TRIM->800;Kind.FADE->810;Kind.CROSSFADE->820;Kind.TEMPO_PITCH->850
+  Kind.DEEPFILTER->900;Kind.FULLSUBNET->910;Kind.GTCRN->920
+  Kind.ROOM->950;Kind.GAPS->975;Kind.SILENCE->980;Kind.DELETE->985
+  Kind.CLICK->1350;Kind.HUM->1400;Kind.PLOSIVE->1410;Kind.BREATH->1420
+  Kind.SILERO->1500;Kind.NOISE_GATE->1550
+  Kind.EQ->1900;Kind.MULTIBAND->2000;Kind.COMPRESSOR->2100;Kind.SATURATION->2200;Kind.DEESSER->2300
+  Kind.GAIN->2900;Kind.BALANCE->2950;Kind.PAN_RANGE->2960
+  Kind.PEAK_MATCH->3900;Kind.NORMALIZE->4800;Kind.LIMITER->4900
+ }
+ /** Adds at the logical place instead of at the end: after every stage whose rank is not greater. Duplicates are allowed and land beside their twin. */
+ fun addInPlace(kinds:List<Kind>):OrderedAudioEffects {
+  require(kinds.isNotEmpty()){"Choose at least one filter"}
+  var out=this
+  for(kind in kinds){
+   require(out.items.size<64){"At most 64 filters"}
+   val item=newItem(kind);val at=out.items.indexOfFirst{rank(it.kind)>rank(kind)}
+   out=if(at<0)out.copy(items=out.items+item) else out.copy(items=out.items.take(at)+item+out.items.drop(at))
+  }
+  return out
+ }
+ /** Stages that sit after a stage which usually comes later. Words for the screen, never a block: he may still put them where he wants. */
+ fun misplaced():List<String> {
+  val out=mutableListOf<String>();var highest:Item?=null
+  for(item in items){
+   val top=highest
+   if(top!=null && rank(item.kind)<rank(top.kind))out+=item.kind.label+" is out of order: it sits after "+top.kind.label+", which usually comes later"
+   if(top==null || rank(item.kind)>=rank(top.kind))highest=item
+  }
+  return out
+ }
  fun move(id:String,direction:Int):OrderedAudioEffects {require(direction in listOf(-1,1));val at=items.indexOfFirst{it.id==id};require(at>=0 && at+direction in items.indices);val next=items.toMutableList();java.util.Collections.swap(next,at,at+direction);return copy(items=next)}
  /** A copy of the filter right after the original, with the same settings and its own id. */
  fun duplicate(id:String):OrderedAudioEffects {val at=items.indexOfFirst{it.id==id};require(at>=0){"Unknown filter"};require(items.size<64){"At most 64 filters"};val copy=items[at].copy(id="f"+java.util.UUID.randomUUID().toString().replace("-",""));return copy(items=items.take(at+1)+copy+items.drop(at+1))}

@@ -28,3 +28,11 @@ Platform note for every entry: nothing in this project has ever run on a phone o
 ## Build faults, where the compiler is the check
 
 1. Three windows and one test referred to the gap preset as GapShortening.GENTLE, but it lives on the nested Parameters type, so the compile failed (CI run 47787458066, three unresolved references). Fixed to GapShortening.Parameters.GENTLE. The check is the compiler itself: :app:compileDebugKotlin fails if it comes back. Never run on a phone; caught by CI, not by anything on my Linux side.
+
+## Decisions recorded, not work
+
+1. Deleting the three disabled engines (Spectral profile, SpeexDSP, WebRTC NSx): considered, costed (about twenty Kotlin files, the native speexdsp and webrtc-nsx trees, their JNI files, the verification checker and the docs), and declined by him on 7 December at 11:24. They stay disabled and are not deleted, and nothing in those files is touched. Do not reopen.
+2. The all-files permission stays and keeps working; the per-folder grant plan is parked (his decision, 7 December 11:08).
+3. Silero must support stereo (his instruction, 7 December 11:24). It belongs to the rate conversion pass: detection runs per channel, the pair decision is speech if either channel says speech, and the same gain is applied to both so the image never changes. If two detector passes per file prove too slow on his phone, the fallback is the louder channel at each moment, and that must be said when it happens.
+
+2. My first version of the quick-row check asked the compatibility gate about a hand-built stage instead of one made by the app's own factory. A hand-built stage carries the compressor's settings whatever its kind, so saturation failed the stage's own validation and the check threw. CI caught it (run for 7c9c261, three failures in QuickFiltersUsableTest) and the fix was to build the probe with the app's own add(), in both the row and the test. Check: the same three tests. This is the case where a new check found a real defect in new code rather than in old code.

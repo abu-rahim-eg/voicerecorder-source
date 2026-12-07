@@ -27,7 +27,9 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  var templating by remember{mutableStateOf(false)}
  val view=LocalView.current
  fun speak(text:String){view.announceForAccessibility(text)}
- fun moveOne(id:String,direction:Int){val next=FilterOrder.moveSelected(chain,setOf(id),direction);if(next!=null){chain=next;speak(FilterOrder.announceMove(next,setOf(id)))}}
+ fun moveOne(id:String,direction:Int){val next=FilterOrder.moveSelected(chain,setOf(id),direction);if(next!=null){chain=next;speak(FilterOrder.announceMove(next,setOf(id))+next.misplaced().firstOrNull()?.let{". "+it} ?: "")}}
+ /** Adds at the logical place and speaks where it landed. */
+ fun addFilter(kind:OrderedAudioEffects.Kind){try{val before=chain.items.map{it.id}.toSet();val next=chain.addInPlace(listOf(kind));val added=next.items.first{it.id !in before};chain=next;selected=added.id;issue=null;speak(kind.label+" added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message;speak(e.message ?: "Cannot add this filter")}}
  fun addNormalize(anchor:String?,before:Boolean){try{val next=if(anchor==null)chain.add(listOf(OrderedAudioEffects.Kind.NORMALIZE)) else FilterOrder.insertNextTo(chain,anchor,OrderedAudioEffects.Kind.NORMALIZE,before)
   val added=next.items.first{n->chain.items.none{it.id==n.id}};chain=next;selected=added.id;issue=null;speak("Normalize added as number "+FilterOrder.numberOf(next,added.id)+" of "+next.items.size)}catch(e:Exception){issue=e.message}}
  fun replace(item:OrderedAudioEffects.Item){try{chain=chain.replace(item);issue=null}catch(e:Exception){issue=e.message}}
@@ -36,7 +38,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  if(hearBox)HearWithFilterCheckbox()
  Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())){
   EffectsEntryStrip(title){kind->
-   if(kind==null)adding=true else try{chain=chain.add(listOf(kind));selected=chain.items.last().id;issue=null}catch(e:Exception){issue=e.message}
+   if(kind==null)adding=true else try{addFilter(kind)}catch(e:Exception){issue=e.message}
   }
   Text("Execution is top to bottom. Originals stay unchanged. Bypass retains settings. Time edits change duration; later interval settings refer to the preceding result. Clip processing precedes track processing and master processing. Track time edits do not move other tracks.")
   BypassControl("Bypass all filters in this list",wholeBypass){wholeBypass=it}
@@ -47,6 +49,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
   TextButton(onClick={addNormalize(null,false)}){Text("Add Normalize at the end")}
   TextButton(enabled=chain.items.isNotEmpty(),onClick={numbering=true}){Text("Numbered filter list, select and reorder")}
   if(rate!=null && channels!=null)OrderedEffectsCompatibility.issues(chain.copy(bypass=wholeBypass),rate,channels).forEach{Text(it,color=MaterialTheme.colorScheme.error)}
+  chain.misplaced().forEach{Text(it)}
   if(chain.items.isEmpty())Text("No filters")
   chain.items.forEachIndexed{index,item->
    HorizontalDivider()
@@ -68,14 +71,14 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
     TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize before "+item.kind.label+", number "+(index+1)},onClick={addNormalize(item.id,true)}){Text("Add Normalize before")}
     TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize after "+item.kind.label+", number "+(index+1)},onClick={addNormalize(item.id,false)}){Text("Add Normalize after")}
    }
-   if(selected==item.id)OrderedEffectSettings(item,onTools={kind->if(kind==null)adding=true else try{chain=chain.add(listOf(kind));selected=chain.items.last().id;issue=null}catch(e:Exception){issue=e.message}},onAudition=onAudition?.let{audition->{value->audition(chain.replace(value).copy(bypass=wholeBypass))}},onPanSolo=onPanSolo){replace(it)}
+   if(selected==item.id)OrderedEffectSettings(item,onTools={kind->if(kind==null)adding=true else try{addFilter(kind)}catch(e:Exception){issue=e.message}},onAudition=onAudition?.let{audition->{value->audition(chain.replace(value).copy(bypass=wholeBypass))}},onPanSolo=onPanSolo){replace(it)}
   }
   issue?.let{Text(it,color=MaterialTheme.colorScheme.error)}
  }
  transport?.invoke()
  }},confirmButton={TextButton(onClick={onApply(chain.copy(bypass=wholeBypass))}){Text("Apply filter list")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})
  if(templating)FilterTemplatesDialog(chain,{next,message->chain=next;issue=null;templating=false;speak(message)},{templating=false})
- if(searching)AddEffectDialog(title,QuickFilters.DEFAULT,{k->searching=false;try{chain=chain.add(listOf(k));selected=chain.items.last().id;issue=null;speak(k.label+" added as number "+chain.items.size)}catch(e:Exception){issue=e.message}},{searching=false})
+ if(searching)AddEffectDialog(title,QuickFilters.DEFAULT,{k->searching=false;try{addFilter(k)}catch(e:Exception){issue=e.message}},{searching=false})
  if(numbering){
   var picked by remember{mutableStateOf(setOf<String>())}
   AlertDialog(onDismissRequest={numbering=false},title={Text("Numbered filters")},text={Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrollState())){
