@@ -9,7 +9,7 @@ class ConversionPlanTest {
   val plan = ConversionPlan.plan(chain(OrderedAudioEffects.Kind.DEEPFILTER), 44100, 2)
   assertTrue(plan.needsConversion)
   assertEquals(48000, plan.converted.single().runRate)
-  assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("48 kHz"))
+  assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("48000 Hz"))
   assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("44.1 kHz"))
   assertTrue(plan.fullExplanation(), plan.fullExplanation().contains("not changed"))
   assertTrue(plan.shortExplanation(), plan.shortExplanation().contains("48000"))

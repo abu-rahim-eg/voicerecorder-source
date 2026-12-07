@@ -15,8 +15,10 @@ internal object AlignedRateConversion {
         require(before.channels in 1..2 && before.dataSize > 0) { "Rate conversion needs a mono or stereo file with audio" }
         require(targetRate != before.sampleRate) { "This file is already at " + targetRate + " Hz" }
         val frames = before.dataSize / before.frameSize
-        val prepared = File.createTempFile(".rate_", ".wav.part", output.absoluteFile.parentFile)
-        val exact = File.createTempFile(".rate_exact_", ".wav.part", output.absoluteFile.parentFile)
+        // A prepared name, not a created file: the conversion refuses to write over an existing file.
+        val parent = output.absoluteFile.parentFile
+        val prepared = File(parent, ".rate_" + java.util.UUID.randomUUID() + ".wav")
+        val exact = File(parent, ".rate_exact_" + java.util.UUID.randomUUID() + ".wav")
         try {
             MonoPreparation.renderChannels(source, prepared, targetRate, true, cancelled)
             val converted = WavIO.read(prepared)

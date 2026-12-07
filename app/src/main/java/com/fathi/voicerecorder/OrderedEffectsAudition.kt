@@ -35,10 +35,14 @@ internal object OrderedEffectsAudition {
      VerifiedAudioCopy.save(file,DraftJournal.identity(file,cancelled),next,cancelled=cancelled);next
     }
     var previous=draft.wholePair().first
+    // A filter that was skipped for a reason must not be labelled as bypassed: the two mean different things.
+    val sourceInfo=WavIO.read(input)
+    val notRun=ConversionPlan.plan(effects,sourceInfo.sampleRate,sourceInfo.channels).skipped.associateBy{it.itemId}
     val stages=effects.items.mapIndexed{index,item->
      val pair=draft.stagePair(index+1);val before=pair?.first ?: previous;val after=pair?.second ?: before
      previous=after
-     PairFiles("${index+1}. ${item.kind.label}"+(if(pair==null)" (bypassed)" else ""),copy(before),copy(after),pair==null || OrderedEffectsCompatibility.preservesTimeline(item))
+     val why=when{ pair!=null->""; notRun[item.id]!=null->" (not run: "+notRun.getValue(item.id).skippedBecause+")"; else->" (bypassed)" }
+     PairFiles("${index+1}. ${item.kind.label}"+why,copy(before),copy(after),pair==null || OrderedEffectsCompatibility.preservesTimeline(item))
     }
     val all=draft.wholePair()
     val whole=PairFiles("Whole filter list",copy(all.first),copy(all.second),effects.bypass || effects.items.all{OrderedEffectsCompatibility.preservesTimeline(it)})
