@@ -103,7 +103,12 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
      val codec=exportSupport?.codec
      val extension=if(sameFormat)requireNotNull(codec).extension else fileFormat.extension
      val original=compressedOriginal
-     val result=File(original?.file?.parentFile ?: RecorderService.recordingsDir(),"Filtered_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+"."+extension)
+     // A manual export is saved into Studio Pro/Exports by default. The folder is created here, on the first real
+     // export, never when the window opens; when it cannot be written the earlier place is used and the reason is spoken.
+     val exportsPlace=com.fathi.voicerecorder.StudioPro.exports()
+     if(exportsPlace.reason!=null)status=exportsPlace.reason
+     val resultFolder=if(exportsPlace.reason==null)exportsPlace.dir else (original?.file?.parentFile ?: RecorderService.recordingsDir())
+     val result=File(resultFolder,"Filtered_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+"."+extension)
      compressedSession?.verify(cancel)
      if(!sameFormat && targetRate!=0 && targetRate!=inputInfo?.first)require(rateAccepted){"Confirm sample-rate conversion first"}
      if(!sameFormat && fileFormat.precisionLoss)require(precisionAccepted){"Review integer precision conversion before saving"}
