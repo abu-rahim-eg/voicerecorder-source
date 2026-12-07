@@ -44,11 +44,18 @@ internal object MultitrackEffectsRender {
   val region=MixRegion.of(p.durationFrames,startFrame,endFrame)
   val from=region?.first ?: 0L;val to=region?.second ?: 0L
   if(p.effects.isEmpty && observe==null)return MultitrackWavRender.renderWithSources(p,output,opener,cancelled=cancelled,startFrame=from,endFrame=to)
-  for(track in p.tracks){
-   for(clip in track.clips)if(!clip.muted && track.id in p.audibleTrackIds())OrderedEffectsCompatibility.requireSupported(p.effects.clips[clip.id] ?: OrderedAudioEffects(),p.rate,p.sources.single{it.id==clip.sourceId}.channels)
-   if(track.id in p.audibleTrackIds())OrderedEffectsCompatibility.requireSupported(p.effects.tracks[track.id] ?: OrderedAudioEffects(),p.rate,2)
+  // Each stage converts to the rate it needs and comes back, exactly as the file window does. Only a filter that
+  // cannot run even after that stops the render, and it is named with its reason.
+  val cannotRun=mutableListOf<String>()
+  fun plan(chain:OrderedAudioEffects,channels:Int){
+   ConversionPlan.plan(chain,p.rate,channels).skipped.forEach{cannotRun.add(c.kind.label+" ("+c.skippedBecause+")")}
   }
-  OrderedEffectsCompatibility.requireSupported(p.effects.master,p.rate,2)
+  for(track in p.tracks){
+   for(clip in track.clips)if(!clip.muted && track.id in p.audibleTrackIds())plan(p.effects.clips[clip.id] ?: OrderedAudioEffects(),p.sources.single{it.id==clip.sourceId}.channels)
+   if(track.id in p.audibleTrackIds())plan(p.effects.tracks[track.id] ?: OrderedAudioEffects(),2)
+  }
+  plan(p.effects.master,2)
+  require(cannotRun.isEmpty()){"This filter cannot run on this project and nothing was written: "+cannotRun.joinToString(", ")+". Remove it or change its settings."}
   fun checkSources(){check(MultitrackSources.inspect(p,MultitrackSourceAccess.resolver(opener),cancelled).all{it.status==MultitrackSources.Status.READY}){"Sources changed or are unavailable"}}
   checkSources();require(!output.exists() && !java.nio.file.Files.isSymbolicLink(output.toPath()))
   require(p.sources.none{it.reference.startsWith('/') && File(it.reference).canonicalFile==output.canonicalFile})

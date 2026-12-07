@@ -20,6 +20,6 @@ class MultiImportSummaryTest {
         assertTrue(text, text.startsWith("Copied 1 of 4 files into the recordings folder."))
         assertTrue(text, text.contains("3 files were not copied"))
         listOf("a.wav", "b.wav", "c.wav").forEach { assertTrue(text, text.contains(it)) }
-        assertEquals(0, text.split("files were not copied").size - 1)
+        assertEquals(1, text.split("files were not copied").size - 1)
     }
 }
