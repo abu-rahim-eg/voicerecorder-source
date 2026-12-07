@@ -34,6 +34,17 @@ class OrderedEffectsRenderTest {
   assertEquals(.03125,report.samplePeak,.000001);assertEquals(16000L,report.frames);assertEquals(0L,report.overrangeSamples)
   assertEquals(setOf(input.name,out.name),root.list()!!.toSet())
  }
+ @Test fun aFilterThatCannotRunIsNamedAndTheRestOfTheListStillRuns(){
+  val(input,root)=fixture()
+  val chain=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.PAN_RANGE,OrderedAudioEffects.Kind.GAIN))
+   .let{c->c.copy(items=c.items.map{if(it.kind==OrderedAudioEffects.Kind.GAIN)it.copy(gainDb=-6.020599913279624)else it})}
+  val messages=mutableListOf<String>()
+  OrderedEffectsRender.renderWithProgress(null,input,root,chain,{messages.add(it)}).use{
+   // The pan range needs a stereo file, so it is left out and said out loud; the gain still runs.
+   assertEquals(.125,WavAnalysis.measure(it.latest()).channels.single().samplePeak,.000001)
+  }
+  assertTrue(messages.toString(),messages.any{it.startsWith("Not run: Pan range mute")&&it.contains("1 channel")})
+ }
  @Test fun bypassSkipsWithoutDeletingParameters(){
   val(input,root)=fixture();val c=gainNormalize(true);val bypass=c.copy(items=c.items.map{it.copy(bypass=true)})
   OrderedEffectsRender.render(null,input,root,bypass).use{assertEquals(.25,WavAnalysis.measure(it.latest()).channels.single().samplePeak,0.0)}

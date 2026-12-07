@@ -38,7 +38,8 @@ internal object OrderedEffectsRender {
        var prepared:File?=null;var returned:File?=null
        try {
         // A filter that only runs at one rate gets the audio there and back; the stage output keeps the file's own rate.
-        val filterInput=if(runRate!=info.sampleRate)File(stageInput.parentFile,"ordered_at_"+UUID.randomUUID()+".wav").also{prepared=it;AlignedRateConversion.render(stageInput,it,runRate,cancelled)}else stageInput
+        val stageFrames=WavIO.read(stageInput).let{it.dataSize/it.frameSize}
+        val filterInput=if(runRate!=info.sampleRate)File(stageInput.parentFile,"ordered_at_"+UUID.randomUUID()+".wav").also{prepared=it;AlignedRateConversion.render(stageInput,it,runRate,AlignedRateConversion.framesAt(stageFrames,info.sampleRate,runRate),cancelled)}else stageInput
         when(item.kind){
          OrderedAudioEffects.Kind.DEEPFILTER->StereoModelAdapter.render(filterInput,wet,cancelled){a,b,c->DeepFilterAudio.render(a,b,item.deepFilter,c)}
          OrderedAudioEffects.Kind.FULLSUBNET->StereoModelAdapter.render(filterInput,wet,cancelled){a,b,c->val files=FullSubNetModelStore.openOrInstallBytes(requireNotNull(context),c);FullSubNetRuntime(files.first,files.second).use{FullSubNetOffline.render(a,b,it,c)}}
@@ -65,10 +66,10 @@ internal object OrderedEffectsRender {
         }
         if(item.kind==OrderedAudioEffects.Kind.DELETE || item.kind==OrderedAudioEffects.Kind.TRIM || item.kind==OrderedAudioEffects.Kind.CROSSFADE || item.kind==OrderedAudioEffects.Kind.TEMPO_PITCH) {
          require(item.mix==100){"Time deletion requires full effect"}
-         val saved=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,cancelled)}else wet
+         val saved=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,stageFrames,cancelled)}else wet
          VerifiedAudioCopy.save(saved,DraftJournal.identity(saved,cancelled),output,cancelled=cancelled)
         } else {
-         val back=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,cancelled)}else wet
+         val back=if(prepared!=null)File(stageInput.parentFile,"ordered_back_"+UUID.randomUUID()+".wav").also{returned=it;AlignedRateConversion.render(wet,it,info.sampleRate,stageFrames,cancelled)}else wet
          AlignedPreviewPcm.save(stageInput,back,output,item.mix,cancelled)
         }
        }finally{wet.delete();prepared?.delete();returned?.delete()}

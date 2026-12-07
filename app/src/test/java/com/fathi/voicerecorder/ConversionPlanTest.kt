@@ -66,7 +66,7 @@ class ConversionPlanTest {
   val plan=ConversionPlan.plan(chain(OrderedAudioEffects.Kind.SILERO),11025,2)
   assertTrue(plan.skipped.isEmpty())
   assertEquals(8000,plan.converted.single().runRate)
-  assertEquals(2,ConversionPlan.stages(chain(OrderedAudioEffects.Kind.SILERO),11025,2).size)
+  assertEquals(3,ConversionPlan.stages(chain(OrderedAudioEffects.Kind.SILERO),11025,2).size)
  }
  @Test fun aFilterThatCannotRunAddsNoStages(){
   val started=chain(OrderedAudioEffects.Kind.BALANCE)

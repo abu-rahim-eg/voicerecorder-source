@@ -6,15 +6,18 @@ import java.nio.file.Files
 import java.util.concurrent.CancellationException
 
 /** Conversion for a filter that only runs at another rate.
- * The result comes back at the file's own rate and at exactly the frame count it started with, because every later
- * stage and the aligned preview compare it with the file frame by frame. A round trip can land a frame short or long,
- * so the end is trimmed or padded with silence. Nothing at the start moves. */
+ *
+ * [frames] is the exact frame count the result must have, because every later stage and the aligned preview
+ * compare the result with the file frame by frame. The caller knows that number: converting a stage to a filter's
+ * rate keeps the duration, and converting the filter's result back has to land on the stage's own length. A round
+ * trip can land a frame short or long, so the end is trimmed or padded with silence. Nothing at the start moves. */
 internal object AlignedRateConversion {
-    fun render(source: File, output: File, targetRate: Int, cancelled: () -> Boolean = {false}) {
+    fun render(source: File, output: File, targetRate: Int, frames: Long, cancelled: () -> Boolean = {false}) {
         val before = WavIO.read(source)
         require(before.channels in 1..2 && before.dataSize > 0) { "Rate conversion needs a mono or stereo file with audio" }
         require(targetRate != before.sampleRate) { "This file is already at " + targetRate + " Hz" }
-        val frames = before.dataSize / before.frameSize
+        require(frames > 0) { "Rate conversion needs the length the result must have" }
+        require(frames * before.channels * 4 <= 0xffffffffL - 36) { "Converted audio would exceed the WAV size limit" }
         // A prepared name, not a created file: the conversion refuses to write over an existing file.
         val parent = output.absoluteFile.parentFile
         val prepared = File(parent, ".rate_" + java.util.UUID.randomUUID() + ".wav")
@@ -54,4 +57,8 @@ internal object AlignedRateConversion {
             Files.move(exact.toPath(), output.toPath())
         } finally { prepared.delete();exact.delete() }
     }
+
+    /** The frame count that keeps a source's duration at another rate, rounded the way the conversion rounds. */
+    fun framesAt(sourceFrames: Long, sourceRate: Int, targetRate: Int): Long =
+        (sourceFrames * targetRate + sourceRate / 2) / sourceRate
 }
