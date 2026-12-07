@@ -28,7 +28,7 @@ class GapShorteningDefaultTest {
   assertEquals(-60.0,GapShortening.Parameters().thresholdDb,0.0)
  }
  @Test fun theStrongerMinusFortyIsStillAvailable(){
-  assertEquals(-40.0,GapShortening.GENTLE.thresholdDb,0.0)
+  assertEquals(-40.0,GapShortening.Parameters.GENTLE.thresholdDb,0.0)
  }
  @Test fun describeSaysWhatItWillDoToTheFile(){
   assertEquals("I will treat sound below minus 60 dB as silence, then remove gaps longer than 0.8 seconds, keep 0.3 seconds of each",GapShortening.describe(GapShortening.Parameters()))
@@ -45,7 +45,7 @@ class GapShorteningDefaultTest {
   assertArrayEquals(before,defaultOut.readBytes())
 
   val strongerOut=File(directory,"minus40.wav")
-  val edited=GapShortening.render(input,strongerOut,GapShortening.GENTLE.copy(fadeMs=0))
+  val edited=GapShortening.render(input,strongerOut,GapShortening.Parameters.GENTLE.copy(fadeMs=0))
   assertEquals(1,edited.shortenedGaps.toInt())
   assertTrue("nothing was removed",edited.removedFrames>0)
   assertEquals(48000L-edited.removedFrames,WavIO.read(strongerOut).let{it.dataSize/4})

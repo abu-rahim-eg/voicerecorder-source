@@ -14,6 +14,6 @@ internal fun GapStageControls(p:GapShortening.Parameters,enabled:Boolean,onChang
   EffectValueControl("Chain retained quiet gap",p.retainedMs,0..60000," ms, no greater than minimum",enabled) {onChange(p.copy(retainedMs=it))}
   EffectValueControl("Chain shortening amount",p.amount,0..100,"%",enabled) {onChange(p.copy(amount=it))}
   EffectValueControl("Chain gap edge fade",p.fadeMs,0..1000," ms",enabled) {onChange(p.copy(fadeMs=it))}
-  TextButton(enabled=enabled,onClick={onChange(p.copy(thresholdDb=GapShortening.GENTLE.thresholdDb))}) {Text("Minus 40 dB preset, also removes room tone")}
+  TextButton(enabled=enabled,onClick={onChange(p.copy(thresholdDb=GapShortening.Parameters.GENTLE.thresholdDb))}) {Text("Minus 40 dB preset, also removes room tone")}
  }
 }

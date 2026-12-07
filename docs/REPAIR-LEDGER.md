@@ -1,0 +1,30 @@
+# Repair ledger
+
+One line per fault, the check that now fails if it comes back, and one line per suspicion that was examined and found not to be a fault, so nobody reopens it.
+
+Platform note for every entry: nothing in this project has ever run on a phone or on Windows. Checks marked "Linux" ran on a Linux machine; everything else only compiled, and the full suite runs in CI only.
+
+## Faults fixed, each with a check that fails if it returns
+
+1. The default quick filter row carried Silero, which cannot run at the app's own recording rate, so a quick button could refuse on a file the app itself made.
+   Check: `QuickFiltersUsableTest` (no Silero in the default row; the default row is unchanged at 44100 Hz; every visible kind passes the compatibility check at 8k, 16k, 22.05k, 44.1k, 48k and 96k, mono and stereo). Linux: not run. CI: unit tests.
+   Also fixed in the same pass: the row now follows the file's rate and channel count and says which filters it hid and why.
+
+2. The noise gate default was inaudible. Measured on 20 seconds of his own 44.1 kHz sample: pauses changed by 0.0 dB at the old values.
+   Check: `NoiseGateDefaultTest` (a pause at minus 34 dBFS is left alone by the gentle preset and taken down by at least 40 dB by the default; a pause near the measured noise floor is taken down by at least 40 dB; speech-level sound is unchanged within one percent; the words match). Linux: measurement of the chosen values ran on his sample in a Python model of the same algorithm. CI: unit tests on the real processor.
+
+3. Gap removal defaulted to minus 40 dB where he asked for minus 60 on 14 November.
+   Check: `GapShorteningDefaultTest` (the default is minus 60; a two second room-tone gap is left alone by the default and cut by the minus 40 preset; the original file is unchanged). Linux: not run. CI: unit tests.
+   Wording note: minus 60 is the conservative one and minus 40 cuts more, so the preset is named "Minus 40 dB preset, also removes room tone", not "gentler".
+
+## Suspicions examined and dismissed
+
+1. "A filter should resample on its own." Dismissed as a per-filter fault: no filter does resampling, and that is a planned separate pass, not a defect in any one filter.
+2. "Gap removal should offer 1 to 60 second shortening options." Dismissed: minimum quiet gap plus retained quiet gap covers the range and is the more useful control; the decision is his and the window now states in words what it will do.
+3. "The multiband crossover at 4000 Hz is a fault at low rates." Dismissed: it refuses with a written reason instead of producing wrong audio, and the quick row now hides it when it cannot run.
+4. "The de-esser 12 kHz ceiling is a fault." Dismissed: the default S band at 6500 Hz works from 16 kHz up; only extreme settings are refused, with a reason.
+5. "Multiband gain linking is unknown." Settled, not a fault: each band has a stereo link switch defaulting to linked, and linked takes the louder channel's decision and applies one gain to both.
+
+## Build faults, where the compiler is the check
+
+1. Three windows and one test referred to the gap preset as GapShortening.GENTLE, but it lives on the nested Parameters type, so the compile failed (CI run 47787458066, three unresolved references). Fixed to GapShortening.Parameters.GENTLE. The check is the compiler itself: :app:compileDebugKotlin fails if it comes back. Never run on a phone; caught by CI, not by anything on my Linux side.

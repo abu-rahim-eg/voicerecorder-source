@@ -46,7 +46,7 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
    Text(GapShortening.describe(parameters))
    Row {
     TextButton(enabled=!busy,onClick={update(GapShortening.Parameters())}) {Text("Reset gap settings to the default, minus 60 dB")}
-    TextButton(enabled=!busy,onClick={update(parameters.copy(thresholdDb=GapShortening.GENTLE.thresholdDb))}) {Text("Minus 40 dB preset, also removes room tone")}
+    TextButton(enabled=!busy,onClick={update(parameters.copy(thresholdDb=GapShortening.Parameters.GENTLE.thresholdDb))}) {Text("Minus 40 dB preset, also removes room tone")}
    }
    Button(enabled=!busy,onClick={
     val requested=parameters;val active=included && !bypass;invalidate();busy=true

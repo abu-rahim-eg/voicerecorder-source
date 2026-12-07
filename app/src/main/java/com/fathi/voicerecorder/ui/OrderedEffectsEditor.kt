@@ -235,7 +235,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    EffectValueControl("Shortening amount",i.gaps.amount,0..100,"%",true){change(i.copy(gaps=i.gaps.copy(amount=it)))}
    EffectValueControl("Edge fade",i.gaps.fadeMs,0..1000," ms",true){change(i.copy(gaps=i.gaps.copy(fadeMs=it)))}
    Text(GapShortening.describe(i.gaps))
-   TextButton(onClick={change(i.copy(gaps=i.gaps.copy(thresholdDb=GapShortening.GENTLE.thresholdDb)))}){Text("Minus 40 dB preset, also removes room tone")}
+   TextButton(onClick={change(i.copy(gaps=i.gaps.copy(thresholdDb=GapShortening.Parameters.GENTLE.thresholdDb)))}){Text("Minus 40 dB preset, also removes room tone")}
   }
   OrderedAudioEffects.Kind.SILENCE,OrderedAudioEffects.Kind.DELETE->{
    EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true){if(it.toLong()<i.endMs)change(i.copy(startMs=it.toLong()))}
