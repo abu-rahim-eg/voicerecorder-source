@@ -141,6 +141,11 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    EffectValueControl("Hold",i.noiseGate.holdMs.toInt(),0..5000," ms",true){change(i.copy(noiseGate=i.noiseGate.copy(holdMs=it.toDouble())))}
    EffectValueControl("Release",i.noiseGate.releaseMs.toInt(),0..5000," ms",true){change(i.copy(noiseGate=i.noiseGate.copy(releaseMs=it.toDouble())))}
    EffectValueControl("Closed reduction range",i.noiseGate.reductionDb.toInt(),0..120," dB",true){change(i.copy(noiseGate=i.noiseGate.copy(reductionDb=it.toDouble())))}
+   Text(NoiseGateAudio.describe(i.noiseGate))
+   Row{
+    TextButton(onClick={change(i.copy(noiseGate=NoiseGateAudio.Parameters()))}){Text("Reset to the audible default")}
+    TextButton(onClick={change(i.copy(noiseGate=NoiseGateAudio.Parameters.GENTLE))}){Text("Gentle preset, leaves pauses nearly as they are")}
+   }
   }
   OrderedAudioEffects.Kind.TEMPO_PITCH->{
    Text("Changes speed and pitch with Sonic. Changes the length, so later time ranges move. Tempo in whole percent, pitch in quarter semitones. Sonic works in 16-bit steps inside, so this stage is not bit-exact float. Samples beyond full scale are clipped.")
@@ -229,6 +234,8 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    EffectValueControl("Retained interval",i.gaps.retainedMs,0..i.gaps.minimumMs," ms",true){change(i.copy(gaps=i.gaps.copy(retainedMs=it)))}
    EffectValueControl("Shortening amount",i.gaps.amount,0..100,"%",true){change(i.copy(gaps=i.gaps.copy(amount=it)))}
    EffectValueControl("Edge fade",i.gaps.fadeMs,0..1000," ms",true){change(i.copy(gaps=i.gaps.copy(fadeMs=it)))}
+   Text(GapShortening.describe(i.gaps))
+   TextButton(onClick={change(i.copy(gaps=i.gaps.copy(thresholdDb=GapShortening.GENTLE.thresholdDb)))}){Text("Minus 40 dB preset, also removes room tone")}
   }
   OrderedAudioEffects.Kind.SILENCE,OrderedAudioEffects.Kind.DELETE->{
    EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true){if(it.toLong()<i.endMs)change(i.copy(startMs=it.toLong()))}

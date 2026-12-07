@@ -8,9 +8,16 @@ import java.util.concurrent.CancellationException
 import kotlin.math.*
 /** Linked peak gate, preserves every frame/channel. No silence deletion or speech model. */
 internal object NoiseGateAudio {
- data class Parameters(val thresholdDb:Double=-40.0,val hysteresisDb:Double=6.0,val attackMs:Double=5.0,val holdMs:Double=100.0,val releaseMs:Double=150.0,val reductionDb:Double=40.0){
+ data class Parameters(val thresholdDb:Double=-30.0,val hysteresisDb:Double=6.0,val attackMs:Double=5.0,val holdMs:Double=80.0,val releaseMs:Double=120.0,val reductionDb:Double=80.0){
   fun validate(){require(listOf(thresholdDb,hysteresisDb,attackMs,holdMs,releaseMs,reductionDb).all{it.isFinite()});require(thresholdDb in -100.0..0.0 && hysteresisDb in 0.0..24.0 && attackMs in 0.0..1000.0 && holdMs in 0.0..5000.0 && releaseMs in 0.0..5000.0 && reductionDb in 0.0..120.0)}
+  companion object {
+   /** The values this tool shipped with. Measured on a real recording, they left the pauses unchanged, so they stay as the named gentle preset only. */
+   val GENTLE=Parameters(thresholdDb=-40.0,hysteresisDb=6.0,attackMs=5.0,holdMs=100.0,releaseMs=150.0,reductionDb=40.0)
+  }
  }
+ /** Plain words for the screen and for reading aloud. */
+ fun describe(p:Parameters):String=if(p.reductionDb<=0.0)"I will leave everything as it is, because the closed reduction is zero"
+  else "I will quiet sound below minus "+(-p.thresholdDb).toInt()+" dB by up to "+p.reductionDb.toInt()+" dB, open within "+p.attackMs.toInt()+" milliseconds, and close "+p.releaseMs.toInt()+" milliseconds after the sound drops"
  internal class Processor(val p:Parameters,val rate:Int,val channels:Int){
   private val openThreshold=10.0.pow(p.thresholdDb/20);private val closeThreshold=10.0.pow((p.thresholdDb-p.hysteresisDb)/20)
   private val floor=10.0.pow(-p.reductionDb/20);private val holdFrames=ceil(p.holdMs*rate/1000).toLong()

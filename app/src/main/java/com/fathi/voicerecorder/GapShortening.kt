@@ -10,11 +10,22 @@ import kotlin.math.*
 
 /** Streaming two-reader gap editing, bounded memory, no speech detection claim. */
 internal object GapShortening {
- data class Parameters(val thresholdDb: Double=-40.0,val minimumMs: Int=800,val retainedMs: Int=300,val amount: Int=100,val fadeMs: Int=10) {
+ data class Parameters(val thresholdDb: Double=-60.0,val minimumMs: Int=800,val retainedMs: Int=300,val amount: Int=100,val fadeMs: Int=10) {
   fun validate() {
    require(thresholdDb.isFinite() && thresholdDb in -100.0..0.0 && minimumMs in 20..60000 && retainedMs in 0..60000 && amount in 0..100 && fadeMs in 0..1000) {"Gap settings outside supported range"}
    require(retainedMs<=minimumMs) {"Retained duration must not exceed minimum gap duration"}
   }
+  companion object {
+   /** The threshold this tool shipped with. It removes room tone as well, so it stays as the named stronger option, not the default. */
+   val GENTLE=Parameters(thresholdDb=-40.0)
+  }
+ }
+ private fun seconds(ms: Int)=String.format(java.util.Locale.US,"%.1f",ms/1000.0)+" seconds"
+ /** Plain words for what these settings will do to the file, for the screen and for reading aloud. */
+ fun describe(p: Parameters):String {
+  val keep=if(p.retainedMs==0)"remove all of it" else "keep "+seconds(p.retainedMs)+" of each"
+  val share=if(p.amount>=100)"" else " in "+p.amount+" percent of them"
+  return "I will treat sound below minus "+(-p.thresholdDb).toInt()+" dB as silence, then remove gaps longer than "+seconds(p.minimumMs)+", "+keep+share
  }
  data class Report(val inputFrames: Long,val outputFrames: Long,val shortenedGaps: Long) {
   val removedFrames: Long get()=inputFrames-outputFrames

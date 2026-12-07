@@ -520,7 +520,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    OutlinedTextField(value=p.name,onValueChange={name->if(name.isNotBlank() && name.length<=100 && name.none{it.code<32})update(p.copy(name=name))},enabled=!busy,label={Text("Project name")},singleLine=true)
    Text("${p.rate} Hz, ${p.tracks.size} tracks")
    TextButton(enabled=!busy,onClick={timelineClip=null;timeline=true}){Text("Audio-first timeline summary") }
-   EffectsEntryStrip("project master",!busy,quickStore.load()){choice->filterInitial=choice;filterEdit="master" to null}
+   EffectsEntryStrip("project master",!busy,quickStore.load(),rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="master" to null}
    TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="master" to null}){Text("Master filter list")}
    TextButton(enabled=!busy,onClick={addEffectFor="master" to null}){Text("Add effect to the master")}
    TextButton(enabled=!busy,onClick={eqEdit=Triple("master",null,EqEngine().also{engine->p.eq.master?.applyTo(engine)})}){Text("Edit master EQ") }
@@ -552,7 +552,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
       "Open track EQ" to {eqEdit=Triple("track",track.id,EqEngine().also{engine->p.eq.tracks[track.id]?.applyTo(engine)})},"Remove track" to {removeDecision="track" to track.id}))
     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Track panel, "+track.name},onClick={chooseSelection(MultitrackEdits.Selection(tracks=setOf(track.id)));trackPanel=track.id}){Text("Track panel: "+track.name)}
     FilterChip(selected=track.id in selection.tracks,enabled=!busy,onClick={chooseSelection(selection.copy(tracks=if(track.id in selection.tracks)selection.tracks-track.id else selection.tracks+track.id))},label={Text("Select track "+track.name)})
-    EffectsEntryStrip("track "+track.name,!busy,track.quick ?: quickStore.load(),onCustomize={customizeTrack=track.id}){choice->filterInitial=choice;filterEdit="track" to track.id}
+    EffectsEntryStrip("track "+track.name,!busy,track.quick ?: quickStore.load(),onCustomize={customizeTrack=track.id},rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="track" to track.id}
     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Track options and add effect, "+track.name},onClick={addEffectFor="track" to track.id}){Text("Track options: add effect to "+track.name)}
     TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="track" to track.id}){Text("Filters: "+track.name)}
     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Import clips into "+track.name+", pick one or many"},onClick={importTrack=track.id;multiPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Import clips: "+track.name)}
@@ -583,7 +583,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
      var editing by remember{mutableStateOf(false)}
      TextButton(enabled=!busy,onClick={editing=!editing}){Text(if(editing)"Hide clip edits" else "Trim or split clip")}
      if(editing){
-      EffectsEntryStrip("clip "+clip.id,!busy,quickStore.load()){choice->filterInitial=choice;filterEdit="clip" to clip.id}
+      EffectsEntryStrip("clip "+clip.id,!busy,quickStore.load(),rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="clip" to clip.id}
       TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="clip" to clip.id}){Text("Clip filter list: "+clip.id)}
       TextButton(enabled=!busy,onClick={removeDecision="clip" to clip.id}){Text("Remove clip decisions: "+clip.id)}
       Text("Clip "+clip.id+": "+MultitrackStatus.clockMs(clip.frames,p.rate)+" long. Offsets are relative to this clip, not the whole source. Original audio stays unchanged.")

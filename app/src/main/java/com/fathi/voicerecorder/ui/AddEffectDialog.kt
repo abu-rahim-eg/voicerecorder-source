@@ -60,9 +60,9 @@ internal fun QuickFiltersDialog(target:String,initial:List<OrderedAudioEffects.K
   }
   HorizontalDivider()
   TextButton(enabled=list.size<QuickFilters.MAX,onClick={adding=true}){Text("Add a filter to the quick list")}
-  TextButton(onClick={list=QuickFilters.DEFAULT;speak("List set to the original nine filters. Press Save to keep it")}){Text("Reset this list to the original nine")}
+  TextButton(onClick={list=QuickFilters.DEFAULT;speak("List set to the original eight filters. Press Save to keep it")}){Text("Reset this list to the original eight")}
   TextButton(onClick={try{store.save(list);speak("Saved as the default for new tracks and tracks without their own list")}catch(e:Exception){note=e.message}}){Text("Use this list as the default for new tracks")}
-  TextButton(onClick={store.resetToOriginalNine();speak("Default list reset to the original nine")}){Text("Reset the default list to the original nine")}
+  TextButton(onClick={store.resetToOriginalDefault();speak("Default list reset to the original eight")}){Text("Reset the default list to the original eight")}
   TextButton(onClick={onFollowDefault()}){Text("Make this track follow the default list")}
   note?.let{Text(it)}
  }},confirmButton={TextButton(onClick={onSave(list)}){Text("Save for this track")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})

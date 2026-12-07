@@ -3,7 +3,7 @@ import com.fathi.voicerecorder.OrderedAudioEffects.Kind as K
 import org.junit.Assert.*
 import org.junit.Test
 class QuickFiltersTest {
- @Test fun defaultIsTheOriginalNineInFixedOrder(){assertEquals(listOf(K.MULTIBAND,K.NOISE_GATE,K.NORMALIZE,K.GAPS,K.SILERO,K.ROOM,K.EQ,K.SATURATION,K.LIMITER),QuickFilters.DEFAULT);assertEquals(9,QuickFilters.DEFAULT.size)}
+ @Test fun defaultRowIsTheEightThatAlwaysRunInFixedOrder(){assertEquals(listOf(K.MULTIBAND,K.NOISE_GATE,K.NORMALIZE,K.GAPS,K.ROOM,K.EQ,K.SATURATION,K.LIMITER),QuickFilters.DEFAULT);assertEquals(8,QuickFilters.DEFAULT.size)}
  @Test fun addRemoveMove(){var l=QuickFilters.DEFAULT;l=QuickFilters.add(l,K.BALANCE);assertEquals(K.BALANCE,l.last());l=QuickFilters.remove(l,K.GAPS);assertFalse(K.GAPS in l)
   val i=l.indexOf(K.EQ);l=QuickFilters.move(l,K.EQ,-1);assertEquals(i-1,l.indexOf(K.EQ));l=QuickFilters.move(l,K.EQ,1);assertEquals(i,l.indexOf(K.EQ))}
  @Test fun refusals(){try{QuickFilters.add(QuickFilters.DEFAULT,K.EQ);fail()}catch(_:IllegalArgumentException){}

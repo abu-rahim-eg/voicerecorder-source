@@ -43,7 +43,11 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
    EffectValueControl("Retained quiet gap",parameters.retainedMs,0..60000," ms (no greater than minimum)",!busy) {update(parameters.copy(retainedMs=it))}
    EffectValueControl("Gap shortening amount",parameters.amount,0..100,"%",!busy) {update(parameters.copy(amount=it))}
    EffectValueControl("Fade at cut edges",parameters.fadeMs,0..1000," ms",!busy) {update(parameters.copy(fadeMs=it))}
-   TextButton(enabled=!busy,onClick={update(GapShortening.Parameters())}) {Text("Reset gap settings to defaults")}
+   Text(GapShortening.describe(parameters))
+   Row {
+    TextButton(enabled=!busy,onClick={update(GapShortening.Parameters())}) {Text("Reset gap settings to the default, minus 60 dB")}
+    TextButton(enabled=!busy,onClick={update(parameters.copy(thresholdDb=GapShortening.GENTLE.thresholdDb))}) {Text("Minus 40 dB preset, also removes room tone")}
+   }
    Button(enabled=!busy,onClick={
     val requested=parameters;val active=included && !bypass;invalidate();busy=true
     job=scope.launch {try {
