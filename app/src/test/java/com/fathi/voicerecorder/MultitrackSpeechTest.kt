@@ -41,4 +41,14 @@ class MultitrackSpeechTest {
         assertTrue(dialog.contains("MultitrackSources.spoken(item.status)"))
         assertFalse(dialog.contains("item.status.name"))
     }
+
+    @Test
+    fun aFadeCurveIsSaidInWords() {
+        assertEquals("linear", ClipFades.spoken(ClipFades.Curve.LINEAR))
+        assertEquals("equal power", ClipFades.spoken(ClipFades.Curve.EQUAL_POWER))
+        val dialog = source("ui/MultitrackDialog.kt")
+        assertTrue(dialog.contains("ClipFades.spoken("))
+        assertFalse(dialog.contains("curve.name.lowercase()"))
+        assertFalse(dialog.contains("fadeCurve.name"))
+    }
 }

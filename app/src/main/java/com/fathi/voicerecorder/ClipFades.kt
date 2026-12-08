@@ -5,6 +5,8 @@ import kotlin.math.*
 /** Deterministic linked-channel envelope. No automatic gain, overlap or timeline movement. */
 internal object ClipFades {
  enum class Curve{LINEAR,EQUAL_POWER}
+ /** The curve said in words, so "equal power" never reaches the user as EQUAL_POWER or equal_power. */
+ fun spoken(curve:Curve):String=when(curve){Curve.LINEAR->"linear";Curve.EQUAL_POWER->"equal power"}
  fun amplitude(clip:MultitrackProject.Clip,offset:Long):Double {
   require(offset in 0 until clip.frames)
   fun rise(value:Double)=if(clip.fadeCurve==Curve.LINEAR)value else sin(value*PI/2)
