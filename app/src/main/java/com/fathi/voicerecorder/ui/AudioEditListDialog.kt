@@ -54,12 +54,12 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
   Text("Source audio is unchanged. Segments point into the source and play in list order. Split, trim, delete, duplicate and reorder decisions do not encode audio. Previews decode/render privately; final compressed export encodes once. This is not the compressed-frame-copy optimization. No fades/overlaps or generated silence here.")
   Text(if(persistentSource==null)"Session history only." else "Private draft history persists after close or interruption: 100 changes, 8 MiB per original, 64 originals, 64 MiB total. No audio or filters stored. Use arrangement applies the current draft. Close keeps its saved history without applying it. Limits stop edits instead of deleting history.")
   recovered?.let{saved->
-   Text("Saved draft available: ${saved.current.plan.segments.size} segments, about ${String.format(java.util.Locale.US,"%.3f",saved.current.plan.frames.toDouble()/rate)} seconds. Explicit restore only. Restore it or explicitly start a fresh draft before editing.")
+   Text("Saved draft available: "+counted(saved.current.plan.segments.size,"segment")+", about ${String.format(java.util.Locale.US,"%.3f",saved.current.plan.frames.toDouble()/rate)} seconds. Explicit restore only. Restore it or explicitly start a fresh draft before editing.")
    TextButton(enabled=!busy && diskReady,onClick={history=AudioArrangementHistory.restore(saved);historyVersion++;plan=history.current.plan;select(history.current.selected);recovered=null;feedback="Saved draft and undo/redo restored";view.announceForAccessibility(feedback)}){Text("Restore saved draft with undo / redo")}
    TextButton(enabled=!busy && diskReady,onClick={replacePrompt=true}){Text("Start a fresh draft instead")}
   }
   if(busy)Text("Checking or saving private decision history")
-  Text("$rate Hz, ${String.format(java.util.Locale.US,"%.3f",plan.frames.toDouble()/rate)} seconds long, ${plan.segments.size} segments")
+  Text("$rate Hz, ${String.format(java.util.Locale.US,"%.3f",plan.frames.toDouble()/rate)} seconds long, "+counted(plan.segments.size,"segment")+")
   AudioEditListReadout.rows(plan).forEach{i->
    val index=i.index
    TextButton(enabled=!busy && diskReady,modifier=Modifier.semantics{

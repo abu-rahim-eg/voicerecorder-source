@@ -150,7 +150,7 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
  }
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("File filter list")},text={Column(Modifier.heightIn(max=560.dp)){
  Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())){
-  Text(recording.name);Text("${chain.items.size} filters. Rendered preview, not live processing. Save creates a separate result. Time-changing comparisons use separate timelines.")
+  Text(recording.name);Text(counted(chain.items.size,"filter")+". Rendered preview, not live processing. Save creates a separate result. Time-changing comparisons use separate timelines.")
   Text("Regional reuse: exact fixed-gain PCM blocks only, up to 256 blocks, 64 MiB per window. Stateful/model/EQ/dynamics/global-statistics tools rerender fully; no guessed warm-up or reduced-quality substitution.")
   Text("Cache index: up to 3 full-quality decisions, 256 MiB. This is not a total temporary disk limit. Other previews stay until close to protect playback. No reduced-quality export substitution.")
   Text("Arrangement: "+(editPlan?.segments?.size ?: 0)+" source segments. Arrangement is rendered before this filter list.")
