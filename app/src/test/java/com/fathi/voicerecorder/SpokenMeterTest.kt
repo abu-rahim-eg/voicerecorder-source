@@ -17,4 +17,9 @@ class SpokenMeterTest {
   val l=SpokenMeter.measure(s);assertTrue(l.clipped);assertEquals(0.0,l.leftPeakDb!!,0.001);assertEquals(-20.0,l.rightPeakDb!!,0.01)
   assertTrue(SpokenMeter.describe(l,2.0,"0:00").contains("Warning"))
  }
+  @Test fun theWindowAheadIsSpokenInHundredths(){
+   val l=SpokenMeter.measure(FloatArray(200){10000f})
+   assertTrue(SpokenMeter.describe(l,2.0,"0:05").contains("next 2 seconds of audio"))
+   assertTrue(SpokenMeter.describe(l,0.25,"0:05").contains("next 25 hundredths of audio"))
+  }
 }
