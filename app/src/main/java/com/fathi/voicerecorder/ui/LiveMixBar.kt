@@ -67,7 +67,7 @@ internal fun LiveMixBar(rawProject:MultitrackProject,opener:MultitrackSourceAcce
    if(a==null||b==null)"No time selection. Set loop in and loop out first" else {
     val (na,nb)=ClipMoves.adjustRegion(a,b,ds,de,transport.lengthFrames)
     if(na<b){transport.setLoopStart(na);transport.setLoopEnd(nb)} else {transport.setLoopEnd(nb);transport.setLoopStart(na)}
-    "Selection "+String.format(java.util.Locale.US,"%.3f",na.toDouble()/project.rate)+" to "+String.format(java.util.Locale.US,"%.3f",nb.toDouble()/project.rate)+" seconds, length "+String.format(java.util.Locale.US,"%.3f",(nb-na).toDouble()/project.rate)
+    "Selection "+ClockFields.speak(Math.round(na.toDouble()*1000/project.rate))+" to "+ClockFields.speak(Math.round(nb.toDouble()*1000/project.rate))+", length "+ClockFields.speak(Math.round((nb-na).toDouble()*1000/project.rate))
    }}catch(e:Exception){e.message ?: "Cannot change the selection"}}
   h.clipLoop={r,begin->
    if(engine==null || playProject==null)"Player is not ready" else try{

@@ -121,7 +121,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    val p=requireNotNull(project);val moved=TimelineMovement.apply(p,value,delta,ripple,movementLocks,tolerance,movementReference,if(tolerance!=null)hubEdges() else emptyList())
    val report=moved.report
    if(report.deltaFrames!=0L)update(moved.project)
-   status=String.format(java.util.Locale.US,"Moved %.3f milliseconds. New start %.3f milliseconds. Ripple %s.",report.deltaMilliseconds,report.startMilliseconds,MultitrackEdits.spoken(ripple))
+   status="Moved "+SpokenTime.count(report.deltaMilliseconds)+". New start "+SpokenTime.count(report.startMilliseconds)+". Ripple "+MultitrackEdits.spoken(ripple)+"."
    report
   }catch(e:Exception){issue=e.message ?: "Movement refused";accessibilityView.announceForAccessibility(issue);null}
  }
@@ -130,7 +130,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  fun dragStep(value:MultitrackEdits.Selection,direction:Int){
   if(selection!=value)chooseSelection(value)
   val p=project ?: return;val frames=movementStep.frames(p.rate)
-  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility(java.lang.String.format(java.util.Locale.US,"Moved %.3f milliseconds, %.4f percent of reference project. New position %.3f milliseconds.",r.deltaMilliseconds,r.percentage ?: 0.0,r.startMilliseconds))}
+  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.count(r.deltaMilliseconds)+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.count(r.startMilliseconds))}
  }
  fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Change redone. Render preview again."}}
  fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Previous project decisions restored. Render preview again."}}
@@ -144,7 +144,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   if(id!=null && p!=null){
    val r=ClipLoop.rangeOrNull(p,id)
    if(r==null){hub.clipLoop(null,false);loopClipId=null;loopRange=null;accessibilityView.announceForAccessibility("Clip loop off, the clip is gone or too short")}
-   else if(r!=loopRange){hub.clipLoop(r,false);loopRange=r;accessibilityView.announceForAccessibility("Loop now "+String.format(java.util.Locale.US,"%.3f",r.start.toDouble()/p.rate)+" to "+String.format(java.util.Locale.US,"%.3f",r.end.toDouble()/p.rate)+" seconds")}
+   else if(r!=loopRange){hub.clipLoop(r,false);loopRange=r;accessibilityView.announceForAccessibility("Loop now "+ClockFields.speak(Math.round(r.start.toDouble()*1000/p.rate))+" to "+ClockFields.speak(Math.round(r.end.toDouble()*1000/p.rate)))}
   }
  }
  // The conversion is explained out loud before a render: in full the first time in a session, one short line after.
@@ -576,7 +576,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
       currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="clip "+clip.id+" alone";preview=out;status="Clip "+clip.id+" alone is ready in the player below."}}){Text("Hear clip alone: "+clip.id)}
      TimelineDragHandle("clip "+clip.id,!busy,onSelect={chooseSelection(dragClip(clip.id))},onStep={dragStep(dragClip(clip.id),it)},
       extraActions=listOf("Open clip panel" to {chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id},"Edit clip edges" to {edgesClip=clip.id},
-       "Move clip to cursor" to {moveSelection(MultitrackEdits.Selection(clips=setOf(clip.id)),hub.cursor()-clip.position,movementRipple,null)?.let{r->say("Clip start "+String.format(java.util.Locale.US,"%.3f",r.startFrame.toDouble()/p.rate)+" seconds")}}),
+       "Move clip to cursor" to {moveSelection(MultitrackEdits.Selection(clips=setOf(clip.id)),hub.cursor()-clip.position,movementRipple,null)?.let{r->say("Clip start "+ClockFields.speak(Math.round(r.startFrame.toDouble()*1000/p.rate)))}}),
       onLongPress={chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id})
      TextButton(enabled=!busy,onClick={chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id}){Text("Clip panel: "+clip.id)}
      FilterChip(selected=clip.id in selection.clips,enabled=!busy,onClick={chooseSelection(selection.copy(clips=if(clip.id in selection.clips)selection.clips-clip.id else selection.clips+clip.id))},label={Text("Select clip "+clip.id)})

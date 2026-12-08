@@ -44,7 +44,7 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
  fun stopHere(){player.pause();transport.stop(frame())}
  var scrubbing by remember(file){mutableStateOf(false)}
  DisposableEffect(player){
-  val l=object:Player.Listener{override fun onPlayerError(e:androidx.media3.common.PlaybackException){error="Playback failed: "+e.errorCodeName;AppLog.error("Multitrack playback failed",e)}}
+  val l=object:Player.Listener{override fun onPlayerError(e:androidx.media3.common.PlaybackException){error="Playback failed: "+PlaybackError.spoken(e.errorCodeName);AppLog.error("Multitrack playback failed",e)}}
   player.addListener(l);onDispose{player.removeListener(l)}
  }
  LaunchedEffect(player){
