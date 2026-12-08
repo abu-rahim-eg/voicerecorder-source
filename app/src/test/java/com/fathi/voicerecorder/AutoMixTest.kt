@@ -11,7 +11,9 @@ import org.junit.Test
 class AutoMixTest {
     private val rate = 48000
     private val frames = 1024
-    private val ceilingSamples = Math.floor(32767.0 * Math.pow(10.0, -1.0 / 20.0)).toInt() // -1 dBFS
+    // -1 dBFS, rounded the way the mixer rounds its output: the peak sample of a trimmed block
+    // lands on the rounded ceiling, not on the floor of it.
+    private val ceilingSamples = Math.round(32767.0 * Math.pow(10.0, -1.0 / 20.0)).toInt()
 
     private fun sine(amplitude: Double, hz: Double): ShortArray =
         ShortArray(frames) { (amplitude * 32767.0 * sin(2.0 * Math.PI * hz * it / rate)).toInt().toShort() }
