@@ -92,7 +92,7 @@ class EqEngine {
                 list.add(EqBand(id = i + 1, freqHz = exp(minF + t * (maxF - minF)).toFloat(), q = ISO_Q))
             }
         }
-        bands.clear(); bands.addAll(list)
+        bands = CopyOnWriteArrayList(list)
     }
 
     /** Neutralize current bands without deleting added bands or moving frequencies. */
@@ -125,13 +125,13 @@ class EqEngine {
         next.add(EqBand(id = 0, freqHz = sqrt(bestLow.toDouble() * bestHigh.toDouble()).toFloat(), q = ISO_Q))
         next.sortBy { it.freqHz }
         val renumbered = next.mapIndexed { i, b -> b.copy(id = i + 1) }
-        bands.clear(); bands.addAll(renumbered)
+        bands = CopyOnWriteArrayList(renumbered)
         return bands.first { it.freqHz == sqrt(bestLow.toDouble() * bestHigh.toDouble()).toFloat() }
     }
 
     fun removeBand(id: Int) {
-        if (!bands.removeIf { it.id == id }) return
-        val renumbered = bands.sortedBy { it.freqHz }.mapIndexed { i, b -> b.copy(id = i + 1) }
-        bands.clear(); bands.addAll(renumbered)
+        if (bands.none { it.id == id }) return
+        val renumbered = bands.filter { it.id != id }.sortedBy { it.freqHz }.mapIndexed { i, b -> b.copy(id = i + 1) }
+        bands = CopyOnWriteArrayList(renumbered)
     }
 }
