@@ -37,6 +37,6 @@ class InsertSilenceTest {
   assertTrue(t,t.contains("Cursor at 50 hundredths"));assertTrue(t,t.contains("Track Voice: clip 1 of 2, 50 hundredths into it, 50 hundredths before its end"))
   assertTrue(t.contains("Track Music: clip 1 of 1"));assertTrue(t,t.contains("Selection: 1 clip from 2 seconds to 3 seconds"));assertTrue(t.contains("Loop from 10 hundredths to 90 hundredths"))
   val g=MultitrackStatus.whereAmI(project(),MultitrackEdits.Selection(),f(1500),emptyList())
-  assertTrue(g,g.contains("Track Voice: silence, next clip in 500 milliseconds"));assertTrue(g.contains("Nothing selected"));assertTrue(g.contains("No loop set"))
+  assertTrue(g,g.contains("Track Voice: silence, next clip in 50 hundredths"));assertTrue(g.contains("Nothing selected"));assertTrue(g.contains("No loop set"))
  }
 }
