@@ -148,6 +148,13 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  }
 }
 
+/** The three Normalize modes said the way they are heard, so the raw enum name never reaches the user. */
+internal fun normalizeModeLabel(mode: Normalization.Mode): String = when (mode) {
+    Normalization.Mode.PEAK -> "Peak"
+    Normalization.Mode.LUFS -> "LUFS"
+    Normalization.Mode.LUFS_LIMITER -> "LUFS plus limiter"
+}
+
 @Composable
 private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAudioEffects.Kind?)->Unit)?=null,onAudition:((OrderedAudioEffects.Item)->Unit)?=null,onPanSolo:((String,PanRangeMute.Parameters)->Unit)?=null,change:(OrderedAudioEffects.Item)->Unit){
  if(i.hasWetMix)EffectValueControl("Wet mix",i.mix,0..100,"%",true){change(i.copy(mix=it))}
@@ -178,7 +185,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   OrderedAudioEffects.Kind.COMPRESSOR,OrderedAudioEffects.Kind.SATURATION->DynamicsControls(i.dynamics,true){change(i.copy(dynamics=it))}
   OrderedAudioEffects.Kind.MULTIBAND->MultibandControls(i.multiband){change(i.copy(multiband=it))}
   OrderedAudioEffects.Kind.NOISE_GATE->{
-   Text("Linked-channel noise gate,not speech detection or silence cutting. Opens at threshold;closes below threshold minus hysteresis after hold. Keeps duration and stereo. Attack can soften transients. Preview before applying to important audio.")
+   Text("Linked-channel noise gate, not speech detection or silence cutting. Opens at threshold, closes below threshold minus hysteresis after hold. Keeps duration and stereo. Attack can soften transients. Preview before applying to important audio.")
    EffectValueControl("Open threshold",i.noiseGate.thresholdDb.toInt(),-100..0," dBFS",true){change(i.copy(noiseGate=i.noiseGate.copy(thresholdDb=it.toDouble())))}
    EffectValueControl("Open-close hysteresis",i.noiseGate.hysteresisDb.toInt(),0..24," dB",true){change(i.copy(noiseGate=i.noiseGate.copy(hysteresisDb=it.toDouble())))}
    EffectValueControl("Attack",i.noiseGate.attackMs.toInt(),0..1000," ms",true){change(i.copy(noiseGate=i.noiseGate.copy(attackMs=it.toDouble())))}
@@ -255,7 +262,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   }
   OrderedAudioEffects.Kind.PEAK_MATCH->Text("Matches the sample peak of the input to this list, not the peak before the immediately preceding filter. Later filters can change peaks again.")
   OrderedAudioEffects.Kind.NORMALIZE->{
-   Normalization.Mode.values().forEach{mode->TextButton(onClick={change(i.copy(normalization=Normalization.Request(mode,if(mode==Normalization.Mode.PEAK)-1.0 else -16.0,if(mode==Normalization.Mode.PEAK)null else -1.0)))}){Text((if(mode==i.normalization.mode)"Selected: " else "")+mode.name.replace('_',' '))}}
+   Normalization.Mode.values().forEach{mode->TextButton(onClick={change(i.copy(normalization=Normalization.Request(mode,if(mode==Normalization.Mode.PEAK)-1.0 else -16.0,if(mode==Normalization.Mode.PEAK)null else -1.0)))}){Text((if(mode==i.normalization.mode)"Selected: " else "")+normalizeModeLabel(mode))}}
    EffectValueControl("Target",i.normalization.target.toInt(),if(i.normalization.mode==Normalization.Mode.PEAK)-60..0 else -70..0,if(i.normalization.mode==Normalization.Mode.PEAK)" dBFS" else " LUFS",true){change(i.copy(normalization=i.normalization.copy(target=it.toDouble())))}
    if(i.normalization.mode!=Normalization.Mode.PEAK)EffectValueControl("True peak ceiling",i.normalization.ceilingDbtp!!.toInt(),-24..0," dBTP",true){change(i.copy(normalization=i.normalization.copy(ceilingDbtp=it.toDouble())))}
   }
@@ -282,8 +289,9 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    TextButton(onClick={change(i.copy(gaps=i.gaps.copy(thresholdDb=GapShortening.Parameters.GENTLE.thresholdDb)))}){Text("Minus 40 dB preset, also removes room tone")}
   }
   OrderedAudioEffects.Kind.SILENCE,OrderedAudioEffects.Kind.DELETE->{
-   EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true){if(it.toLong()<i.endMs)change(i.copy(startMs=it.toLong()))}
-   EffectValueControl("Selection end",i.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),1..Int.MAX_VALUE," ms",true){if(it.toLong()>i.startMs)change(i.copy(endMs=it.toLong()))}
+   val view=LocalView.current
+   EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true){v->val next=v.toLong();if(next<i.endMs)change(i.copy(startMs=next)) else view.announceForAccessibility("The start must come before the end at "+i.endMs+" milliseconds. Nothing changed.")}
+   EffectValueControl("Selection end",i.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),1..Int.MAX_VALUE," ms",true){v->val next=v.toLong();if(next>i.startMs)change(i.copy(endMs=next)) else view.announceForAccessibility("The end must come after the start at "+i.startMs+" milliseconds. Nothing changed.")}
    Text(if(i.kind==OrderedAudioEffects.Kind.DELETE)"Deletes time from this target's result. Other clip starts stay unchanged; use timeline ripple commands to move later clips." else "Keeps duration unchanged.")
   }
  }
