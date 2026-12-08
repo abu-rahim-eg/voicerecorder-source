@@ -29,10 +29,10 @@ internal fun DynamicsControls(p: DynamicsAudio.Parameters,enabled: Boolean,onCha
             EffectValueControl("${p.kind.label} knee",p.kneeDb.toInt(),0..24," dB",enabled) { onChange(p.copy(kneeDb=it.toDouble())) }
         }
         if(p.kind==DynamicsAudio.Kind.COMPRESSOR) {
-            DynamicsAudio.Detector.values().forEach { mode -> TextButton(enabled=enabled,onClick={onChange(p.copy(detector=mode))}) {Text((if(p.detector==mode) "Selected detector: " else "Detector: ")+mode.name)} }
+            DynamicsAudio.Detector.values().forEach { mode -> TextButton(enabled=enabled,onClick={onChange(p.copy(detector=mode))}) {Text((if(p.detector==mode) "Selected detector: " else "Detector: ")+DynamicsAudio.spoken(mode))} }
             if(p.detector==DynamicsAudio.Detector.RMS) EffectValueControl("Compressor RMS detector window",p.rmsWindowMs.toInt(),1..200," ms",enabled) {onChange(p.copy(rmsWindowMs=it.toDouble()))}
         }
-        if(p.kind==DynamicsAudio.Kind.DEESSER) DynamicsAudio.DeessMode.values().forEach {mode ->TextButton(enabled=enabled,onClick={onChange(p.copy(deessMode=mode))}) {Text((if(p.deessMode==mode) "Selected mode: " else "Mode: ")+mode.name.replace('_',' '))}}
+        if(p.kind==DynamicsAudio.Kind.DEESSER) DynamicsAudio.DeessMode.values().forEach {mode ->TextButton(enabled=enabled,onClick={onChange(p.copy(deessMode=mode))}) {Text((if(p.deessMode==mode) "Selected mode: " else "Mode: ")+DynamicsAudio.spoken(mode))}}
         if(p.kind!=DynamicsAudio.Kind.SATURATION) EffectValueControl("${p.kind.label} release",p.releaseMs.toInt(),1..3000," ms",enabled) { onChange(p.copy(releaseMs=it.toDouble())) }
         if(p.kind==DynamicsAudio.Kind.COMPRESSOR) EffectValueControl("Compressor makeup gain",p.makeupDb.toInt(),-24..24," dB",enabled) { onChange(p.copy(makeupDb=it.toDouble())) }
         if(p.kind==DynamicsAudio.Kind.SATURATION) {

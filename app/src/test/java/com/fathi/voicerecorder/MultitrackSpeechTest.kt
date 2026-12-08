@@ -51,4 +51,32 @@ class MultitrackSpeechTest {
         assertFalse(dialog.contains("curve.name.lowercase()"))
         assertFalse(dialog.contains("fadeCurve.name"))
     }
+    @Test
+    fun theRippleChoiceIsSaidInWordsNotAsItsEnumName() {
+        assertEquals("off, nothing else moves", MultitrackEdits.spoken(MultitrackEdits.Ripple.OFF))
+        assertEquals("this track only", MultitrackEdits.spoken(MultitrackEdits.Ripple.TRACK))
+        assertEquals("every track", MultitrackEdits.spoken(MultitrackEdits.Ripple.ALL))
+        for (ripple in MultitrackEdits.Ripple.values()) {
+            assertFalse("A ripple must never be read as its enum name: " + ripple.name, MultitrackEdits.spoken(ripple).contains(ripple.name))
+        }
+        val bar = source("ui/TimelineMovementBar.kt")
+        assertFalse(bar.contains("ripple.name"))
+        assertTrue(bar.contains("MultitrackEdits.spoken(ripple)"))
+        val dialog = source("ui/MultitrackDialog.kt")
+        assertFalse(dialog.contains("ripple.name"))
+        assertFalse(dialog.contains("movementRipple.name"))
+        assertTrue(dialog.contains("MultitrackEdits.spoken(movementRipple)"))
+    }
+
+    @Test
+    fun theSelectionLineCountsOneAsSingular() {
+        assertEquals("1 track", counted(1, "track"))
+        assertEquals("2 tracks", counted(2, "track"))
+        assertEquals("1 clip", clipCount(1))
+        assertEquals("0 clips", clipCount(0))
+        val bar = source("ui/TimelineMovementBar.kt")
+        assertFalse("The selection line must not print a bare count and a plural noun", bar.contains("\${selection.tracks.size} tracks"))
+        assertTrue(bar.contains("counted(selection.tracks.size,\"track\")"))
+        assertTrue(bar.contains("clipCount(selection.clips.size)"))
+    }
 }

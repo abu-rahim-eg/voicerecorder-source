@@ -5,6 +5,8 @@ package com.fathi.voicerecorder
  * Intersections are preserved, never silently flattened. All bounds/locks validate atomically. */
 internal object MultitrackEdits {
  enum class Ripple { OFF, TRACK, ALL }
+ /** The ripple choice said in words, so the raw enum name never reaches the user. */
+ fun spoken(ripple:Ripple):String=when(ripple){Ripple.OFF->"off, nothing else moves";Ripple.TRACK->"this track only";Ripple.ALL->"every track"}
  data class Selection(val tracks:Set<String> = emptySet(),val clips:Set<String> = emptySet()) {
   fun validate(p:MultitrackProject){require(tracks.all{id->p.tracks.any{it.id==id}} && clips.all{id->p.tracks.any{t->t.clips.any{it.id==id}}}){"Selection no longer exists"}}
  }

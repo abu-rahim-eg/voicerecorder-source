@@ -37,7 +37,7 @@ internal fun TimelineMovementBar(project:MultitrackProject,selection:MultitrackE
    CustomAccessibilityAction("Move selection earlier by "+spokenSize(step)){if(enabled && selected){move(-1);true}else false},
    CustomAccessibilityAction("Move selection later by "+spokenSize(step)){if(enabled && selected){move(1);true}else false},
    CustomAccessibilityAction("Choose move size, currently "+spokenSize(step)){if(enabled){choosing=true;true}else false},
-   CustomAccessibilityAction("Ripple "+ripple.name+", change it"){if(enabled){onRipple(MultitrackEdits.Ripple.values()[(ripple.ordinal+1)%3]);true}else false},
+   CustomAccessibilityAction("Ripple "+MultitrackEdits.spoken(ripple)+", change it"){if(enabled){onRipple(MultitrackEdits.Ripple.values()[(ripple.ordinal+1)%3]);true}else false},
    CustomAccessibilityAction("Snap "+if(snap)"on" else "off"+", change it"){if(enabled){snap=!snap;view.announceForAccessibility("Snap "+if(snap)"on, 10 milliseconds, clip and loop edges" else "off");true}else false},
    CustomAccessibilityAction("Undo"){if(enabled && canUndo){onUndo();true}else false},
    CustomAccessibilityAction("Clear selection"){if(enabled && selected){onClear();true}else false},
@@ -45,14 +45,14 @@ internal fun TimelineMovementBar(project:MultitrackProject,selection:MultitrackE
    CustomAccessibilityAction("Lock or unlock movement"){if(enabled && selected){onLock();true}else false}
   )
  }){Column(Modifier.fillMaxWidth()){
-  Text("Selected: ${selection.tracks.size} tracks, ${selection.clips.size} clips. Movement modes and locks are session-only.")
+  Text("Selected: "+counted(selection.tracks.size,"track")+", "+clipCount(selection.clips.size)+". Movement modes and locks are session-only.")
   Text("Hold-drag uses the chosen step per 24 dp, not a waveform scale. Ripple shifts later starts; overlapping clips are not trimmed.")
   Text("Movement-locked tracks: "+project.tracks.filter{it.id in locked}.joinToString{it.name}.ifEmpty{"none"})
   Row(Modifier.horizontalScroll(rememberScrollState())){
    EffectStepButton("<","Move selection left",enabled && selected){move(-1)}
    Box(Modifier.minimumInteractiveComponentSize().combinedClickable(enabled=enabled,onClick={choosing=true},onLongClick={choosing=true},onLongClickLabel="Choose movement step").semantics{role=Role.Button;contentDescription="Move size, "+spokenSize(step)+". Tap or hold to choose"}){Text("Move size: "+spokenSize(step))}
    EffectStepButton(">","Move selection right",enabled && selected){move(1)}
-   TextButton(enabled=enabled,onClick={onRipple(MultitrackEdits.Ripple.values()[(ripple.ordinal+1)%3])}){Text("Ripple "+ripple.name)}
+   TextButton(enabled=enabled,onClick={onRipple(MultitrackEdits.Ripple.values()[(ripple.ordinal+1)%3])}){Text("Ripple "+MultitrackEdits.spoken(ripple))}
    TextButton(enabled=enabled,onClick={snap=!snap}){Text("Snap "+if(snap)"on, 10 milliseconds, clip and loop edges" else "off")}
    TextButton(enabled=enabled && canUndo,onClick=onUndo){Text("Undo")}
    TextButton(enabled=enabled && selected,onClick=onClear){Text("Clear selection")}

@@ -13,6 +13,9 @@ internal object DynamicsAudio {
     enum class Kind(val label: String) { COMPRESSOR("Compressor"), SATURATION("Saturation"), DEESSER("De-esser"), LIMITER("Limiter") }
     enum class Detector { PEAK, RMS }
     enum class DeessMode { WIDEBAND, SPLIT_BAND }
+    /** The detector and de-esser mode said in words, so no enum name reaches the user. */
+    fun spoken(detector: Detector): String = when (detector) { Detector.PEAK -> "peak"; Detector.RMS -> "RMS" }
+    fun spoken(mode: DeessMode): String = when (mode) { DeessMode.WIDEBAND -> "wideband"; DeessMode.SPLIT_BAND -> "split band" }
     data class Parameters(
         val kind: Kind,
         val thresholdDb: Double = -24.0,
