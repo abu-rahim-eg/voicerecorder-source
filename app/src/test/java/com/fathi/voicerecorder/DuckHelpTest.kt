@@ -15,7 +15,7 @@ class DuckHelpTest {
   val r=DoubleArray(1000){if(it in 100..299 || it in 500..549)10.0 else 0.0}
   val p=DuckHelp.places(r,10)
   assertEquals(2,p.size);assertEquals(1.0,p[0].first,1e-9);assertEquals(2.0,p[0].second,1e-9);assertEquals(5.0,p[1].first,1e-9)
-  assertTrue(DuckHelp.placesText(r,10).contains("at 0:01 for 2.0 seconds"))
+  assertTrue(DuckHelp.placesText(r,10).contains("at 0:01 for 2 seconds"))
   assertTrue(DuckHelp.placesText(DoubleArray(10),10).contains("never"));assertEquals(1.0,DuckHelp.firstSpeech(r,10)!!,1e-9);assertNull(DuckHelp.firstSpeech(DoubleArray(5),10))
   val a=DuckHelp.auto(-38.0,DuckingEngine.Params());assertEquals(-38.0,a.thresholdDb,0.0);assertEquals(14.0,a.amountDb,0.0);assertEquals(4.0,a.ratio,0.0)
  }

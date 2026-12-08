@@ -57,7 +57,7 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
       try {
        EqWavRender.render(recording.file,working,EqSnapshot.capture(EqEngine()),cancel)
        val stats=GapShortening.render(working,output,if(active)requested else requested.copy(amount=0),cancel)
-       output to ("Shortened gaps: "+stats.shortenedGaps+", removed "+String.format(java.util.Locale.US,"%.3f",stats.removedFrames.toDouble()/WavIO.read(working).sampleRate)+" seconds. Result has a different timeline when gaps are removed.")
+       output to ("Shortened gaps: "+stats.shortenedGaps+", removed "+SpokenTime.position(stats.removedFrames,WavIO.read(working).sampleRate)+". Result has a different timeline when gaps are removed.")
       } finally {working.delete()}
      };result=rendered.first;report=rendered.second;selectedResult=true
     } catch(e: CancellationException) {throw e} catch(e: Exception) {issue=e.message ?: "Gap edit failed";AppLog.error("Gap edit failed",e)} finally {busy=false}}

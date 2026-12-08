@@ -38,7 +38,7 @@ internal object DuckHelp {
  fun placesText(reduction:DoubleArray,windowMs:Int):String{
   val p=places(reduction,windowMs)
   if(p.isEmpty())return "Ducking never lowers the music by one decibel or more."
-  return "First "+p.size+" places: "+p.joinToString(", "){"at "+clock(it.first)+" for "+String.format(Locale.US,"%.1f",it.second)+" seconds"}
+  return "First "+p.size+" places: "+p.joinToString(", "){"at "+clock(it.first)+" for "+SpokenTime.positionFromMilliseconds(Math.round(it.second*1000.0))}
  }
  /** Start of the first lowered place in seconds, or null. */
  fun firstSpeech(reduction:DoubleArray,windowMs:Int):Double?=places(reduction,windowMs,1).firstOrNull()?.first
