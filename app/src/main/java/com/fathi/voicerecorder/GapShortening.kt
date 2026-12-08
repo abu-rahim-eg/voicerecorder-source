@@ -24,7 +24,7 @@ internal object GapShortening {
  /** Plain words for what these settings will do to the file, for the screen and for reading aloud. */
  fun describe(p: Parameters):String {
   val keep=if(p.retainedMs==0)"remove all of it" else "keep "+seconds(p.retainedMs)+" of each"
-  val share=if(p.amount>=100)"" else " in "+p.amount+" percent of them"
+  val share=if(p.amount>=100)"" else " and remove only "+p.amount+" percent of that cut from each gap"
   return "I will treat sound below minus "+(-p.thresholdDb).toInt()+" dB as silence, then remove gaps longer than "+seconds(p.minimumMs)+", "+keep+share
  }
  data class Report(val inputFrames: Long,val outputFrames: Long,val shortenedGaps: Long) {
