@@ -60,7 +60,7 @@ internal fun TrackPanelDialog(
                 Text("Copy, duplicate, remove")
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(onClick = { onCopied(TrackPanel.settingsOf(project, trackId)); say("Track settings copied: volume, pan, mute, solo, EQ and filters") }) { Text("Copy track settings") }
-                    TextButton(enabled = copied != null, onClick = { run("Settings pasted onto " + otherSelectedTracks.size + " tracks") { TrackPanel.paste(project, copied!!, otherSelectedTracks) } }) { Text("Paste settings onto selected tracks") }
+                    TextButton(enabled = copied != null, onClick = { run("Settings pasted onto " + counted(otherSelectedTracks.size,"track")) { TrackPanel.paste(project, copied!!, otherSelectedTracks) } }) { Text("Paste settings onto selected tracks") }
                     TextButton(onClick = { run("Track duplicated with its clips and settings") { TrackPanel.duplicate(project, trackId, "t" + UUID.randomUUID().toString().replace("-", ""), { "c" + UUID.randomUUID().toString().replace("-", "") }) } }) { Text("Duplicate track") }
                     TextButton(onClick = onRemove) { Text("Remove track") }
                 }

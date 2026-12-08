@@ -30,7 +30,7 @@ internal object TrackPanel {
    "Track EQ: "+(if(p.eq.tracks[id]!=null)"set" else "not set"),
    "Sends: "+t.sends.size+(if(t.toMaster)", goes to master" else ", does not go to master"),
    "Group: "+(if(group.isEmpty())"none" else group),
-   "Ducking: trigger in "+duckTrig+" rules, ducked by "+duckTarget+" rules")
+   "Ducking: trigger in "+counted(duckTrig,"rule")+", ducked by "+counted(duckTarget,"rule"))
  }
  fun summary(p:MultitrackProject,id:String,locked:Boolean)=details(p,id,locked).joinToString(". ")
  fun settingsOf(p:MultitrackProject,id:String):Settings{val t=find(p,id);return Settings(t.gainDb,t.pan,t.muted,t.solo,p.eq.tracks[id],p.effects.tracks[id])}

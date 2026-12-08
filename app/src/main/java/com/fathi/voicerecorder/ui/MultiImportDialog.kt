@@ -82,7 +82,7 @@ internal fun MultiImportDialog(uris: List<Uri>, onDismiss: () -> Unit, onImporte
   }
  }, confirmButton = {
   if (busy) TextButton(enabled = false, onClick = {}) { Text("Copying") }
-  else TextButton(onClick = { start() }) { Text("Copy " + uris.size + " files") }
+  else TextButton(onClick = { start() }) { Text("Copy " + counted(uris.size,"file")) }
  }, dismissButton = { TextButton(onClick = { if (!busy) onDismiss() }) { Text("Close") } })
 }
 

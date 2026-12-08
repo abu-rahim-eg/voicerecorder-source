@@ -68,7 +68,7 @@ internal fun LandmarkPanel(file:File,onSeek:((Long)->Unit)?,onSelect:((Long,Long
       val dir=File(file.parentFile,file.nameWithoutExtension+"-split");val base=file.nameWithoutExtension
       val direct=runCatching{WavIO.read(file)}.isSuccess;check(direct){"Split needs a float WAV file. Compressed files are not split here"}
       LandmarkSplit.split(file,i,dir,base,stop)}
-     splitFolder=r.first().parentFile?.absolutePath;say("Wrote "+r.size+" numbered files, originals untouched")
+     splitFolder=r.first().parentFile?.absolutePath;say("Wrote "+counted(r.size,"numbered file")+", originals untouched")
     }catch(e:CancellationException){throw e}catch(e:Exception){say(e.message ?: "Split failed");AppLog.error("Landmark split failed",e)}finally{busy=false}}}){Text("Split at silences into numbered files")}
    splitFolder?.let{Text("Split files folder: "+it)}
    i.landmarks.take(200).forEachIndexed{k,_->Text(L.describe(i,k+1))}

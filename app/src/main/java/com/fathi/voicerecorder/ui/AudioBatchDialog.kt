@@ -27,7 +27,7 @@ internal fun AudioBatchDialog(recordings:List<Recording>,onDismiss:()->Unit){
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("Batch processing")},text={Column(Modifier.heightIn(max=560.dp).verticalScroll(rememberScrollState())){
   Text("Up to 100 selected library files, one after another, one frozen common filter list. Outputs are separate WAV float32 copies at each input's decoded rate and mono/stereo channels. No hidden resampling or downmix. Unsupported format/model rate fails that file and continues. Originals unchanged.")
   Text("This batch runs while this window is open, not a durable background job. Closing the screen cancels remaining work; completed copies stay. No crash resume. Temporary decode/effects may need substantial disk space. Compressed decoder may supply 16-bit precision, no restored detail.")
-  Text("Selected: "+selected.size+". Common filters: "+chain.items.size)
+  Text("Selected: "+counted(selected.size,"file")+". Common filters: "+counted(chain.items.size,"filter"))
   if(!busy)choices.forEach{rec->BypassControl(rec.name,rec.file.absolutePath in selected){checked->selected=if(checked)selected+rec.file.absolutePath else selected-rec.file.absolutePath;accepted=false}}
   TextButton(enabled=!busy,onClick={editing=true}){Text("Edit common ordered filters")}
   BypassControl("I reviewed selected files, common filters and separate float WAV output",accepted,!busy){accepted=it}
