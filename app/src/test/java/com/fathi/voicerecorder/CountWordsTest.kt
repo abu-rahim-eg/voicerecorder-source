@@ -58,4 +58,16 @@ class CountWordsTest {
         val split = source("ClipEditing.kt")
         assertTrue(split.contains("clipCount(r.split)"))
     }
+
+    @Test
+    fun theTrackAndSplitCountsSayTheirCountsInWords() {
+        val multitrack = source("ui/MultitrackDialog.kt")
+        assertTrue(multitrack.contains("counted(g.trackIds.size,\"track\")"))
+        assertTrue(multitrack.contains("counted(loaded.tracks.size,\"track\")"))
+        assertFalse(multitrack.contains("trackIds.size+\" tracks\""))
+        val split = source("ui/PauseSplitDialog.kt")
+        assertTrue(split.contains("counted(r.pieceIds.size,\"piece\")"))
+        assertTrue(split.contains("counted(report.files.size,\"file\")"))
+        assertTrue(split.contains("counted(pieceIds.size,\"piece\")"))
+    }
 }

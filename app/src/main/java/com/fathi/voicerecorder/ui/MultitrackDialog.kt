@@ -282,7 +282,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   for(f in files)TextButton(onClick={folderList=null;perform{
    val loaded=withContext(Dispatchers.IO){ProjectSaver.openFile(f){!isActive}}
    currentCoroutineContext().ensureActive();update(loaded);savedBaseline=loaded
-   status="Opened "+f.name+". "+loaded.tracks.size+" tracks. Check sources before preview."
+   status="Opened "+f.name+". "+counted(loaded.tracks.size,"track")+". Check sources before preview."
   }}){Text(f.name)}
  }},confirmButton={TextButton(onClick={folderList=null}){Text("Cancel")}})}
  if(renderOpen)project?.let{p->RenderWindow(p,opener,{status=it},{renderOpen=false})}
@@ -446,7 +446,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   OutlinedTextField(value=groupName,onValueChange={groupName=it},singleLine=true,label={Text("Group name")})
   TextButton(enabled=!busy,onClick={try{update(TrackGroups.create(p,groupName,selection.tracks,"g"+UUID.randomUUID().toString().replace("-","")));say("Group "+groupName.trim()+" made");groupName=""}catch(e:Exception){say(e.message ?: "Group refused")}}){Text("Make group from selected tracks")}
   for(g in p.groups){
-   Text(g.name+", "+g.trackIds.size+" tracks")
+   Text(g.name+", "+counted(g.trackIds.size,"track"))
    Row(Modifier.horizontalScroll(rememberScrollState())){
     TextButton(onClick={chooseSelection(TrackGroups.select(p,g.id));say(g.name+" selected")}){Text("Select "+g.name)}
     TextButton(enabled=!busy,onClick={update(TrackGroups.setMute(p,g.id,true));say(g.name+" muted")}){Text("Mute "+g.name)}

@@ -54,13 +54,13 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
   val l=analyze();val p=params();val segs=PauseSplit.plan(l,p)
   val r=PauseSplit.apply(project,clipId,segs){"c"+UUID.randomUUID().toString().replace("-","")}
   onUpdate(r.project);pieceIds=r.pieceIds
-  say("Split into "+r.pieceIds.size+" pieces"+(if(r.removedPauses>0)", "+r.removedPauses+" pauses removed" else "")+". Undo is available")
+  say("Split into "+counted(r.pieceIds.size,"piece")+(if(r.removedPauses>0)", "+counted(r.removedPauses,"pause")+" removed" else "")+". Undo is available")
   return r
  }
  suspend fun doExport(ids:List<String>,p:MultitrackProject){
   val req=request(ids);PieceExport.validate(req)
   val ctx=currentCoroutineContext();val report=withContext(Dispatchers.IO){PieceExport.export(context,p,req,opener,{t->view.post{view.announceForAccessibility(t)}}){!ctx.isActive}}
-  say("Exported "+report.files.size+" files to "+req.folder.absolutePath)
+  say("Exported "+counted(report.files.size,"file")+" to "+req.folder.absolutePath)
  }
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("Split at pauses")},confirmButton={TextButton(onClick={if(busy)job?.cancel() else onDismiss()}){Text(if(busy)"Cancel" else "Close")}},text={
   Column(Modifier.heightIn(max=560.dp).verticalScroll(rememberScrollState())){
@@ -88,7 +88,7 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
     if(on && RenderOptions.qualities(f).isNotEmpty()){val q=formats.getValue(f);TextButton(enabled=!busy,onClick={formats=formats+(f to RenderOptions.nextQuality(f,q));say(RenderOptions.qualityLabel(f,formats.getValue(f)))}){Text("Quality for "+f.extension.uppercase()+": "+RenderOptions.qualityLabel(f,q)+". Press to change")}}
    }
    TextButton(enabled=!busy,onClick={rate=RenderOptions.nextRate(rate);say(RenderOptions.rateLabel(rate))}){Text("Sample rate: "+RenderOptions.rateLabel(rate))}
-   TextButton(enabled=!busy && pieceIds.isNotEmpty(),onClick={guard{doExport(pieceIds,project)}}){Text("Export the "+pieceIds.size+" pieces")}
+   TextButton(enabled=!busy && pieceIds.isNotEmpty(),onClick={guard{doExport(pieceIds,project)}}){Text("Export the "+counted(pieceIds.size,"piece"))}
    TextButton(enabled=!busy,onClick={guard{val r=doSplit();doExport(r.pieceIds,r.project)}}){Text("Split and export")}
    message?.let{Text(it)}
   }
