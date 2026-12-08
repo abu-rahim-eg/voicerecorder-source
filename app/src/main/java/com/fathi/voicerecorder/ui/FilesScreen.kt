@@ -463,7 +463,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
 @Composable
 private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
     var name by remember { mutableStateOf(rec.file.nameWithoutExtension) }
-    var error by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDone,
         title = { Text("Rename") },
@@ -471,20 +471,21 @@ private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
             Column {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it; error = false },
+                    onValueChange = { name = it; error = null },
                     label = { Text("New name") },
                     singleLine = true,
-                    isError = error
+                    isError = error != null
                 )
-                if (error) Text("This name is invalid or already in use")
+                error?.let { Text(it) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                if (RecordingsRepo.rename(rec, name)) {
-                    onDone()
-                } else {
-                    error = true
+                val problem = com.fathi.voicerecorder.RecordingNames.renameProblem(rec.file, name)
+                when {
+                    problem != null -> error = problem
+                    RecordingsRepo.rename(rec, name) -> onDone()
+                    else -> error = "Could not rename this recording. The file may be in use or unavailable."
                 }
             }) {
                 Text("Save")
