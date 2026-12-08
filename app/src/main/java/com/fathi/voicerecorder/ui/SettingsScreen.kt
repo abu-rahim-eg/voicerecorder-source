@@ -78,12 +78,14 @@ fun SettingsScreen() {
     var qualityChoices by remember { mutableStateOf<List<Int>>(emptyList()) }
     var rateChoices by remember { mutableStateOf<List<Int>>(emptyList()) }
     var checkingRates by remember { mutableStateOf(true) }
+    var rateReadError by remember { mutableStateOf<String?>(null) }
+    var confirmClearLog by remember { mutableStateOf(false) }
     var routeVersion by remember { mutableStateOf(0) }
     LaunchedEffect(format,sampleRate,bitDepth,bitRate,source,stereo,routeVersion) {
         checkingRates=true
-        try { val choices=withContext(Dispatchers.IO) { val c=settings.captureConfig();CaptureCapabilities.selectableRates(ctx,c) to CaptureCapabilities.selectableQualities(ctx,c) };rateChoices=choices.first;qualityChoices=choices.second }
+        try { val choices=withContext(Dispatchers.IO) { val c=settings.captureConfig();CaptureCapabilities.selectableRates(ctx,c) to CaptureCapabilities.selectableQualities(ctx,c) };rateChoices=choices.first;qualityChoices=choices.second;rateReadError=null }
         catch(e: kotlinx.coroutines.CancellationException) { throw e }
-        catch(e: Exception) { rateChoices=emptyList();qualityChoices=emptyList();AppLog.error("Cannot filter sample-rate declarations",e) }
+        catch(e: Exception) { rateChoices=emptyList();qualityChoices=emptyList();rateReadError=SettingsCopy.declarationsUnreadable(e.message);AppLog.error("Cannot filter sample-rate declarations",e) }
         finally { checkingRates=false }
     }
     var inputDeviceCount by remember { mutableIntStateOf(0) }
@@ -171,15 +173,16 @@ fun SettingsScreen() {
         if(format==Format.VORBIS) Text("Vorbis, not Opus: temporary16-bit WAV then local lossy Xiph encoding. Failure retains WAV. Extra space needed. Android/listening acceptance pending. System audio remains WAV.")
         if(format==Format.FLAC) Text("FLAC uses temporary 16-bit WAV and device lossless encoding after finish. Full decoded PCM is checked before saving; failure retains WAV. Device compatibility is unverified. System audio remains WAV.")
         if(format==Format.MP3) Text("MP3 uses temporary 16-bit PCM WAV and local LAME encoding after finish. Extra disk space is needed; failed encoding keeps a recovered WAV. System audio capture still uses WAV.")
+        rateReadError?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         Text(if(checkingRates) "Checking sample-rate declarations" else "Only declared sample-rate candidates are selectable here. Not trial verified; active settings are not changed automatically.")
-        if(!checkingRates && sampleRate !in rateChoices) Text("Current sample rate is not a declared candidate for this combination. Choose another rate or change source/format/channels. No automatic fallback was applied.")
-        if(!checkingRates && rateChoices.isEmpty()) Text("No sample-rate candidates declared for this combination. Required format support remains unresolved, not hidden as successful.")
+        if(!checkingRates && rateReadError==null && sampleRate !in rateChoices) Text("Current sample rate is not a declared candidate for this combination. Choose another rate or change source/format/channels. No automatic fallback was applied.")
+        if(!checkingRates && rateReadError==null && rateChoices.isEmpty()) Text("No sample-rate candidates declared for this combination. Required format support remains unresolved, not hidden as successful.")
         PickerRow("Sample rate", sampleRate.toString() + " Hz", if(checkingRates) emptyList() else rateChoices, { it.toString() + " Hz" }) { r ->
             settings.sampleRate = r
             sampleRate = r
         }
 
-        if(!checkingRates && (if(format.bitDepths.isNotEmpty()) bitDepth else bitRate) !in qualityChoices) Text("Current quality is unavailable or not applicable for this combination. System audio always uses16-bit WAV; other choices are not silently applied.")
+        if(!checkingRates && rateReadError==null && (if(format.bitDepths.isNotEmpty()) bitDepth else bitRate) !in qualityChoices) Text("Current quality is unavailable or not applicable for this combination. System audio always uses16-bit WAV; other choices are not silently applied.")
         if (format.bitDepths.isNotEmpty()) {
             PickerRow("Bit depth", bitDepth.toString() + " bit", if(checkingRates) emptyList() else qualityChoices, { it.toString() + " bit" }) { d ->
                 settings.bitDepth = d
@@ -355,12 +358,20 @@ fun SettingsScreen() {
                             message = "Could not save the log file"
                         }
                     }) { Text("Save and open text file") }
-                    TextButton(onClick = { AppLog.clear(); showLog = false }) { Text("Clear log") }
+                    TextButton(onClick = { confirmClearLog = true }) { Text("Clear log") }
                 }
             },
             confirmButton = { TextButton(onClick = { showLog = false }) { Text("Close") } }
         )
     }
+
+    if (confirmClearLog) AlertDialog(
+        onDismissRequest = { confirmClearLog = false },
+        title = { Text("Clear log") },
+        text = { Text(SettingsCopy.CLEAR_LOG_QUESTION) },
+        confirmButton = { TextButton(onClick = { AppLog.clear(); confirmClearLog = false; showLog = false }) { Text("Clear") } },
+        dismissButton = { TextButton(onClick = { confirmClearLog = false }) { Text("Cancel") } }
+    )
 }
 
 @Composable
