@@ -30,7 +30,7 @@ internal fun RecordingTimerDialog(previous: RecordingTimer?,onDismiss: () -> Uni
                 }
                 OutlinedTextField(value=hours,onValueChange={ hours=it;duration=RecordingLimit.hours(it) },label={ Text("Hours, for example 1.5") },singleLine=true)
                 if(hours.isNotBlank() && duration==null) Text("Enter positive hours with no more than millisecond precision.",color=MaterialTheme.colorScheme.error)
-                Text("Selected duration: "+(duration?.let { (it/1000).toString()+" seconds" } ?: "none"))
+                Text("Selected duration: "+(duration?.let { com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(it) } ?: "none"))
                 TextButton(onClick={ basis=RecordingTimer.Basis.ACTIVE }) { Text((if(basis==RecordingTimer.Basis.ACTIVE) "Selected: " else "")+"Recording time, pauses do not count") }
                 TextButton(onClick={ basis=RecordingTimer.Basis.WALL }) { Text((if(basis==RecordingTimer.Basis.WALL) "Selected: " else "")+"Elapsed time, pauses count") }
                 Text("Timer finishes and saves the current recording. Storage, power and Android restrictions still apply. Stop timing is best-effort and may overshoot while audio reads are blocked.")

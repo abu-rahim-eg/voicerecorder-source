@@ -43,10 +43,10 @@ internal fun FileFadePanel(file:File){
   val my=++gen[0];playing=true;lastEnd=end;message=null
   val where=if(end)"last" else "first"
   playJob=scope.launch{try{
-   if(announce)say("Preparing the "+where+" "+FileFade.PREVIEW_SECONDS+" seconds, "+(if(editedNow.value)"with fades" else "original"))
+   if(announce)say("Preparing the "+where+" "+counted(FileFade.PREVIEW_SECONDS,"second")+", "+(if(editedNow.value)"with fades" else "original"))
    val pcm=withContext(Dispatchers.IO){val c=currentCoroutineContext();val stop:()->Boolean={!c.isActive}
     FileFade.render(FileFade.readPart(inputFor(stop),end),paramsNow.value,editedNow.value)}
-   say("Playing the "+where+" "+FileFade.PREVIEW_SECONDS+" seconds, "+(if(editedNow.value)"with fades" else "original"))
+   say("Playing the "+where+" "+counted(FileFade.PREVIEW_SECONDS,"second")+", "+(if(editedNow.value)"with fades" else "original"))
    withContext(Dispatchers.IO){val c=currentCoroutineContext();TempoPitchPreview.play(pcm){!c.isActive}}
    if(announce)say("Finished")
   }catch(e:CancellationException){if(e.message!="restart")view.announceForAccessibility("Stopped");throw e}
@@ -75,8 +75,8 @@ internal fun FileFadePanel(file:File){
   if(busy){LinearProgressIndicator(progress={progress});TextButton(onClick={job?.cancel()}){Text("Stop")}}
   else{
    if(playing)TextButton(onClick={playJob?.cancel()}){Text("Stop playing")}
-   TextButton(enabled=!playing,onClick={play(false,true)}){Text("Play first "+FileFade.PREVIEW_SECONDS+" seconds")}
-   TextButton(enabled=!playing,onClick={play(true,true)}){Text("Play last "+FileFade.PREVIEW_SECONDS+" seconds")}
+   TextButton(enabled=!playing,onClick={play(false,true)}){Text("Play first "+counted(FileFade.PREVIEW_SECONDS,"second"))}
+   TextButton(enabled=!playing,onClick={play(true,true)}){Text("Play last "+counted(FileFade.PREVIEW_SECONDS,"second"))}
    TextButton(enabled=lastEnd!=null,onClick={lastEnd?.let{play(it,true)}}){Text("Replay with current settings")}
    TextButton(enabled=!params.isIdentity,onClick={apply()}){Text("Apply to a new copy: fade in "+inMs+" ms, fade out "+outMs+" ms, "+curve.label)}}
   Text("Save as: "+format.label+(if(format==TempoPitchFormat.forSource(file))" (original format)" else ""))

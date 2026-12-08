@@ -55,7 +55,7 @@ internal fun FileCrossfadePanel(file: File) {
         playJob?.cancel(CancellationException("restart")); val my = ++gen[0]; playing = true; message = null
         playJob = scope.launch { try {
             val pcm = withContext(Dispatchers.IO) { val c = currentCoroutineContext(); FileCrossfade.preview(inputFor { !c.isActive }, p) }
-            say("Playing the join, " + CrossfadePlan.PREVIEW_SECONDS + " seconds before and after")
+            say("Playing the join, " + counted(CrossfadePlan.PREVIEW_SECONDS,"second") + " before and after")
             withContext(Dispatchers.IO) { val c = currentCoroutineContext(); TempoPitchPreview.play(pcm) { !c.isActive } }
         } catch (e: CancellationException) { if (e.message != "restart") view.announceForAccessibility("Stopped"); throw e }
         catch (e: Throwable) { say(e.message ?: "Preview failed"); AppLog.error("Crossfade preview failed", e) } finally { if (my == gen[0]) playing = false } } }
@@ -89,7 +89,7 @@ internal fun FileCrossfadePanel(file: File) {
         if (busy) { LinearProgressIndicator(progress = { progress }); TextButton(onClick = { job?.cancel() }) { Text("Stop") } }
         else {
             if (playing) TextButton(onClick = { playJob?.cancel() }) { Text("Stop playing") }
-            TextButton(enabled = plan != null && !playing, onClick = { playJoin() }) { Text("Play the join, " + CrossfadePlan.PREVIEW_SECONDS + " seconds before and after") }
+            TextButton(enabled = plan != null && !playing, onClick = { playJoin() }) { Text("Play the join, " + counted(CrossfadePlan.PREVIEW_SECONDS,"second") + " before and after") }
             TextButton(enabled = plan != null, onClick = { apply() }) { Text("Apply to a new copy: crossfade " + lengthMs + " ms at " + TrimPlan.format(point, rate)) }
         }
         Text("Save as: " + format.label + (if (format == TempoPitchFormat.forSource(file)) " (original format)" else ""))
