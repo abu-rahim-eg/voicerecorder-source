@@ -18,7 +18,8 @@ import com.fathi.voicerecorder.*
 internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEditList)->Unit,onDismiss:()->Unit,persistentSource:AudioArrangementJournal.Source?=null){
  var plan by remember{mutableStateOf(initial)};var history by remember{mutableStateOf(AudioArrangementHistory(initial))}
  var historyVersion by remember{mutableStateOf(0)}
- var selected by remember{mutableStateOf(0)};var from by remember{mutableStateOf("0s")};var until by remember{mutableStateOf(TypedTimes.exact(initial.segments[0].frames,rate))};var split by remember{mutableStateOf(TypedTimes.exact(initial.segments[0].frames/2,rate))}
+ val view=androidx.compose.ui.platform.LocalView.current
+ var selected by remember{mutableStateOf(0)};var fromMs by remember{mutableStateOf(0L)};var untilMs by remember{mutableStateOf(Math.round(initial.segments[0].frames*1000.0/rate))};var splitMs by remember{mutableStateOf(Math.round(initial.segments[0].frames*500.0/rate))}
  val view=LocalView.current;val context=LocalContext.current;val scope=rememberCoroutineScope()
  var busy by remember{mutableStateOf(persistentSource!=null)}
  var diskSnapshot by remember{mutableStateOf<AudioArrangementHistory.Snapshot?>(null)}
@@ -27,7 +28,7 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
  var diskReady by remember{mutableStateOf(persistentSource==null)}
  var issue by remember{mutableStateOf<String?>(null)}
  var feedback by remember{mutableStateOf<String?>(null)}
- fun select(index:Int){selected=index;history.select(index);from="0s";until=TypedTimes.exact(plan.segments[index].frames,rate);split=TypedTimes.exact(plan.segments[index].frames/2,rate)}
+ fun select(index:Int){selected=index;history.select(index);fromMs=0L;untilMs=Math.round(plan.segments[index].frames*1000.0/rate);splitMs=Math.round(plan.segments[index].frames*500.0/rate)}
  LaunchedEffect(persistentSource){
   if(persistentSource!=null)try{
    recovered=withContext(Dispatchers.IO){check(DraftJournal.identity(File(persistentSource.original.path))==persistentSource.original){"Original changed; history unavailable"};AudioArrangementJournal.load(context.filesDir,persistentSource)}
@@ -75,11 +76,11 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
     }
    },onClick={select(index)}){Text((if(index==selected)"Selected: " else "")+i.describe(rate))}
   }
-  OutlinedTextField(value=split,enabled=!busy,onValueChange={split=it},singleLine=true,label={Text("Split offset in selected segment, seconds or ms like 1.5s or 250ms")})
-  TextButton(enabled=!busy && diskReady,onClick={edit("Segment split"){plan.split(selected,TypedTimes.parseFrames(split,rate))}}){Text("Split segment")}
-  OutlinedTextField(value=from,enabled=!busy,onValueChange={from=it},singleLine=true,label={Text("Trim start offset, seconds or ms like 1.5s or 250ms")})
-  OutlinedTextField(value=until,enabled=!busy,onValueChange={until=it},singleLine=true,label={Text("Trim end offset, seconds or ms like 1.5s or 250ms")})
-  TextButton(enabled=!busy && diskReady,onClick={edit("Segment trimmed"){plan.trim(selected,TypedTimes.parseFrames(from,rate),TypedTimes.parseFrames(until,rate))}}){Text("Keep selected range")}
+  HundredthsField("Split offset in the selected segment",splitMs,{v->val len=Math.round(plan.segments[selected].frames*1000.0/rate);when{v<=0L->"The split must be after the start.";v>=len->"The split must be before the end.";else->null}},{splitMs=it},{view.announceForAccessibility(it)})
+  TextButton(enabled=!busy && diskReady,onClick={edit("Segment split"){plan.split(selected,TrimPlan.msToFrames(splitMs,rate))}}){Text("Split segment")}
+  HundredthsField("Trim start offset",fromMs,{v->if(v<0L)"An offset cannot be negative." else null},{fromMs=it},{view.announceForAccessibility(it)})
+  HundredthsField("Trim end offset",untilMs,{v->val len=Math.round(plan.segments[selected].frames*1000.0/rate);when{v<=0L->"The end offset must be more than nothing.";v>len->"The segment is only "+SpokenTime.length(len)+" long.";else->null}},{untilMs=it},{view.announceForAccessibility(it)})
+  TextButton(enabled=!busy && diskReady,onClick={edit("Segment trimmed"){plan.trim(selected,TrimPlan.msToFrames(fromMs,rate),TrimPlan.msToFrames(untilMs,rate))}}){Text("Keep selected range")}
   Row{
    TextButton(enabled=!busy && diskReady && selected>0,onClick={edit("Segment moved earlier",nextIndex=selected-1){plan.move(selected,-1)}}){Text("Move earlier")}
    TextButton(enabled=!busy && diskReady && selected<plan.segments.lastIndex,onClick={edit("Segment moved later",nextIndex=selected+1){plan.move(selected,1)}}){Text("Move later")}
