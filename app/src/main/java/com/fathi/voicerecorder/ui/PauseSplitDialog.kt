@@ -21,8 +21,8 @@ import java.util.UUID
 internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:MultitrackSourceAccess.Opener,onUpdate:(MultitrackProject)->Unit,onDismiss:()->Unit){
  val context=LocalContext.current;val view=LocalView.current;val scope=rememberCoroutineScope()
  val savedDefaults=remember{Settings(context)}.pauseDefaults
- var pauseText by remember{mutableStateOf(String.format(java.util.Locale.US,"%.3f",savedDefaults.pauseMs/1000.0).trimEnd('0').trimEnd('.'))};var thresholdText by remember{mutableStateOf(savedDefaults.thresholdDb.toString().removeSuffix(".0"))}
- var minText by remember{mutableStateOf(String.format(java.util.Locale.US,"%.3f",savedDefaults.minPieceMs/1000.0).trimEnd('0').trimEnd('.'))};var padText by remember{mutableStateOf(savedDefaults.paddingMs.toString())}
+ var pauseMs by remember{mutableStateOf(savedDefaults.pauseMs.toLong())};var thresholdText by remember{mutableStateOf(savedDefaults.thresholdDb.toString().removeSuffix(".0"))}
+ var minMs by remember{mutableStateOf(savedDefaults.minPieceMs.toLong())};var padMs by remember{mutableStateOf(savedDefaults.paddingMs.toLong())}
  var keep by remember{mutableStateOf(true)}
  var levels by remember{mutableStateOf<DoubleArray?>(null)}
  var pieceIds by remember{mutableStateOf<List<String>>(emptyList())}
@@ -35,9 +35,9 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
  var rate by remember{mutableStateOf(0)}
  fun say(t:String){message=t;view.announceForAccessibility(t)}
  fun params():PauseSplit.Params{
-  val pause=pauseText.trim().toDoubleOrNull();val th=thresholdText.trim().toDoubleOrNull();val min=minText.trim().toDoubleOrNull();val pad=padText.trim().toIntOrNull()
-  require(pause!=null && th!=null && min!=null && pad!=null){"Type numbers in every field"}
-  return PauseSplit.Params(Math.round(pause*1000).toInt(),th,Math.round(min*1000).toInt(),pad,keep).also{it.validate()}
+  val th=thresholdText.trim().toDoubleOrNull()
+  require(th!=null){"Type a quiet threshold in decibels"}
+  return PauseSplit.Params(pauseMs.toInt(),th,minMs.toInt(),padMs.toInt(),keep).also{it.validate()}
  }
  fun naming()=PieceNames.Naming(RenderOptions.cleanName(baseText,"Piece"),patternText,firstText.trim().toIntOrNull() ?: throw IllegalArgumentException("First number must be a whole number"),digitsText.trim().toIntOrNull() ?: throw IllegalArgumentException("Digits must be a whole number"))
  fun request(ids:List<String>)=PieceExport.Request(ids,File(folderText.trim()),naming(),formats.map{(f,q)->PieceExport.FormatChoice(f,q)}.sortedBy{it.format.ordinal},rate)
@@ -65,13 +65,13 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
  AlertDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("Split at pauses")},confirmButton={TextButton(onClick={if(busy)job?.cancel() else onDismiss()}){Text(if(busy)"Cancel" else "Close")}},text={
   Column(Modifier.heightIn(max=560.dp).verticalScroll(rememberScrollState())){
    Text("Splits the selected clip wherever it is quiet for longer than the pause length. Source files are not changed. Undo is available. A very noisy room needs a threshold closer to zero.")
-   OutlinedTextField(value=pauseText,onValueChange={pauseText=it},enabled=!busy,singleLine=true,label={Text("Pause length, seconds")})
+   HundredthsField("Pause length",pauseMs,{v->if(v<10L)"The shortest pause is one hundredth." else null},{pauseMs=it},{view.announceForAccessibility(it)})
    OutlinedTextField(value=thresholdText,onValueChange={thresholdText=it},enabled=!busy,singleLine=true,label={Text("Quiet threshold, dB, for example -45")})
-   OutlinedTextField(value=minText,onValueChange={minText=it},enabled=!busy,singleLine=true,label={Text("Shortest piece, seconds")})
-   OutlinedTextField(value=padText,onValueChange={padText=it},enabled=!busy,singleLine=true,label={Text("Padding kept around sound, milliseconds, used when pauses are removed")})
+   HundredthsField("Shortest piece",minMs,{v->if(v<10L)"The shortest piece is one hundredth." else null},{minMs=it},{view.announceForAccessibility(it)})
+   HundredthsField("Padding kept around sound",padMs,{v->if(v<0L)"Padding cannot be negative." else null},{padMs=it},{view.announceForAccessibility(it)})
    Row(Modifier.fillMaxWidth().toggleable(value=keep,role=Role.Checkbox,enabled=!busy,onValueChange={keep=it})){Checkbox(checked=keep,onCheckedChange=null);Text("Keep the pauses. Off removes the pauses from the project")}
-   TextButton(enabled=!busy,onClick={try{val p=params();Settings(context).pauseDefaults=p;say("Saved as your starting values: pause "+String.format(java.util.Locale.US,"%.3f",p.pauseMs/1000.0)+" seconds, threshold "+p.thresholdDb+" dB, shortest piece "+String.format(java.util.Locale.US,"%.3f",p.minPieceMs/1000.0)+" seconds, padding "+p.paddingMs+" milliseconds")}catch(e:Exception){say(e.message ?: "Could not save")}}){Text("Save these as my starting values")}
-   TextButton(enabled=!busy,onClick={val d=PauseSplit.Params();Settings(context).pauseDefaults=d;pauseText="0.8";thresholdText="-45";minText="0.5";padText="100";say("Starting values reset to 0.8 seconds, minus 45 dB, 0.5 seconds and 100 milliseconds")}){Text("Reset starting values to the originals")}
+   TextButton(enabled=!busy,onClick={try{val p=params();Settings(context).pauseDefaults=p;say("Saved as your starting values: pause "+SpokenTime.length(p.pauseMs.toLong())+", threshold "+p.thresholdDb+" dB, shortest piece "+SpokenTime.length(p.minPieceMs.toLong())+", padding "+SpokenTime.length(p.paddingMs.toLong()))}catch(e:Exception){say(e.message ?: "Could not save")}}){Text("Save these as my starting values")}
+   TextButton(enabled=!busy,onClick={val d=PauseSplit.Params();Settings(context).pauseDefaults=d;pauseMs=800L;thresholdText="-45";minMs=500L;padMs=100L;say("Starting values reset to "+SpokenTime.length(800L)+" pause, minus 45 dB, "+SpokenTime.length(500L)+" shortest piece and "+SpokenTime.length(100L)+" padding")}){Text("Reset starting values to the originals")}
    TextButton(enabled=!busy,onClick={guard{val l=analyze();val p=params();say(PauseSplit.describe(PauseSplit.plan(l,p),p))}}){Text("Preview count")}
    TextButton(enabled=!busy,onClick={guard{doSplit()}}){Text("Split the clip")}
    HorizontalDivider()
