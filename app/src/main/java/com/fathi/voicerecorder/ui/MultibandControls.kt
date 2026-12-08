@@ -6,9 +6,9 @@ import com.fathi.voicerecorder.*
 @Composable
 internal fun MultibandControls(p:MultibandCompressor.Parameters,onChange:(MultibandCompressor.Parameters)->Unit){
  Column {
-  Text("Three-band compressor. Crossovers change phase even at unity compression;dry mix uses matching crossover phase, not untouched original. Entire-list/tool bypass is separate. Preview before saving. Per-band gain-reduction report is maximum over rendered audio,not a live meter.")
+  Text("Three-band compressor. Crossovers change phase even at unity compression; dry mix uses matching crossover phase, not untouched original. Entire-list/tool bypass is separate. Preview before saving. Per-band gain-reduction report is maximum over rendered audio,not a live meter.")
   for(name in listOf("Voice","Podcast","Music"))TextButton(onClick={onChange(MultibandCompressor.preset(name))}){Text("Load "+name+" starting preset")}
-  Text("Presets are input-dependent starting values, not loudness targets. Loading resets other multiband settings,auto makeup off.")
+  Text("Presets are input-dependent starting values, not loudness targets. Loading resets other multiband settings, auto makeup off.")
   EffectValueControl("Low/mid crossover",p.lowHz,20..20000," Hz",true){onChange(p.copy(lowHz=it))}
   EffectValueControl("Mid/high crossover",p.highHz,40..30000," Hz",true){onChange(p.copy(highHz=it))}
   for(slope in listOf(12,24,48))TextButton(onClick={onChange(p.copy(slope=slope))}){Text((if(p.slope==slope)"Selected " else "")+slope+" dB/octave")}

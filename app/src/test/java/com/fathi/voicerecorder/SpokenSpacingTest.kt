@@ -100,4 +100,14 @@ class SpokenSpacingTest {
         fixed("ui/AudioBatchDialog.kt", "I reviewed selected files, common filters", "files,common filters")
         fixed("ui/AudioEditListDialog.kt", "interruption: 100 changes, 8 MiB per original, 64 originals, 64 MiB total", "interruption:100 changes,8 MiB per original,64 originals /64 MiB")
     }
+
+    @Test
+    fun theListeningAndExportNoticesKeepTheirCommas() {
+        fixed("ui/MatchedListeningPanel.kt", "Input gain \${result.inputGain}, result gain", "inputGain},result gain")
+        fixed("ui/MatchedListeningPanel.kt", "input \${value.inputGain}, result \${value.resultGain}", "inputGain},result \${value.resultGain}")
+        fixed("ui/MultibandControls.kt", "unity compression; dry mix", "compression;dry mix")
+        fixed("ui/MultibandControls.kt", "multiband settings, auto makeup off", "settings,auto makeup")
+        fixed("ui/OrderedFileEffectsDialog.kt", " Hz, \${inputInfo?.second} channels preserved", " Hz,\${inputInfo?.second} channels")
+        fixed("ui/OrderedFileEffectsDialog.kt", "Lossy codec, 16-bit encoder input", "codec,16-bit encoder")
+    }
 }
