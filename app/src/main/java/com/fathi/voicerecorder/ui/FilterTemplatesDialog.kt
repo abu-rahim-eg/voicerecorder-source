@@ -27,7 +27,7 @@ internal fun FilterTemplatesDialog(chain:OrderedAudioEffects,onChange:(OrderedAu
   Text("Starter templates")
   NoiseTemplates.STARTERS.forEach{s->
    Text(s.name+": "+s.help)
-   TextButton(onClick={try{onChange(NoiseTemplates.addTo(chain,NoiseTemplates.starter(s.name)),s.name+" added, "+s.kinds.size+" filters")}catch(e:Exception){say(e.message ?: "Could not add")}}){Text("Add starter "+s.name)}
+   TextButton(onClick={try{onChange(NoiseTemplates.addTo(chain,NoiseTemplates.starter(s.name)),s.name+" added, "+filterCount(s.kinds.size))}catch(e:Exception){say(e.message ?: "Could not add")}}){Text("Add starter "+s.name)}
   }
   HorizontalDivider()
   Text("Your own templates, kept in the Filter folder and shared by all projects")
@@ -38,6 +38,6 @@ internal fun FilterTemplatesDialog(chain:OrderedAudioEffects,onChange:(OrderedAu
   }
   HorizontalDivider()
   OutlinedTextField(value=name,onValueChange={name=it},singleLine=true,label={Text("Template name, for example Room hiss strong")})
-  TextButton(onClick={try{NoiseTemplates.save(root,name,chain);saved=NoiseTemplates.list(root);say("Template "+name.trim()+" saved with "+chain.items.size+" filters")}catch(e:Exception){say(e.message ?: "Could not save")}}){Text("Save this filter list as a template")}
+  TextButton(onClick={try{NoiseTemplates.save(root,name,chain);saved=NoiseTemplates.list(root);say("Template "+name.trim()+" saved with "+filterCount(chain.items.size))}catch(e:Exception){say(e.message ?: "Could not save")}}){Text("Save this filter list as a template")}
  }},confirmButton={TextButton(onClick=onDismiss){Text("Close")}})
 }

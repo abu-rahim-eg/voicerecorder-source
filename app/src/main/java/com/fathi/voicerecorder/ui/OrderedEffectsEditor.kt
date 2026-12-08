@@ -68,14 +68,14 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
      CustomAccessibilityAction(if(item.bypass)"Enable "+name else "Bypass "+name){replace(item.copy(bypass=!item.bypass));speak(name+if(item.bypass)" enabled" else " bypassed");true},
      CustomAccessibilityAction("Move up "+name){if(index>0){moveOne(item.id,-1);true}else false},
      CustomAccessibilityAction("Move down "+name){if(index<chain.items.lastIndex){moveOne(item.id,1);true}else false},
-     CustomAccessibilityAction("Duplicate "+name){try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+chain.items.size+" filters");true}catch(e:Exception){issue=e.message;speak(e.message ?: "Refused");false}},
-     CustomAccessibilityAction("Remove "+name){chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left");true})},onClick={selected=if(selected==item.id)null else item.id}){Text("${index+1}. ${name}"+(if(selected==item.id) ", selected" else ""))}
+     CustomAccessibilityAction("Duplicate "+name){try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+filterCount(chain.items.size));true}catch(e:Exception){issue=e.message;speak(e.message ?: "Refused");false}},
+     CustomAccessibilityAction("Remove "+name){chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+filterCount(chain.items.size)+" left");true})},onClick={selected=if(selected==item.id)null else item.id}){Text("${index+1}. ${name}"+(if(selected==item.id) ", selected" else ""))}
    BypassControl("Bypass "+name,item.bypass){replace(item.copy(bypass=it))}
    Row{
     TextButton(enabled=index>0,modifier=Modifier.semantics{contentDescription="Move up "+name+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,-1)}){Text("Move up")}
     TextButton(enabled=index<chain.items.lastIndex,modifier=Modifier.semantics{contentDescription="Move down "+name+", number "+(index+1)+" of "+chain.items.size},onClick={moveOne(item.id,1)}){Text("Move down")}
-    TextButton(modifier=Modifier.semantics{contentDescription="Duplicate "+name+", number "+(index+1)},onClick={try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+chain.items.size+" filters")}catch(e:Exception){issue=e.message}}){Text("Duplicate")}
-    TextButton(modifier=Modifier.semantics{contentDescription="Remove "+name+", number "+(index+1)},onClick={chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+chain.items.size+" filters left")}){Text("Remove")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Duplicate "+name+", number "+(index+1)},onClick={try{chain=chain.duplicate(item.id);issue=null;speak(name+" duplicated, "+filterCount(chain.items.size))}catch(e:Exception){issue=e.message}}){Text("Duplicate")}
+    TextButton(modifier=Modifier.semantics{contentDescription="Remove "+name+", number "+(index+1)},onClick={chain=chain.remove(item.id);if(selected==item.id)selected=null;speak("Removed. "+filterCount(chain.items.size)+" left")}){Text("Remove")}
    }
    Row{
     TextButton(modifier=Modifier.semantics{contentDescription="Add Normalize before "+name+", number "+(index+1)},onClick={addNormalize(item.id,true)}){Text("Add Normalize before")}
@@ -92,7 +92,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
  if(numbering){
   var picked by remember{mutableStateOf(setOf<String>())}
   AlertDialog(onDismissRequest={numbering=false},title={Text("Numbered filters")},text={Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrollState())){
-   Text("Select one or more filters, then use Move selected up or Move selected down. Numbers follow the order and update after every move. "+chain.items.size+" filters.")
+   Text("Select one or more filters, then use Move selected up or Move selected down. Numbers follow the order and update after every move. "+filterCount(chain.items.size)+".")
    if(chain.items.isEmpty())Text("No filters")
    chain.items.forEachIndexed{i,item->BypassControl(FilterOrder.numbered(chain)[i]+if(item.id in picked)", selected" else "",item.id in picked){picked=if(it)picked+item.id else picked-item.id}}
    Row{
@@ -113,7 +113,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
     try{
      EnhancementPresets.save(context.filesDir,presetName,chain)
      presetList=EnhancementPresets.list(context.filesDir)
-     val note="Preset saved: "+presetName.trim()+", "+chain.items.size+" filters"
+     val note="Preset saved: "+presetName.trim()+", "+filterCount(chain.items.size)
      presetNote=note;speak(note)
     }catch(e:Exception){presetNote=e.message;speak(e.message ?: "The preset was not saved")}
    }){Text("Save this list as a preset")}
@@ -126,7 +126,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
       if(loaded==null){val note="That preset could not be opened";presetNote=note;speak(note)}
       else{
        chain=loaded.chain;wholeBypass=loaded.chain.bypass;selected=loaded.chain.items.firstOrNull()?.id
-       val note=(loaded.note() ?: "Preset "+loaded.name+" opened, "+loaded.chain.items.size+" filters")+" Apply to keep it."
+       val note=(loaded.note() ?: "Preset "+loaded.name+" opened, "+filterCount(loaded.chain.items.size))+" Apply to keep it."
        presetNote=note;speak(note)
       }
      }catch(e:Exception){presetNote=e.message;speak(e.message ?: "That preset could not be opened")}

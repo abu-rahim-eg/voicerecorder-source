@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import com.fathi.voicerecorder.Deesser
+import com.fathi.voicerecorder.counted
 import com.fathi.voicerecorder.SpecControls
 
 /** De-esser settings in the spec's order: Sibilant Sh, Sibilant S, then the shared settings. */
@@ -33,7 +34,7 @@ internal fun DeesserControls(p:Deesser.Parameters,enabled:Boolean=true,onChange:
 
 @Composable
 private fun DeesserSection(title:String,p:Deesser.Parameters,items:List<com.fathi.voicerecorder.ControlDef>,enabled:Boolean,onChange:(Deesser.Parameters)->Unit){
- Text(title+", "+items.size+" controls",modifier=Modifier.semantics{heading()})
+ Text(title+", "+counted(items.size,"control"),modifier=Modifier.semantics{heading()})
  items.forEach{def->
   if(def.id.endsWith("_width"))Text("Width: "+Deesser.Width.values()[SpecControls.deesserValue(p,def.id).toInt()].description+".")
   SpecControlView(def,SpecControls.deesserValue(p,def.id),enabled){onChange(SpecControls.withDeesser(p,def.id,it))}

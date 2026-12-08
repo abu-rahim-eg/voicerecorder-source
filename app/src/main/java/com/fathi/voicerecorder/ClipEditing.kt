@@ -88,5 +88,5 @@ internal object ClipEditing {
   require(n+fades+lockedSkips>0){"No clip on the selected tracks is under the cursor"}
   return SplitAll(q,n,fades,lockedSkips)
  }
- fun describeSplit(r:SplitAll):String=r.split.toString()+" clips split"+(if(r.skippedFades>0)". "+r.skippedFades+" skipped because they have fades. Clear the fades first" else "")+(if(r.skippedLocked>0)". "+r.skippedLocked+" skipped on locked tracks" else "")
+ fun describeSplit(r:SplitAll):String=clipCount(r.split)+" split"+(if(r.skippedFades>0)". "+r.skippedFades+" skipped because they have fades. Clear the fades first" else "")+(if(r.skippedLocked>0)". "+r.skippedLocked+" skipped on locked tracks" else "")
 }

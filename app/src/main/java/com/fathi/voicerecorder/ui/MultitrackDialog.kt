@@ -222,7 +222,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    currentCoroutineContext().ensureActive()
    val arranged=if(before==null || next==null)next else MultitrackImport.arrange(before,next,mode,target)
    update(requireNotNull(arranged))
-   status=uris.size.toString()+" clips added in place, no copy or move. "+(if(mode==MultitrackImport.Mode.OWN_TRACKS)"Each is on its own new track." else "They follow one another on the same track.")
+   status=clipCount(uris.size)+" added in place, no copy or move. "+(if(uris.size==1)(if(mode==MultitrackImport.Mode.OWN_TRACKS)"It is on its own new track." else "It stays on the same track.") else (if(mode==MultitrackImport.Mode.OWN_TRACKS)"Each is on its own new track." else "They follow one another on the same track."))
    accessibilityView.announceForAccessibility(status)
   }
  }
@@ -341,9 +341,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   guarded(MultitrackCommands.Cmd.SPLIT){val p=project!!;val t=MultitrackCommands.splitTarget(p,selection,hub.cursor())
    if(t==null)say("Select exactly one clip or a track with one clip under the cursor, and put the cursor inside it")
    else try{update(p.split(t.first,t.second,"c"+UUID.randomUUID().toString().replace("-","")));say("Split at the cursor")}catch(e:Exception){issue=e.message ?: "Split refused";say(issue ?: "Split refused")}}
-  guarded(MultitrackCommands.Cmd.COPY){try{val n=ClipEditing.copy(project!!,selection);say(n.toString()+" clips copied")}catch(e:Exception){say(e.message ?: "Copy refused")}}
-  guarded(MultitrackCommands.Cmd.CUT){try{val p=project!!;val n=ClipEditing.copy(p,selection);val (q,_)=ClipEditing.remove(p,selection,movementLocks);chooseSelection(MultitrackEdits.Selection());update(q);say(n.toString()+" clips cut. Paste puts them at the cursor. The gap stays")}catch(e:Exception){say(e.message ?: "Cut refused")}}
-  guarded(MultitrackCommands.Cmd.PASTE){try{val (q,n)=ClipEditing.paste(project!!,selection.tracks,hub.cursor(),{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);update(q);say(n.toString()+" clips pasted at the cursor")}catch(e:Exception){say(e.message ?: "Paste refused")}}
+  guarded(MultitrackCommands.Cmd.COPY){try{val n=ClipEditing.copy(project!!,selection);say(clipCount(n)+" copied")}catch(e:Exception){say(e.message ?: "Copy refused")}}
+  guarded(MultitrackCommands.Cmd.CUT){try{val p=project!!;val n=ClipEditing.copy(p,selection);val (q,_)=ClipEditing.remove(p,selection,movementLocks);chooseSelection(MultitrackEdits.Selection());update(q);say(clipCount(n)+" cut. Paste puts "+(if(n==1)"it" else "them")+" at the cursor. The gap stays")}catch(e:Exception){say(e.message ?: "Cut refused")}}
+  guarded(MultitrackCommands.Cmd.PASTE){try{val (q,n)=ClipEditing.paste(project!!,selection.tracks,hub.cursor(),{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);update(q);say(clipCount(n)+" pasted at the cursor")}catch(e:Exception){say(e.message ?: "Paste refused")}}
   guarded(MultitrackCommands.Cmd.DELETE_RIPPLE){try{val p=project!!;val (q,gap)=ClipEditing.deleteRipple(p,selection,movementLocks);chooseSelection(MultitrackEdits.Selection());update(q);say("Deleted. Later clips moved earlier by "+MultitrackStatus.clock(gap,p.rate)+". "+TrackRipple.speak(p,q)+". Undo is available")}catch(e:Exception){say(e.message ?: "Delete refused")}}
   guarded(MultitrackCommands.Cmd.SPLIT_ALL){try{val r=ClipEditing.splitAllAtCursor(project!!,selection,hub.cursor(),movementLocks,{"c"+UUID.randomUUID().toString().replace("-","")});if(r.split>0)update(r.project);say(ClipEditing.describeSplit(r))}catch(e:Exception){say(e.message ?: "Split refused")}}
   guarded(MultitrackCommands.Cmd.GO_TO_TIME){gotoOpen=true}
@@ -498,7 +498,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   Text("Selects every clip that overlaps the range, on all tracks, or only on the selected tracks if any track is selected. Examples: 12.5, 1:02.250, 500ms.")
   OutlinedTextField(value=selStart,onValueChange={selStart=it},singleLine=true,label={Text("Start time")})
   OutlinedTextField(value=selEnd,onValueChange={selEnd=it},singleLine=true,label={Text("End time")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val a=TypedTimes.parseFrames(selStart,p.rate);val b=TypedTimes.parseFrames(selEnd,p.rate);val s=TypedTimes.selectOverlapping(p,a,b,selection.tracks);selectTimesOpen=false;chooseSelection(s);say(s.clips.size.toString()+" clips selected")}catch(e:Exception){say(e.message ?: "Not valid")}}}){Text("Select")}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val a=TypedTimes.parseFrames(selStart,p.rate);val b=TypedTimes.parseFrames(selEnd,p.rate);val s=TypedTimes.selectOverlapping(p,a,b,selection.tracks);selectTimesOpen=false;chooseSelection(s);say(clipCount(s.clips.size)+" selected")}catch(e:Exception){say(e.message ?: "Not valid")}}}){Text("Select")}},
   dismissButton={TextButton(onClick={selectTimesOpen=false}){Text("Cancel")}})
  if(helpOpen)AlertDialog(onDismissRequest={helpOpen=false},title={Text("Menus and bars")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){Text(MultitrackCommands.HELP_TEXT);for((title,items) in MultitrackCommands.MENUS){Text(title+": "+items.joinToString(", "){it.label})}}},confirmButton={TextButton(onClick={helpOpen=false}){Text("Close")}})
  androidx.compose.ui.window.Dialog(onDismissRequest={requestClose()},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){androidx.compose.material3.Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().padding(8.dp)){
@@ -701,7 +701,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    confirmButton={TextButton(onClick={insertPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Pick file or files")}},
    dismissButton={TextButton(onClick={insertOpen=false}){Text("Cancel")}})
  }
- if(pendingUris.isNotEmpty())AlertDialog(onDismissRequest={pendingUris=emptyList()},title={Text(pendingUris.size.toString()+" clips picked")},
+ if(pendingUris.isNotEmpty())AlertDialog(onDismissRequest={pendingUris=emptyList()},title={Text(clipCount(pendingUris.size)+" picked")},
   text={Column(Modifier.verticalScroll(rememberScrollState())){
    Text("Placing them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track")+". This is the saved choice; you can switch it below before adding.")
    Text(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"Separate tracks play at the same time, so clips that follow one another will overlap." else "One after another never overlaps: each clip starts where the previous one ends, in the order they were picked.")
