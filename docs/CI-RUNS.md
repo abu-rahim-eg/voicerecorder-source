@@ -47,6 +47,9 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 ~03:05 | c44ac7d | failure | 47959790919 | Kotlin compile stopped on three unresolved references to `liveRegion` (EqualizerScreen.kt lines 467 and 520, PlayerDialog.kt line 182): the semantics import was missing. Fixed in c244688 by importing `androidx.compose.ui.semantics.liveRegion`. |
 | 2026-12-08 03:31 | 5b87921 | **success** | 47961727099 | Green: BUILD SUCCESSFUL in ten minutes nineteen seconds, 34 tasks executed, `lintDebug` ran. Covers the spacing sweep over eight windows and the working-audio notice. |
 | 2026-12-08 03:46 | 9900ac4 | failure | 47964946549 | Runner fault, not the code: the build stopped in one minute fifty-eight seconds while installing NDK 28.2.13676358, with `java.util.zip.ZipException: Archive is not a ZIP archive` and `InstallFailedException`. Nothing compiled. Re-pushed to get a clean runner. |
+| 2026-12-08 03:56 | eb70751 | cancelled | 47966708016 | Cancelled after nine seconds with no Gradle log: the next push superseded it. Not a code result. |
+| 2026-12-08 03:57 | 137b0a1 | cancelled | 47966772766 | Cancelled after thirty-one seconds while the build was starting: the next push superseded it. Not a code result. |
+| 2026-12-08 04:02 | a480c95 | failure | 47967008675 | Red in our own code, from the spoken-count sweep. Three causes: two spoken helpers were put on classes instead of companion objects, so PersistentModelStore.spoken and PrimaryPublicationJournal.spoken did not resolve; two movement counts passed a Double to a counter that takes whole milliseconds; and the segment count in AudioEditListDialog lost its closing bracket. All three fixed, tests kept, pushed again. |
 
 ## Rule from here on
 

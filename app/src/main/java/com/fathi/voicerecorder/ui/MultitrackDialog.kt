@@ -121,7 +121,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    val p=requireNotNull(project);val moved=TimelineMovement.apply(p,value,delta,ripple,movementLocks,tolerance,movementReference,if(tolerance!=null)hubEdges() else emptyList())
    val report=moved.report
    if(report.deltaFrames!=0L)update(moved.project)
-   status="Moved "+SpokenTime.count(report.deltaMilliseconds)+". New start "+SpokenTime.count(report.startMilliseconds)+". Ripple "+MultitrackEdits.spoken(ripple)+"."
+   status="Moved "+SpokenTime.count(Math.round(report.deltaMilliseconds))+". New start "+SpokenTime.count(Math.round(report.startMilliseconds))+". Ripple "+MultitrackEdits.spoken(ripple)+"."
    report
   }catch(e:Exception){issue=e.message ?: "Movement refused";accessibilityView.announceForAccessibility(issue);null}
  }
@@ -130,7 +130,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  fun dragStep(value:MultitrackEdits.Selection,direction:Int){
   if(selection!=value)chooseSelection(value)
   val p=project ?: return;val frames=movementStep.frames(p.rate)
-  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.count(r.deltaMilliseconds)+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.count(r.startMilliseconds))}
+  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.count(Math.round(r.deltaMilliseconds))+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.count(Math.round(r.startMilliseconds)))}
  }
  fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Change redone. Render preview again."}}
  fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Previous project decisions restored. Render preview again."}}

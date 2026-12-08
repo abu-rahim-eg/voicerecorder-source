@@ -12,12 +12,14 @@ import java.util.concurrent.CancellationException
  */
 internal class PersistentModelStore(private val root: File, private val legacyRoot: File? = null) {
     enum class Status { MISSING, VERIFIED, INVALID, UNAVAILABLE }
-    /** The folder state said in words, so no enum name reaches the user. */
-    fun spoken(status: Status): String = when (status) {
+    companion object {
+        /** The folder state said in words, so no enum name reaches the user. */
+        fun spoken(status: Status): String = when (status) {
         Status.MISSING -> "missing"
         Status.VERIFIED -> "verified"
         Status.INVALID -> "damaged"
         Status.UNAVAILABLE -> "cannot be read"
+        }
     }
     private fun modelsFolder() = File(root, MODELS)
     /** Where a model may already be: the English folder first, then the Arabic folder an earlier version used in the same root, then the app-private one. */

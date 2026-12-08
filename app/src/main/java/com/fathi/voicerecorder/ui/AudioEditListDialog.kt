@@ -59,7 +59,7 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
    TextButton(enabled=!busy && diskReady,onClick={replacePrompt=true}){Text("Start a fresh draft instead")}
   }
   if(busy)Text("Checking or saving private decision history")
-  Text("$rate Hz, ${String.format(java.util.Locale.US,"%.3f",plan.frames.toDouble()/rate)} seconds long, "+counted(plan.segments.size,"segment")+")
+  Text("$rate Hz, ${String.format(java.util.Locale.US,"%.3f",plan.frames.toDouble()/rate)} seconds long, "+counted(plan.segments.size,"segment"))
   AudioEditListReadout.rows(plan).forEach{i->
    val index=i.index
    TextButton(enabled=!busy && diskReady,modifier=Modifier.semantics{

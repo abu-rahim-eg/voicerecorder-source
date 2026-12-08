@@ -10,8 +10,10 @@ import java.util.UUID
  * All recovery is inspection-only; no automatic provider mutation. */
 internal class PrimaryPublicationJournal(private val directory:File){
  enum class Phase{PENDING,CREATED,VERIFIED,REGISTERED}
- /** The publication step said in words, so no enum name reaches the user. */
- fun spoken(phase:Phase):String=when(phase){Phase.PENDING->"pending, nothing written yet";Phase.CREATED->"created, not verified yet";Phase.VERIFIED->"verified, not registered yet";Phase.REGISTERED->"registered"}
+ companion object {
+  /** The publication step said in words, so no enum name reaches the user. */
+  fun spoken(phase:Phase):String=when(phase){Phase.PENDING->"pending, nothing written yet";Phase.CREATED->"created, not verified yet";Phase.VERIFIED->"verified, not registered yet";Phase.REGISTERED->"registered"}
+ }
  data class Entry(val id:String,val phase:Phase,val tree:String,val source:String,val name:String,val bytes:Long,val sha:String,val created:Long,val uri:String=""){
   fun validate(){require(runCatching{UUID.fromString(id).toString()==id}.getOrDefault(false));require(tree.startsWith("content://") && tree.length<=8192);require(source.startsWith('/') && source.length<=8192);require(name.isNotBlank() && name.length<=1024 && name.none{it=='/' || it=='\\' || it.code<32});require(bytes>0 && sha.matches(Regex("[0-9a-f]{64}")) && created>0);require(uri.length<=8192 && (uri.isEmpty() || uri.startsWith("content://")));require(phase==Phase.PENDING || uri.isNotEmpty());require(listOf(tree,source,uri).none{s->s.any{it.code<32}})}
  }
