@@ -10,6 +10,14 @@ internal object RecordingNames {
         return target
     }
 
+    /** Why this name cannot be used, in words a listener can act on, or null when it can. */
+    fun renameProblem(original: File, requested: String): String? {
+        val target = renamedFile(original, requested)
+            ?: return "This name is not allowed. Use a name with no slashes, and do not start it with temp_."
+        if (target.canonicalFile == original.canonicalFile) return null
+        return if (target.exists()) "That name is already used by another recording in this folder." else null
+    }
+
     fun renamedFile(original: File, requested: String): File? {
         val clean = requested.trim()
         if (clean.isEmpty() || clean == "." || clean == ".." || clean.startsWith("temp_") ||
