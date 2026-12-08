@@ -20,7 +20,7 @@ internal object GapShortening {
    val GENTLE=Parameters(thresholdDb=-40.0)
   }
  }
- private fun seconds(ms: Int)=String.format(java.util.Locale.US,"%.1f",ms/1000.0)+" seconds"
+ private fun seconds(ms: Int)=SpokenTime.length(ms.toLong())
  /** Plain words for what these settings will do to the file, for the screen and for reading aloud. */
  fun describe(p: Parameters):String {
   val keep=if(p.retainedMs==0)"remove all of it" else "keep "+seconds(p.retainedMs)+" of each"

@@ -38,7 +38,7 @@ internal object WaveformLandmarkList {
  fun last(list:List<Landmark>)=list.lastOrNull()
  fun byNumber(list:List<Landmark>,number:Int):Landmark?=list.getOrNull(number-1)
  fun describe(index:Index,number:Int):String{val l=byNumber(index.landmarks,number)?:return "No landmark number $number";val ms=l.frame*1000/index.rate
-  val t=GoToTime.format(ms);return if(l.type==Type.SILENCE)"Landmark $number of ${index.landmarks.size}, silence at $t lasting ${l.silenceFrames*1000/index.rate} milliseconds" else "Landmark $number of ${index.landmarks.size}, loud peak at $t"}
+  val t=GoToTime.format(ms);return if(l.type==Type.SILENCE)"Landmark $number of ${index.landmarks.size}, silence at $t lasting "+SpokenTime.position(l.silenceFrames,index.rate) else "Landmark $number of ${index.landmarks.size}, loud peak at $t"}
  /** Selection bounds between two numbered landmarks, order-independent, sample frames [start,end). */
  fun selectionBetween(index:Index,a:Int,b:Int):Pair<Long,Long>?{val x=byNumber(index.landmarks,a)?:return null;val y=byNumber(index.landmarks,b)?:return null;if(x.frame==y.frame)return null;return minOf(x.frame,y.frame) to maxOf(x.frame,y.frame)}
  /** Moves to the nearest sign change of the channel-sum within +-searchMs; null when none. Does not edit audio. */
