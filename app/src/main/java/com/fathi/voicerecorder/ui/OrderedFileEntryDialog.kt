@@ -40,7 +40,7 @@ private fun AudioWorkingCopyEntry(recording:Recording,title:String,continuation:
   Text("Decode locally to a separate float WAV at the decoded sample rate, preserving mono/stereo channels. Requires a codec installed on this Android device. Unsupported, encrypted or multichannel input is refused. The original stays unchanged. Extra disk space is needed. This does not restore detail lost to compression. Filter results are separate WAV files, not automatic matching-format exports.")
   if(continuation)Text("After preparation, review the working copy and choose Record before or Record after in its player to continue it. No recording starts automatically. The original compressed file is not replaced or re-encoded. Device capture must support the decoded rate/channels. System-audio continuation requires PCM16 and is not supported by this float preparation.")
   Text("Filters with fixed model rates still need explicit rate preparation. This step does not resample or downmix for them.")
-  BypassControl("I accept a separate decoded32-bit float working copy,channels and decoded rate retained",accepted,!busy){accepted=it}
+  BypassControl("I accept a separate decoded 32-bit float working copy, channels and decoded rate retained",accepted,!busy){accepted=it}
   if(busy)Text("Decoding locally. Close requests cancellation. A working copy already saved remains in the library.")
   issue?.let{Text(it)}
  }},confirmButton={TextButton(enabled=!busy && accepted,onClick={require(accepted);busy=true;issue=null;job=scope.launch{

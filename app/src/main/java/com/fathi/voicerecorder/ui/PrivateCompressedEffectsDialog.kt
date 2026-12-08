@@ -36,6 +36,6 @@ internal fun PrivateCompressedEffectsDialog(recording:Recording,initialKinds:Lis
  }else AlertDialog(onDismissRequest=onDismiss,title={Text("Open audio tools")},text={Column{
   Text(recording.name)
   Text("Preparing a private temporary audio copy locally. A private compressed disk copy and decoded cache are used; nothing is added to your recordings. The original stays unchanged. Editing/preview needs temporary storage; closing cancels preparation and removes this workspace.")
-  Text(failure ?: "Decoding with this device's installed codec to32-bit float at decoded rate,mono/stereo retained. Decoder may supply16-bit precision. No restored detail or source-depth guarantee.")
+  Text(failure ?: "Decoding with this device's installed codec to 32-bit float at decoded rate, mono/stereo retained. Decoder may supply 16-bit precision. No restored detail or source-depth guarantee.")
  }},confirmButton={TextButton(onClick=onDismiss){Text(if(failure==null)"Cancel" else "Close")}})
 }

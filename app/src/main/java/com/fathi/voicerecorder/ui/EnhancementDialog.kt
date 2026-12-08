@@ -178,7 +178,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
       if(useDenoise && dm>0)DenoiseAvailability.requireAvailable(selected)
       if(useDenoise && dm>0 && selected=="SpeexDSP") next.renderOriginalDenoise(dm,900) { input,output ->
        val info=WavIO.read(input)
-       require(info.encoding==1 && info.bits==16 && info.sampleRate in SpeexAudio.rates) { "Speex requires original PCM16 at8/16/32/44.1/48 kHz. No float-to16 conversion is applied." }
+       require(info.encoding==1 && info.bits==16 && info.sampleRate in SpeexAudio.rates) { "Speex requires original PCM16 at 8, 16, 32, 44.1 or 48 kHz. No conversion from float to 16-bit is applied." }
        val processors=mutableListOf<SpeexRuntime>()
        try { repeat(info.channels) { processors.add(SpeexRuntime(info.sampleRate,suppress)) };SpeexAudio.render(input,output,processors,cancel) }
        finally { processors.forEach { it.close() } }

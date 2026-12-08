@@ -170,7 +170,7 @@ fun SettingsScreen() {
         }
         normalizeNote?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
 
-        if(format==Format.VORBIS) Text("Vorbis, not Opus: temporary16-bit WAV then local lossy Xiph encoding. Failure retains WAV. Extra space needed. Android/listening acceptance pending. System audio remains WAV.")
+        if(format==Format.VORBIS) Text("Vorbis, not Opus: temporary 16-bit WAV then local lossy Xiph encoding. Failure retains WAV. Extra space needed. Android/listening acceptance pending. System audio remains WAV.")
         if(format==Format.FLAC) Text("FLAC uses temporary 16-bit WAV and device lossless encoding after finish. Full decoded PCM is checked before saving; failure retains WAV. Device compatibility is unverified. System audio remains WAV.")
         if(format==Format.MP3) Text("MP3 uses temporary 16-bit PCM WAV and local LAME encoding after finish. Extra disk space is needed; failed encoding keeps a recovered WAV. System audio capture still uses WAV.")
         rateReadError?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -182,7 +182,7 @@ fun SettingsScreen() {
             sampleRate = r
         }
 
-        if(!checkingRates && rateReadError==null && (if(format.bitDepths.isNotEmpty()) bitDepth else bitRate) !in qualityChoices) Text("Current quality is unavailable or not applicable for this combination. System audio always uses16-bit WAV; other choices are not silently applied.")
+        if(!checkingRates && rateReadError==null && (if(format.bitDepths.isNotEmpty()) bitDepth else bitRate) !in qualityChoices) Text("Current quality is unavailable or not applicable for this combination. System audio always uses 16-bit WAV; other choices are not silently applied.")
         if (format.bitDepths.isNotEmpty()) {
             PickerRow("Bit depth", bitDepth.toString() + " bit", if(checkingRates) emptyList() else qualityChoices, { it.toString() + " bit" }) { d ->
                 settings.bitDepth = d

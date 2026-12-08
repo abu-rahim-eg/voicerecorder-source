@@ -54,7 +54,7 @@ internal fun Mp3ExportDialog(recording: Recording,onDismiss: () -> Unit) {
                     val coroutine=kotlin.coroutines.coroutineContext;val info=WavIO.read(recording.file)
                     val target=File(recording.file.parentFile,recording.file.nameWithoutExtension+"_"+selected+"kbps_"+UUID.randomUUID().toString().take(8)+".mp3")
                     LameRuntime(info.sampleRate,info.channels,selected).use { encoder -> Mp3WavExport.render(recording.file,target,encoder) { !coroutine.isActive } };target.name
-                };message="Saved separate MP3: "+name+". $selected kbps,${rate} Hz,${channels} channels preserved. Lossy re-encoding from16-bit input. Original unchanged."
+                };message="Saved separate MP3: "+name+". $selected kbps, ${rate} Hz, ${channels} channels preserved. Lossy re-encoding from 16-bit input. Original unchanged."
             } catch(e: CancellationException) { throw e }
             catch(e: Exception) { AppLog.error("MP3 export failed",e);message=e.message ?: "MP3 export failed. Original unchanged." }
             finally { busy=false }

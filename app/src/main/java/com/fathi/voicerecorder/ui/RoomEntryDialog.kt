@@ -47,7 +47,7 @@ internal fun RoomEntryDialog(recording: Recording,onDismiss: ()->Unit) {
      VerifiedAudioCopy.save(converted,DraftJournal.identity(converted,cancel),target,root,cancel)
      Recording(target,target.name,target.length(),target.lastModified(),"wav",(WavIO.read(target).dataSize/WavIO.read(target).frameSize)*1000/44100)
     } finally {DraftWorkspace.remove(root)}
-   };speechView.announceForAccessibility("Saved separate44100 Hz,32-bit float WAV working copy,channels preserved. Original unchanged. Opening room dereverb.");prepared=result
+   };speechView.announceForAccessibility("Saved separate 44100 Hz, 32-bit float WAV working copy, channels preserved. Original unchanged. Opening room dereverb.");prepared=result
   } catch(e:CancellationException){throw e}catch(e:Exception){AppLog.error("Room input preparation failed",e);message=e.message ?: "This input could not be decoded; original unchanged"}finally{busy=false}
  }}) {Text("Save working copy and open room dereverb")}},dismissButton={TextButton(onClick={job?.cancel();onDismiss()}) {Text("Cancel / close")}})
 }

@@ -187,7 +187,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                 TextButton(enabled=result!=null && !busy,onClick={ result?.let { audition(it,"Removed difference") } }) { Text(if(engine=="WebRTC NSx")"Listen to Removed" else "Removed") }
             }
             Text("Listening: "+side)
-            if(engine!="WebRTC NSx")Text("After rendering, Original / Processed / Removed and app mix change within the current aligned player without model re-inference. After Start, engine and native parameter changes automatically rerender after a350ms quiet period. Original plays while pending; save stays disabled. New aligned result replaces the pair in the same player, with queued audio latency. No instant-processing promise.")
+            if(engine!="WebRTC NSx")Text("After rendering, Original / Processed / Removed and app mix change within the current aligned player without model re-inference. After Start, engine and native parameter changes automatically rerender after a 350 ms quiet period. Original plays while pending; save stays disabled. New aligned result replaces the pair in the same player, with queued audio latency. No instant-processing promise.")
             if(engine!="WebRTC NSx")Text("Removed is aligned original minus result and may contain speech. Float masters can exceed full scale; hardware playback clamps. Start at low volume.")
 
             if(engine!="WebRTC NSx")Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
