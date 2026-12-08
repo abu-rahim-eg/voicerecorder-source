@@ -34,8 +34,8 @@ internal object MultitrackTimeline {
    "Clip ${index*pageSize+offset+1} of ${clips.size}, ${clip.id}. Track ${trackIndex+1}, ${track.name}. "+
     "Starts at ${time(clip.position,project.rate)}. Ends at ${time(clip.position+clip.frames,project.rate)}, end excluded. "+
     "Duration ${time(clip.frames,project.rate)}. Source ${source.id}, offset ${time(clip.sourceStart,project.rate)}. "+
-    "$heard. $eq Track gain ${track.gainDb} dB. Clip gain ${clip.gainDb} dB. Balance ${track.pan}. $relation"
+    "$heard. $eq Track gain ${track.gainDb} dB. Clip gain ${clip.gainDb} dB. Balance ${BalanceAudio.describe(Math.round(track.pan*100).toInt())}. $relation"
   }
-  return Page("${project.name}. ${project.tracks.size} tracks, ${clips.size} clips. Sample rate ${project.rate} Hz. Timeline duration ${time(project.durationFrames,project.rate)}. Ordered by project start, then track. Times are shown to the millisecond.",rows,index,pages)
+  return Page("${project.name}. "+counted(project.tracks.size,"track")+", "+clipCount(clips.size)+". Sample rate ${project.rate} Hz. Timeline duration ${time(project.durationFrames,project.rate)}. Ordered by project start, then track. Times are shown to the millisecond.",rows,index,pages)
  }
 }

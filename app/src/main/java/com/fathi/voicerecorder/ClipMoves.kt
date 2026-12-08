@@ -79,7 +79,7 @@ internal object ClipMoves {
   l+="Muted: "+(if(c.muted)"yes" else "no")
   l+="Fade in: "+sec(c.fadeInFrames,r)
   l+="Fade out: "+sec(c.fadeOutFrames,r)
-  l+="Fade curve: "+c.fadeCurve.name.lowercase()
+  l+="Fade curve: "+ClipFades.spoken(c.fadeCurve)
   l+="Track gain: "+String.format(Locale.US,"%.1f",t.gainDb)+" dB"
   val pan=Math.round(t.pan*100).toInt()
   l+="Track pan: "+(if(pan==0)"center" else if(pan<0)"left "+(-pan)+" percent" else "right "+pan+" percent")
