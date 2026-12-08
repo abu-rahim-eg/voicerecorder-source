@@ -463,7 +463,8 @@ private fun InlineValueRow(
         Column {
             OutlinedTextField(value = text, onValueChange = { text = it; error = false }, singleLine = true, isError = error,
                 label = { Text(hint) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-            if (error) Text("Not a value in the shown range.", color = MaterialTheme.colorScheme.error)
+            if (error) Text("Not a value in the shown range. Check the example above, then press Apply again.", color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         }
     }, confirmButton = {
         TextButton(onClick = { if (onEnter(text)) editing = false else error = true }) { Text("Apply") }
@@ -515,7 +516,8 @@ internal fun EqDialog(engine: EqEngine, storeKey: String, audition: ((com.fathi.
                     }
                 }
                 if(audition==null && analysisFile==null)Text("Removed-part listening needs an audio input. Recording EQ settings do not record or monitor audio here; use a file preview to hear input/result/difference.")
-                if (saveError) Text("Could not save equalizer settings. Changes remain open. Retry or cancel.", Modifier.padding(horizontal = 16.dp))
+                if (saveError) Text("Could not save equalizer settings. Changes remain open. Retry or cancel.", Modifier.padding(horizontal = 16.dp)
+                    .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
                 if (!saving) EqualizerScreen(engine, Modifier.weight(1f),analysisFile,onOpenFileEdit=onOpenFileEdit)
                 transport?.invoke()
             }
