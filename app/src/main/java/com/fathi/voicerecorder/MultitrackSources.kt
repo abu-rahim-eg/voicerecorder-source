@@ -43,6 +43,15 @@ internal object MultitrackSources {
   else->null
  }
  /** One message for every source that is not ready, with the count and the file names. */
+ /** The status said in words, so the raw enum name never reaches the user. */
+ fun spoken(status:Status):String=when(status){
+  Status.READY->"ready"
+  Status.UNPINNED->"not yet verified"
+  Status.MISSING->"missing"
+  Status.CHANGED->"changed since it was added"
+  Status.FORMAT_MISMATCH->"different rate, channels or length"
+  Status.UNAVAILABLE->"cannot be opened"
+ }
  fun summary(project:MultitrackProject,inspections:List<Inspection>):String?{
   val notReady=inspections.filter{it.status!=Status.READY}
   if(notReady.isEmpty())return null

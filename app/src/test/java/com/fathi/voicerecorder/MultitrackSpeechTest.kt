@@ -1,6 +1,7 @@
 package com.fathi.voicerecorder
 
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,5 +24,21 @@ class MultitrackSpeechTest {
         val text = source("ui/MultitrackDialog.kt")
         assertTrue(text.contains("Track removed from this project. Original audio and its permission are unchanged. Undo is available."))
         assertFalse(text.contains("if(kind!=\"track\")accessibilityView.announceForAccessibility"))
+    }
+
+    @Test
+    fun aSourceStatusIsSaidInWords() {
+        assertEquals("ready", MultitrackSources.spoken(MultitrackSources.Status.READY))
+        assertEquals("not yet verified", MultitrackSources.spoken(MultitrackSources.Status.UNPINNED))
+        assertEquals("missing", MultitrackSources.spoken(MultitrackSources.Status.MISSING))
+        assertEquals("changed since it was added", MultitrackSources.spoken(MultitrackSources.Status.CHANGED))
+        assertEquals("different rate, channels or length", MultitrackSources.spoken(MultitrackSources.Status.FORMAT_MISMATCH))
+        assertEquals("cannot be opened", MultitrackSources.spoken(MultitrackSources.Status.UNAVAILABLE))
+        for (status in MultitrackSources.Status.values()) {
+            assertFalse("A status must never be read as its enum name: " + status.name, MultitrackSources.spoken(status).contains("_"))
+        }
+        val dialog = source("ui/MultitrackDialog.kt")
+        assertTrue(dialog.contains("MultitrackSources.spoken(item.status)"))
+        assertFalse(dialog.contains("item.status.name"))
     }
 }

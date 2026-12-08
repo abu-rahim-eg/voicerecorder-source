@@ -387,7 +387,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   guarded(MultitrackCommands.Cmd.SELECT_TIMES){selectTimesOpen=true}
   guarded(MultitrackCommands.Cmd.CLEAR_SELECTION){chooseSelection(MultitrackEdits.Selection());say("Selection cleared")}
   guarded(MultitrackCommands.Cmd.ADD_WAV){choose=true}
-  guarded(MultitrackCommands.Cmd.ADD_EMPTY){val p=project!!;update(MultitrackImport.addEmptyTrack(p));say("Track added. "+(project?.tracks?.size ?: 0)+" tracks")}
+  guarded(MultitrackCommands.Cmd.ADD_EMPTY){val p=project!!;update(MultitrackImport.addEmptyTrack(p));say("Track added. "+counted(project?.tracks?.size ?: 0,"track")+" in the project")}
   guarded(MultitrackCommands.Cmd.ADD_EXTERNAL){externalPicker.launch(arrayOf("audio/*","application/octet-stream"))}
   guarded(MultitrackCommands.Cmd.MASTER_FILTERS){filterInitial=null;filterEdit="master" to null}
   guarded(MultitrackCommands.Cmd.MASTER_ADD){addEffectFor="master" to null}
@@ -512,7 +512,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())){
   Text("WAV tracks, numeric positioning and mixed preview. Same-rate sources only. Originals are never moved or copied. This preview does not save a recording.")
   TextButton(enabled=!busy,onClick={choose=true}){Text("Add WAV track")}
-  TextButton(enabled=!busy,onClick={project?.let{p->update(MultitrackImport.addEmptyTrack(p));accessibilityView.announceForAccessibility("Track added. "+(project?.tracks?.size ?: 0)+" tracks")}}){Text("Add empty track")}
+  TextButton(enabled=!busy,onClick={project?.let{p->update(MultitrackImport.addEmptyTrack(p));accessibilityView.announceForAccessibility("Track added. "+counted(project?.tracks?.size ?: 0,"track")+" in the project")}}){Text("Add empty track")}
   TextButton(enabled=!busy,onClick={externalPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Add external WAV in place")}
   Text("External WAV documents must support seeking and a retained read permission. Nothing is imported, copied or moved. Unsupported files are rejected.")
   TextButton(enabled=!busy,onClick={perform{saved=withContext(Dispatchers.IO){MultitrackProjectLibrary.list(File(context.filesDir,"multitrack_projects")).take(200)}}}){Text("Open saved project") }
@@ -522,7 +522,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   TextButton(enabled=!busy && redoStack.isNotEmpty(),onClick={redo()}){Text("Redo project change")}
   project?.let{p->
    OutlinedTextField(value=p.name,onValueChange={name->if(name.isNotBlank() && name.length<=100 && name.none{it.code<32})update(p.copy(name=name))},enabled=!busy,label={Text("Project name")},singleLine=true)
-   Text("${p.rate} Hz, ${p.tracks.size} tracks")
+   Text("${p.rate} Hz, "+counted(p.tracks.size,"track"))
    TextButton(enabled=!busy,onClick={timelineClip=null;timeline=true}){Text("Audio-first timeline summary") }
    EffectsEntryStrip("project master",!busy,quickStore.load(),rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="master" to null}
    TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="master" to null}){Text("Master filter list")}
@@ -534,7 +534,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     status=MultitrackSources.summary(p,checked) ?: "All project sources match."
    }}){Text("Check source status")}
    sourceStatus?.let{list->MultitrackSources.summary(p,list)?.let{Text(it)}}
-   sourceStatus?.forEach{item->Text("Source "+MultitrackSources.nameOf(p.sources.first{it.id==item.sourceId}.reference)+": "+item.status.name)}
+   sourceStatus?.forEach{item->Text("Source "+MultitrackSources.nameOf(p.sources.first{it.id==item.sourceId}.reference)+": "+MultitrackSources.spoken(item.status))}
    for(source in p.sources){
     Text("Source "+source.id+": "+source.reference)
     TextButton(enabled=!busy,onClick={relinkId=source.id;relinkPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Choose relink document for "+MultitrackSources.nameOf(source.reference))}
