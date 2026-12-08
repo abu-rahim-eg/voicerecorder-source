@@ -81,6 +81,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
     var exportEq by remember(player) { mutableStateOf<com.fathi.voicerecorder.EqSnapshot?>(null) }
     var loop by remember(player) { mutableStateOf(false) }
     var playbackError by remember(player) { mutableStateOf<String?>(null) }
+    var continuationRefusal by remember(player) { mutableStateOf<String?>(null) }
 
     val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(player,lifecycle) {
@@ -164,11 +165,11 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
                 if (!recording.file.extension.equals("wav", true))TextButton(onClick={player.pause();prepareContinuation=true}){Text("Prepare separate WAV for Record before / after")}
                 if (recording.file.extension.equals("wav", true)) Row {
                     TextButton(
-                        onClick = { player.pause(); continueRecording(ctx, recording, "before"); onDismiss() },
+                        onClick = { player.pause(); continuationRefusal = continueRecording(ctx, recording, "before"); if (continuationRefusal == null) onDismiss() },
                         modifier = Modifier.semantics { contentDescription = "Record before this file" }
                     ) { Text("Record before") }
                     TextButton(
-                        onClick = { player.pause(); continueRecording(ctx, recording, "after"); onDismiss() },
+                        onClick = { player.pause(); continuationRefusal = continueRecording(ctx, recording, "after"); if (continuationRefusal == null) onDismiss() },
                         modifier = Modifier.semantics { contentDescription = "Record after this file" }
                     ) { Text("Record after") }
                 }
@@ -178,6 +179,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
                 if(duration>0)TextButton(onClick={goToTime=true}){Icon(AppIcons.AccessTime,contentDescription=null);Text("Go to time")}
                 if(goToTime && duration>0)GoToTimeDialog(position,duration,{player.seekTo(it)}){goToTime=false}
                 playbackError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                continuationRefusal?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = loop,
@@ -304,9 +306,14 @@ private fun SkipButton(forward: Boolean, seconds: Int, onSkip: () -> Unit, onPic
     }
 }
 
-private fun continueRecording(ctx: Context, rec: Recording, mode: String) {
-    val activity = ctx as? MainActivity ?: return
-    if (!activity.ensureReady() || RecorderService.isRecording) return
+/** Why recording before or after this file cannot start, or null when it can. A refusal is always said. */
+internal fun continueRecordingRefusal(alreadyRecording: Boolean): String? =
+    if (alreadyRecording) "A recording is already running. Stop it before recording before or after this file." else null
+
+private fun continueRecording(ctx: Context, rec: Recording, mode: String): String? {
+    val activity = ctx as? MainActivity ?: return "Recording can only start from the main window."
+    if (!activity.ensureReady()) return null
+    continueRecordingRefusal(RecorderService.isRecording)?.let { return it }
     val start: () -> Unit = {
         val intent = Intent(ctx, RecorderService::class.java)
             .setAction(RecorderService.ACTION_CONTINUE)
@@ -317,4 +324,5 @@ private fun continueRecording(ctx: Context, rec: Recording, mode: String) {
     val source = Settings(ctx).source
     if (source == Source.SYSTEM_ONLY || source == Source.MIC_AND_SYSTEM) activity.askCapture(start)
     else start()
+    return null
 }
