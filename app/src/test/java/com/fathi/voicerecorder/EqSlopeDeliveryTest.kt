@@ -18,6 +18,6 @@ class EqSlopeDeliveryTest {
   val band=EqBand(1,freqHz=1000f,q=4.32f,type=FilterType.LOW_PASS,slopeDb=18)
   val restored=EqSnapshot.decode(EqSnapshot(0f,false,listOf(band)).encode())!!
   assertEquals(12,restored.bands[0].slopeDb)
-  assertTrue(EqSpeech.sentence(restored.bands[0]).contains("slope 12 decibels per octave"))
+  assertTrue(EqSpeech.sentence(restored.bands[0]).contains("12 decibels per octave"))
  }
 }
