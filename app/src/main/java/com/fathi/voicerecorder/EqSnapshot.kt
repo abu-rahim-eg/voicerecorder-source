@@ -27,6 +27,8 @@ internal data class EqSnapshot(val outputGainDb: Float, val bypass: Boolean, val
                 } else {
                     // Rows written before the thirty band port carry only the first nine fields; the rest take their defaults.
                     require(fields.size in 7..18) { "Invalid equalizer band row" }
+                    // The stored slope is checked as written, then snapped to what the chain builds.
+                    val rawSlope = fields.getOrNull(7)?.toInt() ?: 12
                     val band = EqBand(
                         id = fields[0].toInt(),
                         freqHz = fields[1].toFloat(),
@@ -36,7 +38,7 @@ internal data class EqSnapshot(val outputGainDb: Float, val bypass: Boolean, val
                         enabled = boolean(fields[5]),
                         solo = boolean(fields[6]),
                         // Snapped to what the chain builds, so a saved layout can never speak a slope it does not apply.
-                        slopeDb = EqSpeech.deliveredSlope(fields.getOrNull(7)?.toInt() ?: 12),
+                        slopeDb = EqSpeech.deliveredSlope(rawSlope),
                         regionAudible = fields.getOrNull(8)?.let(::boolean) ?: true,
                         monitor = fields.getOrNull(9)?.let(::boolean) ?: false,
                         dynamic = fields.getOrNull(10)?.let(::boolean) ?: false,
@@ -51,7 +53,7 @@ internal data class EqSnapshot(val outputGainDb: Float, val bypass: Boolean, val
                     require(band.id > 0 && bands.none { it.id == band.id }) { "Invalid or duplicate band ID" }
                     require(band.freqHz.isFinite() && band.freqHz in 20f..20000f &&
                         band.gainDb.isFinite() && band.gainDb in -30f..30f &&
-                        band.q.isFinite() && band.q in 0.1f..10f && band.slopeDb in 6..96 && band.slopeDb % 6 == 0) {
+                        band.q.isFinite() && band.q in 0.1f..10f && rawSlope in 6..48 && rawSlope % 6 == 0) {
                         "Invalid equalizer band values"
                     }
                     require(band.dynThresholdDb.isFinite() && band.dynThresholdDb in -60f..0f &&
