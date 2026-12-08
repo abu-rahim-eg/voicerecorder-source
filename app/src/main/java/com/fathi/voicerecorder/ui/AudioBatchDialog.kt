@@ -19,7 +19,7 @@ internal fun AudioBatchDialog(recordings:List<Recording>,onDismiss:()->Unit){
  var selected by remember{mutableStateOf<Set<String>>(emptySet())}
  var chain by remember{mutableStateOf(OrderedAudioEffects())};var editing by remember{mutableStateOf(false)}
  var busy by remember{mutableStateOf(false)};var accepted by remember{mutableStateOf(false)}
- var status by remember{mutableStateOf("Choose files,review common filters,then start.")}
+ var status by remember{mutableStateOf("Choose files, review common filters, then start.")}
  var results by remember{mutableStateOf<List<AudioBatch.Result>>(emptyList())}
  var job by remember{mutableStateOf<Job?>(null)};val latest=rememberUpdatedState(job)
  DisposableEffect(Unit){onDispose{latest.value?.cancel()}}
@@ -30,7 +30,7 @@ internal fun AudioBatchDialog(recordings:List<Recording>,onDismiss:()->Unit){
   Text("Selected: "+selected.size+". Common filters: "+chain.items.size)
   if(!busy)choices.forEach{rec->BypassControl(rec.name,rec.file.absolutePath in selected){checked->selected=if(checked)selected+rec.file.absolutePath else selected-rec.file.absolutePath;accepted=false}}
   TextButton(enabled=!busy,onClick={editing=true}){Text("Edit common ordered filters")}
-  BypassControl("I reviewed selected files,common filters and separate float WAV output",accepted,!busy){accepted=it}
+  BypassControl("I reviewed selected files, common filters and separate float WAV output",accepted,!busy){accepted=it}
   Text(status)
   results.forEach{r->Text(r.name+": "+(r.destination?.let{"Saved "+File(it).name} ?: "Failed: "+r.failure))}
   if(busy)TextButton(onClick={job?.cancel()}){Text("Cancel remaining batch")}

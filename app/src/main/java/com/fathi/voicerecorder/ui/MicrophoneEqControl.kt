@@ -43,7 +43,7 @@ internal fun MicrophoneEqControl(engine:EqEngine,onApplied:()->Unit) {
   EffectValueControl("Proposed microphone EQ band count",count,1..256," bands",job==null){count=it;report=runCatching{analysis?.proposal(it)}.getOrNull()}
   message?.let{Text(it)}
   report?.let{p->
-   Text("Active energy range: "+p.activeLowHz.toInt()+" to "+p.activeHighHz.toInt()+" Hz. Suggested count: "+p.suggestedCount+". Selected count: "+p.bands.size+". Clipping observed: "+p.clipped+". All gains zero. Q is clamped to this EQ's supported0.1to10 range. Applying replaces the current band layout, not output gain or bypass; save a named preset first if needed.")
+   Text("Active energy range: "+p.activeLowHz.toInt()+" to "+p.activeHighHz.toInt()+" Hz. Suggested count: "+p.suggestedCount+". Selected count: "+p.bands.size+". Clipping observed: "+p.clipped+". All gains zero. Q is clamped to this EQ's supported 0.1 to 10 range. Applying replaces the current band layout, not output gain or bypass; save a named preset first if needed.")
    TextButton(enabled=job==null,onClick={count=p.suggestedCount;report=analysis?.proposal(count)}){Text("Use suggested band count")}
    TextButton(enabled=job==null,onClick={engine.replaceLayout(p.bands.mapIndexed{i,b->EqBand(i+1,freqHz=b.frequencyHz.toFloat(),gainDb=0f,q=b.q.toFloat().coerceIn(.1f,10f))});report=null;onApplied()}){Text("Replace current EQ draft with reviewed zero-gain layout")}
    TextButton(onClick={report=null;analysis=null}){Text("Discard microphone EQ suggestion")}

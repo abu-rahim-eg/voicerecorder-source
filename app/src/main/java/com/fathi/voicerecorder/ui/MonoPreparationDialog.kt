@@ -40,7 +40,7 @@ fun MonoPreparationDialog(recording: Recording,onDismiss: () -> Unit) {
             TextButton(enabled=!busy,onClick={ rate=48000;accepted=false }) { Text(if(rate==48000) "Selected: 48 kHz mono" else "48 kHz mono") }
             TextButton(enabled=!busy,onClick={rate=44100;accepted=false}) {Text(if(rate==44100) "Selected: 44.1 kHz mono" else "44.1 kHz mono")}
             sourceInfo?.let{Text(it)}
-            Text("Output: $rate Hz,32-bit float,mono. Channel averaging can change or cancel stereo content.")
+            Text("Output: $rate Hz, 32-bit float, mono. Channel averaging can change or cancel stereo content.")
             BypassControl("I explicitly accept mono averaging and sample-rate conversion",accepted,!busy){accepted=it}
             Text("After saving, choose the new recording to use it. No model is run by this conversion.")
             message?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
@@ -63,7 +63,7 @@ fun MonoPreparationDialog(recording: Recording,onDismiss: () -> Unit) {
                         target.name
                     } finally { DraftWorkspace.remove(workspace) }
                 }
-                message="Saved separate recording: "+saved+". $selectedRate Hz,32-bit float,mono. Stereo was explicitly averaged when present. Original unchanged."
+                message="Saved separate recording: "+saved+". $selectedRate Hz, 32-bit float, mono. Stereo was explicitly averaged when present. Original unchanged."
             } catch(e: CancellationException) { throw e }
             catch(e: Exception) { AppLog.error("Mono preparation failed",e);message=e.message ?: "Preparation failed. Original unchanged." }
             finally { busy=false }

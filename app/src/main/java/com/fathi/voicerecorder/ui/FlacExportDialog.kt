@@ -31,9 +31,9 @@ internal fun FlacExportDialog(recording: Recording,onDismiss: () -> Unit) {
         FileEffectsStrip(recording.file,!busy)
         TextButton(enabled=!busy,onClick={preparePcm16=true}){Text("Prepare separate PCM16 input / preview")}
         Text("PCM16/24 WAV only. FLAC preserves the selected integer PCM exactly. Original rate, depth and channels are retained. Compression level changes encoding work and size, not audio quality.")
-        inputDescription?.let{Text("Output: FLAC,level $level,$it. No PCM conversion.")}
+        inputDescription?.let{Text("Output: FLAC, level $level, $it. No PCM conversion.")}
         EffectValueControl("FLAC compression level",level,0..8,"",!busy) { level=it }
-        Text("Uses libFLAC with sample verification during encoding. Output metadata must match rate,depth,channels and length. No format fallback.")
+        Text("Uses libFLAC with sample verification during encoding. Output metadata must match rate, depth, channels and length. No format fallback.")
         if(busy) Text("Encoding and checking lossless output locally. Close to cancel before publication.")
         message?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
         }

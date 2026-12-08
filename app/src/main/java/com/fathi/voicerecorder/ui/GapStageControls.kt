@@ -7,7 +7,7 @@ import com.fathi.voicerecorder.GapShortening
 @Composable
 internal fun GapStageControls(p:GapShortening.Parameters,enabled:Boolean,onChange:(GapShortening.Parameters)->Unit) {
  Column {
-  Text("Runs after denoise/room, before repair and speech gate. Quiet peak blocks are not recognized speech: quiet words may be cut. Amount0 preserves time;100 applies requested shortening. Changes time positions: whole-chain/gap comparison has separate input/result timelines and no removed subtraction. Later breath/plosive intervals refer to shortened time; review them after every gap edit.")
+  Text("Runs after denoise/room, before repair and speech gate. Quiet peak blocks are not recognized speech: quiet words may be cut. Amount 0 preserves time; 100 applies requested shortening. Changes time positions: whole-chain/gap comparison has separate input/result timelines and no removed subtraction. Later breath/plosive intervals refer to shortened time; review them after every gap edit.")
   Text(GapShortening.describe(p))
   EffectValueControl("Chain quiet threshold",p.thresholdDb.toInt(),-100..0," dBFS",enabled) {onChange(p.copy(thresholdDb=it.toDouble()))}
   EffectValueControl("Chain minimum quiet gap",p.minimumMs,20..60000," ms",enabled) {onChange(p.copy(minimumMs=it))}

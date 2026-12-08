@@ -70,4 +70,34 @@ class SpokenSpacingTest {
         fixed("LoudnessSummary.kt", "final 400 ms", "final400ms")
         fixed("LoudnessSummary.kt", "Unavailable, needs 400 ms", "Unavailable, needs400ms")
     }
+
+    @Test
+    fun theStageAndModelNoticesSayTheirNumbersSeparately() {
+        fixed("ui/DeepFilterControls.kt", "App wet mix is separate. 0 dB attenuation is unchanged audio; 100 dB means", "separate.0dB")
+        fixed("ui/DeepFilterControls.kt", "supports beta 0 to 1", "supports beta0 to1")
+        fixed("ui/EnhancementDialog.kt", "conversion below 48 kHz", "conversion below48 kHz")
+        fixed("ui/GapStageControls.kt", "Amount 0 preserves time; 100 applies", "Amount0 preserves time;100 applies")
+        fixed("ui/LiveDenoiseControls.kt", "Speex 8, 16, 32, 44.1 or 48 kHz; WebRTC NSx 8 or 16 kHz only", "Speex8/16/32/44.1/48kHz")
+        fixed("ui/MicrophoneEqControl.kt", "supported 0.1 to 10 range", "supported0.1to10 range")
+        fixed("ui/ModelsDialog.kt", "copyright 2020 Xiang Hao", "copyright2020")
+        fixed("ui/ModelsDialog.kt", "official 58-epoch checkpoint", "official58-epoch")
+        fixed("ui/ModelsDialog.kt", "libvorbis 1.3.7, libogg 1.3.6", "libvorbis1.3.7")
+        fixed("ui/ModelsDialog.kt", "ONNX Runtime 1.23.2", "ONNX Runtime1.23.2")
+        fixed("ui/ModelsDialog.kt", "not bundled. 22,559,146 bytes total", "bundled.22,559,146bytes")
+        fixed("ui/Mp3ExportDialog.kt", "at 16, 44.1 or 48 kHz", "at 16,44.1 or48 kHz")
+        fixed("ui/DenoiseDialog.kt", "mono or stereo", "mono orstereo")
+        fixed("ui/OrderedEffectsEditor.kt", "Offline FullSubNet, 16 kHz", "FullSubNet,16kHz")
+        fixed("ui/MatchedListeningPanel.kt", "RMS, attenuation only, not LUFS", "RMS,attenuation only,not LUFS")
+        fixed("ui/MatchedListeningPanel.kt", "Close matched listening, return to raw preview", "listening,return to raw")
+        fixed("ui/MultibandControls.kt", "phase, not untouched original", "phase,not untouched")
+        fixed("ui/MultibandControls.kt", "starting values, not loudness targets", "values,not loudness")
+        fixed("ui/MultibandControls.kt", "Link threshold, ratio, times, knee and makeup", "threshold,ratio,times")
+        fixed("ui/MultibandControls.kt", "Detector-only high-pass, 0 means off", "high-pass,0 means")
+        fixed("ui/MultibandControls.kt", " dBFS, not dBTP", "dBFS,not dBTP")
+        fixed("ui/FlacExportDialog.kt", "match rate, depth, channels and length", "rate,depth,channels")
+        fixed("ui/MonoPreparationDialog.kt", "32-bit float, mono.", "32-bit float,mono.")
+        fixed("ui/AudioBatchDialog.kt", "Choose files, review common filters, then start.", "files,review common filters,then start")
+        fixed("ui/AudioBatchDialog.kt", "I reviewed selected files, common filters", "files,common filters")
+        fixed("ui/AudioEditListDialog.kt", "interruption: 100 changes, 8 MiB per original, 64 originals, 64 MiB total", "interruption:100 changes,8 MiB per original,64 originals /64 MiB")
+    }
 }

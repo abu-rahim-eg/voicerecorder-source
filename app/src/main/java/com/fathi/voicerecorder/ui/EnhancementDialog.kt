@@ -376,7 +376,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   if(usePeakMatch) BypassControl("Bypass original peak match stage",bypassMatch,!saving) { bypassMatch=it;invalidate() }
   Text("Sample-peak match applies one constant gain to both channels so the result maximum sample magnitude matches the original WAV. Not perceived loudness, LUFS or true peak. Runs after fixed gain and can cancel its intended level. Off until you choose it. No original is changed.")
   Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample dBFS, not a true-peak ceiling. LUFS uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
-  Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below48 kHz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
+  Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below 48 kHz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
   TextButton(enabled=!saving && normalizers.size<64,onClick={ normalizers=normalizers+NormalizeBlock();invalidate() }) { Text("Add Normalize block") }
   normalizers.forEachIndexed { index,block ->
    fun update(value: NormalizeBlock) { normalizers=normalizers.map { if(it.id==block.id)value else it };invalidate() }
