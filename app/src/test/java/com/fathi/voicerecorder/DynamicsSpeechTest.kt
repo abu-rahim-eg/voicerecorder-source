@@ -12,7 +12,8 @@ class DynamicsSpeechTest {
         assertEquals("peak", DynamicsAudio.spoken(DynamicsAudio.Detector.PEAK))
         assertEquals("RMS", DynamicsAudio.spoken(DynamicsAudio.Detector.RMS))
         for (d in DynamicsAudio.Detector.values()) {
-            assertFalse("A detector must never be read as its enum name: " + d.name, DynamicsAudio.spoken(d).contains(d.name))
+            // RMS is said as its letters, which is how it is written, so it is the one name that matches.
+            if (d != DynamicsAudio.Detector.RMS) assertFalse("A detector must never be read as its enum name: " + d.name, DynamicsAudio.spoken(d).contains(d.name))
         }
     }
 

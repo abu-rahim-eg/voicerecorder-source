@@ -30,11 +30,20 @@ internal object SpokenTime {
         val minutes = (m0 % 3_600_000L) / 60_000L
         val seconds = (m0 % 60_000L) / 1000L
         val place = (m0 % 1000L) / STEP_MS
+        // The last part that is not zero decides how far down to speak. A zero between two spoken parts is still said,
+        // so two hours and five seconds never sounds like two and a half hours.
+        val last = when {
+            place > 0 -> 3
+            seconds > 0 -> 2
+            minutes > 0 -> 1
+            hours > 0 -> 0
+            else -> -1
+        }
         val parts = mutableListOf<String>()
-        if (hours > 0) parts += hours.toString() + (if (hours == 1L) " hour" else " hours")
-        if (hours > 0 || minutes > 0) parts += minutes.toString() + (if (minutes == 1L) " minute" else " minutes")
-        if (seconds > 0 || parts.isNotEmpty()) parts += seconds.toString() + (if (seconds == 1L) " second" else " seconds")
-        if (place > 0) parts += place.toString() + (if (place == 1L) " hundredth" else " hundredths")
+        if (last >= 0 && hours > 0) parts += hours.toString() + (if (hours == 1L) " hour" else " hours")
+        if (last >= 1 && (hours > 0 || minutes > 0)) parts += minutes.toString() + (if (minutes == 1L) " minute" else " minutes")
+        if (last >= 2 && (hours > 0 || minutes > 0 || seconds > 0)) parts += seconds.toString() + (if (seconds == 1L) " second" else " seconds")
+        if (last >= 3) parts += place.toString() + (if (place == 1L) " hundredth" else " hundredths")
         if (parts.isEmpty()) parts += if (m0 > 0L) "less than one hundredth" else "0 hundredths"
         return (if (negative) "minus " else "") + parts.joinToString(" ")
     }

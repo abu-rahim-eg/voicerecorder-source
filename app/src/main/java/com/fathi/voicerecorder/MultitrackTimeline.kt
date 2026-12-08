@@ -5,7 +5,7 @@ internal object MultitrackTimeline {
  data class Page(val title:String,val rows:List<String>,val page:Int,val pages:Int)
  fun time(frame:Long,rate:Int):String {
   require(frame>=0 && rate in 8000..192000)
-  return "${frame/rate} seconds and ${(frame%rate)*1000/rate} milliseconds"
+  return SpokenTime.position(frame,rate)
  }
  fun page(project:MultitrackProject,index:Int,pageSize:Int=25):Page {
   require(pageSize in 1..50)
@@ -36,6 +36,6 @@ internal object MultitrackTimeline {
     "Duration ${time(clip.frames,project.rate)}. Source ${source.id}, offset ${time(clip.sourceStart,project.rate)}. "+
     "$heard. $eq Track gain ${track.gainDb} dB. Clip gain ${clip.gainDb} dB. Balance ${BalanceAudio.describe(Math.round(track.pan*100).toInt())}. $relation"
   }
-  return Page("${project.name}. "+counted(project.tracks.size,"track")+", "+clipCount(clips.size)+". Sample rate ${project.rate} Hz. Timeline duration ${time(project.durationFrames,project.rate)}. Ordered by project start, then track. Times are shown to the millisecond.",rows,index,pages)
+  return Page("${project.name}. "+counted(project.tracks.size,"track")+", "+clipCount(clips.size)+". Sample rate ${project.rate} Hz. Timeline duration ${time(project.durationFrames,project.rate)}. Ordered by project start, then track. Times are spoken in hours, minutes, seconds and hundredths.",rows,index,pages)
  }
 }

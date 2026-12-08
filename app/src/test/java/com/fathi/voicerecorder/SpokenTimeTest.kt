@@ -52,7 +52,7 @@ class SpokenTimeTest {
         assertEquals("6 hundredths", SpokenTime.length(60L))
         assertEquals("99 hundredths", SpokenTime.length(990L))
         assertEquals("1 second", SpokenTime.length(1000L))
-        assertEquals("1 second 20 hundredths", SpokenTime.length(1020L))
+        assertEquals("1 second 2 hundredths", SpokenTime.length(1020L))
         assertEquals("2 seconds", SpokenTime.length(2000L))
     }
 }
