@@ -46,6 +46,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 ~02:50 | cc3f51a | **success** | 47957615824 | Green: BUILD SUCCESSFUL in nine minutes twenty-three seconds. Carries the record-window rename refusal that now names the real cause. |
 | 2026-12-08 ~03:05 | c44ac7d | failure | 47959790919 | Kotlin compile stopped on three unresolved references to `liveRegion` (EqualizerScreen.kt lines 467 and 520, PlayerDialog.kt line 182): the semantics import was missing. Fixed in c244688 by importing `androidx.compose.ui.semantics.liveRegion`. |
 | 2026-12-08 03:31 | 5b87921 | **success** | 47961727099 | Green: BUILD SUCCESSFUL in ten minutes nineteen seconds, 34 tasks executed, `lintDebug` ran. Covers the spacing sweep over eight windows and the working-audio notice. |
+| 2026-12-08 03:46 | 9900ac4 | failure | 47964946549 | Runner fault, not the code: the build stopped in one minute fifty-eight seconds while installing NDK 28.2.13676358, with `java.util.zip.ZipException: Archive is not a ZIP archive` and `InstallFailedException`. Nothing compiled. Re-pushed to get a clean runner. |
 
 ## Rule from here on
 
