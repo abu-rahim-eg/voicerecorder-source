@@ -77,10 +77,10 @@ internal object PauseSplit {
   val n=pieces(segs);val z=pauseCount(segs)
   if(n==0)return "Nothing to split"
   val longest=segs.filter{!it.pause}.maxOf{it.lengthMs};val shortest=segs.filter{!it.pause}.minOf{it.lengthMs}
-  return n.toString()+(if(n==1)" piece" else " pieces")+", shortest "+sec(shortest)+" seconds, longest "+sec(longest)+" seconds"+
-   (if(p.keepPauses)". Pauses are kept" else ". "+z+(if(z==1)" pause" else " pauses")+" would be removed, "+sec(segs.filter{it.pause}.sumOf{it.lengthMs})+" seconds in all")
+  return n.toString()+(if(n==1)" piece" else " pieces")+", shortest "+sec(shortest)+", longest "+sec(longest)+
+   (if(p.keepPauses)". Pauses are kept" else ". "+z+(if(z==1)" pause" else " pauses")+" would be removed, "+sec(segs.filter{it.pause}.sumOf{it.lengthMs})+" in all")
  }
- private fun sec(ms:Long)=String.format(Locale.US,"%.3f",ms/1000.0)
+ private fun sec(ms:Long)=SpokenTime.position(ms,1000)
 
  /** Split the clip at the segment boundaries. Remove mode also removes the pause pieces. Piece ids are in time order. */
  fun apply(p:MultitrackProject,clipId:String,segs:List<Segment>,newId:()->String):Result{

@@ -32,7 +32,7 @@ internal fun LandmarkPanel(file:File,onSeek:((Long)->Unit)?,onSelect:((Long,Long
  fun jump(n:Int){val i=index ?: return;val l=L.byNumber(i.landmarks,n);if(l==null){say("No landmark number "+n);return}
   job=scope.launch{try{var frame=l.frame
    if(snap){val moved=withContext(Dispatchers.IO){runCatching{L.snapToZeroCrossing(file,frame,10)}.getOrNull()};if(moved!=null)frame=moved}
-   onSeek?.invoke(msOf(i,frame));say(L.describe(i,n)+if(snap)", snapped to zero crossing if one was within 10 milliseconds" else "")
+   onSeek?.invoke(msOf(i,frame));say(L.describe(i,n)+if(snap)", snapped to zero crossing if one was within one hundredth" else "")
   }catch(e:CancellationException){throw e}catch(e:Exception){say(e.message ?: "Jump failed")}}}
  Column{
   Text("Landmark list. Amplitude landmarks only, not speech recognition. Presets are starting values, not universal settings.")
