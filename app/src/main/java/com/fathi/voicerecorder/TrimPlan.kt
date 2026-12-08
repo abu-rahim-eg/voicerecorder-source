@@ -49,9 +49,9 @@ data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long =
         fun msToFrames(ms: Long, rate: Int) = (ms * rate + (if (ms >= 0) 500 else -500)) / 1000
         fun format(frame: Long, rate: Int): String {
             val ms = (frame * 1000 + rate / 2) / rate
-            return "%d:%02d:%02d.%03d".format(ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, ms % 1000)
+            return "%d:%02d:%02d.%02d".format(ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, (ms % 1000) / 10)
         }
-        /** Accepts h:mm:ss.mmm, mm:ss.mmm, ss.mmm and plain seconds. Returns a frame, or null when not a time. */
+        /** Accepts h:mm:ss.hh, mm:ss.hh, ss.hh and plain seconds, the place being hundredths from 0 to 99. Returns a frame, or null when not a time. */
         fun parseTime(text: String, rate: Int): Long? {
             val t = text.trim().replace(',', '.')
             if (t.isEmpty() || t.startsWith("-")) return null
@@ -60,7 +60,7 @@ data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long =
             var seconds = 0.0
             for ((i, p) in parts.withIndex()) {
                 val last = i == parts.lastIndex
-                if (!(if (last) Regex("\\d+(\\.\\d{0,3})?") else Regex("\\d+")).matches(p)) return null
+                if (!(if (last) Regex("\\d+(\\.\\d{0,2})?") else Regex("\\d+")).matches(p)) return null
                 val v = p.toDouble()
                 if (!last && i > 0 && v >= 60) return null
                 seconds = seconds * (if (i == 0) 1.0 else 60.0) + v

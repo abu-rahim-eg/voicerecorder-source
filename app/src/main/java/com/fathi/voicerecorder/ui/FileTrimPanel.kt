@@ -18,10 +18,7 @@ import com.fathi.voicerecorder.*
 import kotlinx.coroutines.*
 import java.io.File
 
-internal fun spokenTime(frame: Long, rate: Int): String {
-    val ms = (frame * 1000 + rate / 2) / rate
-    return (ms / 3600000).toString() + " hours " + (ms / 60000 % 60) + " minutes " + (ms / 1000 % 60) + " seconds " + (ms % 1000) + " milliseconds"
-}
+internal fun spokenTime(frame: Long, rate: Int): String = SpokenTime.position(frame, rate)
 
 /**
  * Trim the start and end of one file. Two time boxes (start and end of the kept part, h:mm:ss.mmm) and two millisecond

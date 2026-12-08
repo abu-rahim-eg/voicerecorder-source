@@ -21,7 +21,7 @@ class RipplePreviewTest {
  }
  @Test fun previewNudgeChangesNothingAndSpeaksWhatMoves(){
   val p=base();val before=p.toString();val s=RipplePreview.nudge(p,sel("b"),4000,MultitrackEdits.Ripple.ALL,emptySet())
-  assertTrue(s,s.startsWith("Preview, nothing changed"));assertTrue(s,s.contains("later by 500 milliseconds"));assertTrue(s.contains("Ripple on Voice"));assertEquals(before,p.toString())
+  assertTrue(s,s.startsWith("Preview, nothing changed"));assertTrue(s,s.contains("later by 50 hundredths"));assertTrue(s.contains("Ripple on Voice"));assertEquals(before,p.toString())
  }
  @Test fun previewRefusalIsSpokenNotThrown(){
   val s=RipplePreview.nudge(base(),sel("a"),-100,MultitrackEdits.Ripple.ALL,emptySet());assertTrue(s,s.contains("would be refused"))
@@ -29,7 +29,7 @@ class RipplePreviewTest {
  }
  @Test fun previewDeleteInsertSilenceAndGap(){
   val p=base();val d=RipplePreview.deleteAndClose(p,sel("b"),emptySet());assertTrue(d,d.contains("earlier by 1 second"));assertTrue(d.contains("Ripple on Voice"))
-  val i=RipplePreview.insertSilence(p,sel("a"),4000,2000,emptySet());assertTrue(i,i.contains("1 clip would be split"));assertTrue(i.contains("Silence of 250 milliseconds"))
+  val i=RipplePreview.insertSilence(p,sel("a"),4000,2000,emptySet());assertTrue(i,i.contains("1 clip would be split"));assertTrue(i.contains("Silence of 25 hundredths"))
   val g=RipplePreview.setGap(p,sel("a"),4000,MultitrackEdits.Ripple.ALL,emptySet());assertTrue(g,g.startsWith("Preview, nothing changed"));assertTrue(g.contains("Gap between a and b"))
   assertEquals(16000L,p.tracks[0].clips[1].position)
  }

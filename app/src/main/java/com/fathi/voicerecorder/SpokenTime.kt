@@ -1,12 +1,15 @@
 package com.fathi.voicerecorder
 
-/** One spoken form for a time in the editing model: whole milliseconds, never decimal seconds,
- * never a whole second that swallows a small edit. Nearest millisecond, half up, as the move maths does. */
+/** One spoken form for a time in the editing model, and it follows the same four places the boxes use:
+ * hours, minutes, seconds, and hundredths. The hundredths place is 0 to 99, ten milliseconds a step, and a
+ * hundred of them make one second, so a time never reads "999 milliseconds" and never reads a decimal point.
+ * Rounding: a position rounds down, so what he hears is never later than the real time; a length or a movement
+ * rounds to the nearest hundredth, and anything under five milliseconds says it is less than one hundredth
+ * rather than pretending nothing moved. */
 internal object SpokenTime {
-    fun milliseconds(frames: Long, rate: Int): String {
-        val ms = wholeMilliseconds(frames, rate)
-        return (if (ms < 0) "minus " else "") + count(if (ms < 0) -ms else ms)
-    }
+    private const val STEP_MS = 1000L / ClockFields.CARRY
+
+    fun milliseconds(frames: Long, rate: Int): String = positionFromMilliseconds(wholeMilliseconds(frames, rate))
 
     /** The same rounding as the move maths: nearest millisecond, half up, signed. */
     fun wholeMilliseconds(frames: Long, rate: Int): Long {
@@ -17,8 +20,7 @@ internal object SpokenTime {
         return if (negative) -ms else ms
     }
 
-    /** A position or a length in the project: hours and minutes when there are any, then whole milliseconds.
-     * Never decimal seconds, and a small edit is never swallowed by a whole second. */
+    /** A position or a length in the project: hours and minutes when there are any, then seconds, then hundredths. */
     fun position(frames: Long, rate: Int): String = positionFromMilliseconds(wholeMilliseconds(frames, rate))
 
     fun positionFromMilliseconds(ms: Long): String {
@@ -27,18 +29,29 @@ internal object SpokenTime {
         val hours = m0 / 3_600_000L
         val minutes = (m0 % 3_600_000L) / 60_000L
         val seconds = (m0 % 60_000L) / 1000L
-        val millis = m0 % 1000L
-        if (m0 == 0L) return (if (negative) "minus " else "") + count(0L)
+        val place = (m0 % 1000L) / STEP_MS
         val parts = mutableListOf<String>()
         if (hours > 0) parts += hours.toString() + (if (hours == 1L) " hour" else " hours")
         if (hours > 0 || minutes > 0) parts += minutes.toString() + (if (minutes == 1L) " minute" else " minutes")
-        if (seconds > 0) parts += seconds.toString() + (if (seconds == 1L) " second" else " seconds")
-        if (millis > 0) parts += count(millis)
+        if (seconds > 0 || parts.isNotEmpty()) parts += seconds.toString() + (if (seconds == 1L) " second" else " seconds")
+        if (place > 0) parts += place.toString() + (if (place == 1L) " hundredth" else " hundredths")
+        if (parts.isEmpty()) parts += if (m0 > 0L) "less than one hundredth" else "0 hundredths"
         return (if (negative) "minus " else "") + parts.joinToString(" ")
     }
 
-    fun count(ms: Long): String = if (ms == 1L) "1 millisecond" else ms.toString() + " milliseconds"
+    /** A length or a movement, rounded to the nearest hundredth. Under five milliseconds it says so. */
+    fun count(ms: Long): String {
+        val negative = ms < 0
+        val m0 = if (negative) -ms else ms
+        val place = (m0 + STEP_MS / 2) / STEP_MS
+        val body = when {
+            place == 0L -> "less than one hundredth"
+            place < ClockFields.CARRY -> place.toString() + (if (place == 1L) " hundredth" else " hundredths")
+            else -> positionFromMilliseconds(place * STEP_MS)
+        }
+        return (if (negative) "minus " else "") + body
+    }
 
     /** Milliseconds already in hand, same wording. */
-    fun milliseconds(ms: Long): String = (if (ms < 0) "minus " else "") + count(if (ms < 0) -ms else ms)
+    fun milliseconds(ms: Long): String = positionFromMilliseconds(ms)
 }

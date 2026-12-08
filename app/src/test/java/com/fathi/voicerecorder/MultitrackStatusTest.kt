@@ -6,12 +6,12 @@ class MultitrackStatusTest {
   return MultitrackProject("p",8000,listOf(s),listOf(
    MultitrackProject.Track("a","Voice",listOf(MultitrackProject.Clip("c1","s",0,400000,0)),muted=true),
    MultitrackProject.Track("b","Music",listOf(MultitrackProject.Clip("c2","s",0,2880000,320000)),solo=true)))}
- @Test fun clockWords(){assertEquals("0 milliseconds",MultitrackStatus.clock(0,100));assertEquals("1 minute 1 second",MultitrackStatus.clock(6100,100))
+ @Test fun clockWords(){assertEquals("0 hundredths",MultitrackStatus.clock(0,100));assertEquals("1 minute 1 second",MultitrackStatus.clock(6100,100))
   assertEquals("1 hour 1 minute 1 second",MultitrackStatus.clock(366100,100));assertEquals("2 hours 0 minutes 5 seconds",MultitrackStatus.clock(720500,100))}
  @Test fun lengthIsEndOfLongestClipAndIgnoresMuteSolo(){assertEquals(3200000L,p().durationFrames);assertEquals(50,MultitrackStatus.percent(1600000,p()));assertEquals(100,MultitrackStatus.percent(99999999,p()));assertEquals(0,MultitrackStatus.percent(5,MultitrackProject("e",8000,emptyList(),emptyList())))}
  @Test fun spokenStatus(){assertEquals("Playing at 3 minutes 20 seconds, 50 percent of 6 minutes 40 seconds. Muted: Voice. Solo: Music.".replace("3 minutes","0 minutes").let{MultitrackStatus.spoken(1600000,p(),true)},MultitrackStatus.spoken(1600000,p(),true))
   assertTrue(MultitrackStatus.spoken(1600000,p(),true).startsWith("Playing at 3 minutes 20 seconds, 50 percent of 6 minutes 40 seconds. Muted: Voice. Solo: Music."))
-  assertTrue(MultitrackStatus.spoken(0,p(),false).startsWith("Stopped at 0 milliseconds, 0 percent"))}
+  assertTrue(MultitrackStatus.spoken(0,p(),false).startsWith("Stopped at 0 hundredths, 0 percent"))}
  @Test fun clearAll(){val q=MultitrackStatus.unsoloAll(MultitrackStatus.unmuteAll(p()));assertTrue(q.tracks.none{it.muted||it.solo});assertEquals("Muted: none. Solo: none.",MultitrackStatus.muteSolo(q));assertEquals(p().durationFrames,q.durationFrames)}
  @Test fun bypassOneAndClipAlone(){
   val chain=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.GAIN,OrderedAudioEffects.Kind.GAIN));val base=p()
