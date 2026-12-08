@@ -121,7 +121,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    val p=requireNotNull(project);val moved=TimelineMovement.apply(p,value,delta,ripple,movementLocks,tolerance,movementReference,if(tolerance!=null)hubEdges() else emptyList())
    val report=moved.report
    if(report.deltaFrames!=0L)update(moved.project)
-   status="Moved "+SpokenTime.count(Math.round(report.deltaMilliseconds))+". New start "+SpokenTime.count(Math.round(report.startMilliseconds))+". Ripple "+MultitrackEdits.spoken(ripple)+"."
+   status="Moved "+SpokenTime.positionFromMilliseconds(Math.round(report.deltaMilliseconds))+". New start "+SpokenTime.positionFromMilliseconds(Math.round(report.startMilliseconds))+". Ripple "+MultitrackEdits.spoken(ripple)+"."
    report
   }catch(e:Exception){issue=e.message ?: "Movement refused";accessibilityView.announceForAccessibility(issue);null}
  }
@@ -130,7 +130,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  fun dragStep(value:MultitrackEdits.Selection,direction:Int){
   if(selection!=value)chooseSelection(value)
   val p=project ?: return;val frames=movementStep.frames(p.rate)
-  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.count(Math.round(r.deltaMilliseconds))+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.count(Math.round(r.startMilliseconds)))}
+  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.positionFromMilliseconds(Math.round(r.startMilliseconds)))}
  }
  fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Change redone. Render preview again."}}
  fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Previous project decisions restored. Render preview again."}}
@@ -238,7 +238,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   Text("Old reference: "+proposal.original.sources.single{it.id==proposal.sourceId}.reference)
   Text("New reference: "+proposal.reference)
   Text("Verified SHA-256: "+proposal.observed.identity.sha256)
-  Text("Length: "+String.format(java.util.Locale.US,"%.3f",proposal.observed.frames.toDouble()/proposal.observed.rate)+" seconds, rate: "+proposal.observed.rate+", channels: "+proposal.observed.channels)
+  Text("Length: "+SpokenTime.position(proposal.observed.frames,proposal.observed.rate)+", rate: "+proposal.observed.rate+", channels: "+proposal.observed.channels)
  }},confirmButton={TextButton(onClick={relinkProposal=null;val current=project;if(current!=null)perform{
   val revised=withContext(Dispatchers.IO){
    val checked=MultitrackRelink.commit(current,proposal,resolver){!isActive}
@@ -583,9 +583,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
      FilterChip(selected=clip.id in selection.clips,enabled=!busy,onClick={chooseSelection(selection.copy(clips=if(clip.id in selection.clips)selection.clips-clip.id else selection.clips+clip.id))},label={Text("Select "+cname)})
      TextButton(enabled=!busy,onClick={timelineClip=clip.id;timeline=true}){Text("Describe timeline at "+cname)}
      TextButton(enabled=!busy,onClick={edgesClip=clip.id}){Text("Edit clip edges: "+cname)}
-     var position by remember(clip.position){mutableStateOf((clip.position/p.rate*1000+(clip.position%p.rate)*1000/p.rate).toString())}
-     OutlinedTextField(value=position,onValueChange={position=it},enabled=!busy,label={Text("Clip start milliseconds, "+track.name)},singleLine=true)
-     TextButton(enabled=!busy,onClick={try{val ms=position.toLong();require(ms in 0..86400000);update(MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf(clip.id)),Math.subtractExact(ms*p.rate/1000,clip.position),movementRipple,movementLocks).project)}catch(e:Exception){issue="Enter a clip position from 0 to 86400000 milliseconds"}}){Text("Apply position")}
+     var positionMs by remember(clip.position){mutableStateOf(Math.round(clip.position*1000.0/p.rate))}
+     HundredthsField("Clip start, "+track.name,positionMs,{v->if(v<0L)"A clip start cannot be negative." else null},{positionMs=it},{accessibilityView.announceForAccessibility(it)})
+     TextButton(enabled=!busy,onClick={try{update(MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf(clip.id)),Math.subtractExact(positionMs*p.rate/1000,clip.position),movementRipple,movementLocks).project)}catch(e:Exception){issue="Enter a clip start of 0 or more"}}){Text("Apply position")}
      var editing by remember{mutableStateOf(false)}
      TextButton(enabled=!busy,onClick={editing=!editing}){Text(if(editing)"Hide clip edits" else "Trim or split clip")}
      if(editing){
@@ -598,30 +598,31 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
       FilterChip(selected=clip.muted,onClick={changeClip(clip.copy(muted=!clip.muted))},enabled=!busy,label={Text("Mute "+cname)})
       Text("Clip gain: "+clip.gainDb.toInt()+" dB")
       Slider(modifier=Modifier.semantics{contentDescription="Clip gain, "+cname;stateDescription=String.format(java.util.Locale.US,"%.1f dB",clip.gainDb)}.valueActions("Clip gain, "+cname,clip.gainDb,com.fathi.voicerecorder.ValueSpec(-60.0,12.0,1.0,6.0,0.0,false){String.format(java.util.Locale.US,"%.1f dB",it)},!busy){changeClip(clip.copy(gainDb=it))},value=clip.gainDb.toFloat().coerceIn(-60f,12f),onValueChange={changeClip(clip.copy(gainDb=it.toDouble()))},valueRange=-60f..12f,enabled=!busy)
-      var fadeIn by remember(clip.fadeInFrames){mutableStateOf(TypedTimes.exact(clip.fadeInFrames,p.rate))}
-      var fadeOut by remember(clip.fadeOutFrames){mutableStateOf(TypedTimes.exact(clip.fadeOutFrames,p.rate))}
+      var fadeInMs by remember(clip.fadeInFrames){mutableStateOf(Math.round(clip.fadeInFrames*1000.0/p.rate))}
+      var fadeOutMs by remember(clip.fadeOutFrames){mutableStateOf(Math.round(clip.fadeOutFrames*1000.0/p.rate))}
       Text("Clip fades: ${MultitrackStatus.clockMs(clip.fadeInFrames,p.rate)} in, ${MultitrackStatus.clockMs(clip.fadeOutFrames,p.rate)} out, ${ClipFades.spoken(clip.fadeCurve)}. Linked channels. Applied after clip effects/EQ before track processing. No automatic overlap or gain normalization.")
-      OutlinedTextField(value=fadeIn,onValueChange={fadeIn=it},enabled=!busy,label={Text("Fade-in time in seconds or ms, "+clip.id)},singleLine=true)
-      OutlinedTextField(value=fadeOut,onValueChange={fadeOut=it},enabled=!busy,label={Text("Fade-out time in seconds or ms, "+clip.id)},singleLine=true)
-      ClipFades.Curve.values().forEach{curve->TextButton(enabled=!busy,onClick={try{update(ClipFades.set(p,clip.id,TypedTimes.parseFrames(fadeIn,p.rate),TypedTimes.parseFrames(fadeOut,p.rate),curve));issue="Clip fade decisions applied: "+clip.id+", "+fadeIn+" in, "+fadeOut+" out, "+ClipFades.spoken(curve);accessibilityView.announceForAccessibility(issue)}catch(e:Exception){issue=e.message ?: "Invalid fade lengths"}}){Text("Apply "+ClipFades.spoken(curve)+" fades to "+clip.id)}}
+      HundredthsField("Fade in, "+cname,fadeInMs,{v->if(v<0L)"A fade cannot be negative." else null},{fadeInMs=it},{accessibilityView.announceForAccessibility(it)})
+      HundredthsField("Fade out, "+cname,fadeOutMs,{v->if(v<0L)"A fade cannot be negative." else null},{fadeOutMs=it},{accessibilityView.announceForAccessibility(it)})
+      ClipFades.Curve.values().forEach{curve->TextButton(enabled=!busy,onClick={try{update(ClipFades.set(p,clip.id,TrimPlan.msToFrames(fadeInMs,p.rate),TrimPlan.msToFrames(fadeOutMs,p.rate),curve));issue="Clip fade decisions applied: "+cname+", "+SpokenTime.length(fadeInMs)+" in, "+SpokenTime.length(fadeOutMs)+" out, "+ClipFades.spoken(curve);accessibilityView.announceForAccessibility(issue)}catch(e:Exception){issue=e.message ?: "Invalid fade lengths"}}){Text("Apply "+ClipFades.spoken(curve)+" fades to "+cname)}}
       TextButton(enabled=!busy,onClick={update(ClipFades.set(p,clip.id,0,0,ClipFades.Curve.LINEAR))}){Text("Clear clip fades")}
       val incoming=track.clips.filter{it.id!=clip.id && it.position>clip.position && it.position<clip.position+clip.frames && it.position+it.frames>=clip.position+clip.frames}
       incoming.forEach{next->
        val overlap=clip.position+clip.frames-next.position
        Text("Crossfade candidate: outgoing ${SpokenRefs.clip(p,clip.id)}, incoming ${SpokenRefs.clip(p,next.id)}, overlap ${MultitrackStatus.clockMs(overlap,p.rate)}. No clip moves. Existing outgoing fade-out/incoming fade-in are replaced. Other edge fades must still fit. Linear preserves unity for identical aligned sources; equal-power can boost correlated sound. Listen before saving.")
-       ClipFades.Curve.values().forEach{curve->TextButton(enabled=!busy,onClick={try{update(ClipFades.crossfade(p,clip.id,next.id,curve));issue="Crossfade applied: ${clip.id} to ${next.id}, $overlap frames, "+ClipFades.spoken(curve);accessibilityView.announceForAccessibility(issue)}catch(e:Exception){issue=e.message ?: "Invalid crossfade"}}){Text("Crossfade to ${next.id}, "+ClipFades.spoken(curve))}}
+       ClipFades.Curve.values().forEach{curve->TextButton(enabled=!busy,onClick={try{update(ClipFades.crossfade(p,clip.id,next.id,curve));issue="Crossfade applied: "+cname+" to "+SpokenRefs.clip(p,next.id)+", "+MultitrackStatus.clockMs(overlap,p.rate)+", "+ClipFades.spoken(curve);accessibilityView.announceForAccessibility(issue)}catch(e:Exception){issue=e.message ?: "Invalid crossfade"}}){Text("Crossfade to "+SpokenRefs.clip(p,next.id)+", "+ClipFades.spoken(curve))}}
       }
       Text("Transfer keeps this clip's current timeline position and moves only its edit decisions.")
       for(target in p.tracks.filter{it.id!=track.id})TextButton(enabled=!busy,onClick={try{update(MultitrackEdits.transfer(p,MultitrackEdits.Selection(clips=setOf(clip.id)),target.id,movementLocks))}catch(e:Exception){issue=e.message ?: "Clip transfer failed"}}){Text("Move clip to track: "+target.name)}
-      var trimFrom by remember(clip.sourceStart,clip.frames){mutableStateOf("0s")}
-      var trimUntil by remember(clip.sourceStart,clip.frames){mutableStateOf(TypedTimes.exact(clip.frames,p.rate))}
-      var splitAt by remember(clip.sourceStart,clip.frames){mutableStateOf(TypedTimes.exact(clip.frames/2,p.rate))}
-      OutlinedTextField(value=trimFrom,onValueChange={trimFrom=it},enabled=!busy,label={Text("Trim start, seconds or ms like 1.5s or 250ms, "+clip.id)},singleLine=true)
-      OutlinedTextField(value=trimUntil,onValueChange={trimUntil=it},enabled=!busy,label={Text("Trim end, seconds or ms like 1.5s or 250ms, "+clip.id)},singleLine=true)
+      val clipLengthMs=Math.round(clip.frames*1000.0/p.rate)
+      var trimFromMs by remember(clip.sourceStart,clip.frames){mutableStateOf(0L)}
+      var trimUntilMs by remember(clip.sourceStart,clip.frames){mutableStateOf(clipLengthMs)}
+      var splitAtMs by remember(clip.sourceStart,clip.frames){mutableStateOf(clipLengthMs/2)}
+      HundredthsField("Trim start offset, "+cname,trimFromMs,{v->when{v<0L->"An offset cannot be negative.";v>=clipLengthMs->"The clip is only "+SpokenTime.length(clipLengthMs)+" long.";else->null}},{trimFromMs=it},{accessibilityView.announceForAccessibility(it)})
+      HundredthsField("Trim end offset, "+cname,trimUntilMs,{v->when{v<=0L->"The end offset must be more than nothing.";v>clipLengthMs->"The clip is only "+SpokenTime.length(clipLengthMs)+" long.";else->null}},{trimUntilMs=it},{accessibilityView.announceForAccessibility(it)})
       Text("Trimming preserves the kept audio's existing timeline position. The trim end is where the kept audio stops.")
-      TextButton(enabled=!busy,onClick={try{require(track.id !in movementLocks){"Track movement is locked"};update(p.trim(clip.id,TypedTimes.parseFramesOrBare(trimFrom,p.rate),TypedTimes.parseFramesOrBare(trimUntil,p.rate)))}catch(e:Exception){issue="Trim needs a start before the end, inside the clip, which is "+MultitrackStatus.clockMs(clip.frames,p.rate)+" long. Type a time like 1.5s or 250ms"}}){Text("Apply trim decisions")}
-      OutlinedTextField(value=splitAt,onValueChange={splitAt=it},enabled=!busy,label={Text("Split offset, seconds or ms like 1.5s or 250ms, "+clip.id)},singleLine=true)
-      TextButton(enabled=!busy,onClick={try{require(track.id !in movementLocks){"Track movement is locked"};update(p.split(clip.id,TypedTimes.parseFramesOrBare(splitAt,p.rate),"c"+UUID.randomUUID().toString().replace("-","")))}catch(e:Exception){issue="Split offset must be greater than zero and less than "+MultitrackStatus.clockMs(clip.frames,p.rate)}}){Text("Split clip decisions")}
+      TextButton(enabled=!busy,onClick={try{require(track.id !in movementLocks){"Track movement is locked"};update(p.trim(clip.id,TrimPlan.msToFrames(trimFromMs,p.rate),TrimPlan.msToFrames(trimUntilMs,p.rate)))}catch(e:Exception){issue="Trim needs a start before the end, inside the clip, which is "+MultitrackStatus.clockMs(clip.frames,p.rate)+" long."}}){Text("Apply trim decisions")}
+      HundredthsField("Split offset, "+cname,splitAtMs,{v->when{v<=0L->"The split must be after the start.";v>=clipLengthMs->"The split must be before the end.";else->null}},{splitAtMs=it},{accessibilityView.announceForAccessibility(it)})
+      TextButton(enabled=!busy,onClick={try{require(track.id !in movementLocks){"Track movement is locked"};update(p.split(clip.id,TrimPlan.msToFrames(splitAtMs,p.rate),"c"+UUID.randomUUID().toString().replace("-","")))}catch(e:Exception){issue="Split offset must be greater than zero and less than "+MultitrackStatus.clockMs(clip.frames,p.rate)}}){Text("Split clip decisions")}
      }
     }
    }

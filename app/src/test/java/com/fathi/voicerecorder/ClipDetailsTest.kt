@@ -12,9 +12,9 @@ class ClipDetailsTest {
   return MultitrackProject("p",8000,listOf(MultitrackProject.Source("s1","/dir/voice.wav",80000,8000,1)),listOf(v,m),ripple=ripple)
  }
  private fun get(p:MultitrackProject,id:String)=p.tracks.flatMap{it.clips}.single{it.id==id}
- @Test fun describeHasSecondsAndMillisecondsAndNoFrames(){
-  val d=ClipDetails.describe(base(),"a");assertTrue(d,d.contains("Start on the track: 1.000 seconds (1000 ms)"));assertTrue(d.contains("Source offset (where in the file it starts): 1.000 seconds (1000 ms)"))
-  assertTrue(d.contains("Source file: voice.wav"));assertTrue(d.contains("Longest length keeping the start: 9.000 seconds (9000 ms)"));assertFalse(d.lowercase().contains("frame"))
+ @Test fun describeSpeaksHundredthsAndNeverFrames(){
+  val d=ClipDetails.describe(base(),"a");assertTrue(d,d.contains("Start on the track: 1 second"));assertTrue(d.contains("Source offset (where in the file it starts): 1 second"))
+  assertTrue(d.contains("Source file: voice.wav"));assertTrue(d.contains("Longest length keeping the start: 9 seconds"));assertFalse(d.lowercase().contains("frame"))
  }
  @Test fun setLengthTrimsEndAndRipplesLaterClips(){
   val r=ClipDetails.setLength(base(),"b",4000,false,MultitrackEdits.Ripple.ALL)
@@ -31,7 +31,7 @@ class ClipDetailsTest {
  }
  @Test fun setLengthRefusesTooLongAndSaysLongest(){
   val e=assertThrows(IllegalArgumentException::class.java){ClipDetails.setLength(base(),"a",80000,false,MultitrackEdits.Ripple.ALL)}
-  assertTrue(e.message,e.message!!.contains("longest possible length keeping the start is 9.000 seconds (9000 ms)"))
+  assertTrue(e.message,e.message!!.contains("longest possible length keeping the start is 9 seconds"))
   assertThrows(IllegalArgumentException::class.java){ClipDetails.setLength(base(),"a",20000,true,MultitrackEdits.Ripple.ALL)}
   assertThrows(IllegalArgumentException::class.java){ClipDetails.setLength(base(),"a",0,false,MultitrackEdits.Ripple.ALL)}
  }
@@ -47,7 +47,7 @@ class ClipDetailsTest {
  }
  @Test fun setStartMovesWithRippleRulesAndWarnsOnOverlap(){
   val r=ClipDetails.setStart(base(),"b",32000,MultitrackEdits.Ripple.ALL)
-  assertEquals(32000L,get(r.project,"b").position);assertEquals(48000L,get(r.project,"c").position);assertTrue(r.spoken,r.spoken.contains("later by 1.000 seconds (1000 ms)"))
+  assertEquals(32000L,get(r.project,"b").position);assertEquals(48000L,get(r.project,"c").position);assertTrue(r.spoken,r.spoken.contains("later by 1 second"))
   val o=ClipDetails.setStart(base(MultitrackEdits.Ripple.OFF),"a",20000,MultitrackEdits.Ripple.OFF);assertTrue(o.spoken,o.spoken.contains("Warning: it overlaps 1 other clip"))
   assertThrows(IllegalArgumentException::class.java){ClipDetails.setStart(base(),"a",-1,MultitrackEdits.Ripple.ALL)}
  }

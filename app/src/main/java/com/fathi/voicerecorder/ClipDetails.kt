@@ -2,11 +2,12 @@ package com.fathi.voicerecorder
 
 import java.util.Locale
 
-/** One clip in plain words, and exact start or length edits by typed time. Seconds and milliseconds only. Speed is never touched. Pure logic. */
+/** One clip in plain words, and exact start or length edits by typed time. Times are spoken in hours, minutes, seconds and
+ * hundredths: the hundredths place runs 0 to 99 and a hundred of them make one second. Speed is never touched. Pure logic. */
 internal object ClipDetails {
  data class Result(val project:MultitrackProject,val spoken:String)
  private fun ms(frames:Long,rate:Int)=Math.round(frames*1000.0/rate)
- fun time(frames:Long,rate:Int):String=String.format(Locale.US,"%.3f seconds (%d ms)",frames.toDouble()/rate,ms(frames,rate))
+ fun time(frames:Long,rate:Int):String=SpokenTime.position(frames,rate)
  private fun find(p:MultitrackProject,id:String):Pair<MultitrackProject.Track,MultitrackProject.Clip>{
   val t=requireNotNull(p.tracks.firstOrNull{t->t.clips.any{it.id==id}}){"The clip no longer exists"};return t to t.clips.single{it.id==id}
  }
@@ -39,7 +40,7 @@ internal object ClipDetails {
   val moved=MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf(id)),delta,ripple,locked)
   val rip=TrackRipple.speak(p,moved.project,setOf(id))
   val now=find(moved.project,id).second
-  return Result(moved.project,"Clip "+id+" now starts at "+time(newStart,p.rate)+", moved "+(if(delta>0)"later" else "earlier")+" by "+time(Math.abs(delta),p.rate)+(if(rip=="Ripple moved nothing")"" else ". "+rip)+overlap(moved.project,t.id,now))
+  return Result(moved.project,SpokenRefs.clip(moved.project,id).replaceFirstChar{it.uppercase()}+" now starts at "+time(newStart,p.rate)+", moved "+(if(delta>0)"later" else "earlier")+" by "+time(Math.abs(delta),p.rate)+(if(rip=="Ripple moved nothing")"" else ". "+rip)+overlap(moved.project,t.id,now))
  }
  fun setLength(p:MultitrackProject,id:String,newLength:Long,fromStart:Boolean,ripple:MultitrackEdits.Ripple,locked:Set<String> = emptySet()):Result {
   val (t,c)=find(p,id);require(t.id !in locked){"The track is locked"};require(newLength>0){"The length must be more than zero"}
@@ -65,6 +66,6 @@ internal object ClipDetails {
   }
   q.validate()
   val now=find(q,id).second
-  return Result(q,"Clip "+id+" is now "+time(newLength,p.rate)+" long ("+(if(fromStart)"changed from the start, the end stays at "+time(now.position+now.frames,p.rate) else "end trimmed, it now ends at "+time(now.position+now.frames,p.rate))+"). Speed is unchanged"+cut+(if(rip=="Ripple moved nothing")"" else ". "+rip)+overlap(q,t.id,now))
+  return Result(q,SpokenRefs.clip(q,id).replaceFirstChar{it.uppercase()}+" is now "+time(newLength,p.rate)+" long ("+(if(fromStart)"changed from the start, the end stays at "+time(now.position+now.frames,p.rate) else "end trimmed, it now ends at "+time(now.position+now.frames,p.rate))+"). Speed is unchanged"+cut+(if(rip=="Ripple moved nothing")"" else ". "+rip)+overlap(q,t.id,now))
  }
 }

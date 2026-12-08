@@ -27,9 +27,9 @@ internal fun ClipPanelDialog(
     val found = try { ClipMoves.find(project, clipId) } catch (e: Exception) { null }
     if (found == null) { LaunchedEffect(Unit) { say("That clip no longer exists"); onDismiss() }; return }
     val (track, clip) = found
-    var startText by remember(clip.position) { mutableStateOf(String.format(java.util.Locale.US, "%.3f", clip.position.toDouble() / project.rate) + "s") }
+    var startMs by remember(clip.position) { mutableStateOf(Math.round(clip.position * 1000.0 / project.rate)) }
     fun go(delta: Long) {
-        if (delta == 0L) { say("Already there. Start " + String.format(java.util.Locale.US, "%.3f", clip.position.toDouble() / project.rate) + " seconds"); return }
+        if (delta == 0L) { say("Already there. Start " + SpokenTime.position(clip.position, project.rate)); return }
         val start = onMove(delta)
         if (start != null) say(ClipMoves.describeMove(delta, start, project.rate))
     }
@@ -54,8 +54,8 @@ internal fun ClipPanelDialog(
                     TextButton(onClick = { go(-Math.round(clip.frames * 25.0 / 100.0)) }) { Text("Move earlier by 25 percent of the clip") }
                     TextButton(onClick = { go(Math.round(clip.frames * 25.0 / 100.0)) }) { Text("Move later by 25 percent of the clip") }
                 }
-                OutlinedTextField(value = startText, onValueChange = { startText = it }, singleLine = true, label = { Text("Start in seconds, for example 12.5s or 1:02.5. A bare number is seconds") })
-                TextButton(onClick = { try { go(TypedTimes.parseFrames(startText, project.rate) - clip.position) } catch (e: Exception) { say(e.message ?: "Type a start time") } }) { Text("Set start") }
+                HundredthsField("Start on the track", startMs, { v -> if (v < 0L) "A start cannot be negative." else null }, { startMs = it }, say)
+                TextButton(onClick = { go(TrimPlan.msToFrames(startMs, project.rate) - clip.position) }) { Text("Set start") }
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(onClick = { go(cursor() - clip.position) }) { Text("Move to cursor") }
                     TextButton(onClick = { go(ClipMoves.afterPreviousStart(project, clipId) - clip.position) }) { Text("Place after previous clip") }
@@ -84,23 +84,21 @@ internal fun ClipPanelDialog(
                         if (later.isEmpty()) say("There are no later clips on this track") else {
                             val st = TempoPitchEdit.get(project.effects.clips[clipId])
                             val delta = TempoPitchEdit.roomDelta(clip.position, TempoPitchEdit.renderedFrames(clip.frames, st.speedPercent), later.first().position)
-                            if (delta == 0L) say("Later clips already fit the new length") else if (onMoveLater(later.map { it.id }, delta)) say("Later clips moved by " + String.format(java.util.Locale.US, "%.3f", delta.toDouble() / project.rate) + " seconds")
+                            if (delta == 0L) say("Later clips already fit the new length") else if (onMoveLater(later.map { it.id }, delta)) say("Later clips moved by " + SpokenTime.position(delta, project.rate))
                         }
                     }) { Text("Make room: shift later clips by the length change") }
                 }
                 Text("Fades, applied as you type")
-                var fadeInText by remember(clip.fadeInFrames) { mutableStateOf(String.format(java.util.Locale.US, "%.3f", clip.fadeInFrames.toDouble() / project.rate) + "s") }
-                var fadeOutText by remember(clip.fadeOutFrames) { mutableStateOf(String.format(java.util.Locale.US, "%.3f", clip.fadeOutFrames.toDouble() / project.rate) + "s") }
-                fun applyFades(a: String, b: String) {
-                    try {
-                        val fi = TypedTimes.parseFrames(a, project.rate); val fo = TypedTimes.parseFrames(b, project.rate)
-                        if (fi < 0 || fo < 0) return
-                        if (fi + fo > clip.frames) { say("Fades together are longer than the clip"); return }
-                        if (fi != clip.fadeInFrames || fo != clip.fadeOutFrames) { onFades(fi, fo, clip.fadeCurve); say("Fade in " + String.format(java.util.Locale.US, "%.3f", fi.toDouble() / project.rate) + " seconds, fade out " + String.format(java.util.Locale.US, "%.3f", fo.toDouble() / project.rate) + " seconds") }
-                    } catch (e: Exception) { com.fathi.voicerecorder.AppLog.error("Clip panel action failed",e) }
+                var fadeInMs by remember(clip.fadeInFrames) { mutableStateOf(Math.round(clip.fadeInFrames * 1000.0 / project.rate)) }
+                var fadeOutMs by remember(clip.fadeOutFrames) { mutableStateOf(Math.round(clip.fadeOutFrames * 1000.0 / project.rate)) }
+                fun commitFades(a: Long, b: Long) {
+                    val fi = TrimPlan.msToFrames(a, project.rate); val fo = TrimPlan.msToFrames(b, project.rate)
+                    if (fi < 0 || fo < 0) return
+                    if (fi + fo > clip.frames) { say("Fades together are longer than the clip"); return }
+                    if (fi != clip.fadeInFrames || fo != clip.fadeOutFrames) { onFades(fi, fo, clip.fadeCurve); say("Fade in " + SpokenTime.length(a) + ", fade out " + SpokenTime.length(b)) }
                 }
-                OutlinedTextField(value = fadeInText, onValueChange = { fadeInText = it; applyFades(it, fadeOutText) }, singleLine = true, label = { Text("Fade in in seconds, for example 0.5s or 20ms") })
-                OutlinedTextField(value = fadeOutText, onValueChange = { fadeOutText = it; applyFades(fadeInText, it) }, singleLine = true, label = { Text("Fade out in seconds, for example 0.5s or 20ms") })
+                HundredthsField("Fade in", fadeInMs, { v -> when { v < 0L -> "A fade cannot be negative."; TrimPlan.msToFrames(v, project.rate) + TrimPlan.msToFrames(fadeOutMs, project.rate) > clip.frames -> "Fades together are longer than the clip."; else -> null } }, { fadeInMs = it; commitFades(it, fadeOutMs) }, say)
+                HundredthsField("Fade out", fadeOutMs, { v -> when { v < 0L -> "A fade cannot be negative."; TrimPlan.msToFrames(fadeInMs, project.rate) + TrimPlan.msToFrames(v, project.rate) > clip.frames -> "Fades together are longer than the clip."; else -> null } }, { fadeOutMs = it; commitFades(fadeInMs, it) }, say)
                 TextButton(onClick = { val c = if (clip.fadeCurve == ClipFades.Curve.LINEAR) ClipFades.Curve.EQUAL_POWER else ClipFades.Curve.LINEAR; onFades(clip.fadeInFrames, clip.fadeOutFrames, c); say("Fade curve " + c.name.lowercase().replace('_', ' ')) }, modifier = Modifier.semantics { contentDescription = "Fade curve, now " + clip.fadeCurve.name.lowercase().replace('_', ' ') + ", press to switch" }) { Text("Switch fade curve") }
                 Text("Edit")
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
