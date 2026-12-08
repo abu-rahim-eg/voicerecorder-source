@@ -11,6 +11,13 @@ internal object ModelInventoryHistory {
         }
     }
     enum class Kind { ADDED, NOT_OBSERVED, CHANGED, SAME }
+    /** What changed, said in words, so no enum name reaches the user. */
+    fun spoken(kind: Kind): String = when (kind) {
+        Kind.ADDED -> "added"
+        Kind.NOT_OBSERVED -> "not observed"
+        Kind.CHANGED -> "changed"
+        Kind.SAME -> "same"
+    }
     data class Change(val artifact: String, val location: String, val kind: Kind,
                       val previous: ModelPlacementInventory.Observation?, val current: ModelPlacementInventory.Observation?)
     data class Comparison(val previousAtMillis: Long, val currentAtMillis: Long, val changes: List<Change>)

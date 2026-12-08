@@ -3,6 +3,8 @@ package com.fathi.voicerecorder
 /** Inventory proposal from explicit read-only observations, never a migration executor. */
 internal object ModelPlacementInventory {
  enum class Status{VERIFIED,MISSING,CORRUPT,UNAVAILABLE}
+ /** The placement state said in words, so no enum name reaches the user. */
+ fun spoken(status:Status):String=when(status){Status.VERIFIED->"verified";Status.MISSING->"missing";Status.CORRUPT->"damaged";Status.UNAVAILABLE->"cannot be read"}
  data class Observation(val artifact:String,val location:String,val authoritative:Boolean,val status:Status)
  data class Report(val rows:List<String>,val actions:List<String>)
  fun report(observations:List<Observation>):Report {

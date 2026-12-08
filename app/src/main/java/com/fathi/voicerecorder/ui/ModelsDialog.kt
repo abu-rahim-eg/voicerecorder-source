@@ -50,8 +50,8 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
       if(previous==null)"No saved baseline. Run an inventory and explicitly save it first."
       else {
        val compared=com.fathi.voicerecorder.ModelInventoryHistory.compare(previous,snapshot)
-       "Historical comparison: saved "+java.util.Date(compared.previousAtMillis)+"; current scan "+java.util.Date(compared.currentAtMillis)+". NOT_OBSERVED means not checked in this scan, not deleted.\n"+
-        compared.changes.joinToString("\n"){change->change.artifact+" at "+change.location+": "+change.kind.name+". Previous: "+(change.previous?.let{it.status.name+", authoritative="+it.authoritative} ?: "Not observed")+". Current: "+(change.current?.let{it.status.name+", authoritative="+it.authoritative} ?: "Not observed")}
+       "Historical comparison: saved "+java.util.Date(compared.previousAtMillis)+"; current scan "+java.util.Date(compared.currentAtMillis)+". Not observed means not checked in this scan, not deleted.\n"+
+        compared.changes.joinToString("\n"){change->change.artifact+" at "+change.location+": "+com.fathi.voicerecorder.ModelInventoryHistory.spoken(change.kind)+". Previous: "+(change.previous?.let{com.fathi.voicerecorder.ModelPlacementInventory.spoken(it.status)+", trusted copy "+(if(it.authoritative)"yes" else "no")} ?: "Not observed")+". Current: "+(change.current?.let{com.fathi.voicerecorder.ModelPlacementInventory.spoken(it.status)+", trusted copy "+(if(it.authoritative)"yes" else "no")} ?: "Not observed")}
       }
      }
     }
@@ -147,7 +147,7 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
   for(model in models) {
    HorizontalDivider();Text(model.name,style=MaterialTheme.typography.titleMedium)
    Text("Required input: "+model.requirement);Text("Pinned size: "+model.bytes+" bytes");Text(model.provenance);Text("SHA256: "+model.sha)
-   if(model.bytes>5_000_000) Text("Persistent folder status: " + (persistent[model.asset]?.name ?: "Not checked"))
+   if(model.bytes>5_000_000) Text("Persistent folder status: " + (persistent[model.asset]?.let{com.fathi.voicerecorder.PersistentModelStore.spoken(it)} ?: "Not checked"))
    Text(results[model.asset] ?: "Not checked in this window")
    TextButton(enabled=!busy,onClick={ busy=true;results=results+(model.asset to "Checking installed asset")
     job=scope.launch { try {

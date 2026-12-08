@@ -3,6 +3,7 @@ package com.fathi.voicerecorder
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** A playback failure is spoken as a whole sentence. The player's own code name used to be read out
@@ -35,6 +36,4 @@ class PlaybackErrorTest {
         assertFalse("The player must not read out the error code name", text.contains("Playback failed: \"+e.errorCodeName"))
         assertTrue(text.contains("PlaybackError.spoken(e.errorCodeName)"))
     }
-
-    private fun assertTrue(b: Boolean) = org.junit.Assert.assertTrue(b)
 }
