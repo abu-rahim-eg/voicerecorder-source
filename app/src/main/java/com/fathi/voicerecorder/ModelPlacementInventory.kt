@@ -12,7 +12,7 @@ internal object ModelPlacementInventory {
   val known=ModelStoragePolicy.installed.associateBy{it.name}
   val rows=observations.map{item->
    val pin=known[item.artifact]
-   item.artifact+" at "+item.location+": "+item.status.name+". "+when{
+   item.artifact+" at "+item.location+": "+spoken(item.status)+". "+when{
     pin==null->"Unknown artifact. Preserve for manual review."
     item.authoritative->"Authoritative observation."
     else->"Legacy or alternate observation, not an inference fallback."

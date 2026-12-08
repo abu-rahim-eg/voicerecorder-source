@@ -13,6 +13,8 @@ internal object ModelUpdatePolicy {
   Watch("Room dereverb","https://huggingface.co/api/models/audiojs/dereverb-room","b4c2d14da9f2199099656195b06fd8253fd16e1d",null,"sha")
  )
  enum class Status { SAME_PINNED_OBJECT, UPSTREAM_CHANGE_REQUIRES_REVIEW }
+ /** The comparison result said in words, so no enum name reaches the user. */
+ fun spoken(status:Status):String=when(status){Status.SAME_PINNED_OBJECT->"same as the installed pin";Status.UPSTREAM_CHANGE_REQUIRES_REVIEW->"the source changed, review needed"}
  fun compare(watch:Watch,objectId:String,bytes:Long?):Status {
   require(watch in watches && objectId.matches(Regex("[0-9a-f]{40}"))) {"Invalid update metadata"}
   if(watch.pinnedBytes!=null)require(bytes!=null && bytes>0) {"Missing model metadata size"}

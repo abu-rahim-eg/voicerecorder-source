@@ -20,8 +20,8 @@ internal object ModelUpdateCheck {
     val json=try{check(connection.responseCode==200){"Metadata HTTP "+connection.responseCode};connection.inputStream.use{JSONObject(ModelUpdatePolicy.bounded(it,cancelled))}}finally{connection.disconnect()}
     val size=if(watch.pinnedBytes!=null)json.getLong("size")else null
     if(watch.pinnedBytes!=null)require(json.getString("type")=="file")
-    watch.name+": "+ModelUpdatePolicy.compare(watch,json.getString(watch.field),size).name
-   }catch(e:java.util.concurrent.CancellationException){throw e}catch(e:Exception){watch.name+": UPDATE_CHECK_UNAVAILABLE"}
+    watch.name+": "+ModelUpdatePolicy.spoken(ModelUpdatePolicy.compare(watch,json.getString(watch.field),size))
+   }catch(e:java.util.concurrent.CancellationException){throw e}catch(e:Exception){watch.name+": the check could not run"}
   }
   if(cancelled())throw java.util.concurrent.CancellationException("Update check cancelled")
   val text="Checked at "+java.util.Date(now)+". New metadata requires adapter, size/hash, licence and quality review. Installed pins unchanged.\n"+rows.joinToString("\n")
