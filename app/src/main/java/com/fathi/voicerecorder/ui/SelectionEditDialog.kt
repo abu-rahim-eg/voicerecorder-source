@@ -21,7 +21,7 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
  var low by remember {mutableStateOf(if(band==null)500 else max(0,(band.freqHz-band.freqHz/(2*band.q)).toInt()))}
  var high by remember {mutableStateOf(if(band==null)1500 else (band.freqHz+band.freqHz/(2*band.q)).toInt())}
  data class MuteRegion(val id:Int,val low:Int,val high:Int,val enabled:Boolean=true,val sourceBandId:Int?=null,val mode:SpectralRegion.Mode=SpectralRegion.Mode.MUTE,val amount:Int=100,val lowerDb:Int=-12,val thresholdDb:Int=-30,val ratio:Int=4,val attackMs:Int=10,val releaseMs:Int=100)
- var nextRegion by remember {mutableStateOf(2)}
+ var nextRegion by remember {mutableStateOf(1)}
  var regions by remember {mutableStateOf(listOf(MuteRegion(1,low,high,true,band?.id)))}
  var start by remember {mutableStateOf(0)};var end by remember {mutableStateOf(500)}
  var mode by remember {mutableStateOf(TimeSelectionEdit.Mode.SILENCE)}

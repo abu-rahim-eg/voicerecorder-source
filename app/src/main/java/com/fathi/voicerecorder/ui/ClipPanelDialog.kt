@@ -34,7 +34,7 @@ internal fun ClipPanelDialog(
         if (start != null) say(ClipMoves.describeMove(delta, start, project.rate))
     }
     fun amount(sign: Int) { go(sign * moveSizeFrames) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Clip panel: " + clipId) }, confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Clip panel: " + SpokenRefs.clip(project, clipId)) }, confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                 Text(ClipMoves.describe(project, clipId))

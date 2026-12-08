@@ -40,7 +40,7 @@ internal fun ClipEdgesDialog(project:MultitrackProject,clipId:String,onApply:(Mu
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 if (e == null) { Text("Loading") } else {
-                    Text("Clip " + clipId + ", length " + com.fathi.voicerecorder.SpokenTime.position(e.length, e.rate) + ". Times are measured inside the clip, from its own start. Percent is of the whole clip length. Start, end, percent and sliders always follow each other. Nothing changes until Apply. Apply keeps the kept part where it is on the timeline. Clips with fades must have their fades cleared first.")
+                    Text(SpokenRefs.clip(project, clipId) + ", length " + com.fathi.voicerecorder.SpokenTime.position(e.length, e.rate) + ". Times are measured inside the clip, from its own start. Percent is of the whole clip length. Start, end, percent and sliders always follow each other. Nothing changes until Apply. Apply keeps the kept part where it is on the timeline. Clips with fades must have their fades cleared first.")
                     Text(e.describe())
                     OutlinedTextField(value = stepText, onValueChange = { stepText = it }, singleLine = true, label = { Text("Plus and minus step, for example 10ms, or 0.5s. Default 10ms") })
                     Text("Start")

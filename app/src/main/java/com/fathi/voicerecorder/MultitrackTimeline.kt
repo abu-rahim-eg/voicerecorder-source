@@ -31,7 +31,7 @@ internal object MultitrackTimeline {
    val heard=if(track.id !in audible || clip.muted)"Silent under current mute and solo decisions" else "Audible under current mute and solo decisions"
    fun eqLabel(snapshot:EqSnapshot?)=when{snapshot==null->"not assigned";snapshot.bypass->"bypassed";else->"active"}
    val eq="EQ routes: clip ${eqLabel(project.eq.clips[clip.id])}, track ${eqLabel(project.eq.tracks[track.id])}, master ${eqLabel(project.eq.master)}."
-   "Clip ${index*pageSize+offset+1} of ${clips.size}, ${clip.id}. Track ${trackIndex+1}, ${track.name}. "+
+   "Clip ${index*pageSize+offset+1} of ${clips.size}. Track ${trackIndex+1}, ${track.name}. "+
     "Starts at ${time(clip.position,project.rate)}. Ends at ${time(clip.position+clip.frames,project.rate)}, end excluded. "+
     "Duration ${time(clip.frames,project.rate)}. Source ${source.id}, offset ${time(clip.sourceStart,project.rate)}. "+
     "$heard. $eq Track gain ${track.gainDb} dB. Clip gain ${clip.gainDb} dB. Balance ${BalanceAudio.describe(Math.round(track.pan*100).toInt())}. $relation"

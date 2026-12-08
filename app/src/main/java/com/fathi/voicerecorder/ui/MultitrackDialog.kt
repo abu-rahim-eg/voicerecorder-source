@@ -431,7 +431,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   onHearAlone={project?.let{q->speakConversion(q);perform{
    val out=File(directory,"clip_"+UUID.randomUUID()+".wav");val solo=MultitrackStatus.clipAlone(q,cid)
    withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
-   currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="clip "+cid+" alone";preview=out;status="Clip "+cid+" alone is ready in the player below."}}},
+   currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=SpokenRefs.clip(q,cid)+" alone";preview=out;status=SpokenRefs.clip(q,cid)+" alone is ready in the player below."}}},
   say={say(it)},onDismiss={panelClip=null})}}
  edgesClip?.let{cid->project?.let{p->ClipEdgesDialog(p,cid,onApply={update(it)},onHear={solo,label->speakConversion(p);perform{
   val out=File(directory,"clip_"+UUID.randomUUID()+".wav")
@@ -569,34 +569,35 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     EffectValueControl("Track gain, "+track.name,Math.round(track.gainDb).toInt().coerceIn(-60,12),-60..12," dB",!busy){change(track.copy(gainDb=it.toDouble()))}
     EffectValueControl("Track balance, "+track.name+", "+BalanceAudio.describe(Math.round(track.pan*100).toInt())+", negative is left",Math.round(track.pan*100).toInt(),-100..100," percent",!busy){change(track.copy(pan=it/100.0))}
     for(clip in track.clips)key(clip.id){
-     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Delete clip "+clip.id+" from track "+track.name+", ripple "+MultitrackEdits.spoken(movementRipple)},onClick={try{update(MultitrackEdits.remove(p,clip.id,movementRipple,movementLocks));accessibilityView.announceForAccessibility("Clip deleted. Ripple "+MultitrackEdits.spoken(movementRipple))}catch(e:Exception){issue=e.message}}){Text("Delete clip "+clip.id+" (ripple "+MultitrackEdits.spoken(movementRipple)+")")}
-     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear clip "+clip.id+" alone"},onClick={speakConversion(p);perform{
+     val cname=SpokenRefs.clipOn(track,clip.id)
+     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Delete "+cname+" from "+track.name+", ripple "+MultitrackEdits.spoken(movementRipple)},onClick={try{update(MultitrackEdits.remove(p,clip.id,movementRipple,movementLocks));accessibilityView.announceForAccessibility("Clip deleted. Ripple "+MultitrackEdits.spoken(movementRipple))}catch(e:Exception){issue=e.message}}){Text("Delete clip "+clip.id+" (ripple "+MultitrackEdits.spoken(movementRipple)+")")}
+     TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear "+cname+" alone"},onClick={speakConversion(p);perform{
       val out=File(directory,"clip_"+UUID.randomUUID()+".wav");val solo=MultitrackStatus.clipAlone(p,clip.id)
       withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
-      currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="clip "+clip.id+" alone";preview=out;status="Clip "+clip.id+" alone is ready in the player below."}}){Text("Hear clip alone: "+clip.id)}
-     TimelineDragHandle("clip "+clip.id,!busy,onSelect={chooseSelection(dragClip(clip.id))},onStep={dragStep(dragClip(clip.id),it)},
+      currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=cname+" alone";preview=out;status=cname+" alone is ready in the player below."}}){Text("Hear clip alone: "+cname)}
+     TimelineDragHandle(cname,!busy,onSelect={chooseSelection(dragClip(clip.id))},onStep={dragStep(dragClip(clip.id),it)},
       extraActions=listOf("Open clip panel" to {chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id},"Edit clip edges" to {edgesClip=clip.id},
        "Move clip to cursor" to {moveSelection(MultitrackEdits.Selection(clips=setOf(clip.id)),hub.cursor()-clip.position,movementRipple,null)?.let{r->say("Clip start "+ClockFields.speak(Math.round(r.startFrame.toDouble()*1000/p.rate)))}}),
       onLongPress={chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id})
-     TextButton(enabled=!busy,onClick={chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id}){Text("Clip panel: "+clip.id)}
-     FilterChip(selected=clip.id in selection.clips,enabled=!busy,onClick={chooseSelection(selection.copy(clips=if(clip.id in selection.clips)selection.clips-clip.id else selection.clips+clip.id))},label={Text("Select clip "+clip.id)})
-     TextButton(enabled=!busy,onClick={timelineClip=clip.id;timeline=true}){Text("Describe timeline at clip "+clip.id)}
-     TextButton(enabled=!busy,onClick={edgesClip=clip.id}){Text("Edit clip edges: "+clip.id)}
+     TextButton(enabled=!busy,onClick={chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id}){Text("Clip panel: "+cname)}
+     FilterChip(selected=clip.id in selection.clips,enabled=!busy,onClick={chooseSelection(selection.copy(clips=if(clip.id in selection.clips)selection.clips-clip.id else selection.clips+clip.id))},label={Text("Select "+cname)})
+     TextButton(enabled=!busy,onClick={timelineClip=clip.id;timeline=true}){Text("Describe timeline at "+cname)}
+     TextButton(enabled=!busy,onClick={edgesClip=clip.id}){Text("Edit clip edges: "+cname)}
      var position by remember(clip.position){mutableStateOf((clip.position/p.rate*1000+(clip.position%p.rate)*1000/p.rate).toString())}
      OutlinedTextField(value=position,onValueChange={position=it},enabled=!busy,label={Text("Clip start milliseconds, "+track.name)},singleLine=true)
      TextButton(enabled=!busy,onClick={try{val ms=position.toLong();require(ms in 0..86400000);update(MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf(clip.id)),Math.subtractExact(ms*p.rate/1000,clip.position),movementRipple,movementLocks).project)}catch(e:Exception){issue="Enter a clip position from 0 to 86400000 milliseconds"}}){Text("Apply position")}
      var editing by remember{mutableStateOf(false)}
      TextButton(enabled=!busy,onClick={editing=!editing}){Text(if(editing)"Hide clip edits" else "Trim or split clip")}
      if(editing){
-      EffectsEntryStrip("clip "+clip.id,!busy,quickStore.load(),rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="clip" to clip.id}
-      TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="clip" to clip.id}){Text("Clip filter list: "+clip.id)}
-      TextButton(enabled=!busy,onClick={removeDecision="clip" to clip.id}){Text("Remove clip decisions: "+clip.id)}
-      Text("Clip "+clip.id+": "+MultitrackStatus.clockMs(clip.frames,p.rate)+" long. Offsets are relative to this clip, not the whole source. Original audio stays unchanged.")
-      TextButton(enabled=!busy,onClick={eqEdit=Triple("clip",clip.id,EqEngine().also{engine->p.eq.clips[clip.id]?.applyTo(engine)})}){Text("Edit clip EQ: "+clip.id)}
+      EffectsEntryStrip(cname,!busy,quickStore.load(),rate=p.rate,channels=p.sources.maxOfOrNull{it.channels} ?: 1){choice->filterInitial=choice;filterEdit="clip" to clip.id}
+      TextButton(enabled=!busy,onClick={filterInitial=null;filterEdit="clip" to clip.id}){Text("Clip filter list: "+cname)}
+      TextButton(enabled=!busy,onClick={removeDecision="clip" to clip.id}){Text("Remove clip decisions: "+cname)}
+      Text(cname+": "+MultitrackStatus.clockMs(clip.frames,p.rate)+" long. Offsets are relative to this clip, not the whole source. Original audio stays unchanged.")
+      TextButton(enabled=!busy,onClick={eqEdit=Triple("clip",clip.id,EqEngine().also{engine->p.eq.clips[clip.id]?.applyTo(engine)})}){Text("Edit clip EQ: "+cname)}
       fun changeClip(value:MultitrackProject.Clip){change(track.copy(clips=track.clips.map{if(it.id==clip.id)value else it}))}
-      FilterChip(selected=clip.muted,onClick={changeClip(clip.copy(muted=!clip.muted))},enabled=!busy,label={Text("Mute clip "+clip.id)})
+      FilterChip(selected=clip.muted,onClick={changeClip(clip.copy(muted=!clip.muted))},enabled=!busy,label={Text("Mute "+cname)})
       Text("Clip gain: "+clip.gainDb.toInt()+" dB")
-      Slider(modifier=Modifier.semantics{contentDescription="Clip gain, "+clip.id;stateDescription=String.format(java.util.Locale.US,"%.1f dB",clip.gainDb)}.valueActions("Clip gain, "+clip.id,clip.gainDb,com.fathi.voicerecorder.ValueSpec(-60.0,12.0,1.0,6.0,0.0,false){String.format(java.util.Locale.US,"%.1f dB",it)},!busy){changeClip(clip.copy(gainDb=it))},value=clip.gainDb.toFloat().coerceIn(-60f,12f),onValueChange={changeClip(clip.copy(gainDb=it.toDouble()))},valueRange=-60f..12f,enabled=!busy)
+      Slider(modifier=Modifier.semantics{contentDescription="Clip gain, "+cname;stateDescription=String.format(java.util.Locale.US,"%.1f dB",clip.gainDb)}.valueActions("Clip gain, "+cname,clip.gainDb,com.fathi.voicerecorder.ValueSpec(-60.0,12.0,1.0,6.0,0.0,false){String.format(java.util.Locale.US,"%.1f dB",it)},!busy){changeClip(clip.copy(gainDb=it))},value=clip.gainDb.toFloat().coerceIn(-60f,12f),onValueChange={changeClip(clip.copy(gainDb=it.toDouble()))},valueRange=-60f..12f,enabled=!busy)
       var fadeIn by remember(clip.fadeInFrames){mutableStateOf(TypedTimes.exact(clip.fadeInFrames,p.rate))}
       var fadeOut by remember(clip.fadeOutFrames){mutableStateOf(TypedTimes.exact(clip.fadeOutFrames,p.rate))}
       Text("Clip fades: ${MultitrackStatus.clockMs(clip.fadeInFrames,p.rate)} in, ${MultitrackStatus.clockMs(clip.fadeOutFrames,p.rate)} out, ${ClipFades.spoken(clip.fadeCurve)}. Linked channels. Applied after clip effects/EQ before track processing. No automatic overlap or gain normalization.")
@@ -607,7 +608,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
       val incoming=track.clips.filter{it.id!=clip.id && it.position>clip.position && it.position<clip.position+clip.frames && it.position+it.frames>=clip.position+clip.frames}
       incoming.forEach{next->
        val overlap=clip.position+clip.frames-next.position
-       Text("Crossfade candidate: outgoing ${clip.id}, incoming ${next.id}, overlap ${MultitrackStatus.clockMs(overlap,p.rate)}. No clip moves. Existing outgoing fade-out/incoming fade-in are replaced. Other edge fades must still fit. Linear preserves unity for identical aligned sources; equal-power can boost correlated sound. Listen before saving.")
+       Text("Crossfade candidate: outgoing ${SpokenRefs.clip(p,clip.id)}, incoming ${SpokenRefs.clip(p,next.id)}, overlap ${MultitrackStatus.clockMs(overlap,p.rate)}. No clip moves. Existing outgoing fade-out/incoming fade-in are replaced. Other edge fades must still fit. Linear preserves unity for identical aligned sources; equal-power can boost correlated sound. Listen before saving.")
        ClipFades.Curve.values().forEach{curve->TextButton(enabled=!busy,onClick={try{update(ClipFades.crossfade(p,clip.id,next.id,curve));issue="Crossfade applied: ${clip.id} to ${next.id}, $overlap frames, "+ClipFades.spoken(curve);accessibilityView.announceForAccessibility(issue)}catch(e:Exception){issue=e.message ?: "Invalid crossfade"}}){Text("Crossfade to ${next.id}, "+ClipFades.spoken(curve))}}
       }
       Text("Transfer keeps this clip's current timeline position and moves only its edit decisions.")

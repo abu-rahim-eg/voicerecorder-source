@@ -33,7 +33,7 @@ internal fun SelectedTargetCommands(project:MultitrackProject,selection:Multitra
   clip?.let{c->
    val parent=project.tracks.single{t->t.clips.any{it.id==c.id}}
    fun change(value:MultitrackProject.Clip)=project.copy(tracks=project.tracks.map{t->t.copy(clips=t.clips.map{if(it.id==c.id)value else it})})
-   Text("Clip: "+c.id+" in "+parent.name)
+   Text(SpokenRefs.clip(project,c.id)+" in "+parent.name)
    BypassControl("Mute selected clip",c.muted){edit{change(c.copy(muted=it))}}
    EffectValueControl("Clip gain",c.gainDb.toInt(),-120..30," dB",true){edit{change(c.copy(gainDb=it.toDouble()))}}
    TextButton(onClick={onEq("clip",c.id)}){Text("Equalizer")}
