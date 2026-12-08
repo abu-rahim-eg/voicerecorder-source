@@ -30,7 +30,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  val accessibilityView=androidx.compose.ui.platform.LocalView.current
  var selectedCommands by remember{mutableStateOf(false)}
  var selection by remember{mutableStateOf(MultitrackEdits.Selection())}
- var movementStep by remember{mutableStateOf(TimelineMovement.Step(1,TimelineMovement.Unit.MILLISECONDS))}
+ var movementStep by remember{mutableStateOf(TimelineMovement.Step(10,TimelineMovement.Unit.MILLISECONDS))}
  var movementLocks by remember{mutableStateOf<Set<String>>(emptySet())}
  var movementReference by remember{mutableStateOf(0L)}
  val directory=remember {File(context.cacheDir,"multitrack_"+UUID.randomUUID()).apply{check(mkdirs())}}
@@ -492,7 +492,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  if(nudgeOpen)AlertDialog(onDismissRequest={nudgeOpen=false},title={Text("Nudge by exact amount")},text={Column{
   Text("Type an amount. Use a minus for earlier. Examples: 250ms, -1.5s, 0:02.250. Snap is not applied. The selected clips keep their order and spacing.")
   OutlinedTextField(value=nudgeText,onValueChange={nudgeText=it},singleLine=true,label={Text("Amount")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(nudgeText,p.rate,true);require(d!=0L){"Amount is zero"};nudgeOpen=false;moveSelection(selection,d,movementRipple,null)?.let{r->say("Moved "+r.deltaFrames+" frames. New start "+r.startFrame+" frames.")}}catch(e:Exception){say(e.message ?: "Not a valid amount")}}}){Text("Nudge")}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(nudgeText,p.rate,true);require(d!=0L){"Amount is zero"};nudgeOpen=false;moveSelection(selection,d,movementRipple,null)?.let{r->say("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+". New start "+SpokenTime.position(r.startFrame,p.rate)+".")}}catch(e:Exception){say(e.message ?: "Not a valid amount")}}}){Text("Nudge")}},
   dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(nudgeText,p.rate,true);say(RipplePreview.nudge(p,selection,d,movementRipple,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid amount")}}}){Text("Preview this change")};TextButton(onClick={nudgeOpen=false}){Text("Cancel")}}})
  if(selectTimesOpen)AlertDialog(onDismissRequest={selectTimesOpen=false},title={Text("Select by times")},text={Column{
   Text("Selects every clip that overlaps the range, on all tracks, or only on the selected tracks if any track is selected. Examples: 12.5, 1:02.250, 500ms.")

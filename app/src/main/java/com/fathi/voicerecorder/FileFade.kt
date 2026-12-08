@@ -12,6 +12,9 @@ import kotlin.math.sin
 object FileFade {
     val DEFAULT_MS:Int get() = AppLimits.get(AppLimits.Key.FADE_DEFAULT_MS)
     val CHOICES = listOf(5, 10, 15, 20, 30, 40, 50, 60)
+    /** The choices that can be said in the hundredths place: ten milliseconds a step, and nothing under one hundredth.
+     * Five and fifteen milliseconds are not here because the place has no room for them. */
+    val CHOICES_HUNDREDTHS: List<Int> get() = CHOICES.filter { it % 10 == 0 }
     const val MAX_MS = 10000
     val PREVIEW_SECONDS:Int get() = AppLimits.get(AppLimits.Key.FADE_PREVIEW)
     enum class Curve(val label: String) { LINEAR("Linear"), EQUAL_POWER("Equal power") }

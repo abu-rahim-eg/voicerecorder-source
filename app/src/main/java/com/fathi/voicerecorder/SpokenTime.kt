@@ -54,4 +54,8 @@ internal object SpokenTime {
 
     /** Milliseconds already in hand, same wording. */
     fun milliseconds(ms: Long): String = positionFromMilliseconds(ms)
+
+    /** A length or a setting that may be zero: zero says off, anything else is spoken in hundredths and seconds.
+     * A fade, a gap, a crossfade length and a landmark window all read through this. */
+    fun length(ms: Long): String = if (ms <= 0L) "off" else positionFromMilliseconds(ms)
 }

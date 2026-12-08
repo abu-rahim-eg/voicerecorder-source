@@ -44,4 +44,15 @@ class SpokenTimeTest {
         assertEquals("99 hundredths", below)
         assertEquals("1 second", above)
     }
+
+    @Test fun aLengthSaysOffAtZeroAndNeverReadsAThousandMilliseconds() {
+        assertEquals("off", SpokenTime.length(0L))
+        assertEquals("less than one hundredth", SpokenTime.length(9L))
+        assertEquals("1 hundredth", SpokenTime.length(10L))
+        assertEquals("6 hundredths", SpokenTime.length(60L))
+        assertEquals("99 hundredths", SpokenTime.length(990L))
+        assertEquals("1 second", SpokenTime.length(1000L))
+        assertEquals("1 second 20 hundredths", SpokenTime.length(1020L))
+        assertEquals("2 seconds", SpokenTime.length(2000L))
+    }
 }

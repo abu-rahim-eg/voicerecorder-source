@@ -14,7 +14,8 @@ import com.fathi.voicerecorder.*
 import kotlinx.coroutines.*
 import java.io.File
 /**
- * Fade in and fade out for one file. Separate lengths in milliseconds (default 20), choices 5..60 plus a custom value.
+ * Fade in and fade out for one file. Separate lengths, spoken and typed in hours, minutes, seconds and hundredths:
+ * the hundredths place runs 0 to 99 and a hundred of them make one second. Choices of one hundredth to six, plus a custom value.
  * "Preview with changes" checkbox: checked Play uses the fades, unchecked it plays the original. Writes a new copy.
  */
 @Composable
@@ -62,9 +63,9 @@ internal fun FileFadePanel(file:File){
  LaunchedEffect(inMs,outMs,curve,withChanges,format){if(!opened[0]){opened[0]=true;return@LaunchedEffect};if(!busy)persist()}
  val on=!busy
  Column{
-  Text("Fade in and fade out. File: "+file.name+". Applies to a new copy, the original is not changed. Fades are in milliseconds.")
-  FadeChoice("Fade in",inMs,on){inMs=it;view.announceForAccessibility("Fade in "+(if(it==0)"off" else it.toString()+" milliseconds"))}
-  FadeChoice("Fade out",outMs,on){outMs=it;view.announceForAccessibility("Fade out "+(if(it==0)"off" else it.toString()+" milliseconds"))}
+  Text("Fade in and fade out. File: "+file.name+". Applies to a new copy, the original is not changed. Fades are spoken and typed in hours, minutes, seconds and "+ClockFields.PLACE_WORD+"; the "+ClockFields.PLACE_WORD+" place runs 0 to "+(ClockFields.CARRY-1)+".")
+  FadeChoice("Fade in",inMs,on){inMs=it;view.announceForAccessibility("Fade in "+SpokenTime.length(it.toLong()))}
+  FadeChoice("Fade out",outMs,on){outMs=it;view.announceForAccessibility("Fade out "+SpokenTime.length(it.toLong()))}
   Text("Curve: "+curve.label)
   TextButton(enabled=on,onClick={curve=FileFade.Curve.values()[(curve.ordinal+1)%FileFade.Curve.values().size];view.announceForAccessibility("Curve "+curve.label)}){Text("Change curve")}
   Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=withChanges,role=Role.Checkbox,onValueChange={withChanges=it
@@ -78,31 +79,32 @@ internal fun FileFadePanel(file:File){
    TextButton(enabled=!playing,onClick={play(false,true)}){Text("Play first "+counted(FileFade.PREVIEW_SECONDS,"second"))}
    TextButton(enabled=!playing,onClick={play(true,true)}){Text("Play last "+counted(FileFade.PREVIEW_SECONDS,"second"))}
    TextButton(enabled=lastEnd!=null,onClick={lastEnd?.let{play(it,true)}}){Text("Replay with current settings")}
-   TextButton(enabled=!params.isIdentity,onClick={apply()}){Text("Apply to a new copy: fade in "+inMs+" ms, fade out "+outMs+" ms, "+curve.label)}}
+   TextButton(enabled=!params.isIdentity,onClick={apply()}){Text("Apply to a new copy: fade in "+SpokenTime.length(inMs.toLong())+", fade out "+SpokenTime.length(outMs.toLong())+", "+curve.label)}}
   Text("Save as: "+format.label+(if(format==TempoPitchFormat.forSource(file))" (original format)" else ""))
   TextButton(enabled=on,onClick={val all=TempoPitchFormat.values();format=all[(format.ordinal+1)%all.size];view.announceForAccessibility("Save format "+format.label)}){Text("Change save format")}
-  TextButton(enabled=on,onClick={inMs=FileFade.DEFAULT_MS;outMs=FileFade.DEFAULT_MS;curve=FileFade.Curve.LINEAR;say("Reset to 20 milliseconds each, linear")}){Text("Reset to 20 milliseconds")}
+  TextButton(enabled=on,onClick={inMs=FileFade.DEFAULT_MS;outMs=FileFade.DEFAULT_MS;curve=FileFade.Curve.LINEAR;say("Reset to "+SpokenTime.length(FileFade.DEFAULT_MS.toLong())+" each, linear")}){Text("Reset to "+SpokenTime.length(FileFade.DEFAULT_MS.toLong()))}
   TextButton(enabled=on,onClick={FileFadeSettings.forget(store);inMs=FileFade.DEFAULT_MS;outMs=FileFade.DEFAULT_MS;curve=FileFade.Curve.LINEAR;withChanges=true;format=TempoPitchFormat.forSource(file);say("Remembered values forgotten and reset")}){Text("Forget remembered values")}
   Text("Last values are remembered for next time.")
   message?.let{Text(it)}
  }
 }
+/** A fade length spoken and typed in hundredths: the place runs 0 to 99 and a hundred of them make one second.
+ * The old five and fifteen millisecond choices are gone, because neither can be said in this place. */
 @Composable
 internal fun FadeChoice(label:String,value:Int,enabled:Boolean,onChange:(Int)->Unit){
- var custom by remember{mutableStateOf(false)};var text by remember{mutableStateOf("")};var error by remember{mutableStateOf<String?>(null)}
- val isCustom=value!=0 && value !in FileFade.CHOICES
+ val view=LocalView.current
+ var custom by remember{mutableStateOf(false)}
+ val presets=listOf(0)+FileFade.CHOICES_HUNDREDTHS
+ val isCustom=value!=0 && value !in presets
  Column{
-  Text(label+": "+(if(value==0)"off" else value.toString()+" milliseconds")+(if(isCustom)" (custom)" else ""))
-  val items=listOf(0)+FileFade.CHOICES
-  for(row in items.chunked(3))Row{for(ms in row){
-   val name=if(ms==0)"Off" else ms.toString()+" ms";val sel=ms==value
-   TextButton(enabled=enabled,modifier=Modifier.heightIn(min=48.dp).selectable(selected=sel,enabled=enabled,role=Role.RadioButton,onClick={onChange(ms)}).semantics{contentDescription=label+" "+(if(ms==0)"off" else ms.toString()+" milliseconds");stateDescription=if(sel)"selected" else "not selected"},onClick={onChange(ms)}){Text(name)}}}
-  TextButton(enabled=enabled,modifier=Modifier.semantics{contentDescription="Enter a custom "+label+" in milliseconds, 0 to "+FileFade.MAX_MS},onClick={text=if(value>0)value.toString() else "";error=null;custom=!custom}){Text(if(custom)"Close custom value" else "Custom value")}
-  if(custom){
-   OutlinedTextField(value=text,onValueChange={text=it.filter{c->c.isDigit()}.take(5);error=null},label={Text(label+" custom, milliseconds")},singleLine=true,isError=error!=null,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
-   error?.let{Text(it)}
-   TextButton(enabled=enabled,onClick={val v=text.toIntOrNull()
-    if(v==null||v !in 0..FileFade.MAX_MS)error="Enter a whole number from 0 to "+FileFade.MAX_MS+" milliseconds" else{error=null;custom=false;onChange(v)}}){Text("Set custom "+label)}
-  }
+  Text(label+": "+SpokenTime.length(value.toLong())+(if(isCustom)" (custom)" else ""))
+  for(row in presets.chunked(3))Row{for(ms in row){
+   val name=if(ms==0)"Off" else SpokenTime.length(ms.toLong());val sel=ms==value
+   TextButton(enabled=enabled,modifier=Modifier.heightIn(min=48.dp).selectable(selected=sel,enabled=enabled,role=Role.RadioButton,onClick={onChange(ms)}).semantics{contentDescription=label+" "+(if(ms==0)"off" else SpokenTime.length(ms.toLong()));stateDescription=if(sel)"selected" else "not selected"},onClick={onChange(ms)}){Text(name)}}}
+  TextButton(enabled=enabled,modifier=Modifier.semantics{contentDescription="Type a custom "+label+" in hours, minutes, seconds and "+ClockFields.PLACE_WORD},onClick={custom=!custom}){Text(if(custom)"Close custom value" else "Custom value")}
+  if(custom)HundredthsField(label+" custom",value.toLong(),
+   {v->when{v<0L->"A fade cannot be negative.";v>FileFade.MAX_MS.toLong()->"The most is "+ClockFields.speak(FileFade.MAX_MS.toLong())+".";else->null}},
+   {onChange(it.toInt())},
+   {view.announceForAccessibility(it)})
  }
 }

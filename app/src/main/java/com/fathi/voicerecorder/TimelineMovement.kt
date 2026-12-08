@@ -16,7 +16,9 @@ internal object TimelineMovement {
    return number.toLong()
   }
  }
- val millisecondPresets=listOf(1L,5L,10L,20L,30L,40L,50L,1000L)
+ // Movement is counted in hundredths: ten milliseconds a step, 0 to 99 of them to a second. No one-millisecond
+ // steps are offered, and a movement smaller than one hundredth is spoken as less than one hundredth.
+ val millisecondPresets=listOf(10L,20L,30L,40L,50L,100L,250L,500L,1000L)
  val framePresets=listOf(1L,2L,5L,10L,25L,50L,100L,250L,500L,1000L,5000L,10000L)
  data class Report(val deltaFrames:Long,val startFrame:Long,val rate:Int,val referenceFrames:Long) {
   init {require(rate in 8000..192000 && startFrame>=0 && referenceFrames>=0)}

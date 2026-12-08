@@ -28,7 +28,7 @@ internal fun FileCrossfadePanel(file: File) {
     var format by remember(file) { mutableStateOf(TempoPitchFormat.forSource(file)) }
     var busy by remember(file) { mutableStateOf(false) }; var playing by remember(file) { mutableStateOf(false) }; var progress by remember(file) { mutableStateOf(0f) }
     var message by remember(file) { mutableStateOf<String?>(null) }; var job by remember(file) { mutableStateOf<Job?>(null) }; var playJob by remember(file) { mutableStateOf<Job?>(null) }
-    var typed by remember(file) { mutableStateOf("") }; var focus by remember(file) { mutableStateOf(false) }; var lenText by remember(file) { mutableStateOf("") }
+    var typed by remember(file) { mutableStateOf("") }; var focus by remember(file) { mutableStateOf(false) }
     val gen = remember(file) { intArrayOf(0) }
     val decoded = remember(file) { arrayOfNulls<PrivateAudioEditing.Session>(1) }
     val latestJob = rememberUpdatedState(job); val latestPlay = rememberUpdatedState(playJob)
@@ -47,7 +47,7 @@ internal fun FileCrossfadePanel(file: File) {
     val lengthFrames = if (ready) TrimPlan.msToFrames(lengthMs.toLong(), rate) else 0L
     val maxFrames = if (ready) CrossfadePlan.maxLengthFrames(total, point) else 0L
     val plan: CrossfadePlan? = if (ready && lengthFrames in 1..maxFrames) CrossfadePlan(total, rate, point, lengthFrames, curve) else null
-    val problem = if (!ready) null else if (plan == null) "Not enough audio on both sides of the point for " + lengthMs + " ms. At this point the most is " + (maxFrames * 1000 / rate) + " ms. Move the point toward the middle or choose a shorter crossfade." else null
+    val problem = if (!ready) null else if (plan == null) "Not enough audio on both sides of the point for " + SpokenTime.length(lengthMs.toLong()) + ". At this point the most is " + SpokenTime.length(maxFrames * 1000 / rate) + ". Move the point toward the middle or choose a shorter crossfade." else null
     val planNow = rememberUpdatedState(plan)
     fun movePoint(deltaMs: Long) { if (!ready) return; point = (point + TrimPlan.msToFrames(deltaMs, rate)).coerceIn(1, total - 1)
         view.announceForAccessibility("Crossfade point " + TrimPlan.format(point, rate)) }
@@ -63,26 +63,26 @@ internal fun FileCrossfadePanel(file: File) {
         job = scope.launch { try {
             val out = withContext(Dispatchers.IO) { val c = currentCoroutineContext(); val stop: () -> Boolean = { !c.isActive }
                 FileCrossfade.run(file, file.parentFile ?: file, p, { progress = it }, stop, inputFor(stop), format) }
-            say(if (out == null) "Cancelled, nothing was written" else "Saved a new file: " + out.name + ". It is " + p.lengthMs + " milliseconds shorter.")
+            say(if (out == null) "Cancelled, nothing was written" else "Saved a new file: " + out.name + ". It is " + SpokenTime.length(p.lengthMs.toLong()) + " shorter.")
         } catch (e: CancellationException) { throw e } catch (e: Throwable) { say(e.message ?: "Crossfade failed"); AppLog.error("Crossfade failed", e) } finally { busy = false } } }
     Column {
         Text("Crossfade in " + file.name + ". The end of the audio before the point fades out while the start of the audio after it fades in. The file becomes shorter by the crossfade length. Applies to a new copy, the original is not changed.")
         if (!ready) { Text(message ?: "Opening the file"); return@Column }
         val on = !busy
         Text("Original length " + TrimPlan.format(total, rate) + ". Result " + TrimPlan.format(total - lengthFrames.coerceAtMost(total), rate) + ".")
-        OutlinedTextField(value = if (focus) typed else TrimPlan.format(point, rate), enabled = on, singleLine = true, label = { Text("Crossfade point, h:mm:ss.mmm") },
+        OutlinedTextField(value = if (focus) typed else TrimPlan.format(point, rate), enabled = on, singleLine = true, label = { Text("Crossfade point, hours, minutes, seconds, " + ClockFields.PLACE_WORD) },
             onValueChange = { typed = it; TrimPlan.parseTime(it, rate)?.let { f -> if (f in 1 until total) point = f } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { TrimPlan.parseTime(typed, rate)?.let { f -> point = f.coerceIn(1, total - 1) } }),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Crossfade point, hours minutes seconds. Edit box. Now " + spokenTime(point, rate) }
                 .onFocusChanged { f -> if (f.isFocused && !focus) typed = TrimPlan.format(point, rate); if (!f.isFocused && focus) TrimPlan.parseTime(typed, rate)?.let { x -> point = x.coerceIn(1, total - 1) }; focus = f.isFocused })
-        Row { for ((label, ms) in listOf("1 s earlier" to -1000L, "100 ms earlier" to -100L, "10 ms earlier" to -10L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
-        Row { for ((label, ms) in listOf("10 ms later" to 10L, "100 ms later" to 100L, "1 s later" to 1000L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
-        Text("Crossfade length: " + lengthMs + " milliseconds")
-        for (row in CrossfadePlan.CHOICES_MS.chunked(4)) Row { for (ms in row) TextButton(enabled = on, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Crossfade length " + ms + " milliseconds"; stateDescription = if (ms == lengthMs) "selected" else "not selected" },
-            onClick = { lengthMs = ms; view.announceForAccessibility("Crossfade length " + ms + " milliseconds") }) { Text((if (ms == lengthMs) "[" else "") + ms + " ms" + (if (ms == lengthMs) "]" else "")) } }
-        OutlinedTextField(value = lenText, enabled = on, singleLine = true, label = { Text("Crossfade length, typed, milliseconds, 1 to " + CrossfadePlan.MAX_MS) },
-            onValueChange = { lenText = it.filter { c -> c.isDigit() }.take(4); lenText.toIntOrNull()?.let { v -> if (v in 1..CrossfadePlan.MAX_MS) lengthMs = v } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        Row { for ((label, ms) in listOf("1 second earlier" to -1000L, "10 hundredths earlier" to -100L, "1 hundredth earlier" to -10L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
+        Row { for ((label, ms) in listOf("1 hundredth later" to 10L, "10 hundredths later" to 100L, "1 second later" to 1000L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
+        Text("Crossfade length: " + SpokenTime.length(lengthMs.toLong()))
+        for (row in CrossfadePlan.CHOICES_MS.chunked(4)) Row { for (ms in row) TextButton(enabled = on, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Crossfade length " + SpokenTime.length(ms.toLong()); stateDescription = if (ms == lengthMs) "selected" else "not selected" },
+            onClick = { lengthMs = ms; view.announceForAccessibility("Crossfade length " + SpokenTime.length(ms.toLong())) }) { Text((if (ms == lengthMs) "[" else "") + SpokenTime.length(ms.toLong()) + (if (ms == lengthMs) "]" else "")) } }
+        HundredthsField("Crossfade length", lengthMs.toLong(),
+            { v -> when { v < 10L -> "The shortest crossfade is one hundredth, ten milliseconds."; v > CrossfadePlan.MAX_MS.toLong() -> "The longest is " + ClockFields.speak(CrossfadePlan.MAX_MS.toLong()) + "."; else -> null } },
+            { lengthMs = it.toInt() }, { say(it) })
         Text("Curve: " + curve.label)
         TextButton(enabled = on, onClick = { curve = CrossfadePlan.Curve.values()[(curve.ordinal + 1) % CrossfadePlan.Curve.values().size]; view.announceForAccessibility("Curve " + curve.label) }) { Text("Change curve") }
         problem?.let { Text(it) }
@@ -90,7 +90,7 @@ internal fun FileCrossfadePanel(file: File) {
         else {
             if (playing) TextButton(onClick = { playJob?.cancel() }) { Text("Stop playing") }
             TextButton(enabled = plan != null && !playing, onClick = { playJoin() }) { Text("Play the join, " + counted(CrossfadePlan.PREVIEW_SECONDS,"second") + " before and after") }
-            TextButton(enabled = plan != null, onClick = { apply() }) { Text("Apply to a new copy: crossfade " + lengthMs + " ms at " + TrimPlan.format(point, rate)) }
+            TextButton(enabled = plan != null, onClick = { apply() }) { Text("Apply to a new copy: crossfade " + SpokenTime.length(lengthMs.toLong()) + " at " + TrimPlan.format(point, rate)) }
         }
         Text("Save as: " + format.label + (if (format == TempoPitchFormat.forSource(file)) " (original format)" else ""))
         TextButton(enabled = on, onClick = { val all = TempoPitchFormat.values(); format = all[(format.ordinal + 1) % all.size]; view.announceForAccessibility("Save format " + format.label) }) { Text("Change save format") }

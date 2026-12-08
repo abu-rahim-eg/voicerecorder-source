@@ -87,4 +87,9 @@ class FileFadeTest {
         s.m["in_ms"] = 99999; assertEquals(10000, FileFadeSettings.load(s).inMs)
         FileFadeSettings.forget(s); assertEquals(FileFadeSettings.Values(), FileFadeSettings.load(s))
     }
+
+    @Test fun onlyHundredthsChoicesAreOffered() {
+        assertEquals(listOf(10, 20, 30, 40, 50, 60), FileFade.CHOICES_HUNDREDTHS)
+        assertTrue(FileFade.CHOICES_HUNDREDTHS.all { it % 10 == 0 })
+    }
 }

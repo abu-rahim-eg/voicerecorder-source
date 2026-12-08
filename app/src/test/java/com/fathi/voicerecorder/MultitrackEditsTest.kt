@@ -80,4 +80,11 @@ class MultitrackEditsTest {
   rejected{TimelineMovement.Step(0,TimelineMovement.Unit.FRAMES)}
   rejected{TimelineMovement.Step(Long.MAX_VALUE,TimelineMovement.Unit.MILLISECONDS).frames(192000)}
  }
+
+ @Test fun movementStepsAreCountedInHundredths(){
+  assertEquals(listOf(10L,20L,30L,40L,50L,100L,250L,500L,1000L),TimelineMovement.millisecondPresets)
+  assertTrue(TimelineMovement.millisecondPresets.all{it>=10L && it%10L==0L})
+  assertEquals("1 hundredth",SpokenTime.positionFromMilliseconds(10L))
+  assertEquals("less than one hundredth",SpokenTime.positionFromMilliseconds(5L))
+ }
 }
