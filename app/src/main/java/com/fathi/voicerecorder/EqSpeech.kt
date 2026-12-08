@@ -232,7 +232,12 @@ internal object EqSpeech {
     }
     fun parseGain(text: String): Float? = text.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it in -30.0..30.0 }?.toFloat()
     fun parseQ(text: String): Float? = text.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.1..10.0 }?.toFloat()
-    fun parseSlope(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in 6..48 && it % 6 == 0 }
+    /** The slopes the chain really builds. A pass filter is one pole at 6 and one Butterworth section per 12 above it. */
+    val DELIVERED_SLOPES = intArrayOf(6, 12, 24, 36, 48)
+    /** The steepest slope at or below what was asked for, so a spoken slope is always the one that is applied. */
+    fun deliveredSlope(slopeDb: Int): Int = DELIVERED_SLOPES.lastOrNull { it <= slopeDb } ?: DELIVERED_SLOPES.first()
+    /** Typed slope: 6 to 48 in steps of 6, snapped to the slopes the chain builds (18 becomes 12, 30 becomes 24, 42 becomes 36). */
+    fun parseSlope(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in 6..48 && it % 6 == 0 }?.let { deliveredSlope(it) }
     fun parseDepth(text: String): Float? = text.trim().toDoubleOrNull()?.takeIf { it.isFinite() && it in 3.0..60.0 }?.toFloat()
     /** Typed shape: bell, low shelf, lowshelf, high pass, notch, all pass, tilt. */
     fun parseType(text: String): FilterType? {

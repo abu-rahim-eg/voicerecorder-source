@@ -35,7 +35,8 @@ internal data class EqSnapshot(val outputGainDb: Float, val bypass: Boolean, val
                         type = FilterType.valueOf(fields[4]),
                         enabled = boolean(fields[5]),
                         solo = boolean(fields[6]),
-                        slopeDb = fields.getOrNull(7)?.toInt() ?: 12,
+                        // Snapped to what the chain builds, so a saved layout can never speak a slope it does not apply.
+                        slopeDb = EqSpeech.deliveredSlope(fields.getOrNull(7)?.toInt() ?: 12),
                         regionAudible = fields.getOrNull(8)?.let(::boolean) ?: true,
                         monitor = fields.getOrNull(9)?.let(::boolean) ?: false,
                         dynamic = fields.getOrNull(10)?.let(::boolean) ?: false,
