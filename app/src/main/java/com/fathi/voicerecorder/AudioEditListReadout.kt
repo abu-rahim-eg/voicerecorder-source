@@ -1,12 +1,13 @@
 package com.fathi.voicerecorder
 
-/** Positions in seconds with six decimals (exact to the sample); edit boundaries are never rounded. */
+/** Positions are spoken in the same four places every other window uses, and the exact sample number is said beside
+ * each one, so the spoken form obeys the time rule and nothing is rounded away. */
 internal object AudioEditListReadout {
  data class Row(val index:Int,val sourceStart:Long,val sourceEnd:Long,val outputStart:Long,val outputEnd:Long,val duration:Long) {
   fun describe(rate:Int):String {
    require(rate>0)
-   fun sec(frames:Long)=java.math.BigDecimal(frames).divide(java.math.BigDecimal(rate),6,java.math.RoundingMode.HALF_UP).toPlainString()
-   return "Segment ${index+1}. Source from ${sec(sourceStart)} to ${sec(sourceEnd)} seconds. Arrangement from ${sec(outputStart)} to ${sec(outputEnd)} seconds. Duration ${sec(duration)} seconds."
+   fun at(frames:Long)=SpokenTime.position(frames,rate)+", sample "+frames
+   return "Segment ${index+1}. Source from ${at(sourceStart)} to ${at(sourceEnd)}. Arrangement from ${at(outputStart)} to ${at(outputEnd)}. Duration ${SpokenTime.position(duration,rate)}, "+duration+" samples."
   }
  }
  fun rows(plan:AudioEditList):List<Row> {

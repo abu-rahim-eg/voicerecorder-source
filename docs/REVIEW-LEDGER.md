@@ -162,6 +162,13 @@ file, and each sweep comes back empty:
 What is left is correctness reading, file by file, of the roughly 380 source files this ledger has not named yet, plus
 the 300 test files. That is the work that continues.
 
+## Pass 15: the arrangement window
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `AudioEditListReadout.kt`, `ui/AudioEditListDialog.kt` | yes | Every segment was read aloud as "Source from 1.500000 to 3.000000 seconds": six decimals, the one shape his time rule forbids, and it was the content description of every segment button as well as the line spoken after every edit. The exact sample number was not said at all, which is what the decimals were standing in for. | Each position is spoken in the four places with the exact sample number beside it ("from 1 second, sample 44101"), so the spoken form obeys the rule and nothing is rounded away. |
+| `AudioDecisionSnapshots.kt`, `AudioArrangementJournal.kt`, `ProjectBundle.kt` | yes | Nothing wrong. The limits are named, a snapshot is never removed silently, and the bundle writes what it says it writes. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
