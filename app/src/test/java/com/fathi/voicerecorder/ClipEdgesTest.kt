@@ -33,7 +33,7 @@ class ClipEdgesTest {
   assertEquals(p,ClipEdges.apply(p,"c",ClipEdges.of(p,"c")))
   val s=ClipEdges.previewProject(p,"c",e,true).tracks.flatMap{it.clips}.single();assertEquals(24000L,s.frames);assertEquals(8000L,s.sourceStart)
   val t=ClipEdges.previewProject(p,"c",e,false).tracks.flatMap{it.clips}.single();assertEquals(24000L,t.frames);assertEquals(48000L,t.sourceStart)
-  assertTrue(ClipEdges.of(p,"c").describe().contains("Kept 10.000 seconds"))
+  assertTrue(ClipEdges.of(p,"c").describe().contains("Kept 10 seconds of 10 seconds"))
  }
  @Test fun fadedClipRefusesApply(){
   val p=ClipFades.set(project(),"c",10,10,ClipFades.Curve.LINEAR)

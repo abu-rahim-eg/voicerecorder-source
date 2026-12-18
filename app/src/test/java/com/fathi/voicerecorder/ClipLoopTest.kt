@@ -15,5 +15,5 @@ class ClipLoopTest {
   assertEquals("b",ClipLoop.target(null,MultitrackEdits.Selection(clips=setOf("b"))))
   assertNull(ClipLoop.target(null,MultitrackEdits.Selection(clips=setOf("a","b"))))
   assertNull(ClipLoop.target(null,MultitrackEdits.Selection()))}
- @Test fun spokenOnNamesTimes(){val p=proj(24000);assertTrue(ClipLoop.spokenOn(p,"c1",ClipLoop.range(p,"c1")).contains("2.000 to 5.000 seconds"))}
+ @Test fun spokenOnNamesTimes(){val p=proj(24000);assertTrue(ClipLoop.spokenOn(p,"c1",ClipLoop.range(p,"c1")).contains("from 2 seconds to 5 seconds"))}
 }

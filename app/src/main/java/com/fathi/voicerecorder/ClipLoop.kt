@@ -18,7 +18,6 @@ internal object ClipLoop {
  /** Same clip after an edit: null when it was removed, so the caller turns the loop off. */
  fun rangeOrNull(p:MultitrackProject,clipId:String):Range? = try{range(p,clipId)}catch(e:Exception){null}
  fun spokenOn(p:MultitrackProject,clipId:String,r:Range):String =
-  "Looping clip "+clipId+", "+sec(r.start,p.rate)+" to "+sec(r.end,p.rate)+" seconds. Edit values and listen. Turn it off with Loop the clip while editing."
+  "Looping "+SpokenRefs.clip(p,clipId)+", from "+SpokenTime.position(r.start,p.rate)+" to "+SpokenTime.position(r.end,p.rate)+". Edit values and listen. Turn it off with Loop the clip while editing."
  fun spokenOff():String="Clip loop off. The earlier loop range is back"
- private fun sec(f:Long,rate:Int)=String.format(Locale.US,"%.3f",f/rate.toDouble())
 }

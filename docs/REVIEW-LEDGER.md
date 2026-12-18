@@ -111,6 +111,17 @@ stops making sense. The earlier pass fixed the windows; this pass swept the noti
 | `ui/RenderWindow.kt`, `ui/SpeedPitchSection.kt`, `ui/ModelsDialog.kt`, `ui/FilesScreen.kt`, `ui/RecordScreen.kt`, `ui/SettingsScreen.kt` | yes | Nothing wrong. No clip or source id is spoken, and no time field is left in milliseconds: the only numbers these windows print are file sizes, counts and rates, and every time they show goes through the four-part form or the spoken form. | No change |
 | `ui/EnhancementDialog.kt`, `ui/EqualizerScreen.kt` | yes | The click repair window and each band's dynamic attack and release are typed in milliseconds. | No change, on purpose: these are filter parameters, and a filter value stays at one millisecond by his own rule, not a time on the timeline |
 
+## Pass 10: the last decimal seconds
+
+The same class as the glued numbers, found by searching for `%.3f`: a time said as "1.500 seconds". He never hears a
+decimal point, so every one of these had to go.
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ClipEdges.kt` | yes | The spoken report and three refusals said "Start 1.500 seconds" and "which is 8.250 seconds long". | Every time goes through `SpokenTime.position` now. |
+| `ClipLoop.kt` | yes | The loop line said "Looping clip c-8f21…, 2.000 to 5.000 seconds": an internal id and decimal seconds in one sentence. | "Looping clip 1 on track 1, from 2 seconds to 5 seconds." |
+| `TrackRipple.kt`, `TrackPanel.kt`, `InsertFile.kt`, `SelectionMoves.kt`, `ui/OsaraBar.kt` | yes | Each had its own `%.3f` helper, so a movement, a track length, an insert and the cursor jumps all spoke decimal seconds. | All five use `SpokenTime.position`, and the helpers are gone. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

@@ -43,9 +43,9 @@ internal fun ClipCursorButtons(
     val next = ClipMoves.nextClipStart(track, cursor)
     val prev = ClipMoves.prevClipStart(track, cursor)
     if (next == null && prev == null) return
-    fun at(f: Long) = String.format(java.util.Locale.US, "%.3f", f.toDouble() / project.rate)
+    fun at(f: Long) = SpokenTime.position(f, project.rate)
     Row(Modifier.horizontalScroll(rememberScrollState())) {
-        if (prev != null) TextButton(enabled = enabled, onClick = { onCursor(prev); say("Cursor at " + at(prev) + " seconds, start of the previous clip") }, modifier = Modifier.semantics { contentDescription = "Move cursor to previous clip on " + track.name }) { Text("Move cursor to previous clip") }
-        if (next != null) TextButton(enabled = enabled, onClick = { onCursor(next); say("Cursor at " + at(next) + " seconds, start of the next clip") }, modifier = Modifier.semantics { contentDescription = "Move cursor to next clip on " + track.name }) { Text("Move cursor to next clip") }
+        if (prev != null) TextButton(enabled = enabled, onClick = { onCursor(prev); say("Cursor at " + at(prev) + ", start of the previous clip") }, modifier = Modifier.semantics { contentDescription = "Move cursor to previous clip on " + track.name }) { Text("Move cursor to previous clip") }
+        if (next != null) TextButton(enabled = enabled, onClick = { onCursor(next); say("Cursor at " + at(next) + ", start of the next clip") }, modifier = Modifier.semantics { contentDescription = "Move cursor to next clip on " + track.name }) { Text("Move cursor to next clip") }
     }
 }

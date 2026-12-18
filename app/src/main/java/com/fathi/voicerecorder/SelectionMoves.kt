@@ -72,7 +72,7 @@ internal object SelectionMoves {
  }
  fun speak(p:MultitrackProject,r:Result,what:String):String {
   val starts=p.tracks.flatMap{it.clips}.filter{it.id in r.ids}.minOf{it.position}
-  val s=what+". "+r.ids.size+(if(r.ids.size==1)" clip" else " clips")+", first start "+String.format(Locale.US,"%.3f",starts/p.rate.toDouble())+" seconds"
+  val s=what+". "+r.ids.size+(if(r.ids.size==1)" clip" else " clips")+", first start "+SpokenTime.position(starts,p.rate)
   return s+(if(r.warning.isEmpty())"" else ". "+r.warning)+". Undo is available"
  }
 }

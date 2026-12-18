@@ -10,13 +10,13 @@ internal data class ClipEdges(val length:Long,val rate:Int,val start:Long=0,val 
   require(length>0 && rate>0){"A clip needs a positive length and rate, and this one has length "+length+" and rate "+rate}
   require(start>=0){"The kept part cannot start before the beginning of the clip"}
   require(end>start){"The kept part must end after it starts"}
-  require(end<=length){"The kept part cannot end after the clip, which is "+seconds(length)+" seconds long"}
+  require(end<=length){"The kept part cannot end after the clip, which is "+spoken(length)+" long"}
  }
  val kept:Long get()=end-start
  val startPercent:Double get()=start*100.0/length
  val endPercent:Double get()=(length-end)*100.0/length
- fun withStart(frames:Long):ClipEdges{require(frames in 0 until end){"Start must be from 0 up to just before the end, which is ${seconds(end-1)} seconds"};return copy(start=frames)}
- fun withEnd(frames:Long):ClipEdges{require(frames in start+1..length){"End must be after the start (${seconds(start+1)}) and at most ${seconds(length)} seconds"};return copy(end=frames)}
+ fun withStart(frames:Long):ClipEdges{require(frames in 0 until end){"Start must be from nothing up to just before the end, which is ${spoken(end-1)}"};return copy(start=frames)}
+ fun withEnd(frames:Long):ClipEdges{require(frames in start+1..length){"End must be after the start (${spoken(start+1)}) and at most ${spoken(length)}"};return copy(end=frames)}
  fun withStartPercent(p:Double):ClipEdges{
   require(p.isFinite() && p>=0.0){"Percent must be zero or more"}
   val f=Math.round(length*p/100.0);require(f<end){"Start percent is too large: start and end would cross. At most ${String.format(Locale.US,"%.2f",(end-1)*100.0/length)} percent now"}
@@ -30,8 +30,9 @@ internal data class ClipEdges(val length:Long,val rate:Int,val start:Long=0,val 
  /** Plus and minus buttons: clamp at the limits instead of refusing. */
  fun stepStart(delta:Long):ClipEdges=copy(start=(start+delta).coerceIn(0,end-1))
  fun stepEnd(delta:Long):ClipEdges=copy(end=(end+delta).coerceIn(start+1,length))
- fun seconds(frames:Long):String=String.format(Locale.US,"%.3f",frames.toDouble()/rate)
- fun describe():String="Start ${seconds(start)} seconds, ${String.format(Locale.US,"%.2f",startPercent)} percent trimmed from the start. End ${seconds(end)} seconds, ${String.format(Locale.US,"%.2f",endPercent)} percent trimmed from the end. Kept ${seconds(kept)} seconds of ${seconds(length)}."
+ /** A time in the same four places every other window speaks: hours, minutes, seconds and hundredths. */
+ fun spoken(frames:Long):String=SpokenTime.position(frames,rate)
+ fun describe():String="Start ${spoken(start)}, ${String.format(Locale.US,"%.2f",startPercent)} percent trimmed from the start. End ${spoken(end)}, ${String.format(Locale.US,"%.2f",endPercent)} percent trimmed from the end. Kept ${spoken(kept)} of ${spoken(length)}."
  val changed:Boolean get()=start!=0L || end!=length
 
  companion object {

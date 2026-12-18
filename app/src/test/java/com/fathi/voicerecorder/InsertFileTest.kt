@@ -66,6 +66,6 @@ class InsertFileTest {
  }
  @Test fun speakMentionsPushAndEnd(){
   val b=base();val a=withFile(b,"1",8000,"Take");val r=InsertFile.place(b,a,"t1",8000,true,::nid)
-  val s=InsertFile.speak(r,listOf("Take"),R);assertTrue(s,s.contains("Inserted Take, 1.000 seconds, on Voice, from 1.000 to 2.000"));assertTrue(s.contains("pushed later"))
+  val s=InsertFile.speak(r,listOf("Take"),R);assertTrue(s,s.contains("Inserted Take, 1 second, on Voice, from 1 second to 2 seconds"));assertTrue(s.contains("pushed later"))
  }
 }

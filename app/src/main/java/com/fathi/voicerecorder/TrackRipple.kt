@@ -18,7 +18,6 @@ internal object TrackRipple {
   require(p.tracks.any{it.id==trackId}){"Unknown track"}
   return p.copy(tracks=p.tracks.map{if(it.id==trackId)it.copy(ripple=value) else it})
  }
- private fun sec(frames:Long,rate:Int)=String.format(Locale.US,"%.3f",Math.abs(frames)/rate.toDouble())
  /** What an edit moved, track by track, by comparing clip starts before and after. Clips in skip are the edit itself. */
  fun speak(before:MultitrackProject,after:MultitrackProject,skip:Set<String> = emptySet()):String {
   val old=before.tracks.flatMap{t->t.clips.map{it.id to it.position}}.toMap()
@@ -29,7 +28,7 @@ internal object TrackRipple {
    val first=moves.first()
    val dir=if(first>0)"later" else "earlier"
    val same=moves.all{it==first}
-   parts.add("Ripple on "+t.name+": "+moves.size+(if(moves.size==1)" clip" else " clips")+" moved "+dir+(if(same)" by "+sec(first,after.rate)+" seconds" else " by different amounts"))
+   parts.add("Ripple on "+t.name+": "+moves.size+(if(moves.size==1)" clip" else " clips")+" moved "+dir+(if(same)" by "+SpokenTime.position(first,after.rate) else " by different amounts"))
   }
   return if(parts.isEmpty())"Ripple moved nothing" else parts.joinToString(". ")
  }

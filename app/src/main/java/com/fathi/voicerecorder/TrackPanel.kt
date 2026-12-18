@@ -6,7 +6,6 @@ import java.util.Locale
 internal object TrackPanel {
  /** Settings that copy and paste between tracks. Clips and sends are never copied this way. */
  data class Settings(val gainDb:Double,val pan:Double,val muted:Boolean,val solo:Boolean,val eq:EqSnapshot?,val filters:OrderedAudioEffects?)
- private fun sec(f:Long,r:Int)=String.format(Locale.US,"%.3f",f/r.toDouble())
  fun panText(pan:Double):String{val v=Math.round(pan*100).toInt();return if(v==0)"center" else if(v<0)"left "+(-v)+" percent" else "right "+v+" percent"}
  fun find(p:MultitrackProject,id:String):MultitrackProject.Track=requireNotNull(p.tracks.firstOrNull{it.id==id}){"Unknown track"}
  /** Every detail of the track, one per line. */
@@ -25,7 +24,7 @@ internal object TrackPanel {
    "Movement lock: "+(if(locked)"on" else "off"),
    "Ripple: "+TrackRipple.label(t)+" (project setting: "+TrackRipple.projectLabel(p.ripple)+")",
    "Clips: "+t.clips.size,
-   "Track length: "+sec(end,p.rate)+" seconds",
+   "Track length: "+SpokenTime.position(end,p.rate),
    "Filters on this track: "+filters,
    "Track EQ: "+(if(p.eq.tracks[id]!=null)"set" else "not set"),
    "Sends: "+t.sends.size+(if(t.toMaster)", goes to master" else ", does not go to master"),

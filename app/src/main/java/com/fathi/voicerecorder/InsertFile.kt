@@ -52,10 +52,9 @@ internal object InsertFile {
   return Result(q,target,name,cursor,at,placed.map{it.id},moved,overlaid,push)
  }
  fun speak(r:Result,names:List<String>,rate:Int):String {
-  fun sec(f:Long)=String.format(Locale.US,"%.3f",f/rate.toDouble())
   val what=if(names.size==1)"Inserted "+names.single() else "Inserted "+names.size+" files"
   val tail=if(r.push)(if(r.moved==0)". Nothing was after it to push" else ". "+r.moved+(if(r.moved==1)" later clip" else " later clips")+" pushed later")
    else if(r.overlaid>0)". Overlay: it now overlaps "+r.overlaid+(if(r.overlaid==1)" clip" else " clips") else ". Overlay: nothing moved"
-  return what+", "+sec(r.end-r.start)+" seconds, on "+r.trackName+", from "+sec(r.start)+" to "+sec(r.end)+tail+". The cursor is at its end. Undo is available"
+  return what+", "+SpokenTime.position(r.end-r.start,rate)+", on "+r.trackName+", from "+SpokenTime.position(r.start,rate)+" to "+SpokenTime.position(r.end,rate)+tail+". The cursor is at its end. Undo is available"
  }
 }
