@@ -135,6 +135,14 @@ decimal point, so every one of these had to go.
 | --- | --- | --- | --- |
 | `SileroRuntime.kt`, `GtcrnRuntime.kt`, `DeepFilterAudio.kt`, `FullSubNetOffline.kt`, `RoomRuntime.kt`, `PersistentModelStore.kt`, `ModelReadiness.kt` | yes | Nothing wrong that reaches him. The bare checks in these files are tensor shapes, sample counts and finiteness of model output, which are internal invariants a person cannot act on; the same judgement the earlier review pass made. The one output-destination check with no message is the same shape as the forty-four renderers already left alone on purpose. | No change |
 
+## Pass 13: the equalizer and spectral modules
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `EqSpeech.kt`, `EqPresets.kt`, `EqChain.kt`, `BiquadFilter.kt`, `AudioFft.kt`, `SpectralNoise.kt`, `NoiseProfileSearch.kt`, `RankedNoiseSearch.kt`, `EqFileAnalysis.kt`, `EqWavRender.kt` | yes | Nothing wrong that reaches him. The bare checks are FFT sizes, band counts, sample counts and parameter ranges the windows already bound; the spoken forms in `EqSpeech` already say "5 milliseconds" for a filter value, which is the right unit for a filter. | No change |
+
+The same sweep also closed the boolean class for good: a search of the whole main source for a spoken or written line that joins a Boolean now finds nothing, so the "true" and "false" the capture evidence used to say cannot come back anywhere else.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
