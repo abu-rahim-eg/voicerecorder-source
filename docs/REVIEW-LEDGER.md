@@ -230,6 +230,16 @@ against that rule.
 | --- | --- | --- | --- |
 | `ui/MultitrackDialog.kt` | yes | Eight track and clip actions said what happened without saying which track or clip it happened to. Muting track 2 said only "Muted", so with three tracks he could not tell which one went quiet; the volume and pan lines were the same; and the clip mute said "Clip mute toggled", which does not even say whether it muted or unmuted. | Every one names its subject: "Voice muted", "Music volume 3 decibels", "Music pan 40 percent left", "Track 3 moved up", "clip 2 on track 1 muted". The clip mute now says the new state, read from the project before the change so the word is right. |
 
+## Pass 25: the rest of the action lines, and the two export files that were still unread
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `FlacWavExport.kt` | yes, first time since the review began | Nothing wrong. It is the strongest file read so far: every failure is wrapped with the stage it happened in, the source identity is checked before publication, the whole decode is compared byte for byte against the original, the temporary file is synced and then moved, and the codec is released on every path. Every refusal names itself. | No change |
+| `PlatformCompressedExport.kt` | yes, first time since the review began | Nothing wrong. Same shape: explicit PCM16 preparation, the encoder's own output format checked against what was asked for, monotonic timestamps enforced, the container reopened and its track re-read before the file is published, and the temporary file deleted on every path. | No change |
+| every other action line in the ui package | yes | Nothing wrong left. What a delete, a nudge, a ducking change and a group create say already names its subject and its amount. | No change |
+
+Both files were on the original stop list as still unread; they are read now.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
