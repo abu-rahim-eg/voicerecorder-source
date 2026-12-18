@@ -73,6 +73,17 @@ stops making sense. The earlier pass fixed the windows; this pass swept the noti
 | `RecoveryFiles.kt` | yes | Nothing wrong. A recovered file gets a unique visible name and no existing file is ever replaced; when the move itself fails the caller is handed the file that still exists rather than a name that does not. | No change |
 | `RecordingsRepo.kt` | yes | Nothing wrong. One unreadable folder does not hide the other folder's recordings, the metadata reader is released on every path, and a rename or delete failure is logged and reported as a failure rather than as success. | No change |
 
+## Pass 5: the export path
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `FrozenFileExport.kt` | yes | Nothing wrong. Every format choice is a real renderer, a rate change goes through one preparation file that is deleted afterwards, and an unsupported rate is refused with the list of supported ones. | No change |
+| `Mp3WavExport.kt` | yes | Nothing wrong. The encoder format is checked against the verified source, the final gapless tag is written before publication and cannot exceed the file, the published stream is checked for a frame header, and the input is hashed again before the move. | No change |
+| `VorbisWavExport.kt` and its page check | yes | Nothing wrong. The page walk checks the sequence number, the serial, the identification header, the final granule count against the source length and the end-of-stream flag, and it recomputes each page checksum. | No change |
+| `AlignedRateConversion.kt` | yes | Nothing wrong. The result is forced to the exact frame count the later stages compare against, trimming or padding with silence at the end only, and the prepared and exact files are both deleted on every path. | No change |
+| `ConversionPlan.kt` | yes | Nothing wrong. Bypassed and zero-mix filters are left out of the pass and out of the skipped list, a filter that cannot run is named with its reason, and a rate that cannot be prepared is refused rather than guessed. The full explanation is spoken the first time in the process and the short line after that, with a control that speaks the full one again; that is deliberate, though the comment says "in a session". | No change |
+| `FlacWavExport.kt`, `PlatformCompressedExport.kt` | not yet | | Next pass |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
