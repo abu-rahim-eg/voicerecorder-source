@@ -104,6 +104,13 @@ stops making sense. The earlier pass fixed the windows; this pass swept the noti
 | `ui/FileCrossfadePanel.kt` | yes | The crossfade point was a hand-rolled text box: it showed the written form, but a value it could not read left the point unchanged and said nothing, so a mistyped point was silently ignored. | The point is the same four-part field as everywhere else, with a refusal that names the two ends it must sit between. |
 | `ui/FileFadePanel.kt` | yes | Nothing wrong. Its custom length already goes through the four-part field, its presets speak as lengths, and every announcement says the fade as a length. | No change |
 
+## Pass 9: the rest of the windows
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/RenderWindow.kt`, `ui/SpeedPitchSection.kt`, `ui/ModelsDialog.kt`, `ui/FilesScreen.kt`, `ui/RecordScreen.kt`, `ui/SettingsScreen.kt` | yes | Nothing wrong. No clip or source id is spoken, and no time field is left in milliseconds: the only numbers these windows print are file sizes, counts and rates, and every time they show goes through the four-part form or the spoken form. | No change |
+| `ui/EnhancementDialog.kt`, `ui/EqualizerScreen.kt` | yes | The click repair window and each band's dynamic attack and release are typed in milliseconds. | No change, on purpose: these are filter parameters, and a filter value stays at one millisecond by his own rule, not a time on the timeline |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
