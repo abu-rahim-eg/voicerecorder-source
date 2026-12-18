@@ -29,8 +29,8 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
     var advanced by remember { mutableStateOf(false) }
     var manualDb by remember { mutableStateOf("12") }
     val shape = remember { mutableStateMapOf<String, String>() }
-    var fadeIn by remember { mutableStateOf(project.autoFadeInMs.toString()) }
-    var fadeOut by remember { mutableStateOf(project.autoFadeOutMs.toString()) }
+    var fadeInMs by remember { mutableStateOf(project.autoFadeInMs.toLong()) }
+    var fadeOutMs by remember { mutableStateOf(project.autoFadeOutMs.toLong()) }
     var percentText by remember { mutableStateOf("") }
     var presetName by remember { mutableStateOf("") }
     val presetRoot = remember { LargeModelStore.root() }
@@ -139,9 +139,9 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
             Text("When rules overlap: " + project.duckCombine.name.lowercase() + ". Multiply stacks them, deepest uses the strongest one, first uses the first active rule in list order.")
             TextButton(onClick = { val m = DuckCombine.values()[(project.duckCombine.ordinal + 1) % DuckCombine.values().size]; onUpdate(DuckRules.setCombine(project, m)); say("Overlap mode " + m.name.lowercase()) }) { Text("Overlap mode: " + project.duckCombine.name.lowercase() + ", press to change") }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                OutlinedTextField(value = fadeIn, onValueChange = { fadeIn = it }, singleLine = true, label = { Text("Auto fade in at the project start, ms, 0 is off") })
-                OutlinedTextField(value = fadeOut, onValueChange = { fadeOut = it }, singleLine = true, label = { Text("Auto fade out at the project end, ms, 0 is off") })
-                TextButton(onClick = { try { onUpdate(DuckRules.setAutoFade(project, fadeIn.trim().toInt(), fadeOut.trim().toInt())); say("Auto fade of ducked tracks set to " + fadeIn.trim() + " ms in and " + fadeOut.trim() + " ms out") } catch (e: Exception) { say(e.message ?: "Type whole milliseconds") } }) { Text("Apply auto fade") }
+                HundredthsField("Auto fade in at the project start, off when zero", fadeInMs, { v -> if (v !in 0L..30000L) "An auto fade runs from nothing up to thirty seconds." else null }, { fadeInMs = it }, say)
+                HundredthsField("Auto fade out at the project end, off when zero", fadeOutMs, { v -> if (v !in 0L..30000L) "An auto fade runs from nothing up to thirty seconds." else null }, { fadeOutMs = it }, say)
+                TextButton(onClick = { try { onUpdate(DuckRules.setAutoFade(project, fadeInMs.toInt(), fadeOutMs.toInt())); say("Auto fade of ducked tracks set to " + SpokenTime.length(fadeInMs) + " in and " + SpokenTime.length(fadeOutMs) + " out") } catch (e: Exception) { say(e.message ?: "Type whole milliseconds") } }) { Text("Apply auto fade") }
             }
             for (r in project.duckRules) {
                 Text(r.name + if (r.enabled) ", on" else ", bypassed")

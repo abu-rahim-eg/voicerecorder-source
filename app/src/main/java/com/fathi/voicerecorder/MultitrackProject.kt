@@ -42,7 +42,7 @@ internal data class MultitrackProject(
     require(clip.position>=0 && clip.position<=Long.MAX_VALUE-clip.frames)
    }
   }
-  eq.validate(this);effects.validate(this);TrackGroups.validateAll(this,groups);DuckRules.validateAll(this,duckRules);require(autoFadeInMs in 0..30000 && autoFadeOutMs in 0..30000){"Auto fade must be 0 to 30000 ms"};TrackSends.validateAll(this)
+  eq.validate(this);effects.validate(this);TrackGroups.validateAll(this,groups);DuckRules.validateAll(this,duckRules);require(autoFadeInMs in 0..30000 && autoFadeOutMs in 0..30000){"An auto fade runs from nothing up to thirty seconds"};TrackSends.validateAll(this)
   // The start and the end of the mix: nothing stored means the whole project, and a stored pair must fit inside it.
   require(mixStartFrame>=0L && mixEndFrame>=0L) {"The start and the end of the mix cannot be negative"}
   if(mixStartFrame!=0L || mixEndFrame!=0L) require(mixStartFrame<mixEndFrame && mixEndFrame<=durationFrames) {"The start and the end of the mix must sit inside the project, with the start before the end"}

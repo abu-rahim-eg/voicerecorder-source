@@ -69,7 +69,7 @@ internal object DuckRules {
   val r=l.removeAt(i);l.add(j,r);return p.copy(duckRules=l)
  }
  fun setCombine(p:MultitrackProject,mode:DuckCombine)=p.copy(duckCombine=mode)
- fun setAutoFade(p:MultitrackProject,inMs:Int,outMs:Int):MultitrackProject{require(inMs in 0..30000 && outMs in 0..30000){"Auto fade must be 0 to 30000 ms"};return p.copy(autoFadeInMs=inMs,autoFadeOutMs=outMs).also{it.validate()}}
+ fun setAutoFade(p:MultitrackProject,inMs:Int,outMs:Int):MultitrackProject{require(inMs in 0..30000 && outMs in 0..30000){"An auto fade runs from nothing up to thirty seconds"};return p.copy(autoFadeInMs=inMs,autoFadeOutMs=outMs).also{it.validate()}}
  /** Whole-project gain of a ducked track at a frame: fade in at the start, fade out at the end. Applies only to tracks some enabled rule lowers. */
  fun autoFadeGain(p:MultitrackProject,frame:Long):Double{
   var g=1.0;val inF=p.autoFadeInMs.toLong()*p.rate/1000;val outF=p.autoFadeOutMs.toLong()*p.rate/1000

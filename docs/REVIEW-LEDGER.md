@@ -90,6 +90,13 @@ stops making sense. The earlier pass fixed the windows; this pass swept the noti
 | --- | --- | --- | --- |
 | `ui/ClipEdgesDialog.kt` | yes | Three faults. Its three typed time fields still took free text in the old style ("1.5s", "10ms") instead of the four places the rest of the app uses. Its preview label named the clip by its internal id, so a spoken line said "kept part of clip c-8f21…". And its step refusal said "Type a step like 10ms", which teaches the old style back to him. | The three fields are four-part fields with a refusal that names the limit and the other value each depends on, the preview says the clip by its place, and the refusal says to type a step longer than nothing. The clip-id guard now covers this window too. |
 
+## Pass 7: the ducking window and its two fades
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/DuckingDialog.kt`, `DuckRules.kt`, `MultitrackProject.kt` | yes | The two automatic fades at the project start and end were typed as raw milliseconds ("Auto fade in at the project start, ms, 0 is off"), and both refusals said "Auto fade must be 0 to 30000 ms". That is a time, so it belongs in the four places like every other time. | Both fields are four-part typed lengths with the same limit, the spoken line says the fade as a length ("300 hundredths in and 1 second out"), and both refusals say an auto fade runs from nothing up to thirty seconds. |
+| `ui/TimelineMovementBar.kt` | yes | The custom movement step takes a bare whole number of the current unit and its refusal already teaches hundredths ("ten milliseconds, twenty, thirty"), so it says what it means. | No change, on purpose: a step count is not a time position |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
