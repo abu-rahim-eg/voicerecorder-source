@@ -143,6 +143,25 @@ decimal point, so every one of these had to go.
 
 The same sweep also closed the boolean class for good: a search of the whole main source for a spoken or written line that joins a Boolean now finds nothing, so the "true" and "false" the capture evidence used to say cannot come back anywhere else.
 
+## Pass 14: the project, timeline and ducking modules
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MultitrackProject.kt`, `MultitrackTimeline.kt`, `MultitrackMixer.kt`, `MultitrackStatus.kt`, `TrackSends.kt`, `TrackGroups.kt`, `DuckingEngine.kt`, `DuckRules.kt`, `DuckHelp.kt` | yes | Nothing wrong that reaches him. The bare checks are label lengths, rate ranges, frame counts and page sizes; `MultitrackStatus.clock` already speaks through `SpokenTime.position`, and the ducking rules name their own limits. | No change |
+
+## Where the review stands
+
+The three classes the review keeps finding are now swept across the whole of `app/src/main` in one go rather than file by
+file, and each sweep comes back empty:
+
+- a spoken or written line that joins a Boolean: none left;
+- a spoken time formatted outside `SpokenTime` and `ClockFields`: none left, the last six went in pass 10;
+- a spoken line that concatenates an internal id: none left, and a guard in `SpokenRefsTest` fails if one comes back in
+  any file that speaks a clip.
+
+What is left is correctness reading, file by file, of the roughly 380 source files this ledger has not named yet, plus
+the 300 test files. That is the work that continues.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
