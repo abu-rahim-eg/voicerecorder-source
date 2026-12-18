@@ -16,7 +16,8 @@ internal object CaptureEvidence {
  fun declaration(context:Context,config:CaptureConfig,summary:String){history(context).append(CaptureEvidenceHistory.Entry(System.currentTimeMillis(),CaptureEvidenceHistory.Kind.DECLARATION,environment(context),config.toString(),summary.take(16000)))}
  fun observation(context:Context,config:CaptureConfig,environmentAtStart:String,file:File,committedBytes:Long,failed:Boolean) {
   val now=environment(context)
-  val summary="PCM capture observation only, not listening or physical-routing approval. Fully committed PCM bytes: "+committedBytes+". Capture error flagged: "+failed+". File present after finalization: "+file.isFile+". Environment changed during capture: "+(now!=environmentAtStart)+". Temporary encoding/continuation files may later move or be removed."
+  fun yes(flag:Boolean)=if(flag)"yes" else "no"
+  val summary="PCM capture observation only, not listening or physical-routing approval. Fully committed PCM: "+committedBytes+" bytes. Capture error flagged: "+yes(failed)+". File present after finalization: "+yes(file.isFile)+". Environment changed during capture: "+yes(now!=environmentAtStart)+". Temporary encoding/continuation files may later move or be removed."
   history(context).append(CaptureEvidenceHistory.Entry(System.currentTimeMillis(),CaptureEvidenceHistory.Kind.CAPTURE_OBSERVATION,environmentAtStart,config.toString(),summary))
  }
  fun display(context:Context):String {
