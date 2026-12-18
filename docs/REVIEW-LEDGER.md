@@ -51,6 +51,25 @@ The rules the review judges against, all from his own words:
 | `ClipJoints.kt` | yes | Three spoken lines named a clip by its internal id: "Duplicated c-8f21… on Voice", "Fade out of c-8f21… and fade in of c-3a90…", "Gap between c-8f21… and c-3a90… is now". That is the one thing `SpokenRefs` exists to prevent, and a check already guarded one window against it. | All three now say the clip by its place, "clip 2 on track 1". |
 | `ClipMoves.kt`, `MultitrackStatus.kt`, `ClipDetails.kt` | yes | The same id leak in three more places: the clip description, the filter list entry for a clip, and the move description. | All three use `SpokenRefs`, and the guard check in `SpokenRefsTest` now covers every file that says a clip out loud, so a fourth one cannot appear unnoticed. |
 
+## Pass 3: every number glued to the word beside it
+
+The class is the one `SpokenSpacingTest` was written for: a screen reader runs "exceeds8" together and the sentence
+stops making sense. The earlier pass fixed the windows; this pass swept the notices behind them.
+
+| Where | Found | Done |
+| --- | --- | --- |
+| `AudioArrangementJournal.kt`, `AudioBatch.kt`, `AudioDecisionSnapshots.kt`, `AudioExportJobs.kt`, `CaptureCapabilities.kt`, `CapturedPcmFinalizer.kt`, `ExportConversionNotice.kt`, `FlacWavExport.kt`, `FrozenFileExport.kt`, `InstalledModelCatalog.kt`, `LoudnessWavAnalysis.kt`, `Mp3WavExport.kt`, `MultibandCompressor.kt`, `SpeexAudio.kt`, `VorbisWavExport.kt`, `WebrtcAudio.kt`, `WorkingAudioNotice.kt` | Seventeen notices had a number joined to a word: "History exceeds8 MiB", "Choose1 to100 files", "must contain16-bit audio", "requires16-bitPCM WAV at16,44.1 or48kHz", "Bundled LAME4.0 … after16-bit", "already32-bit float", "below49%", "at 8 or16 kHz", "revision502ebfab", and the same shape in ten more. | All seventeen read with a space now. Twenty-two new checks in `SpokenSpacingTest` fail if any of them comes back, and the one older check that had fixed the glued wording in place (`WorkingAudioNoticeTest`) now expects the separated form. |
+
+## Pass 4: the capture path, started
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `CaptureStartup.kt` | yes | Nothing wrong. The rollback runs on any failure and the failure is rethrown. | No change |
+| `CaptureCompletion.kt` | yes | Nothing wrong. Each terminal step runs even when an earlier one throws, and a failing failure reporter cannot stop the rest. | No change |
+| `RecordingSession.kt` | yes | Nothing wrong. Every state change is synchronized, a read boundary keeps a block that started before a pause out, and finishing twice is safe. | No change |
+| `CaptureEvidence.kt` | yes | The evidence summary said "true" and "false" where a person reads it, so a spoken line read "Capture error flagged: true". | The three flags read "yes" and "no" now. |
+| `RecorderService.kt` | first 260 of 714 lines | Nothing wrong in the part read: the start guards name the format and the fix, the encoded-capture path keeps the PCM when encoding fails and says where it was kept, and the continue path refuses a non-WAV file and a 24-bit capture below Android 12 with its own sentence. | No change so far; the rest of the file is still to read |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
