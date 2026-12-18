@@ -3,6 +3,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fathi.voicerecorder.IntervalRepair
+import com.fathi.voicerecorder.SpokenTime
 
 @Composable
 internal fun RepairIntervalControls(p:IntervalRepair.Parameters,enabled:Boolean,onChange:(IntervalRepair.Parameters)->Unit) {

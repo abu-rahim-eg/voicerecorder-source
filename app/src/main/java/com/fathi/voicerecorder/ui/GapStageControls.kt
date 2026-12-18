@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.fathi.voicerecorder.GapShortening
+import com.fathi.voicerecorder.SpokenTime
 @Composable
 internal fun GapStageControls(p:GapShortening.Parameters,enabled:Boolean,onChange:(GapShortening.Parameters)->Unit) {
  val view=androidx.compose.ui.platform.LocalView.current
