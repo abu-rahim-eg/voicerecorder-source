@@ -5,6 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +57,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
   TextButton(onClick={addNormalize(null,false)}){Text("Add Normalize at the end")}
   TextButton(enabled=chain.items.isNotEmpty(),onClick={numbering=true}){Text("Numbered filter list, select and reorder")}
   TextButton(onClick={presetNote=null;presetList=EnhancementPresets.list(context.filesDir);presetsOpen=true}){Text("Named presets, save or open")}
-  if(rate!=null && channels!=null)OrderedEffectsCompatibility.issues(chain.copy(bypass=wholeBypass),rate,channels).forEach{Text(it,color=MaterialTheme.colorScheme.error)}
+  if(rate!=null && channels!=null)OrderedEffectsCompatibility.issues(chain.copy(bypass=wholeBypass),rate,channels).forEach{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
   chain.misplaced().forEach{Text(it)}
   if(chain.items.isEmpty())Text("No filters")
   chain.items.forEachIndexed{index,item->
@@ -83,7 +85,7 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
    }
    if(selected==item.id)OrderedEffectSettings(item,onTools={kind->if(kind==null)adding=true else try{addFilter(kind)}catch(e:Exception){issue=e.message}},onAudition=onAudition?.let{audition->{value->audition(chain.replace(value).copy(bypass=wholeBypass))}},onPanSolo=onPanSolo){replace(it)}
   }
-  issue?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
  }
  transport?.invoke()
  }},confirmButton={TextButton(onClick={onApply(chain.copy(bypass=wholeBypass))}){Text("Apply filter list")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})

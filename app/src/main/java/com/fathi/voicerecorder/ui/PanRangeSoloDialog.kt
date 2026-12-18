@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -54,7 +57,7 @@ internal fun PanRangeSoloDialog(source:File,label:String,params:PanRangeMute.Par
    ready=file;stale=false;PanRangeSoloCache.put(source,params,file)
    view.announceForAccessibility("Ready. The preview matches the current settings.")}}){Text("Prepare the preview")}
   if(busy){Text("Preparing, "+percent.intValue+" percent");TextButton(onClick={job?.cancel()}){Text("Cancel preparing")}}
-  error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
   ready?.let{file->Text("Ready. This preview matches the current settings.");FilePreviewPlayer(file)}
  }},confirmButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Close")}})
 }

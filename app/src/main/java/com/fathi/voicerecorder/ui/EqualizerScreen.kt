@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -464,7 +465,7 @@ private fun InlineValueRow(
         Column {
             OutlinedTextField(value = text, onValueChange = { text = it; error = false }, singleLine = true, isError = error,
                 label = { Text(hint) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-            if (error) Text("Not a value in the shown range. Check the example above, then press Apply again.", color = MaterialTheme.colorScheme.error,
+            if (error) Text("Not a value in the shown range. Check the example above, then press Apply again.", modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         }
     }, confirmButton = {

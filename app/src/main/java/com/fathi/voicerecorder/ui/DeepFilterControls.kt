@@ -1,5 +1,9 @@
 package com.fathi.voicerecorder.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,5 +27,5 @@ internal fun DeepFilterControls(value:DeepFilterSettings,change:(DeepFilterSetti
   EffectValueControl("Maximum ERB local SNR",value.maximumErbSnr.toInt(),-100..100," dB",true){update(value.copy(maximumErbSnr=it.toFloat()))}
  }
  TextButton(onClick={change(DeepFilterSettings());error=null}){Text("Reset native DeepFilter settings")}
- error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+ error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
 }

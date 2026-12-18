@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -75,7 +77,7 @@ internal fun ClockBoundField(
         Text(name + ": " + spoken, style = MaterialTheme.typography.labelSmall)
         TextButton(onClick = onOpenBoxes, modifier = Modifier.focusRequester(boxesFocus).semantics { contentDescription = name + ", open the four boxes for hours, minutes, seconds and " + ClockFields.PLACE_WORD }) { Text("Boxes") }
         Text("Four numbers: hours, minutes, seconds, then " + ClockFields.PLACE_WORD + ".", style = MaterialTheme.typography.labelSmall)
-        if (refusal.isNotEmpty()) Text(refusal, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        if (refusal.isNotEmpty()) Text(refusal, style = MaterialTheme.typography.labelSmall, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -123,6 +125,6 @@ internal fun HundredthsField(
             modifier = Modifier.fillMaxWidth()
         )
         Text(name + ": " + ClockFields.speak(ms), style = MaterialTheme.typography.labelSmall)
-        if (refusal.isNotEmpty()) Text(refusal, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        if (refusal.isNotEmpty()) Text(refusal, style = MaterialTheme.typography.labelSmall, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
     }
 }

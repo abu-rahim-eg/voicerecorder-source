@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +37,6 @@ import kotlinx.coroutines.*
     TextButton(enabled=!busy,onClick={busy=true;scope.launch{try{withContext(Dispatchers.IO){check(AudioExportService.activeId!=job.id);AudioExportJobs.remove(if(interrupted)job.copy(state=AudioExportJobs.State.INTERRUPTED)else job)};jobs=withContext(Dispatchers.IO){AudioExportJobs.list(context.filesDir)}}catch(e:Exception){error=e.message}finally{busy=false}}}){Text("Remove private job input only")}
    }
   }
-  error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
  }},confirmButton={TextButton(onClick=onDismiss){Text("Close")}})
 }

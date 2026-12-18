@@ -1,5 +1,9 @@
 package com.fathi.voicerecorder.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.foundation.layout.*
@@ -79,6 +83,6 @@ internal fun AudioImportDialog(uri: Uri,onDismiss: ()->Unit,onImported: ()->Unit
    Text("Checking or copying locally. Cancellation waits for the current provider call to return.")
    TextButton(onClick={job?.cancel()}){Text("Cancel import operation")}
   }
-  issue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+  issue?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error) }
  } },confirmButton={ if(!collision) TextButton(enabled=ready && !busy && name.isNotBlank(),onClick={ start(null) }) { Text("Copy and keep source") } },dismissButton={ TextButton(enabled=!busy,onClick=onDismiss) { Text("Close") } })
 }

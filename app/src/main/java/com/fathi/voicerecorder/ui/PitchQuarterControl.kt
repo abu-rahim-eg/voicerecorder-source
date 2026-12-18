@@ -5,6 +5,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,7 +47,7 @@ private fun QuarterControl(
         Column {
             OutlinedTextField(value = input, onValueChange = { input = it; error = false }, singleLine = true, isError = error,
                 label = { Text(rangeText) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-            if (error) Text(errorText, color = MaterialTheme.colorScheme.error)
+            if (error) Text(errorText, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = { TextButton(onClick = {
         val q = parse(input)

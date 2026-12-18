@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -179,7 +180,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
                 Text(com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(position) + " of " + com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(duration))
                 if(duration>0)TextButton(onClick={goToTime=true}){Icon(AppIcons.AccessTime,contentDescription=null);Text("Go to time")}
                 if(goToTime && duration>0)GoToTimeDialog(position,duration,{player.seekTo(it)}){goToTime=false}
-                playbackError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                playbackError?.let { Text(it, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error) }
                 continuationRefusal?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(

@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
@@ -52,7 +55,7 @@ internal fun Pcm16PreparationDialog(recording:Recording,onDismiss:()->Unit,onPre
     };currentCoroutineContext().ensureActive();preview=result.first;report=result.second;original=result.third;expected=withContext(Dispatchers.IO){DraftJournal.identity(result.first)};speechView.announceForAccessibility("PCM16 preview ready. ${result.second.rate} Hz,${result.second.channels} channels retained,16-bit integer, gain ${result.second.gainDb} dB. Original unchanged.")
    }}){Text("Render PCM16 preview")}
    report?.let{Text("Preview: ${String.format(java.util.Locale.US,"%.3f",it.frames.toDouble()/it.rate)} seconds, ${it.rate} Hz, ${it.channels} channels. Applied gain ${it.gainDb} dB.")}
-   issue?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+   issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
    if(busy)TextButton(onClick={job?.cancel()}){Text("Cancel processing")}
   }
   preview?.let{key(it.absolutePath){FilePreviewPlayer(it)}}

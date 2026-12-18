@@ -13,6 +13,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -196,7 +198,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                 },modifier=Modifier.semantics { contentDescription="Enable processed preview" })
                 Text("Enable processed preview")
             }
-            issue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+            issue?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error) }
             WorkingAudioReadout(recording.file,saved,issue)
             saved?.let { Text("Saved separate recording: "+it+(if(savedStopsAtEnd) ". It stops at the end box." else "")) }
         }

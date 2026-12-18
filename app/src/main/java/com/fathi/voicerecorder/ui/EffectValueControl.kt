@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,7 +36,7 @@ internal fun EffectValueControl(label: String,value: Int,range: IntRange,unit: S
     if(editing) AlertDialog(onDismissRequest={ editing=false },title={ Text(label) },text={
         Column {
             OutlinedTextField(value=input,onValueChange={ input=it;error=false },singleLine=true,label={ Text(range.first.toString()+" to "+range.last+unit) },isError=error,keyboardOptions=KeyboardOptions(keyboardType=if(range.first<0) KeyboardType.Ascii else KeyboardType.Number))
-            if(error) Text("Enter a whole number in the shown range.",color=MaterialTheme.colorScheme.error)
+            if(error) Text("Enter a whole number in the shown range.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
         }
     },confirmButton={ TextButton(onClick={
         val parsed=input.toIntOrNull()
@@ -75,7 +78,7 @@ internal fun EffectFineControl(label: String,value: Float,minimum: Float,maximum
     }
     if(editing) AlertDialog(onDismissRequest={ editing=false },title={ Text(label) },text={ Column {
         OutlinedTextField(value=text,onValueChange={ text=it;error=false },singleLine=true,isError=error,label={ Text(minimum.toString()+" to "+maximum+unit) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii))
-        if(error) Text("Enter a finite number in the shown range.",color=MaterialTheme.colorScheme.error)
+        if(error) Text("Enter a finite number in the shown range.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
     } },confirmButton={ TextButton(onClick={
         val parsed=com.fathi.voicerecorder.NumericEffectValue.parse(text,minimum,maximum)
         if(parsed==null) error=true else { onChange(parsed);editing=false }

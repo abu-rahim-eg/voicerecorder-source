@@ -203,6 +203,15 @@ the 300 test files. That is the work that continues.
 | --- | --- | --- | --- |
 | `TempoPitchAudio.kt`, `TempoPitchPreview.kt`, `TempoPitchEdit.kt`, `RecorderService.kt` | yes | Nothing wrong. Every refusal in the recorder names itself and what to do next ("Microphone gate needs a WAV, MP3, FLAC or Vorbis recording", "Selected app shares a UID or cannot be isolated. Choose another app"), and the bare checks left are the output-destination and 32-bit float shapes the review already judged. | No change |
 
+## Pass 21: every refusal that was only shown
+
+Fathi's priority from here on: anything wrong in what he hears comes before any tidying. This pass is the first one run
+against that rule.
+
+| Area | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/` refusals shown as red text | all 23 lines across 19 files | A refusal that only appears as red text under a box is silent to him: pressing Apply and getting a red line says nothing at all. The app already used a live region for a few messages (a share result, a room message, an MP3 export note), so the pattern was there but most refusals did not use it. | Every one of the 23 refusal lines is now a polite live region, so TalkBack speaks it the moment it appears, in every one of those windows: pan and range, filter audition, effect values, value actions, deep filter, spec controls, the clock boxes, PCM preparation, target commands, the ordered effects editor, audio import, EQ export, the player, pitch quarters, denoise, the arrangement window, both clock fields and export jobs. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalContext
@@ -90,7 +93,7 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
   TextButton(enabled=!busy && diskReady && history.canUndo,onClick={change("Arrangement change undone"){it.undo()}}){Text("Undo arrangement change")}
   TextButton(enabled=!busy && diskReady && history.canRedo,onClick={change("Arrangement change redone"){it.redo()}}){Text("Redo arrangement change")}
   feedback?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
-  issue?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
  }},confirmButton={TextButton(enabled=!busy && diskReady && recovered==null,onClick={onApply(plan)}){Text("Use arrangement")}},dismissButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Close without applying")}})
  if(replacePrompt)AlertDialog(onDismissRequest={replacePrompt=false},title={Text("Replace saved draft history?")},text={Text("The first new edit replaces this original's saved draft and its undo/redo. No audio or named snapshots are deleted. Closing now without editing leaves the saved draft intact.")},confirmButton={TextButton(onClick={recovered=null;replacePrompt=false;feedback="Fresh draft selected; saved history changes only on next edit"}){Text("Use current arrangement as fresh draft")}},dismissButton={TextButton(onClick={replacePrompt=false}){Text("Keep saved draft")}})
 }

@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,6 @@ internal fun SelectedTargetCommands(project:MultitrackProject,selection:Multitra
    TextButton(enabled=parent.id !in locked,onClick={edit{project.split(c.id,TrimPlan.msToFrames(split,project.rate),"c"+UUID.randomUUID().toString().replace("-",""))}}){Text("Split clip")}
    TextButton(onClick={onRemove("clip",c.id)}){Text("Remove clip decisions")}
   }
-  issue?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
  }},confirmButton={TextButton(onClick=onDismiss){Text("Close commands")}})
 }

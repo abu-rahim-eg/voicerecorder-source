@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -46,7 +49,7 @@ internal fun FilterAuditionDialog(render:(File,()->Boolean)->OrderedEffectsAudit
     if(!pair.aligned)Text("This stage changes time. Input and result have separate timelines; subtracting them would be misleading. Difference is unavailable.")
    }
    if(busy){Text("Rendering preview");TextButton(onClick={job?.cancel()}){Text("Cancel processing")}}
-   error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+   error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
   }
   if(!matched)playing?.let{key(it.absolutePath){Text("Loudness target: selected audition audio");LoudnessSummaryControl(it,!busy);FilePreviewPlayer(it)}}
  }},confirmButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Close audition")}})

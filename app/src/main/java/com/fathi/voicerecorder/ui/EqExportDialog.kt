@@ -3,6 +3,9 @@ package com.fathi.voicerecorder.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
@@ -50,11 +53,11 @@ internal fun EqExportDialog(recording: Recording,snapshot: EqSnapshot,transport:
         peak?.let { p ->
             Text("Measured sample peak: "+(if(p==0f) "silence" else "%.2f dBFS".format(java.util.Locale.US,20*log10(p)))+". Not true peak or LUFS.")
             if(p>=1f) {
-                Text("Result reaches or exceeds full scale. Float WAV preserves it but playback or later conversion may clip. Lower EQ gain and export again, or explicitly keep this overrange result.",color=MaterialTheme.colorScheme.error)
+                Text("Result reaches or exceeds full scale. Float WAV preserves it but playback or later conversion may clip. Lower EQ gain and export again, or explicitly keep this overrange result.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
                 androidx.compose.foundation.layout.Row { Checkbox(checked=confirmed,onCheckedChange={ confirmed=it });Text("Keep overrange float result") }
             }
         }
-        issue?.let { Text(it,color=MaterialTheme.colorScheme.error) };saved?.let { Text("Saved separate recording: "+it) }
+        issue?.let { Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error) };saved?.let { Text("Saved separate recording: "+it) }
         }
         transport?.invoke()
     } },confirmButton={ TextButton(enabled=!busy && file!=null && saved==null && (peak?.let { it<1f || confirmed }==true),onClick={

@@ -18,6 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -85,7 +88,7 @@ internal fun ClockBoxesDialog(
                 BoxRow("Minutes", "Minutes", minutes, { minutes = it; apply() }, null, focusManager)
                 BoxRow("Seconds", "Seconds", seconds, { seconds = it; apply() }, null, focusManager)
                 BoxRow("Hundredths, 0 to 99", "Hundredths", place, { place = it; apply() }, null, focusManager)
-                if (refusal.isNotEmpty()) Text(refusal, color = MaterialTheme.colorScheme.error)
+                if (refusal.isNotEmpty()) Text(refusal, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = { TextButton(onClick = { onClose() }) { Text("Close") } }
