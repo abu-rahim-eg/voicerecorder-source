@@ -28,7 +28,7 @@ internal object TrackRipple {
    val first=moves.first()
    val dir=if(first>0)"later" else "earlier"
    val same=moves.all{it==first}
-   parts.add("Ripple on "+t.name+": "+moves.size+(if(moves.size==1)" clip" else " clips")+" moved "+dir+(if(same)" by "+SpokenTime.position(first,after.rate) else " by different amounts"))
+   parts.add("Ripple on "+t.name+": "+moves.size+(if(moves.size==1)" clip" else " clips")+" moved "+dir+(if(same)" by "+SpokenTime.position(Math.abs(first),after.rate) else " by different amounts"))
   }
   return if(parts.isEmpty())"Ripple moved nothing" else parts.joinToString(". ")
  }
