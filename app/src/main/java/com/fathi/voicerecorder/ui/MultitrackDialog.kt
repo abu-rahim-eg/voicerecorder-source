@@ -58,7 +58,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  var edgesClip by remember{mutableStateOf<String?>(null)}
  var detailsClip by remember{mutableStateOf<String?>(null)}
  var panelClip by remember{mutableStateOf<String?>(null)}
- var gotoOpen by remember{mutableStateOf(false)};var gotoText by remember{mutableStateOf("")}
+ var gotoOpen by remember{mutableStateOf(false)};var gotoMs by remember{mutableStateOf(0L)}
  var shiftOpen by remember{mutableStateOf(false)};var shiftText by remember{mutableStateOf("1")}
  var insertOpen by remember{mutableStateOf(false)};var insertPush by remember{mutableStateOf(true)}
  var loopClipId by remember{mutableStateOf<String?>(null)};var loopRange by remember{mutableStateOf<ClipLoop.Range?>(null)}
@@ -67,15 +67,15 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  var nudgeText by remember{mutableStateOf("")}
  var silenceOpen by remember{mutableStateOf(false)}
  var dupOpen by remember{mutableStateOf(false)}
- var joinOpen by remember{mutableStateOf(false)};var joinText by remember{mutableStateOf("50ms")};var joinEqual by remember{mutableStateOf(true)}
- var gapOpen by remember{mutableStateOf(false)};var gapText by remember{mutableStateOf("500ms")}
+ var joinOpen by remember{mutableStateOf(false)};var joinMs by remember{mutableStateOf(50L)};var joinEqual by remember{mutableStateOf(true)}
+ var gapOpen by remember{mutableStateOf(false)};var gapMs by remember{mutableStateOf(500L)}
  var bounceId by remember{mutableStateOf<String?>(null)}
  var pauseClipId by remember{mutableStateOf<String?>(null)}
  var commandsOpen by remember{mutableStateOf(false)}
- var silenceText by remember{mutableStateOf("")}
+ var silenceMs by remember{mutableStateOf(1000L)}
  var selectTimesOpen by remember{mutableStateOf(false)}
- var selStart by remember{mutableStateOf("")}
- var selEnd by remember{mutableStateOf("")}
+ var selStartMs by remember{mutableStateOf(0L)}
+ var selEndMs by remember{mutableStateOf(1000L)}
  val hub=remember{MultitrackCommands.Hub()}
  fun hubEdges()=hub.loopEdges()
  var preview by remember{mutableStateOf<File?>(null)}
@@ -471,34 +471,34 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     status="Bounced "+ClipBounce.describe(bp,cid)+" to "+target.absolutePath+". Sample peak "+report.samplePeak+", overrange samples "+report.overrangeSamples+"."}}
  }){Text("Bounce to new WAV")}},dismissButton={TextButton(onClick={bounceId=null}){Text("Cancel")}})}
  if(silenceOpen)AlertDialog(onDismissRequest={silenceOpen=false},title={Text("Insert silence at the cursor")},text={Column{
-  Text("Type a length such as 2 or 2.5 for seconds, or 500ms. Later clips move later by that length. Which tracks move follows the ripple setting. A clip under the cursor is split there.")
-  OutlinedTextField(value=silenceText,onValueChange={silenceText=it},singleLine=true,label={Text("Length of silence, seconds or milliseconds")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(silenceText,p.rate,false);val q=ClipEditing.insertSilence(p,selection,hub.cursor(),d,{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);silenceOpen=false;update(q);say("Inserted "+MultitrackStatus.clockMs(d,p.rate)+" of silence at "+MultitrackStatus.clockMs(hub.cursor(),p.rate)+". "+TrackRipple.speak(p,q))}catch(e:Exception){say(e.message ?: "Not a valid length")}}}){Text("Insert silence")}},
-  dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(silenceText,p.rate,false);say(RipplePreview.insertSilence(p,selection,hub.cursor(),d,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid length")}}}){Text("Preview this change")};TextButton(onClick={silenceOpen=false}){Text("Cancel")}}})
+  Text("Type the length as hours, minutes, seconds and hundredths. The hundredths place runs 0 to 99. Later clips move later by that length. Which tracks move follows the ripple setting. A clip under the cursor is split there.")
+  HundredthsField("Length of silence",silenceMs,{v->if(v<=0L)"The silence must be longer than nothing." else null},{silenceMs=it},{accessibilityView.announceForAccessibility(it)})}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val d=TrimPlan.msToFrames(silenceMs,p.rate);val q=ClipEditing.insertSilence(p,selection,hub.cursor(),d,{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);silenceOpen=false;update(q);say("Inserted "+MultitrackStatus.clockMs(d,p.rate)+" of silence at "+MultitrackStatus.clockMs(hub.cursor(),p.rate)+". "+TrackRipple.speak(p,q))}catch(e:Exception){say(e.message ?: "Not a valid length")}}}){Text("Insert silence")}},
+  dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val d=TrimPlan.msToFrames(silenceMs,p.rate);say(RipplePreview.insertSilence(p,selection,hub.cursor(),d,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid length")}}}){Text("Preview this change")};TextButton(onClick={silenceOpen=false}){Text("Cancel")}}})
  if(dupOpen)AlertDialog(onDismissRequest={dupOpen=false},title={Text("Duplicate the selected clip")},text={Text("Select one clip first. Choose where the copy goes. Fades, gain and mute are copied. Nothing else moves. If the copy overlaps another clip it says so.")},
   confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val r=ClipJoints.duplicate(p,selection,hub.cursor(),false,{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);dupOpen=false;chooseSelection(MultitrackEdits.Selection(clips=r.clips));update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Duplicate refused")}}}){Text("Right after it")}},
   dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val r=ClipJoints.duplicate(p,selection,hub.cursor(),true,{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks);dupOpen=false;chooseSelection(MultitrackEdits.Selection(clips=r.clips));update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Duplicate refused")}}}){Text("At the cursor")};TextButton(onClick={dupOpen=false}){Text("Cancel")}}})
  if(joinOpen)AlertDialog(onDismissRequest={joinOpen=false},title={Text("Fade across a joint")},text={Column{
-  Text("Select one clip to use the clip after it, or select two clips on the same track. Type the fade time, such as 50ms or 0.2. The first clip fades out and the second fades in. Clips do not move.")
-  OutlinedTextField(value=joinText,onValueChange={joinText=it},singleLine=true,label={Text("Fade time, seconds or milliseconds")})
+  Text("Select one clip to use the clip after it, or select two clips on the same track. Type the fade time as hours, minutes, seconds and hundredths. The first clip fades out and the second fades in. Clips do not move.")
+  HundredthsField("Fade time",joinMs,{v->if(v<=0L)"The fade must be longer than nothing." else null},{joinMs=it},{accessibilityView.announceForAccessibility(it)})
   Row(Modifier.semantics{contentDescription="Equal power curve, "+(if(joinEqual)"on" else "off")}){Checkbox(checked=joinEqual,onCheckedChange={joinEqual=it});Text("Equal power curve")}}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val f=TypedTimes.parseFrames(joinText,p.rate,false);val r=ClipJoints.crossfade(p,selection,f,if(joinEqual)ClipFades.Curve.EQUAL_POWER else ClipFades.Curve.LINEAR,movementLocks);joinOpen=false;update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Not a valid time")}}}){Text("Apply fades")}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val f=TrimPlan.msToFrames(joinMs,p.rate);val r=ClipJoints.crossfade(p,selection,f,if(joinEqual)ClipFades.Curve.EQUAL_POWER else ClipFades.Curve.LINEAR,movementLocks);joinOpen=false;update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Not a valid time")}}}){Text("Apply fades")}},
   dismissButton={TextButton(onClick={joinOpen=false}){Text("Cancel")}})
  if(gapOpen)AlertDialog(onDismissRequest={gapOpen=false},title={Text("Set the gap between two clips")},text={Column{
-  Text("Select one clip to use the clip after it, or select two clips on the same track. Type the silent gap, such as 0 or 500ms or 1.5. The second clip moves. Later clips follow the ripple setting and it says what moved. A gap of 0 makes them touch.")
-  OutlinedTextField(value=gapText,onValueChange={gapText=it},singleLine=true,label={Text("Gap, seconds or milliseconds")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val g=TypedTimes.parseFrames(gapText,p.rate,false);val r=ClipJoints.setGap(p,selection,g,movementRipple,movementLocks);gapOpen=false;if(r.project!==p)update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Not a valid gap")}}}){Text("Set gap")}},
-  dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val g=TypedTimes.parseFrames(gapText,p.rate,false);say(RipplePreview.setGap(p,selection,g,movementRipple,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid gap")}}}){Text("Preview this change")};TextButton(onClick={gapOpen=false}){Text("Cancel")}}})
+  Text("Select one clip to use the clip after it, or select two clips on the same track. Type the silent gap as hours, minutes, seconds and hundredths; all four places at zero makes them touch. The second clip moves. Later clips follow the ripple setting and it says what moved.")
+  HundredthsField("Gap",gapMs,{v->if(v<0L)"A gap cannot be negative." else null},{gapMs=it},{accessibilityView.announceForAccessibility(it)})}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val g=TrimPlan.msToFrames(gapMs,p.rate);val r=ClipJoints.setGap(p,selection,g,movementRipple,movementLocks);gapOpen=false;if(r.project!==p)update(r.project);say(r.spoken)}catch(e:Exception){say(e.message ?: "Not a valid gap")}}}){Text("Set gap")}},
+  dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val g=TrimPlan.msToFrames(gapMs,p.rate);say(RipplePreview.setGap(p,selection,g,movementRipple,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid gap")}}}){Text("Preview this change")};TextButton(onClick={gapOpen=false}){Text("Cancel")}}})
  if(nudgeOpen)AlertDialog(onDismissRequest={nudgeOpen=false},title={Text("Nudge by exact amount")},text={Column{
   Text("Type an amount. Use a minus for earlier. Examples: 250ms, -1.5s, 0:02.250. Snap is not applied. The selected clips keep their order and spacing.")
   OutlinedTextField(value=nudgeText,onValueChange={nudgeText=it},singleLine=true,label={Text("Amount")})}},
   confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(nudgeText,p.rate,true);require(d!=0L){"Amount is zero"};nudgeOpen=false;moveSelection(selection,d,movementRipple,null)?.let{r->say("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+". New start "+SpokenTime.position(r.startFrame,p.rate)+".")}}catch(e:Exception){say(e.message ?: "Not a valid amount")}}}){Text("Nudge")}},
   dismissButton={Row{TextButton(onClick={val p=project;if(p!=null){try{val d=TypedTimes.parseFrames(nudgeText,p.rate,true);say(RipplePreview.nudge(p,selection,d,movementRipple,movementLocks))}catch(e:Exception){say(e.message ?: "Not a valid amount")}}}){Text("Preview this change")};TextButton(onClick={nudgeOpen=false}){Text("Cancel")}}})
  if(selectTimesOpen)AlertDialog(onDismissRequest={selectTimesOpen=false},title={Text("Select by times")},text={Column{
-  Text("Selects every clip that overlaps the range, on all tracks, or only on the selected tracks if any track is selected. Examples: 12.5, 1:02.250, 500ms.")
-  OutlinedTextField(value=selStart,onValueChange={selStart=it},singleLine=true,label={Text("Start time")})
-  OutlinedTextField(value=selEnd,onValueChange={selEnd=it},singleLine=true,label={Text("End time")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val a=TypedTimes.parseFrames(selStart,p.rate);val b=TypedTimes.parseFrames(selEnd,p.rate);val s=TypedTimes.selectOverlapping(p,a,b,selection.tracks);selectTimesOpen=false;chooseSelection(s);say(clipCount(s.clips.size)+" selected")}catch(e:Exception){say(e.message ?: "Not valid")}}}){Text("Select")}},
+  Text("Selects every clip that overlaps the range, on all tracks, or only on the selected tracks if any track is selected. Both times are typed as hours, minutes, seconds and hundredths; the hundredths place runs 0 to 99.")
+  HundredthsField("Start time",selStartMs,{v->if(v<0L)"A time cannot be negative." else if(v>=selEndMs)"The start must come before the end, "+SpokenTime.positionFromMilliseconds(selEndMs)+"." else null},{selStartMs=it},{accessibilityView.announceForAccessibility(it)})
+  HundredthsField("End time",selEndMs,{v->if(v<=selStartMs)"The end must come after the start, "+SpokenTime.positionFromMilliseconds(selStartMs)+"." else null},{selEndMs=it},{accessibilityView.announceForAccessibility(it)})}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val a=TrimPlan.msToFrames(selStartMs,p.rate);val b=TrimPlan.msToFrames(selEndMs,p.rate);val s=TypedTimes.selectOverlapping(p,a,b,selection.tracks);selectTimesOpen=false;chooseSelection(s);say(clipCount(s.clips.size)+" selected")}catch(e:Exception){say(e.message ?: "Not valid")}}}){Text("Select")}},
   dismissButton={TextButton(onClick={selectTimesOpen=false}){Text("Cancel")}})
  if(helpOpen)AlertDialog(onDismissRequest={helpOpen=false},title={Text("Menus and bars")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){Text(MultitrackCommands.HELP_TEXT);for((title,items) in MultitrackCommands.MENUS){Text(title+": "+items.joinToString(", "){it.label})}}},confirmButton={TextButton(onClick={helpOpen=false}){Text("Close")}})
  androidx.compose.ui.window.Dialog(onDismissRequest={requestClose()},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){androidx.compose.material3.Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().padding(8.dp)){
@@ -681,9 +681,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   eqEdit=Triple(kind,id,engine)
  },onRemove={kind,id->selectedCommands=false;removeDecision=kind to id},onDismiss={selectedCommands=false})}
  if(gotoOpen)AlertDialog(onDismissRequest={gotoOpen=false},title={Text("Go to time")},text={Column{
-  Text("Type a time from the start of the project: 1:02.5, 12s, 12.5 or 250ms. A bare number is seconds. The cursor goes there and it says which clip is under it on each track.")
-  OutlinedTextField(value=gotoText,onValueChange={gotoText=it},singleLine=true,label={Text("Time, seconds or milliseconds")})}},
-  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val j=CursorJumps.goTo(p,CursorJumps.parse(gotoText,p));gotoOpen=false;hub.moveCursor(j.frame);say(j.spoken)}catch(e:Exception){say(e.message ?: "Not a time")}}}){Text("Go")}},
+  Text("Type the time from the start of the project as hours, minutes, seconds and hundredths. The hundredths place runs 0 to 99. The cursor goes there and it says which clip is under it on each track.")
+  HundredthsField("Time from the project start",gotoMs,{v->if(v<0L)"A time cannot be negative." else null},{gotoMs=it},{accessibilityView.announceForAccessibility(it)})}},
+  confirmButton={TextButton(onClick={val p=project;if(p!=null){try{val j=CursorJumps.goTo(p,TrimPlan.msToFrames(gotoMs,p.rate));gotoOpen=false;hub.moveCursor(j.frame);say(j.spoken)}catch(e:Exception){say(e.message ?: "Not a time")}}}){Text("Go")}},
   dismissButton={TextButton(onClick={gotoOpen=false}){Text("Cancel")}})
  if(shiftOpen)AlertDialog(onDismissRequest={shiftOpen=false},title={Text("Shift selection by tracks")},text={Column{
   Text("Type how many tracks to move. 1 is one track down, -1 is one track up. Every selected clip keeps its start time and its place relative to the others. A track that does not exist or is locked stops the move. Clips may overlap; it tells you.")
