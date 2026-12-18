@@ -218,6 +218,12 @@ against that rule.
 | --- | --- | --- | --- |
 | `ui/` buttons, rows and icons | yes | One real fault. The skip interval button in the player carries the description "Choose seek interval", and a description on a button replaces its own text, so the value it shows ("15s") was never said: he could open the menu but could not hear the interval he was on. Every other icon without a description sits inside a button that carries its own, which is the correct way to keep a decorative icon quiet. | The button now says "Choose the skip interval. Now 15 seconds". |
 
+## Pass 23: toggles and sliders
+
+| Area | Read | Found | Done |
+| --- | --- | --- | --- |
+| Every `Switch` and every `Slider` in the ui package | yes | Nothing wrong. Every slider goes through the app's own `sliderA11y` plus value actions, so it has a spoken name, a spoken value and typed entry; the two switches that carry no callback of their own sit in rows whose text is the label. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
