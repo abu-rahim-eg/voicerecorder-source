@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.fathi.voicerecorder.*
 import java.io.File
@@ -16,7 +17,7 @@ import kotlinx.coroutines.*
 /** Duration-changing edit: source/result playback is explicit, never subtracted as aligned noise. */
 @Composable
 internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
- val context=LocalContext.current;val scope=rememberCoroutineScope()
+ val context=LocalContext.current;val view=LocalView.current;val scope=rememberCoroutineScope()
  var parameters by remember {mutableStateOf(GapShortening.Parameters())}
  var included by remember {mutableStateOf(true)};var bypass by remember {mutableStateOf(false)}
  var busy by remember {mutableStateOf(false)};var result by remember {mutableStateOf<File?>(null)}
@@ -39,10 +40,10 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
    BypassControl("Include gap shortening",included,!busy) {included=it;invalidate()}
    BypassControl("Bypass gap shortening",bypass,!busy) {bypass=it;invalidate()}
    EffectValueControl("Quiet gap threshold",parameters.thresholdDb.toInt(),-100..0," dBFS",!busy) {update(parameters.copy(thresholdDb=it.toDouble()))}
-   EffectValueControl("Minimum quiet gap",parameters.minimumMs,20..60000," ms",!busy) {update(parameters.copy(minimumMs=it))}
-   EffectValueControl("Retained quiet gap",parameters.retainedMs,0..60000," ms (no greater than minimum)",!busy) {update(parameters.copy(retainedMs=it))}
+   HundredthsField("Minimum quiet gap",parameters.minimumMs.toLong(),{v->when{v<20L->"The shortest quiet gap is two hundredths.";v>60000L->"The longest quiet gap is sixty seconds.";v<parameters.retainedMs->"The minimum cannot be shorter than the retained gap, "+SpokenTime.length(parameters.retainedMs.toLong())+".";else->null}},{update(parameters.copy(minimumMs=it.toInt()))},{view.announceForAccessibility(it)})
+   HundredthsField("Retained quiet gap",parameters.retainedMs.toLong(),{v->when{v<0L->"A retained gap cannot be negative.";v>60000L->"The longest retained gap is sixty seconds.";v>parameters.minimumMs->"The retained gap cannot be longer than the minimum gap, "+SpokenTime.length(parameters.minimumMs.toLong())+".";else->null}},{update(parameters.copy(retainedMs=it.toInt()))},{view.announceForAccessibility(it)})
    EffectValueControl("Gap shortening amount",parameters.amount,0..100,"%",!busy) {update(parameters.copy(amount=it))}
-   EffectValueControl("Fade at cut edges",parameters.fadeMs,0..1000," ms",!busy) {update(parameters.copy(fadeMs=it))}
+   HundredthsField("Fade at cut edges",parameters.fadeMs.toLong(),{v->when{v<0L->"A fade cannot be negative.";v>1000L->"The longest fade is one second.";else->null}},{update(parameters.copy(fadeMs=it.toInt()))},{view.announceForAccessibility(it)})
    Text(GapShortening.describe(parameters))
    Row {
     TextButton(enabled=!busy,onClick={update(GapShortening.Parameters())}) {Text("Reset gap settings to the default, minus 60 dB")}

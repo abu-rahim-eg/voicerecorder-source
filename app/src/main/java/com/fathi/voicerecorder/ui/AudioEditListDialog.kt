@@ -18,7 +18,6 @@ import com.fathi.voicerecorder.*
 internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEditList)->Unit,onDismiss:()->Unit,persistentSource:AudioArrangementJournal.Source?=null){
  var plan by remember{mutableStateOf(initial)};var history by remember{mutableStateOf(AudioArrangementHistory(initial))}
  var historyVersion by remember{mutableStateOf(0)}
- val view=androidx.compose.ui.platform.LocalView.current
  var selected by remember{mutableStateOf(0)};var fromMs by remember{mutableStateOf(0L)};var untilMs by remember{mutableStateOf(Math.round(initial.segments[0].frames*1000.0/rate))};var splitMs by remember{mutableStateOf(Math.round(initial.segments[0].frames*500.0/rate))}
  val view=LocalView.current;val context=LocalContext.current;val scope=rememberCoroutineScope()
  var busy by remember{mutableStateOf(persistentSource!=null)}
@@ -68,7 +67,7 @@ internal fun AudioEditListDialog(initial:AudioEditList,rate:Int,onApply:(AudioEd
     contentDescription=i.describe(rate)
     customActions=buildList{
      add(CustomAccessibilityAction("Select segment"){select(index);true})
-     if(index==selected)add(CustomAccessibilityAction("Split at numeric offset field"){edit("Segment split",index){plan.split(index,split.toLong())}})
+     if(index==selected)add(CustomAccessibilityAction("Split at numeric offset field"){edit("Segment split",index){plan.split(index,TrimPlan.msToFrames(splitMs,rate))}})
      if(plan.segments.size<10000)add(CustomAccessibilityAction("Duplicate segment"){edit("Segment duplicated",index,index+1){plan.duplicate(index)}})
      if(plan.segments.size>1)add(CustomAccessibilityAction("Delete segment decisions"){edit("Segment decisions deleted; source unchanged",index){plan.remove(index)}})
      if(index>0)add(CustomAccessibilityAction("Move segment earlier"){edit("Segment moved earlier",index,index-1){plan.move(index,-1)}})
