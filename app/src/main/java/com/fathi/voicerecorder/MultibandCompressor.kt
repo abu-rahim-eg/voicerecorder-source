@@ -7,7 +7,19 @@ internal object MultibandCompressor {
   fun validate(){require(listOf(thresholdDb,ratio,attackMs,releaseMs,kneeDb,makeupDb).all{it.isFinite()});require(thresholdDb in -80.0..0.0 && ratio in 1.0..40.0 && attackMs in 0.0..1000.0 && releaseMs in 1.0..5000.0 && kneeDb in 0.0..24.0 && makeupDb in -24.0..24.0)}
  }
  data class Parameters(val lowHz:Int=120,val highHz:Int=4000,val slope:Int=24,val bands:List<Band> = List(3){Band()},val detector:DynamicsAudio.Detector=DynamicsAudio.Detector.RMS,val rmsMs:Int=10,val mix:Int=100,val outputDb:Double=0.0,val autoMakeup:Boolean=false,val linkBands:Boolean=false,val detectorHighpassHz:Int=0,val lookaheadMs:Int=0,val limiter:Boolean=false,val ceilingDb:Double=-1.0){
-  fun validate(rate:Int){require(rate in 8000..192000);require(lowHz in 20..20000 && highHz in 40..30000 && lowHz<highHz && highHz<rate*.49){"Crossovers must be ordered and below 49% of input rate"};require(slope in listOf(12,24,48) && bands.size==3);bands.forEach{it.validate()};require(rmsMs in 1..200 && mix in 0..100 && outputDb.isFinite() && outputDb in -60.0..24.0 && detectorHighpassHz in 0..2000 && lookaheadMs in 0..50 && ceilingDb.isFinite() && ceilingDb in -24.0..0.0)}
+  /** Every limit names itself and its range, so a refusal says which value is wrong instead of "failed requirement". */
+  fun validate(rate:Int){
+   require(rate in 8000..192000){"The multiband compressor needs a rate from 8000 to 192000 Hz"}
+   require(lowHz in 20..20000 && highHz in 40..30000 && lowHz<highHz && highHz<rate*.49){"Crossovers must be ordered and below 49% of input rate"}
+   require(slope in listOf(12,24,48) && bands.size==3){"The slope is 12, 24 or 48 dB per octave, in three bands"}
+   bands.forEach{it.validate()}
+   require(rmsMs in 1..200){"The detector window runs from 1 to 200 milliseconds"}
+   require(mix in 0..100){"The wet mix runs from 0 to 100 percent"}
+   require(outputDb.isFinite() && outputDb in -60.0..24.0){"Output gain runs from minus 60 to 24 decibels"}
+   require(detectorHighpassHz in 0..2000){"The detector high pass runs from 0 to 2000 Hz"}
+   require(lookaheadMs in 0..50){"The look-ahead runs from 0 to 50 milliseconds"}
+   require(ceilingDb.isFinite() && ceilingDb in -24.0..0.0){"The limiter ceiling runs from minus 24 to 0 dBTP"}
+  }
   fun replaceBand(index:Int,band:Band):Parameters {require(index in 0..2);band.validate();return copy(bands=if(linkBands)bands.map{it.copy(thresholdDb=band.thresholdDb,ratio=band.ratio,attackMs=band.attackMs,releaseMs=band.releaseMs,kneeDb=band.kneeDb,makeupDb=band.makeupDb)}else bands.mapIndexed{i,b->if(i==index)band else b})}
  }
  fun preset(name:String):Parameters {

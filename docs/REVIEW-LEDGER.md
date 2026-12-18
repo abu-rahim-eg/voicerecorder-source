@@ -122,6 +122,13 @@ decimal point, so every one of these had to go.
 | `ClipLoop.kt` | yes | The loop line said "Looping clip c-8f21…, 2.000 to 5.000 seconds": an internal id and decimal seconds in one sentence. | "Looping clip 1 on track 1, from 2 seconds to 5 seconds." |
 | `TrackRipple.kt`, `TrackPanel.kt`, `InsertFile.kt`, `SelectionMoves.kt`, `ui/OsaraBar.kt` | yes | Each had its own `%.3f` helper, so a movement, a track length, an insert and the cursor jumps all spoke decimal seconds. | All five use `SpokenTime.position`, and the helpers are gone. |
 
+## Pass 11: the level, limiter and multiband modules
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `LevelWavRender.kt`, `Normalization.kt`, `TruePeakGuard.kt`, `Limiter.kt`, `LookaheadLimiter.kt`, `Deesser.kt` | yes | Nothing wrong. Every refusal names the value and its range, and every renderer checks its input identity before it publishes. | No change |
+| `MultibandCompressor.kt` | yes | One refusal covered seven different settings at once and said nothing at all, so a wrong mix, gain, look-ahead or ceiling all reached him as "failed requirement". | Each limit is its own check with its own sentence and range: the detector window, the wet mix, output gain, the detector high pass, the look-ahead and the limiter ceiling. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
