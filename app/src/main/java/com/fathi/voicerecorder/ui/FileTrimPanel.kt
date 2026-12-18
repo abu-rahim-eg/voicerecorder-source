@@ -108,7 +108,7 @@ internal fun FileTrimPanel(file: File) {
         Text("Trim the start and end of " + file.name + ". Applies to a new copy, the original is not changed. Positions are in the original file.")
         if (p == null) { Text(message ?: "Opening the file"); return@Column }
         val on = !busy
-        Text("Original length " + TrimPlan.format(p.totalFrames, p.rate) + ". Kept " + TrimPlan.format(p.keptFrames, p.rate) + " (" + p.keptMs + " ms).")
+        Text("Original length " + TrimPlan.format(p.totalFrames, p.rate) + ". Kept " + TrimPlan.format(p.keptFrames, p.rate) + ", that is " + SpokenTime.length(p.keptMs) + ".")
         TrimSide("Start of kept part", true, p, on, view,
             shown = p.startText, shownMs = p.cutStartMs.toString(), step = stepStart,
             live = { t -> val f = TrimPlan.parseTime(t, p.rate); if (f != null && f in 0..(p.endFrame - TrimPlan.minFrames(p.totalFrames, p.rate))) { change(p.setStartText(t)!!, false, false); true } else false },
@@ -140,7 +140,7 @@ internal fun FileTrimPanel(file: File) {
             TextButton(onClick = { trimSilence() }) { Text("Trim silence at start and end (quieter than " + silenceDb + " dB, 50 ms kept)") }
             TextButton(onClick = { val all = SilenceTrim.CHOICES_DB; silenceDb = all[(all.indexOf(silenceDb) + 1) % all.size]; view.announceForAccessibility("Silence threshold " + silenceDb + " dB") }) { Text("Change silence threshold, now " + silenceDb + " dB") }
             TextButton(enabled = !p.isUntouched, onClick = { change(p.reset(), true); say("Back to the original, nothing cut") }) { Text("Reset to original") }
-            TextButton(enabled = !p.isUntouched, onClick = { apply() }) { Text("Apply to a new copy: cut " + p.cutStartMs + " ms from the start and " + p.cutEndMs + " ms from the end") }
+            TextButton(enabled = !p.isUntouched, onClick = { apply() }) { Text("Apply to a new copy: cut " + SpokenTime.length(p.cutStartMs) + " from the start and " + SpokenTime.length(p.cutEndMs) + " from the end") }
         }
         Text("Save as: " + format.label + (if (format == TempoPitchFormat.forSource(file)) " (original format)" else ""))
         TextButton(enabled = on, onClick = { val all = TempoPitchFormat.values(); format = all[(format.ordinal + 1) % all.size]; view.announceForAccessibility("Save format " + format.label) }) { Text("Change save format") }

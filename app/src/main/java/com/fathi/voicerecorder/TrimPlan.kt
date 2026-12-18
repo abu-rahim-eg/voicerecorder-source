@@ -47,30 +47,34 @@ data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long =
         const val LOOP_MS = 3000
         fun minFrames(total: Long, rate: Int) = minOf(total, msToFrames(MIN_KEPT_MS.toLong(), rate))
         fun msToFrames(ms: Long, rate: Int) = (ms * rate + (if (ms >= 0) 500 else -500)) / 1000
+        /** The one written form the whole app shows: hours, minutes, seconds and hundredths, two digits each. */
         fun format(frame: Long, rate: Int): String {
             val ms = (frame * 1000 + rate / 2) / rate
-            return "%d:%02d:%02d.%02d".format(ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, (ms % 1000) / 10)
+            return ClockFields.written(ms)
         }
-        /** Accepts h:mm:ss.hh, mm:ss.hh, ss.hh and plain seconds, the place being hundredths from 0 to 99. Returns a frame, or null when not a time. */
+        /** Accepts the written four parts (00.00,05,50), and the older h:mm:ss.hh, mm:ss.hh, ss.hh and plain seconds.
+         * Every part is checked: the seconds place runs 0 to 59, so "1:75" is refused instead of being quietly read as 2:15.
+         * Returns a frame, or null when the text is not a time. */
         fun parseTime(text: String, rate: Int): Long? {
-            val t = text.trim().replace(',', '.')
+            val t = text.trim()
             if (t.isEmpty() || t.startsWith("-")) return null
-            val parts = t.split(':')
+            if (t.count { it == ',' } >= 2 || ClockFields.typedParts(t).size == 4) {
+                val four = ClockFields.parseTyped(t) ?: return null
+                return when (four) {
+                    is ClockFields.Result.Ok -> (four.ms * rate + 500) / 1000
+                    is ClockFields.Result.Refused -> null
+                }
+            }
+            val parts = t.replace(',', '.').split(':')
             if (parts.size > 3 || parts.any { it.isEmpty() }) return null
-            var seconds = 0.0
-            for ((i, p) in parts.withIndex()) {
+            for ((i, part) in parts.withIndex()) {
                 val last = i == parts.lastIndex
-                if (!(if (last) Regex("\\d+(\\.\\d{0,2})?") else Regex("\\d+")).matches(p)) return null
-                val v = p.toDouble()
-                if (!last && i > 0 && v >= 60) return null
-                seconds = seconds * (if (i == 0) 1.0 else 60.0) + v
+                if (!(if (last) Regex("\\d+(\\.\\d{0,2})?") else Regex("\\d+")).matches(part)) return null
+                if (!last && i > 0 && part.toDouble() >= 60) return null
             }
-            if (parts.size > 1) {
-                // recompute exactly: h:m:s or m:s
-                val n = parts.map { it.toDouble() }
-                seconds = when (n.size) { 3 -> n[0] * 3600 + n[1] * 60 + n[2]; else -> n[0] * 60 + n[1] }
-                if (parts.size == 3 && n[1] >= 60) return null
-            }
+            val n = parts.map { it.toDouble() }
+            if (n.size > 1 && n.last() >= 60) return null
+            val seconds = when (n.size) { 3 -> n[0] * 3600 + n[1] * 60 + n[2]; 2 -> n[0] * 60 + n[1]; else -> n[0] }
             val ms = Math.round(seconds * 1000)
             return (ms * rate + 500) / 1000
         }

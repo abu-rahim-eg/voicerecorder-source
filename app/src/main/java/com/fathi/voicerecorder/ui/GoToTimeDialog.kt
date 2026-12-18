@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.LayoutDirection
 import com.fathi.voicerecorder.GoToTime
+import com.fathi.voicerecorder.SpokenTime
 import kotlinx.coroutines.delay
 
 @Composable internal fun GoToTimeDialog(position:Long,duration:Long,onGo:(Long)->Unit,onDismiss:()->Unit){
@@ -25,7 +26,7 @@ import kotlinx.coroutines.delay
  var stopGeneration by remember{mutableStateOf(0)};val view=LocalView.current
  var lastSpeech by remember{mutableStateOf(0L)}
  val latestSeek by rememberUpdatedState(onGo)
- fun change(next:Long){session.change(next)?.let{local=it;latestSeek(it);val now=android.os.SystemClock.elapsedRealtime();if(now-lastSpeech>=900){lastSpeech=now;view.announceForAccessibility(GoToTime.format(it))}}}
+ fun change(next:Long){session.change(next)?.let{local=it;latestSeek(it);val now=android.os.SystemClock.elapsedRealtime();if(now-lastSpeech>=900){lastSpeech=now;view.announceForAccessibility(SpokenTime.positionFromMilliseconds(it))}}}
  fun cancel(){stopGeneration++;session.cancel()?.let{latestSeek(it)};onDismiss()}
  DisposableEffect(session){onDispose{session.cancel()?.let{latestSeek(it)}}}
  val percent=local.toDouble()*100/duration

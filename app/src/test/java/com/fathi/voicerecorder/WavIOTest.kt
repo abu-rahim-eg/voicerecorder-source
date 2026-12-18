@@ -21,6 +21,32 @@ class WavIOTest {
         val info = WavIO.read(f)
         return RandomAccessFile(f, "r").use { r -> r.seek(info.dataOffset); ByteArray(info.dataSize.toInt()).also { r.readFully(it) } }
     }
+    /** WAVE_FORMAT_EXTENSIBLE, which most recorders write for 24-bit and float: the real format is in the GUID. */
+    private fun extensible(dir: File, name: String, data: ByteArray, bits: Int, sub: Int): File {
+        val f = File(dir, name)
+        val pad = data.size and 1
+        RandomAccessFile(f, "rw").use { r ->
+            fun w16(n: Int) { r.write(n); r.write(n ushr 8) }
+            fun w32(n: Long) { w16(n.toInt()); w16((n ushr 16).toInt()) }
+            r.setLength(0)
+            r.writeBytes("RIFF"); w32((4 + 8 + 40 + 8 + data.size + pad).toLong()); r.writeBytes("WAVE")
+            r.writeBytes("fmt "); w32(40)
+            w16(0xFFFE); w16(1); w32(44100); w32(44100L * bits / 8); w16(bits / 8); w16(bits)
+            w16(22); w16(bits); w32(4)
+            w32(sub.toLong()); r.write(byteArrayOf(0, 0, 0x10, 0, 0x80.toByte(), 0, 0, 0xAA.toByte(), 0, 0x38, 0x9B.toByte(), 0x71))
+            r.writeBytes("data"); w32(data.size.toLong()); r.write(data); if (pad == 1) r.write(0)
+        }
+        return f
+    }
+    @Test fun extensiblePcmAndFloatAreRead() {
+        val dir = folder()
+        val pcm24 = extensible(dir, "pcm24.wav", ByteArray(6), 24, 1)
+        val p = WavIO.read(pcm24)
+        assertEquals(1, p.encoding); assertEquals(24, p.bits); assertEquals(44100, p.sampleRate); assertEquals(6L, p.dataSize)
+        val float32 = extensible(dir, "float32.wav", ByteArray(8), 32, 3)
+        val q = WavIO.read(float32)
+        assertEquals(3, q.encoding); assertEquals(32, q.bits); assertEquals(8L, q.dataSize)
+    }
     @Test fun validPcmAndFloat() {
         val dir = folder()
         for (bits in listOf(16,24,32)) {

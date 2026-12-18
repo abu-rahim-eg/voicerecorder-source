@@ -75,6 +75,14 @@ object WavIO {
                     foundFmt = true
                     encoding = u16(r); channels = u16(r); rate = u32(r).toInt()
                     val byteRate = u32(r); val align = u16(r); bits = u16(r)
+                    if (encoding == 0xFFFE) {
+                        // WAVE_FORMAT_EXTENSIBLE, what most recorders write for 24-bit and float: the real format is
+                        // the first two bytes of the sub-format GUID, and the rest of the extension is not needed here.
+                        require(length >= 40) { "Invalid extensible fmt chunk" }
+                        u16(r); u16(r); u32(r)
+                        encoding = u16(r)
+                        r.readFully(ByteArray(14))
+                    }
                     require(channels in 1..2 && rate in 8000..192000 &&
                         ((encoding == 1 && bits in listOf(16, 24)) || (encoding == 3 && bits == 32))) {
                         "Unsupported WAV encoding"
