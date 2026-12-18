@@ -28,7 +28,6 @@ internal fun FileCrossfadePanel(file: File) {
     var format by remember(file) { mutableStateOf(TempoPitchFormat.forSource(file)) }
     var busy by remember(file) { mutableStateOf(false) }; var playing by remember(file) { mutableStateOf(false) }; var progress by remember(file) { mutableStateOf(0f) }
     var message by remember(file) { mutableStateOf<String?>(null) }; var job by remember(file) { mutableStateOf<Job?>(null) }; var playJob by remember(file) { mutableStateOf<Job?>(null) }
-    var typed by remember(file) { mutableStateOf("") }; var focus by remember(file) { mutableStateOf(false) }
     val gen = remember(file) { intArrayOf(0) }
     val decoded = remember(file) { arrayOfNulls<PrivateAudioEditing.Session>(1) }
     val latestJob = rememberUpdatedState(job); val latestPlay = rememberUpdatedState(playJob)
@@ -70,11 +69,9 @@ internal fun FileCrossfadePanel(file: File) {
         if (!ready) { Text(message ?: "Opening the file"); return@Column }
         val on = !busy
         Text("Original length " + TrimPlan.format(total, rate) + ". Result " + TrimPlan.format(total - lengthFrames.coerceAtMost(total), rate) + ".")
-        OutlinedTextField(value = if (focus) typed else TrimPlan.format(point, rate), enabled = on, singleLine = true, label = { Text("Crossfade point, hours, minutes, seconds, " + ClockFields.PLACE_WORD) },
-            onValueChange = { typed = it; TrimPlan.parseTime(it, rate)?.let { f -> if (f in 1 until total) point = f } },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { TrimPlan.parseTime(typed, rate)?.let { f -> point = f.coerceIn(1, total - 1) } }),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Crossfade point, hours minutes seconds. Edit box. Now " + spokenTime(point, rate) }
-                .onFocusChanged { f -> if (f.isFocused && !focus) typed = TrimPlan.format(point, rate); if (!f.isFocused && focus) TrimPlan.parseTime(typed, rate)?.let { x -> point = x.coerceIn(1, total - 1) }; focus = f.isFocused })
+        HundredthsField("Crossfade point", Math.round(point * 1000.0 / rate),
+            { v -> when { v < 10L -> "The point cannot be at the very start."; v > total * 1000 / rate - 10 -> "The point cannot be at the very end."; else -> null } },
+            { point = TrimPlan.msToFrames(it, rate).coerceIn(1, total - 1) }, { say(it) })
         Row { for ((label, ms) in listOf("1 second earlier" to -1000L, "10 hundredths earlier" to -100L, "1 hundredth earlier" to -10L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
         Row { for ((label, ms) in listOf("1 hundredth later" to 10L, "10 hundredths later" to 100L, "1 second later" to 1000L)) TextButton(enabled = on, onClick = { movePoint(ms) }, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Move the crossfade point " + label }) { Text(label) } }
         Text("Crossfade length: " + SpokenTime.length(lengthMs.toLong()))
