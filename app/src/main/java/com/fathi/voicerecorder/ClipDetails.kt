@@ -20,7 +20,7 @@ internal object ClipDetails {
   val (t,c)=find(p,id);val src=p.sources.single{it.id==c.sourceId};val r=p.rate
   fun db(v:Double)=String.format(Locale.US,"%.1f dB",v)
   return listOf(
-   "Clip: "+c.id,"Track: "+t.name,"Source file: "+src.reference.substringAfterLast('/'),
+   "Clip: "+SpokenRefs.clip(p,id),"Track: "+t.name,"Source file: "+src.reference.substringAfterLast('/'),
    "Start on the track: "+time(c.position,r),"Length: "+time(c.frames,r),"End on the track: "+time(c.position+c.frames,r),
    "Source offset (where in the file it starts): "+time(c.sourceStart,r),"Source file length: "+time(src.frames,r),
    "Longest length keeping the start: "+time(longest(p,id,false),r),"Longest length keeping the end: "+time(longest(p,id,true),r),

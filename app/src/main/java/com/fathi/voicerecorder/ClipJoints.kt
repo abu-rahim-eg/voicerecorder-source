@@ -37,7 +37,7 @@ internal object ClipJoints {
   val at=if(atCursor)cursor else Math.addExact(c.position,c.frames)
   val copy=c.copy(id=newId(),position=at)
   val q=p.copy(tracks=p.tracks.map{t->if(t.id==track.id)t.copy(clips=t.clips+copy) else t}).also{it.validate()}
-  return Result(q,"Duplicated "+c.id+" on "+track.name+(if(atCursor)" at the cursor, " else " right after it, ")+"starting at "+clock(p,at)+", length "+clock(p,c.frames)+overlapNote(q,track.id,copy,emptySet()),setOf(copy.id))
+  return Result(q,"Duplicated "+SpokenRefs.clipOn(track,c.id)+" on "+track.name+(if(atCursor)" at the cursor, " else " right after it, ")+"starting at "+clock(p,at)+", length "+clock(p,c.frames)+overlapNote(q,track.id,copy,emptySet()),setOf(copy.id))
  }
 
  /** Fade the first clip out and the second in over the same typed time, using ClipFades.set. Clips do not move. A gap or a touch makes a dip, an overlap makes a crossfade. */
@@ -51,7 +51,7 @@ internal object ClipJoints {
   var q=ClipFades.set(p,a.id,a.fadeInFrames,frames,curve);q=ClipFades.set(q,b.id,frames,b.fadeOutFrames,curve)
   val gap=b.position-(a.position+a.frames)
   val state=when{gap>0->"There is a gap of "+clock(p,gap)+" between them, so the sound dips to silence there";gap==0L->"They touch, so the sound dips briefly at the joint";else->"They overlap by "+clock(p,-gap)}
-  return Result(q.also{it.validate()},"Fade out of "+a.id+" and fade in of "+b.id+", each "+clock(p,frames)+(if(curve==ClipFades.Curve.EQUAL_POWER)", equal power" else ", linear")+". Clips did not move. "+state,setOf(a.id,b.id))
+  return Result(q.also{it.validate()},"Fade out of "+SpokenRefs.clip(p,a.id)+" and fade in of "+SpokenRefs.clip(p,b.id)+", each "+clock(p,frames)+(if(curve==ClipFades.Curve.EQUAL_POWER)", equal power" else ", linear")+". Clips did not move. "+state,setOf(a.id,b.id))
  }
 
  /** Set the silent gap between the two clips by moving the second clip and, by the ripple rules, the clips after it. Negative gap is refused here, use nudge for overlap. */
@@ -65,6 +65,6 @@ internal object ClipJoints {
   val moved=MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf(b.id)),delta,ripple,locked)
   val rip=TrackRipple.speak(p,moved.project,setOf(b.id))
   val over=overlapNote(moved.project,track.id,moved.project.tracks.single{it.id==track.id}.clips.single{it.id==b.id},setOf(a.id))
-  return Result(moved.project,"Gap between "+a.id+" and "+b.id+" is now "+clock(p,gapFrames)+" (was "+(if(old>=0)clock(p,old) else "an overlap of "+clock(p,-old))+"). Second clip moved "+(if(delta>0)"later" else "earlier")+" by "+clock(p,Math.abs(delta))+(if(rip=="Ripple moved nothing")"" else ". "+rip)+over,setOf(a.id,b.id))
+  return Result(moved.project,"Gap between "+SpokenRefs.clip(p,a.id)+" and "+SpokenRefs.clip(p,b.id)+" is now "+clock(p,gapFrames)+" (was "+(if(old>=0)clock(p,old) else "an overlap of "+clock(p,-old))+"). Second clip moved "+(if(delta>0)"later" else "earlier")+" by "+clock(p,Math.abs(delta))+(if(rip=="Ripple moved nothing")"" else ". "+rip)+over,setOf(a.id,b.id))
  }
 }

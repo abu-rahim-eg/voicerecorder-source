@@ -36,7 +36,7 @@ internal object MultitrackStatus {
  fun filters(p:MultitrackProject):List<FilterRef>{
   val out=mutableListOf<FilterRef>()
   for(t in p.tracks){p.effects.tracks[t.id]?.items?.forEachIndexed{i,it->out+=FilterRef("track",t.id,it.id,"Track "+t.name+", "+(i+1)+": "+it.kind.name.lowercase().replace('_',' ')+(if(it.bypass)" (already bypassed)" else ""))}}
-  for(t in p.tracks)for(c in t.clips){p.effects.clips[c.id]?.items?.forEachIndexed{i,it->out+=FilterRef("clip",c.id,it.id,"Clip "+c.id+" on "+t.name+", "+(i+1)+": "+it.kind.name.lowercase().replace('_',' ')+(if(it.bypass)" (already bypassed)" else ""))}}
+  for(t in p.tracks)for(c in t.clips){p.effects.clips[c.id]?.items?.forEachIndexed{i,it->out+=FilterRef("clip",c.id,it.id,"Clip "+SpokenRefs.clipOn(t,c.id)+" on "+t.name+", "+(i+1)+": "+it.kind.name.lowercase().replace('_',' ')+(if(it.bypass)" (already bypassed)" else ""))}}
   p.effects.master.items.forEachIndexed{i,it->out+=FilterRef("master","master",it.id,"Master, "+(i+1)+": "+it.kind.name.lowercase().replace('_',' ')+(if(it.bypass)" (already bypassed)" else ""))}
   return out
  }

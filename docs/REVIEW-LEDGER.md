@@ -38,6 +38,18 @@ The rules the review judges against, all from his own words:
 | `ui/FileTrimPanel.kt` | yes | Two readouts printed raw milliseconds: the kept length as `keptMs ms` and the apply line as `cut 300 ms from the start`. | Both speak as lengths through `SpokenTime.length`. |
 | `ui/SelectionEditDialog.kt`, `ui/RepairIntervalControls.kt`, `ui/GapStageControls.kt`, `ui/FileTrimPanel.kt` | partly | Still in milliseconds: time interval start and end, repair interval start and end, the chain minimum quiet gap and the chain gap edge fade, and the trim panel's step dialog, which offers steps as `10 ms` and types a value in milliseconds. | Open, next pass |
 
+## Pass 2: the audio core under `app/src/main`
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `TrimAudio.kt` | yes | Nothing wrong. The cut is byte exact on a 32-bit float stage, the range is checked against the real frame count, the header carries the written byte count, the input is hashed before and after, and the result is moved into place only after both checks. | No change |
+| `SilenceTrim.kt` | yes | Nothing wrong. A ten-millisecond block is loud when any sample of any channel reaches the threshold, the kept part keeps a margin on both sides, and a file that is quiet from end to end returns nothing instead of an empty range. | No change |
+| `CrossfadeAudio.kt` | yes | Nothing wrong. The overlap block is held in memory at a bounded size, the two sides are summed with equal-power or linear gains that reach 1 at the edges, the output length is exactly the input minus the overlap, and the point and length are checked against both sides. | No change |
+| `ClipFades.kt` | yes | Nothing wrong. The envelope is linked across channels, reaches 1 at the inside edge and 0 at the outside edge, and a one-frame fade is handled without dividing by zero. | No change |
+| `VerifiedWavSource.kt` | yes | Nothing wrong. The identity is taken before and after the header read, so a file that changes mid-read is refused rather than described wrongly. | No change |
+| `ClipJoints.kt` | yes | Three spoken lines named a clip by its internal id: "Duplicated c-8f21… on Voice", "Fade out of c-8f21… and fade in of c-3a90…", "Gap between c-8f21… and c-3a90… is now". That is the one thing `SpokenRefs` exists to prevent, and a check already guarded one window against it. | All three now say the clip by its place, "clip 2 on track 1". |
+| `ClipMoves.kt`, `MultitrackStatus.kt`, `ClipDetails.kt` | yes | The same id leak in three more places: the clip description, the filter list entry for a clip, and the move description. | All three use `SpokenRefs`, and the guard check in `SpokenRefsTest` now covers every file that says a clip out loud, so a fourth one cannot appear unnoticed. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

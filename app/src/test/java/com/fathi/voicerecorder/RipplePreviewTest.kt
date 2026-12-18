@@ -30,7 +30,7 @@ class RipplePreviewTest {
  @Test fun previewDeleteInsertSilenceAndGap(){
   val p=base();val d=RipplePreview.deleteAndClose(p,sel("b"),emptySet());assertTrue(d,d.contains("earlier by 1 second"));assertTrue(d.contains("Ripple on Voice"))
   val i=RipplePreview.insertSilence(p,sel("a"),4000,2000,emptySet());assertTrue(i,i.contains("1 clip would be split"));assertTrue(i.contains("Silence of 25 hundredths"))
-  val g=RipplePreview.setGap(p,sel("a"),4000,MultitrackEdits.Ripple.ALL,emptySet());assertTrue(g,g.startsWith("Preview, nothing changed"));assertTrue(g.contains("Gap between a and b"))
+  val g=RipplePreview.setGap(p,sel("a"),4000,MultitrackEdits.Ripple.ALL,emptySet());assertTrue(g,g.startsWith("Preview, nothing changed"));assertTrue(g,g.contains("Gap between clip 1 on track 1 and clip 2 on track 1"))
   assertEquals(16000L,p.tracks[0].clips[1].position)
  }
 }

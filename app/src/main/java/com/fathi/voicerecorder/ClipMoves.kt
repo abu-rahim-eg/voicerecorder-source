@@ -29,7 +29,7 @@ internal object ClipMoves {
   fun s(f:Long)=SpokenTime.position(f,p.rate)
   val src=p.sources.firstOrNull{it.id==c.sourceId}
   val used=if(src==null)"" else ", uses "+String.format(Locale.US,"%.1f",c.frames*100.0/src.frames)+" percent of its source"
-  return "Clip "+clipId+" on "+t.name+", start "+s(c.position)+", length "+s(c.frames)+", end "+s(c.position+c.frames)+used+if(c.muted)", muted" else ""
+  return "Clip "+SpokenRefs.clip(p,clipId)+" on "+t.name+", start "+s(c.position)+", length "+s(c.frames)+", end "+s(c.position+c.frames)+used+if(c.muted)", muted" else ""
  }
  fun describeMove(delta:Long,newStart:Long,rate:Int):String=
   (if(delta<0)"Earlier by " else "Later by ")+SpokenTime.position(Math.abs(delta),rate)+". Start "+SpokenTime.position(newStart,rate)

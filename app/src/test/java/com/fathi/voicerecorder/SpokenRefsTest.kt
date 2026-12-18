@@ -53,5 +53,14 @@ class SpokenRefsTest {
         assertFalse(source("ui/ClipEdgesDialog.kt").contains("\"Clip \" + clipId"))
         assertFalse(source("ui/SelectedTargetCommands.kt").contains("\"Clip: \"+c.id"))
         assertFalse(source("MultitrackTimeline.kt").contains("\${clip.id}"))
+        // The same rule for every other place that says a clip out loud, added on 18 December after the review found them.
+        assertFalse(source("ClipJoints.kt").contains("+c.id+"))
+        assertFalse(source("ClipJoints.kt").contains("+a.id+"))
+        assertFalse(source("ClipJoints.kt").contains("+b.id+"))
+        assertTrue(source("ClipJoints.kt").contains("SpokenRefs.clip"))
+        assertFalse(source("ClipMoves.kt").contains("\"Clip \"+clipId"))
+        assertTrue(source("ClipMoves.kt").contains("SpokenRefs.clip(p,clipId)"))
+        assertFalse(source("MultitrackStatus.kt").contains("\"Clip \"+c.id"))
+        assertFalse(source("ClipDetails.kt").contains("\"Clip: \"+c.id"))
     }
 }
