@@ -197,6 +197,12 @@ the 300 test files. That is the work that continues.
 | `SilenceTrim.kt`, `LiveSilenceShortener.kt` | yes | The threshold and the kept margin were checked in one silent line. | Both name themselves. |
 | `AutoGain`, `AutoStop` | not present under those names | The capture path keeps these inside the recorder and the screens already reviewed. | Nothing to read under those names |
 
+## Pass 20: the tempo and pitch path
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `TempoPitchAudio.kt`, `TempoPitchPreview.kt`, `TempoPitchEdit.kt`, `RecorderService.kt` | yes | Nothing wrong. Every refusal in the recorder names itself and what to do next ("Microphone gate needs a WAV, MP3, FLAC or Vorbis recording", "Selected app shares a UID or cannot be isolated. Choose another app"), and the bare checks left are the output-destination and 32-bit float shapes the review already judged. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

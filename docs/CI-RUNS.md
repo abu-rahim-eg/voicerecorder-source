@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-18 15:24 | a017a3b | **success** | 50302180217 | BUILD SUCCESSFUL in 7m 52s, whole suite green. Carries the gate and silence limits each named in its own refusal. |
 | 2026-12-18 15:08 | 51e64fd | **success** | 50299857779 | BUILD SUCCESSFUL in 13m 7s, whole suite green. Carries the named arrangement and export refusals, and the passes 17 and 18 rows. |
 | 2026-12-18 14:56 | 99b0415 | **success** | 50292838289 | BUILD SUCCESSFUL in 11m 24s, whole suite green. Carries the recording timer typed in the four places. |
 | 2026-12-18 14:12 | 4d371fc | **success** | 50283081171 | BUILD SUCCESSFUL in 8m 20s, whole suite green. Carries the frame-count expectation and the arrangement window spoken in the four places. |
