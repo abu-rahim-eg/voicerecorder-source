@@ -56,6 +56,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | fea4784 | failure | 48019455392 | Read now, not at the time: Kotlin compile stopped on the edit list dialog. A second `val view` was declared beside the one already there, and the split custom action still named the old text variable, so the file could not compile. Fixed in bb9869c. |
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
+| 2026-12-18 07:16 | 07de82d | cancelled | 50230919856 | Cancelled by the next push after 385 seconds while the compile and test step was still running. Not a code result. Its tree is inside 5a81daf, so that commit carries the verdict. |
 ## Rule from here on
 
 Read the run for the commit at HEAD, write its row here, and only then build a checkpoint or report a green commit.

@@ -28,11 +28,18 @@ The rules the review judges against, all from his own words:
 | `ui/SpectralNoiseControls.kt` | yes | Five time settings were sliders in milliseconds and four readouts printed raw milliseconds, including the two candidate lines and the applied-profile line. | The five are typed fields; the readouts speak positions and lengths in hundredths |
 | `ui/MultitrackDialog.kt` | yes | Five typed fields still took free text: insert silence, crossfade time, gap, go to time, and the two select-by-times fields. Their hints told him to type "500ms". | All six are four-part fields, and the hint lines describe the four places instead of milliseconds |
 
-## Findings waiting for their own pass
+## Pass 1: the written form, the header reader, and the windows the first pass found
 
-| Where | Finding | State |
-| --- | --- | --- |
-| `GoToTime.kt`, `ui/GoToTimeDialog.kt` | The step units are hours, minutes and seconds only, and `format` prints whole seconds, so this window cannot move by hundredths and never shows them. That breaks his four-place rule in the one window that is only about a time. | Open |
-| `ui/FileTrimPanel.kt` | Two lines print raw milliseconds: the kept length as `keptMs ms`, and the step buttons as `ms ms`. | Open |
-| `WavIO.kt` | `parse` accepts only encodings 1 and 3. A WAV written as `WAVE_FORMAT_EXTENSIBLE` (0xFFFE), which is what REAPER, Audacity and most 24-bit recorders write, is refused as an unsupported encoding even when its real format is plain PCM or float. | Open |
-| `ui/SelectionEditDialog.kt`, `ui/RepairIntervalControls.kt`, `ui/GapStageControls.kt` | Time interval start and end, repair interval start and end, the chain minimum quiet gap and the chain gap edge fade are still sliders in milliseconds. | Open |
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `TrimPlan.kt` | yes | Two faults. `format` wrote `0:00:05.50`, a colon form with a decimal point, while every typed field in the app writes `00.00,05,50`, so one time had two written forms in the same app. And `parseTime` accepted a seconds place over 59: "1:75" was quietly read as two minutes fifteen, which is a silent change of the number he typed. | `format` now returns `ClockFields.written`, and `parseTime` accepts that form and refuses a seconds place over 59. Four new checks in `TrimPlanTest`. |
+| `WavIO.kt` | yes | `parse` accepted only encodings 1 and 3. `WAVE_FORMAT_EXTENSIBLE` (0xFFFE), which REAPER, Audacity and most 24-bit recorders write, was refused as an unsupported encoding even when the real format inside it was plain PCM or float. | The real format is now read from the sub-format GUID, and the rest of the extension is skipped. A new check writes an extensible 24-bit file and an extensible float file and reads both. |
+| `GoToTime.kt`, `ui/GoToTimeDialog.kt` | yes | The step units were hours, minutes and seconds only and `format` printed whole seconds, so the one window that is only about a time could not move by hundredths and never showed them. Its announcements also spoke the written form instead of words. | A Hundredths unit of ten milliseconds is added, `format` returns the written four-part form, the radio row shows the hundredths place, and moving the position now speaks words through `SpokenTime`. Two new checks. |
+| `ui/FileTrimPanel.kt` | yes | Two readouts printed raw milliseconds: the kept length as `keptMs ms` and the apply line as `cut 300 ms from the start`. | Both speak as lengths through `SpokenTime.length`. |
+| `ui/SelectionEditDialog.kt`, `ui/RepairIntervalControls.kt`, `ui/GapStageControls.kt`, `ui/FileTrimPanel.kt` | partly | Still in milliseconds: time interval start and end, repair interval start and end, the chain minimum quiet gap and the chain gap edge fade, and the trim panel's step dialog, which offers steps as `10 ms` and types a value in milliseconds. | Open, next pass |
+
+## What is left in the whole review
+
+Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
+audio core first, then the capture and export paths, then the windows, one pass at a time, each pass written down here
+with what it covered and what it did not.
