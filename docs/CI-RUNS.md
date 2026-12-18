@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-18 13:10 | 821fe97 | failure | 50281075322 | 1807 tests ran and 1 failed: the overflow test still expected the old seconds value, while the readout now says the frame count itself. The code was right. Fixed in the commit that follows. |
 | 2026-12-18 12:42 | 8b2e231 | **success** | 50276573511 | BUILD SUCCESSFUL in 9m 5s. The equalizer pass written into the ledger and its green row recorded. No code changed in this commit. |
 | 2026-12-18 12:30 | 2afc1eb | **success** | 50274611654 | BUILD SUCCESSFUL in 9m 39s. The model pass written into the ledger and its green row recorded. No code changed in this commit. |
 | 2026-12-18 12:18 | 25a86d6 | **success** | 50272626020 | BUILD SUCCESSFUL in 9m 24s, whole suite green. Carries the multiband limits each named in its own refusal, and the green row for the last decimal seconds. |
