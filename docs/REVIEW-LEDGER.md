@@ -169,6 +169,13 @@ the 300 test files. That is the work that continues.
 | `AudioEditListReadout.kt`, `ui/AudioEditListDialog.kt` | yes | Every segment was read aloud as "Source from 1.500000 to 3.000000 seconds": six decimals, the one shape his time rule forbids, and it was the content description of every segment button as well as the line spoken after every edit. The exact sample number was not said at all, which is what the decimals were standing in for. | Each position is spoken in the four places with the exact sample number beside it ("from 1 second, sample 44101"), so the spoken form obeys the rule and nothing is rounded away. |
 | `AudioDecisionSnapshots.kt`, `AudioArrangementJournal.kt`, `ProjectBundle.kt` | yes | Nothing wrong. The limits are named, a snapshot is never removed silently, and the bundle writes what it says it writes. | No change |
 
+## Pass 16: the recording timer
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/RecordingTimerDialog.kt`, `RecordingLimit.kt` | yes | The timer length was typed as decimal hours ("Hours, for example 1.5"), and a wrong entry only put a red line under the box. That is a length he types, so it belongs in the four places like every other length. | The length is the same four-part field as everywhere else, with a refusal that names the two ends, and the minute buttons still fill it. The spoken line after a change goes through the screen's own announcer. |
+| `NumericEffectValue.kt`, `SpecControls.kt` | yes | Nothing wrong. These are filter values in their own units (dB, Q, Hz), which is what his rule keeps for filters. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

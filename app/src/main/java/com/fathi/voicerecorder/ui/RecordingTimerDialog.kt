@@ -12,11 +12,11 @@ import com.fathi.voicerecorder.RecordingTimer
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun RecordingTimerDialog(previous: RecordingTimer?,onDismiss: () -> Unit,onStart: (RecordingTimer?) -> Unit) {
+internal fun RecordingTimerDialog(previous: RecordingTimer?,say: (String) -> Unit,onDismiss: () -> Unit,onStart: (RecordingTimer?) -> Unit) {
     var chooseRetention by remember { mutableStateOf(previous!=null) }
     var duration by remember { mutableStateOf<Long?>(null) }
     var basis by remember { mutableStateOf<RecordingTimer.Basis?>(null) }
-    var hours by remember { mutableStateOf("") }
+    var lengthMs by remember { mutableStateOf(0L) }
     AlertDialog(onDismissRequest=onDismiss,title={ Text("Recording timer") },text={
         Column(Modifier.fillMaxWidth().heightIn(max=440.dp).verticalScroll(rememberScrollState())) {
             if(chooseRetention) {
@@ -26,10 +26,11 @@ internal fun RecordingTimerDialog(previous: RecordingTimer?,onDismiss: () -> Uni
             } else {
                 Text("Choose a duration and how pauses count. No clock basis is selected automatically.")
                 FlowRow {
-                    for(minutes in RecordingLimit.minuteChoices) TextButton(onClick={ duration=minutes*60000L;hours="" }) { Text(minutes.toString()+" min") }
+                    for(minutes in RecordingLimit.minuteChoices) TextButton(onClick={ lengthMs=minutes*60000L;duration=lengthMs }) { Text(minutes.toString()+" min") }
                 }
-                OutlinedTextField(value=hours,onValueChange={ hours=it;duration=RecordingLimit.hours(it) },label={ Text("Hours, for example 1.5") },singleLine=true)
-                if(hours.isNotBlank() && duration==null) Text("Enter positive hours with no more than millisecond precision.",color=MaterialTheme.colorScheme.error)
+                HundredthsField("Recording length, or choose a minute above",lengthMs,
+                    { v -> when { v <= 0L -> "A timer needs a length. Choose a minute above or type one here."; v > 24L*3_600_000L -> "The longest timer is 24 hours."; else -> null } },
+                    { lengthMs=it;duration=if(it>0L)it else null },say)
                 Text("Selected duration: "+(duration?.let { com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(it) } ?: "none"))
                 TextButton(onClick={ basis=RecordingTimer.Basis.ACTIVE }) { Text((if(basis==RecordingTimer.Basis.ACTIVE) "Selected: " else "")+"Recording time, pauses do not count") }
                 TextButton(onClick={ basis=RecordingTimer.Basis.WALL }) { Text((if(basis==RecordingTimer.Basis.WALL) "Selected: " else "")+"Elapsed time, pauses count") }

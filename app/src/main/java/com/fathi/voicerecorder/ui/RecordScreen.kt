@@ -342,7 +342,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
     if(rangeSettings) AlertDialog(onDismissRequest={rangeSettings=false},title={Text("RMS capture range settings")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {CaptureRangeControls(settings,!isRecording && !encoding)}},confirmButton={TextButton(onClick={rangeSettings=false}) {Text("Close RMS range settings")}})
     if(gateSettings) AlertDialog(onDismissRequest={gateSettings=false;gate=settings.micGate},title={Text("Microphone noise gate settings")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {LiveDenoiseControls(settings);MicGateControls(settings)}},confirmButton={TextButton(onClick={gateSettings=false;gate=settings.micGate}) {Text("Close microphone noise gate settings")}})
     if(mixSettings) AlertDialog(onDismissRequest={mixSettings=false},title={Text("Microphone and system audio levels")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())){MixLevelControls(settings)}},confirmButton={TextButton(onClick={mixSettings=false}){Text("Close level settings")}})
-    if(timerDialog) RecordingTimerDialog(previousTimer,onDismiss={ timerDialog=false },onStart={ timer ->
+    if(timerDialog) RecordingTimerDialog(previousTimer,say={ announceView.announceForAccessibility(it) },onDismiss={ timerDialog=false },onStart={ timer ->
         timerDialog=false
         if(timer!=null) previousTimer=timer
         startRec(timer)
