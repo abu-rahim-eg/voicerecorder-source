@@ -129,6 +129,12 @@ decimal point, so every one of these had to go.
 | `LevelWavRender.kt`, `Normalization.kt`, `TruePeakGuard.kt`, `Limiter.kt`, `LookaheadLimiter.kt`, `Deesser.kt` | yes | Nothing wrong. Every refusal names the value and its range, and every renderer checks its input identity before it publishes. | No change |
 | `MultibandCompressor.kt` | yes | One refusal covered seven different settings at once and said nothing at all, so a wrong mix, gain, look-ahead or ceiling all reached him as "failed requirement". | Each limit is its own check with its own sentence and range: the detector window, the wet mix, output gain, the detector high pass, the look-ahead and the limiter ceiling. |
 
+## Pass 12: the model and runtime modules
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SileroRuntime.kt`, `GtcrnRuntime.kt`, `DeepFilterAudio.kt`, `FullSubNetOffline.kt`, `RoomRuntime.kt`, `PersistentModelStore.kt`, `ModelReadiness.kt` | yes | Nothing wrong that reaches him. The bare checks in these files are tensor shapes, sample counts and finiteness of model output, which are internal invariants a person cannot act on; the same judgement the earlier review pass made. The one output-destination check with no message is the same shape as the forty-four renderers already left alone on purpose. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

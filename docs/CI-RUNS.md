@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-18 12:18 | 25a86d6 | **success** | 50272626020 | BUILD SUCCESSFUL in 9m 24s, whole suite green. Carries the multiband limits each named in its own refusal, and the green row for the last decimal seconds. |
 | 2026-12-18 12:05 | 07e36f7 | **success** | 50270521550 | BUILD SUCCESSFUL in 9m 49s. The green row for the last decimal seconds recorded. No code changed in this commit. |
 | 2026-12-18 11:53 | c181ae4 | **success** | 50268512749 | BUILD SUCCESSFUL in 11m 28s, whole suite green. Carries the last decimal seconds out of six speakers and the ripple movement spoken as a size, not a sign. |
 | 2026-12-18 11:40 | 4547435 | failure | 50266568160 | 1807 tests ran and 1 failed: the ripple line read "earlier by minus 1 second", because the old helper took the absolute movement and the new call did not. The test caught a real wording fault, not a stale expectation. Fixed by speaking the absolute movement. |
