@@ -16,7 +16,7 @@ import kotlin.math.*
 
 @Composable
 internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List<EqBand> = emptyList(),repairMode:IntervalRepair.Mode?=null,onDismiss:()->Unit) {
- val context=LocalContext.current;val scope=rememberCoroutineScope()
+ val context=LocalContext.current;val view=androidx.compose.ui.platform.LocalView.current;val scope=rememberCoroutineScope()
  val directory=remember {File(context.cacheDir,"selection_"+UUID.randomUUID()).apply {check(mkdirs())}}
  var low by remember {mutableStateOf(if(band==null)500 else max(0,(band.freqHz-band.freqHz/(2*band.q)).toInt()))}
  var high by remember {mutableStateOf(if(band==null)1500 else (band.freqHz+band.freqHz/(2*band.q)).toInt())}
@@ -75,8 +75,8 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
 
    } else {
     if(repairMode==null)Text("Silence keeps the file length and replaces selected samples with zeros. Delete removes samples and closes the time gap. This is unrelated to frequency bands. Edits use exact millisecond selection rounded down to a sample boundary. Hard edges may click; no automatic fade is applied.")
-    EffectValueControl("Time interval start",start,0..Int.MAX_VALUE," ms",!busy) {start=it;invalidate()}
-    EffectValueControl("Time interval end",end,0..Int.MAX_VALUE," ms",!busy) {end=it;invalidate()}
+    HundredthsField("Time interval start",start.toLong(),{v->when{v<0L->"A start cannot be negative.";v>=end.toLong()->"The start must come before the end, "+SpokenTime.positionFromMilliseconds(end.toLong())+".";else->null}},{start=it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();invalidate()},{view.announceForAccessibility(it)})
+    HundredthsField("Time interval end",end.toLong(),{v->when{v<=start.toLong()->"The end must come after the start, "+SpokenTime.positionFromMilliseconds(start.toLong())+".";else->null}},{end=it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();invalidate()},{view.announceForAccessibility(it)})
     LandmarkPanel(file,null,onSelect={from,to->start=from.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();end=to.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();invalidate()})
     if(repairMode!=null) {
      Text("User-guided repair, not automatic breath or plosive recognition. Select the unwanted event by listening and entering start/end. Breath repair lowers all sound in this interval, including speech. Plosive repair high-passes only this interval and can thin voice. Original duration remains unchanged.")
@@ -92,7 +92,7 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
       }
      }
      EffectValueControl("Interval repair amount",repairAmount,0..100,"%",!busy) {repairAmount=it;invalidate()}
-     EffectValueControl("Interval repair edge crossfade",repairFade,0..1000," ms",!busy) {repairFade=it;invalidate()}
+     HundredthsField("Interval repair edge crossfade",repairFade.toLong(),{v->when{v<0L->"A fade cannot be negative.";v>1000L->"The longest fade is one second.";else->null}},{repairFade=it.toInt();invalidate()},{view.announceForAccessibility(it)})
      if(repairMode==IntervalRepair.Mode.BREATH)EffectValueControl("Selected breath volume reduction",repairReduction,-120..0," dB",!busy) {repairReduction=it;invalidate()}
      else EffectValueControl("Selected plosive high pass cutoff",repairCutoff,20..1000," Hz",!busy) {repairCutoff=it;invalidate()}
     } else {
