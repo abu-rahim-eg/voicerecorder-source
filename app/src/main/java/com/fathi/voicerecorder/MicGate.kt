@@ -4,7 +4,16 @@ import kotlin.math.*
 /** Linked microphone peak gate with hysteresis/hold, no lookahead and no time removal. */
 object MicGate {
  data class Parameters(val enabled:Boolean=false,val bypass:Boolean=false,val thresholdDb:Int=-40,val hysteresisDb:Int=6,val attackMs:Int=5,val holdMs:Int=100,val releaseMs:Int=100,val attenuationDb:Int=-60,val amount:Int=100) {
-  fun validate() {require(thresholdDb in -100..0 && hysteresisDb in 0..30 && attackMs in 0..500 && holdMs in 0..5000 && releaseMs in 1..5000 && attenuationDb in -120..0 && amount in 0..100)}
+  /** Each limit names itself, so a refusal says which setting is wrong instead of "failed requirement". */
+  fun validate() {
+   require(thresholdDb in -100..0){"The gate threshold runs from minus 100 to 0 decibels"}
+   require(hysteresisDb in 0..30){"The gate hysteresis runs from 0 to 30 decibels"}
+   require(attackMs in 0..500){"The gate attack runs from 0 to 500 milliseconds"}
+   require(holdMs in 0..5000){"The gate hold runs from 0 to 5000 milliseconds"}
+   require(releaseMs in 1..5000){"The gate release runs from 1 to 5000 milliseconds"}
+   require(attenuationDb in -120..0){"The gate closes to between minus 120 and 0 decibels"}
+   require(amount in 0..100){"The gate amount runs from 0 to 100 percent"}
+  }
   val active get()=enabled && !bypass && amount>0
  }
  class Processor(val parameters:Parameters,val rate:Int,val channels:Int,val bits:Int) {

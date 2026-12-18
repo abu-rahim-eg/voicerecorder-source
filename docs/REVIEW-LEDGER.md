@@ -189,6 +189,14 @@ the 300 test files. That is the work that continues.
 | `AudioEditList.kt`, `AudioExportJobs.kt` | yes | Three refusals said nothing at all. A split point typed outside the segment, a trim range outside it, an export rate or a save format the app does not offer all reached him as "Failed requirement", because the window announces whatever the exception says. | Each names itself now: the segment length in samples for a split or a trim, the three offered rates, and the supported save formats. |
 | `AudioStorageBudget.kt`, `RecordingTimer.kt`, `LiveEditGate.kt` | yes | Nothing wrong. The checks are internal ranges a window already bounds. | No change |
 
+## Pass 19: the capture path gates and silence
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MicGate.kt` | yes | One refusal covered seven gate settings at once and said nothing, so a wrong threshold, hold or release all reached him as "failed requirement". | Each setting names itself and its range. |
+| `SilenceTrim.kt`, `LiveSilenceShortener.kt` | yes | The threshold and the kept margin were checked in one silent line. | Both name themselves. |
+| `AutoGain`, `AutoStop` | not present under those names | The capture path keeps these inside the recorder and the screens already reviewed. | Nothing to read under those names |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
