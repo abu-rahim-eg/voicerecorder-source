@@ -294,7 +294,7 @@ private fun SkipButton(forward: Boolean, seconds: Int, onSkip: () -> Unit, onPic
                 contentDescription = null
             )
         }
-        TextButton(onClick = { menu = true }, modifier = Modifier.semantics { contentDescription = "Choose seek interval" }) {
+        TextButton(onClick = { menu = true }, modifier = Modifier.semantics { contentDescription = "Choose the skip interval. Now " + seconds + " seconds" }) {
             Text(seconds.toString() + "s")
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

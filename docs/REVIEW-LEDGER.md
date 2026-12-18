@@ -212,6 +212,12 @@ against that rule.
 | --- | --- | --- | --- |
 | `ui/` refusals shown as red text | all 23 lines across 19 files | A refusal that only appears as red text under a box is silent to him: pressing Apply and getting a red line says nothing at all. The app already used a live region for a few messages (a share result, a room message, an MP3 export note), so the pattern was there but most refusals did not use it. | Every one of the 23 refusal lines is now a polite live region, so TalkBack speaks it the moment it appears, in every one of those windows: pan and range, filter audition, effect values, value actions, deep filter, spec controls, the clock boxes, PCM preparation, target commands, the ordered effects editor, audio import, EQ export, the player, pitch quarters, denoise, the arrangement window, both clock fields and export jobs. |
 
+## Pass 22: what a person could only learn by looking
+
+| Area | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/` buttons, rows and icons | yes | One real fault. The skip interval button in the player carries the description "Choose seek interval", and a description on a button replaces its own text, so the value it shows ("15s") was never said: he could open the menu but could not hear the interval he was on. Every other icon without a description sits inside a button that carries its own, which is the correct way to keep a decorative icon quiet. | The button now says "Choose the skip interval. Now 15 seconds". |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-18 17:02 | be25219 | **success** | 50319577996 | BUILD SUCCESSFUL in 11m 50s, whole suite green. Carries the twenty-three refusals that are now spoken the moment they appear. |
 | 2026-12-18 16:49 | dc4daf1 | failure | 50317333254 | The main source stopped on one line: the equalizer screen already gave its refusal a live region on a continuation line, so the new modifier became a second `modifier` argument. Fixed by dropping the added one. |
 | 2026-12-18 15:24 | a017a3b | **success** | 50302180217 | BUILD SUCCESSFUL in 7m 52s, whole suite green. Carries the gate and silence limits each named in its own refusal. |
 | 2026-12-18 15:08 | 51e64fd | **success** | 50299857779 | BUILD SUCCESSFUL in 13m 7s, whole suite green. Carries the named arrangement and export refusals, and the passes 17 and 18 rows. |
