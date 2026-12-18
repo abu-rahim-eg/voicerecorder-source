@@ -62,7 +62,7 @@ class SpokenRefsTest {
         assertTrue(source("ClipMoves.kt").contains("SpokenRefs.clip(p,clipId)"))
         assertFalse(source("MultitrackStatus.kt").contains("\"Clip \"+c.id"))
         assertFalse(source("ClipDetails.kt").contains("\"Clip: \"+c.id"))
-        assertFalse(source("ui/ClipEdgesDialog.kt").contains("clip $clipId"))
+        assertFalse(source("ui/ClipEdgesDialog.kt").contains("clip \$clipId"))
         assertTrue(source("ui/ClipEdgesDialog.kt").contains("SpokenRefs.clip(project, clipId)"))
     }
 }
