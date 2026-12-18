@@ -84,6 +84,12 @@ stops making sense. The earlier pass fixed the windows; this pass swept the noti
 | `ConversionPlan.kt` | yes | Nothing wrong. Bypassed and zero-mix filters are left out of the pass and out of the skipped list, a filter that cannot run is named with its reason, and a rate that cannot be prepared is refused rather than guessed. The full explanation is spoken the first time in the process and the short line after that, with a control that speaks the full one again; that is deliberate, though the comment says "in a session". | No change |
 | `FlacWavExport.kt`, `PlatformCompressedExport.kt` | not yet | | Next pass |
 
+## Pass 6: the clip edges window
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/ClipEdgesDialog.kt` | yes | Three faults. Its three typed time fields still took free text in the old style ("1.5s", "10ms") instead of the four places the rest of the app uses. Its preview label named the clip by its internal id, so a spoken line said "kept part of clip c-8f21…". And its step refusal said "Type a step like 10ms", which teaches the old style back to him. | The three fields are four-part fields with a refusal that names the limit and the other value each depends on, the preview says the clip by its place, and the refusal says to type a step longer than nothing. The clip-id guard now covers this window too. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
