@@ -18,7 +18,7 @@ class MessageClarityTest {
  }
  @Test fun aKeptPartEndingAfterTheClipSaysHowLongTheClipIs(){
   try{ClipEdges(length=48000,rate=48000,end=48001);fail()}catch(e:IllegalArgumentException){
-   assertTrue(e.message!!,e.message!!.contains("seconds"))
+   assertTrue(e.message!!,e.message!!.contains("which is 1 second long"))
   }
  }
 }

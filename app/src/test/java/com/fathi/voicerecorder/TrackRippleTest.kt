@@ -42,7 +42,7 @@ class TrackRippleTest {
  }
  @Test fun speaksWhatMoved(){
   val b=project(MultitrackEdits.Ripple.ALL);val a=MultitrackEdits.remove(b,"a1",MultitrackEdits.Ripple.ALL)
-  val t=TrackRipple.speak(b,a);assertTrue(t,t.contains("Ripple on Voice: 1 clip moved earlier by 1.000 seconds"));assertTrue(t,t.contains("Ripple on Music: 1 clip moved earlier by 1.000 seconds"))
+  val t=TrackRipple.speak(b,a);assertTrue(t,t.contains("Ripple on Voice: 1 clip moved earlier by 1 second"));assertTrue(t,t.contains("Ripple on Music: 1 clip moved earlier by 1 second"))
   assertEquals("Ripple moved nothing",TrackRipple.speak(b,b))
  }
  @Test fun fileKeepsTrackRippleAndOldFilesStayVersion11(){
