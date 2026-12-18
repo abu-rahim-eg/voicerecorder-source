@@ -12,9 +12,9 @@ internal data class AudioEditList(val sourceFrames:Long,val segments:List<Segmen
   segments.forEach{require(it.from>=0 && it.from<sourceFrames && it.frames>0 && it.frames<=sourceFrames-it.from);sum=Math.addExact(sum,it.frames)}
  }
  val frames:Long get()=segments.fold(0L){a,b->Math.addExact(a,b.frames)}
- fun split(index:Int,offset:Long):AudioEditList{val item=segments[index];require(offset in 1 until item.frames);return copy(segments=segments.take(index)+listOf(Segment(item.from,offset),Segment(item.from+offset,item.frames-offset))+segments.drop(index+1))}
+ fun split(index:Int,offset:Long):AudioEditList{val item=segments[index];require(offset in 1 until item.frames){"The split point must be inside the segment, which is "+item.frames+" samples long"};return copy(segments=segments.take(index)+listOf(Segment(item.from,offset),Segment(item.from+offset,item.frames-offset))+segments.drop(index+1))}
  fun remove(index:Int):AudioEditList{require(index in segments.indices && segments.size>1){"Keep at least one audio segment"};return copy(segments=segments.filterIndexed{i,_->i!=index})}
- fun trim(index:Int,fromOffset:Long,untilOffset:Long):AudioEditList{val s=segments[index];require(fromOffset>=0 && untilOffset>fromOffset && untilOffset<=s.frames);return copy(segments=segments.mapIndexed{i,value->if(i==index)Segment(s.from+fromOffset,untilOffset-fromOffset)else value})}
+ fun trim(index:Int,fromOffset:Long,untilOffset:Long):AudioEditList{val s=segments[index];require(fromOffset>=0 && untilOffset>fromOffset && untilOffset<=s.frames){"The trimmed part must start at the segment start or later and end inside it, which is "+s.frames+" samples long"};return copy(segments=segments.mapIndexed{i,value->if(i==index)Segment(s.from+fromOffset,untilOffset-fromOffset)else value})}
  fun move(index:Int,direction:Int):AudioEditList{require(direction in listOf(-1,1) && index in segments.indices && index+direction in segments.indices);val items=segments.toMutableList();java.util.Collections.swap(items,index,index+direction);return copy(segments=items)}
  fun duplicate(index:Int)=copy(segments=segments.take(index+1)+segments[index]+segments.drop(index+1))
  companion object{fun whole(frames:Long)=AudioEditList(frames,listOf(Segment(0,frames)))}

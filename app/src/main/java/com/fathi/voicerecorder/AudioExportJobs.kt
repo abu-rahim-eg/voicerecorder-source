@@ -15,9 +15,9 @@ internal object AudioExportJobs {
  private fun root(base:File)=File(base,"audio_export_jobs").apply{require(!Files.isSymbolicLink(toPath()));check(isDirectory || mkdirs())}
  @Synchronized fun list(base:File):List<Job> = root(base).listFiles()?.filter{it.isDirectory && !Files.isSymbolicLink(it.toPath())}?.mapNotNull{runCatching{read(it)}.getOrNull()}?.sortedBy{it.id} ?: emptyList()
  @Synchronized fun prepare(base:File,source:File,original:DraftJournal.Identity,destination:File,codec:String,bitrate:Int,cancelled:()->Boolean={false},targetRate:Int=0):Job {
-  require(targetRate in listOf(0,16000,44100,48000))
+  require(targetRate in listOf(0,16000,44100,48000)){"An export rate is 16, 44.1 or 48 thousand samples a second, or 0 to keep the original"}
   require(codec!="VORBIS" || targetRate==0){"Same-format Vorbis retains the original sample rate"}
-  require(codec in listOf("WAV","WAV24","WAV16","FLAC16","FLAC24","AAC","OPUS","MP3","VORBIS"))
+  require(codec in listOf("WAV","WAV24","WAV16","FLAC16","FLAC24","AAC","OPUS","MP3","VORBIS")){"That save format is not one of the supported ones"}
   require(!destination.exists() && !Files.isSymbolicLink(destination.toPath()) && destination.canonicalPath!=original.path)
   val folder=root(base);val existing=list(base)
   require(existing.size<3){"Keep at most 3 export jobs. Remove a finished job in Export jobs first."}

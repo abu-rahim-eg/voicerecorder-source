@@ -176,6 +176,19 @@ the 300 test files. That is the work that continues.
 | `ui/RecordingTimerDialog.kt`, `RecordingLimit.kt` | yes | The timer length was typed as decimal hours ("Hours, for example 1.5"), and a wrong entry only put a red line under the box. That is a length he types, so it belongs in the four places like every other length. | The length is the same four-part field as everywhere else, with a refusal that names the two ends, and the minute buttons still fill it. The spoken line after a change goes through the screen's own announcer. |
 | `NumericEffectValue.kt`, `SpecControls.kt` | yes | Nothing wrong. These are filter values in their own units (dB, Q, Hz), which is what his rule keeps for filters. | No change |
 
+## Pass 17: the settings, draft and WAV layers
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `LiveMixSettings.kt`, `Settings.kt`, `AppLimits.kt`, `DraftJournal.kt`, `VerifiedWavSource.kt`, `WavIO.kt` | yes | Nothing wrong. Every refusal names itself ("Unsupported WAV encoding", "Invalid draft revision or stage count"), a draft is never removed silently, and no time is left in a bare number. | No change |
+
+## Pass 18: the arrangement model and the export jobs
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `AudioEditList.kt`, `AudioExportJobs.kt` | yes | Three refusals said nothing at all. A split point typed outside the segment, a trim range outside it, an export rate or a save format the app does not offer all reached him as "Failed requirement", because the window announces whatever the exception says. | Each names itself now: the segment length in samples for a split or a trim, the three offered rates, and the supported save formats. |
+| `AudioStorageBudget.kt`, `RecordingTimer.kt`, `LiveEditGate.kt` | yes | Nothing wrong. The checks are internal ranges a window already bounds. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
