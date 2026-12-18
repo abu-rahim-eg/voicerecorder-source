@@ -20,7 +20,7 @@ internal object AudioExportJobs {
   require(codec in listOf("WAV","WAV24","WAV16","FLAC16","FLAC24","AAC","OPUS","MP3","VORBIS"))
   require(!destination.exists() && !Files.isSymbolicLink(destination.toPath()) && destination.canonicalPath!=original.path)
   val folder=root(base);val existing=list(base)
-  require(existing.size<3){"Keep at most3 export jobs. Remove a finished job in Export jobs first."}
+  require(existing.size<3){"Keep at most 3 export jobs. Remove a finished job in Export jobs first."}
   val used=folder.walkTopDown().onEnter{require(!Files.isSymbolicLink(it.toPath()));true}.filter{it.isFile}.fold(0L){a,f->require(!Files.isSymbolicLink(f.toPath()));Math.addExact(a,f.length())}
   require(source.length()<=LIMIT-used){"Export job storage limit 1 GiB reached. No jobs deleted."}
   AudioStorageBudget.requireFree(folder.usableSpace,source.length())
@@ -60,7 +60,7 @@ internal object AudioExportJobs {
  @Synchronized fun remove(job:Job){require(job.state!=State.RUNNING){"Stop the export before removing it"};DraftWorkspace.remove(job.directory)}
  fun conversion(job:Job):String {
   val info=WavIO.read(File(job.input.path))
-  return if(job.codec=="VORBIS")"Ogg Vorbis, lossy re-encoding at ${job.bitrate} kbps from16-bit integer preparation. Sample rate stays ${info.sampleRate} Hz,${info.channels} channels preserved. Separate output, original unchanged." else ExportConversionNotice.describe(FrozenFileExport.Format.valueOf(job.codec),info.sampleRate,if(job.targetRate==0)info.sampleRate else job.targetRate,info.channels,job.bitrate)
+  return if(job.codec=="VORBIS")"Ogg Vorbis, lossy re-encoding at ${job.bitrate} kbps from 16-bit integer preparation. Sample rate stays ${info.sampleRate} Hz,${info.channels} channels preserved. Separate output, original unchanged." else ExportConversionNotice.describe(FrozenFileExport.Format.valueOf(job.codec),info.sampleRate,if(job.targetRate==0)info.sampleRate else job.targetRate,info.channels,job.bitrate)
  }
  fun execute(job:Job,cancelled:()->Boolean,progress:(String)->Unit,encode:(File,File,()->Boolean)->Unit):Job {
   val destination=File(job.destination)

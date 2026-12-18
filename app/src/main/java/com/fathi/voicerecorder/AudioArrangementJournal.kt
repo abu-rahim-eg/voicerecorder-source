@@ -24,10 +24,10 @@ internal object AudioArrangementJournal {
    o.writeInt(0x56414831);o.writeInt(1)
    val header=AudioEditListFile.encode(AudioEditListFile.Decisions(source.original,source.rate,source.channels,AudioEditList.whole(source.frames),OrderedAudioEffects()))
    o.writeInt(header.size);o.write(header);o.writeInt(history.capacity)
-   fun state(s:AudioArrangementHistory.State){o.writeInt(s.selected);o.writeInt(s.plan.segments.size);s.plan.segments.forEach{o.writeLong(it.from);o.writeLong(it.frames)};require(bytes.size()<=MAX_BYTES){"History exceeds8 MiB; edit not committed"}}
+   fun state(s:AudioArrangementHistory.State){o.writeInt(s.selected);o.writeInt(s.plan.segments.size);s.plan.segments.forEach{o.writeLong(it.from);o.writeLong(it.frames)};require(bytes.size()<=MAX_BYTES){"History exceeds 8 MiB; edit not committed"}}
    state(history.current);o.writeInt(history.past.size);history.past.forEach{state(it)};o.writeInt(history.future.size);history.future.forEach{state(it)}
   }
-  return bytes.toByteArray().also{require(it.size<=MAX_BYTES){"History exceeds8 MiB; edit not committed"}}
+  return bytes.toByteArray().also{require(it.size<=MAX_BYTES){"History exceeds 8 MiB; edit not committed"}}
  }
  fun decode(source:Source,bytes:ByteArray):AudioArrangementHistory.Snapshot {
   require(bytes.size in 1..MAX_BYTES)
@@ -52,9 +52,9 @@ internal object AudioArrangementJournal {
   val bytes=encode(source,history);val file=target(base,source);require(!Files.isSymbolicLink(file.toPath()))
   val files=file.parentFile!!.listFiles() ?: error("Cannot inspect arrangement history storage")
   val journals=files.filter{it.extension=="vah"};journals.forEach{require(it.isFile && !Files.isSymbolicLink(it.toPath()))}
-  require(file.exists() || journals.size<MAX_PROJECTS){"History project limit64 reached; nothing deleted"}
+  require(file.exists() || journals.size<MAX_PROJECTS){"History project limit 64 reached; nothing deleted"}
   val used=journals.filter{it!=file}.fold(0L){a,f->Math.addExact(a,f.length())}
-  require(used<=TOTAL_BYTES && bytes.size<=TOTAL_BYTES-used){"History storage limit64 MiB reached; nothing deleted"}
+  require(used<=TOTAL_BYTES && bytes.size<=TOTAL_BYTES-used){"History storage limit 64 MiB reached; nothing deleted"}
   AudioStorageBudget.requireFree(file.parentFile!!.usableSpace,bytes.size.toLong())
   val temp=File.createTempFile(".history_",".pending",file.parentFile)
   try{FileOutputStream(temp).use{it.write(bytes);it.fd.sync()};Files.move(temp.toPath(),file.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)}finally{temp.delete()}

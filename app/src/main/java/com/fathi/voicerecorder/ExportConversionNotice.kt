@@ -8,9 +8,9 @@ internal object ExportConversionNotice {
   val channel=if(channels==2)"Stereo stays stereo,2 channels. No downmix." else "Mono stays mono,1 channel."
   val precision=when(format){
    FrozenFileExport.Format.WAV->"32-bit float WAV."
-   FrozenFileExport.Format.WAV24,FrozenFileExport.Format.FLAC24->"Float editing output is quantized to24-bit integer, no dither."
-   FrozenFileExport.Format.WAV16,FrozenFileExport.Format.FLAC16->"Float editing output is quantized to16-bit integer, no dither."
-   else->"Lossy re-encoding at $quality kbps from16-bit integer preparation. It may lose detail."
+   FrozenFileExport.Format.WAV24,FrozenFileExport.Format.FLAC24->"Float editing output is quantized to 24-bit integer, no dither."
+   FrozenFileExport.Format.WAV16,FrozenFileExport.Format.FLAC16->"Float editing output is quantized to 16-bit integer, no dither."
+   else->"Lossy re-encoding at $quality kbps from 16-bit integer preparation. It may lose detail."
   }
   val flac=if(format in setOf(FrozenFileExport.Format.FLAC16,FrozenFileExport.Format.FLAC24))" FLAC compression level $quality, lossless relative to the quantized integer samples." else ""
   return format.label+". "+rate+" "+channel+" "+precision+flac+" Separate output, original unchanged."

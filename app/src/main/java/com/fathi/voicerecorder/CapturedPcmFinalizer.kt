@@ -18,7 +18,7 @@ internal object CapturedPcmFinalizer {
             require(pcm.isFile && !Files.isSymbolicLink(pcm.toPath())) { "Captured PCM unavailable" }
             require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && output.canonicalFile!=pcm.canonicalFile) { "Output filename already in use" }
             val info=WavIO.read(pcm)
-            require(info.encoding==1 && info.bits==16 && info.dataSize>0) { "Captured PCM must contain16-bit audio" }
+            require(info.encoding==1 && info.bits==16 && info.dataSize>0) { "Captured PCM must contain 16-bit audio" }
             encode()
             check(output.isFile && !Files.isSymbolicLink(output.toPath()) && output.length()>0) { "Encoder returned without a published output" }
             // An exporter that returned after publishing owns the saved output. Do not remove it.

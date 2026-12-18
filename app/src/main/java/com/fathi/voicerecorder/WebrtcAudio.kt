@@ -8,7 +8,7 @@ internal object WebrtcAudio {
  fun render(source:File,output:File,policy:Int,cancelled:()->Boolean={false}) {
   require(!output.exists() && source.canonicalFile!=output.canonicalFile)
   val info=WavIO.read(source)
-  require(info.encoding==1 && info.bits==16 && info.sampleRate in setOf(8000,16000)) {"WebRTC NSx requires original PCM16 WAV at 8 or16 kHz, mono/stereo. No automatic conversion."}
+  require(info.encoding==1 && info.bits==16 && info.sampleRate in setOf(8000,16000)) {"WebRTC NSx requires original PCM16 WAV at 8 or 16 kHz, mono/stereo. No automatic conversion."}
   require(policy in 0..3)
   val frames=info.dataSize/info.frameSize
   require(frames>0 && frames*info.channels*4<=0xffffffffL-36)

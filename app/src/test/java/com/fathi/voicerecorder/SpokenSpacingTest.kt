@@ -102,6 +102,32 @@ class SpokenSpacingTest {
     }
 
     @Test
+    fun theNoticesTheReviewFoundOnEighteenDecemberSayTheirNumbersSeparately() {
+        fixed("AudioArrangementJournal.kt", "History exceeds 8 MiB", "History exceeds8 MiB")
+        fixed("AudioArrangementJournal.kt", "History project limit 64 reached", "limit64 reached")
+        fixed("AudioArrangementJournal.kt", "History storage limit 64 MiB", "limit64 MiB")
+        fixed("AudioBatch.kt", "Choose 1 to 100 files", "Choose1 to100 files")
+        fixed("AudioDecisionSnapshots.kt", "must be 1 to 80 characters", "be1 to80 characters")
+        fixed("AudioExportJobs.kt", "Keep at most 3 export jobs", "at most3 export jobs")
+        fixed("AudioExportJobs.kt", "from 16-bit integer preparation", "from16-bit integer")
+        fixed("CaptureCapabilities.kt", "Bundled LAME 4.0, local encoding after 16-bit WAV capture", "LAME4.0")
+        fixed("CaptureCapabilities.kt", "libvorbis 1.3.7 / libogg 1.3.6", "libvorbis1.3.7/libogg1.3.6")
+        fixed("CapturedPcmFinalizer.kt", "must contain 16-bit audio", "contain16-bit")
+        fixed("ExportConversionNotice.kt", "quantized to 24-bit integer", "to24-bit")
+        fixed("ExportConversionNotice.kt", "quantized to 16-bit integer", "to16-bit")
+        fixed("FlacWavExport.kt", "requires 16-bit PCM WAV", "requires16-bit")
+        fixed("FrozenFileExport.kt", "Choose keep original, 16000, 44100 or 48000 Hz", "original,16000,44100 or48000")
+        fixed("InstalledModelCatalog.kt", "revision 502ebfab", "revision502ebfab")
+        fixed("LoudnessWavAnalysis.kt", "float WAV at 8..192 kHz", "WAV at8..192")
+        fixed("Mp3WavExport.kt", "requires 16-bit PCM WAV at 16, 44.1 or 48 kHz", "requires16-bitPCM WAV at16")
+        fixed("MultibandCompressor.kt", "below 49% of input rate", "below49%")
+        fixed("SpeexAudio.kt", "at 8, 16, 32, 44.1 or 48 kHz, mono or stereo", "kHz,mono orstereo")
+        fixed("VorbisWavExport.kt", "requires 16-bit PCM WAV at 44.1/48 kHz, mono/stereo, 64..192 kbps", "requires16-bit PCM WAV at44.1/48kHz")
+        fixed("WebrtcAudio.kt", "at 8 or 16 kHz", "at 8 or16 kHz")
+        fixed("WorkingAudioNotice.kt", "Input is already 32-bit float.", "already32-bit")
+    }
+
+    @Test
     fun theListeningAndExportNoticesKeepTheirCommas() {
         fixed("ui/MatchedListeningPanel.kt", "Input gain \${result.inputGain}, result gain", "inputGain},result gain")
         fixed("ui/MatchedListeningPanel.kt", "input \${value.inputGain}, result \${value.resultGain}", "inputGain},result \${value.resultGain}")

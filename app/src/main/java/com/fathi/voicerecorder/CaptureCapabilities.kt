@@ -53,7 +53,7 @@ object CaptureCapabilities {
         val buffer = if (pcm && encoding > 0) AudioRecord.getMinBufferSize(sampleRate,
             if (channels == 2) AudioFormat.CHANNEL_IN_STEREO else AudioFormat.CHANNEL_IN_MONO, encoding) else null
         if (pcm && (buffer == null || buffer <= 0)) issues += "AudioRecord rejects the requested buffer configuration."
-        val encoders = if(config.format==Format.VORBIS && !config.needsSystemAudio) listOf("Bundled libvorbis1.3.7/libogg1.3.6, local encoding after16-bit PCM; Android trial unverified") else if(config.format==Format.FLAC && !config.needsSystemAudio) CodecInventory.audioEncoders().filter { it.mime==MediaFormat.MIMETYPE_AUDIO_FLAC && CodecInventory.accepts(it.name,it.mime,sampleRate,channels) }.map { it.name } else if(config.format==Format.MP3 && !config.needsSystemAudio) listOf("Bundled LAME4.0, local encoding after16-bit WAV capture; device trial unverified") else if (pcm) emptyList() else {
+        val encoders = if(config.format==Format.VORBIS && !config.needsSystemAudio) listOf("Bundled libvorbis 1.3.7 / libogg 1.3.6, local encoding after 16-bit PCM; Android trial unverified") else if(config.format==Format.FLAC && !config.needsSystemAudio) CodecInventory.audioEncoders().filter { it.mime==MediaFormat.MIMETYPE_AUDIO_FLAC && CodecInventory.accepts(it.name,it.mime,sampleRate,channels) }.map { it.name } else if(config.format==Format.MP3 && !config.needsSystemAudio) listOf("Bundled LAME 4.0, local encoding after 16-bit WAV capture; device trial unverified") else if (pcm) emptyList() else {
             val mime = when (config.format) {
                 Format.AAC -> MediaFormat.MIMETYPE_AUDIO_AAC
                 Format.AMR -> MediaFormat.MIMETYPE_AUDIO_AMR_NB

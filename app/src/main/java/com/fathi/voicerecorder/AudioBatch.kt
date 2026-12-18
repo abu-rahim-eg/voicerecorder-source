@@ -8,7 +8,7 @@ internal object AudioBatch {
  data class Input(val identity:DraftJournal.Identity,val name:String)
  data class Result(val name:String,val destination:String?,val failure:String?)
  fun freeze(files:List<File>,cancelled:()->Boolean={false}):List<Input>{
-  require(files.size in 1..100){"Choose1 to100 files"}
+  require(files.size in 1..100){"Choose 1 to 100 files"}
   val repeated=files.groupBy{it.canonicalPath}.entries.firstOrNull{it.value.size>1}
   require(repeated==null){"The same file is in the batch more than once: "+repeated!!.value.first().name+". Remove the extra copy."}
   return files.map{Input(DraftJournal.identity(it,cancelled),it.name)}

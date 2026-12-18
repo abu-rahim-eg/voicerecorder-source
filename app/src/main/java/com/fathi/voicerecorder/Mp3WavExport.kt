@@ -21,7 +21,7 @@ internal object Mp3WavExport {
         require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && output.canonicalFile!=source.canonicalFile)
         val snapshot=VerifiedWavSource.capture(source,cancelled)
         val info=snapshot.info
-        require(info.encoding==1 && info.bits==16 && bitrates(info.sampleRate).isNotEmpty()) { "MP3 export currently requires16-bitPCM WAV at16,44.1 or48kHz. No silent conversion." }
+        require(info.encoding==1 && info.bits==16 && bitrates(info.sampleRate).isNotEmpty()) { "MP3 export currently requires 16-bit PCM WAV at 16, 44.1 or 48 kHz. No silent conversion." }
         require(encoder.sampleRate==info.sampleRate && encoder.channelCount==info.channels) { "MP3 encoder format differs from verified WAV source" }
         val count=info.dataSize/info.frameSize;require(count>0)
         val identity=snapshot.identity

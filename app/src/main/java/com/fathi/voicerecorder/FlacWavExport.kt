@@ -16,7 +16,7 @@ internal object FlacWavExport {
     private const val WAIT=10000L
     fun render(source: File,output: File,level: Int,cancelled: () -> Boolean={false}) {
         require(level in 0..8 && !output.exists() && output.canonicalFile!=source.canonicalFile) { "Invalid FLAC level or output destination" }
-        val snapshot=VerifiedWavSource.capture(source,cancelled);val info=snapshot.info;require(info.encoding==1 && info.bits==16 && info.dataSize>0) { "FLAC currently requires16-bit PCM WAV. No silent conversion." }
+        val snapshot=VerifiedWavSource.capture(source,cancelled);val info=snapshot.info;require(info.encoding==1 && info.bits==16 && info.dataSize>0) { "FLAC currently requires 16-bit PCM WAV. No silent conversion." }
         val original=snapshot.identity
         val format=MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_FLAC,info.sampleRate,info.channels).apply {
             setInteger(MediaFormat.KEY_PCM_ENCODING,AudioFormat.ENCODING_PCM_16BIT);setInteger(MediaFormat.KEY_FLAC_COMPRESSION_LEVEL,level)

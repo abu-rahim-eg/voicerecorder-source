@@ -10,7 +10,7 @@ internal object AudioDecisionSnapshots {
  val MAX_BYTES:Long get()=AppLimits.get(AppLimits.Key.SNAPSHOT_MB)*1024L*1024
  fun label(value:String):String {
   val clean=value.trim()
-  require(clean.isNotEmpty() && clean.length<=80 && clean.none{it.isISOControl() || it=='/' || it=='\\'}){"Snapshot name must be1 to80 characters with no slashes or control characters"}
+  require(clean.isNotEmpty() && clean.length<=80 && clean.none{it.isISOControl() || it=='/' || it=='\\'}){"Snapshot name must be 1 to 80 characters with no slashes or control characters"}
   require(clean!="." && clean!=".."){ "Choose a readable snapshot name" }
   return clean
  }

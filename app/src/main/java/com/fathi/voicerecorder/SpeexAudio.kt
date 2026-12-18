@@ -12,7 +12,7 @@ internal object SpeexAudio {
     fun render(source: File,output: File, processors: List<Processor>, cancelled: () -> Boolean = {false}) {
         require(!output.exists() && source.canonicalFile!=output.canonicalFile)
         val info=WavIO.read(source)
-        require(info.sampleRate in rates && info.bits==16 && info.encoding==1) { "Speex currently requires 16-bit PCM WAV at 8,16,32,44.1 or48 kHz,mono orstereo. No silent conversion is applied." }
+        require(info.sampleRate in rates && info.bits==16 && info.encoding==1) { "Speex currently requires 16-bit PCM WAV at 8, 16, 32, 44.1 or 48 kHz, mono or stereo. No silent conversion is applied." }
         require(processors.size==info.channels)
         val count=info.dataSize/info.frameSize;val block=info.sampleRate/50
         require(count>0 && count*info.channels*4<=0xffffffffL-36)
