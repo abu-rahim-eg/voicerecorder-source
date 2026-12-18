@@ -224,6 +224,12 @@ against that rule.
 | --- | --- | --- | --- |
 | Every `Switch` and every `Slider` in the ui package | yes | Nothing wrong. Every slider goes through the app's own `sliderA11y` plus value actions, so it has a spoken name, a spoken value and typed entry; the two switches that carry no callback of their own sit in rows whose text is the label. | No change |
 
+## Pass 24: what a track action says
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/MultitrackDialog.kt` | yes | Eight track and clip actions said what happened without saying which track or clip it happened to. Muting track 2 said only "Muted", so with three tracks he could not tell which one went quiet; the volume and pan lines were the same; and the clip mute said "Clip mute toggled", which does not even say whether it muted or unmuted. | Every one names its subject: "Voice muted", "Music volume 3 decibels", "Music pan 40 percent left", "Track 3 moved up", "clip 2 on track 1 muted". The clip mute now says the new state, read from the project before the change so the word is right. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
