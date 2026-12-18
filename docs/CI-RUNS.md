@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-18 17:42 | f2460ca | failure | 50327187843 | The main source stopped on two lines: the new lines that name the clip were written outside the block where the project is known, so the reference did not resolve. Fixed by wrapping each in the same lookup. |
 | 2026-12-18 17:29 | df76fb4 | **success** | 50321836737 | BUILD SUCCESSFUL in 12m 29s, whole suite green. Carries the skip interval said on its own button. |
 | 2026-12-18 17:02 | be25219 | **success** | 50319577996 | BUILD SUCCESSFUL in 11m 50s, whole suite green. Carries the twenty-three refusals that are now spoken the moment they appear. |
 | 2026-12-18 16:49 | dc4daf1 | failure | 50317333254 | The main source stopped on one line: the equalizer screen already gave its refusal a live region on a continuation line, so the new modifier became a second `modifier` argument. Fixed by dropping the added one. |
