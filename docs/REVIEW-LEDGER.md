@@ -262,6 +262,12 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | --- | --- | --- | --- |
 | `ui/SettingsScreen.kt`, `RecordingDestination.kt` | yes | The settings line that tells him where recordings are saved read the whole content address aloud: "Selected recording destination: content://com.android.externalstorage.documents/tree/primary%3AMusic%2FRecordings". Nobody can act on that, and it buries the one thing he needs, which is the folder name. | A small helper takes the folder name out of the tree document id, and the line now says "Selected recording destination: Recordings", or "off" when none is chosen. Every other use of a content address in the app is internal identity, never spoken. |
 
+## Pass 29: other machine strings
+
+| Area | Read | Found | Done |
+| --- | --- | --- | --- |
+| every line in the ui package that prints an id, a code, a hash or a key | yes | Nothing wrong left. What remains are counters that are already spoken as places ("frequency mute region 1", "band 3"), enum names that are real words once lowercased ("click repair", "multiply"), and file paths, which stay because a path is at least readable and the folder name is what he acts on. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

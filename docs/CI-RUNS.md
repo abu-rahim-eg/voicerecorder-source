@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-19 10:36 | ed51273 | **success** | 50465020333 | BUILD SUCCESSFUL in 11m 37s, whole suite green. Carries the recording folder name spoken instead of its content address. |
 | 2026-12-19 10:24 | 8a1d5ae | **success** | 50463597605 | BUILD SUCCESSFUL in 9m 8s, whole suite green. Carries the split import lines and the export job state spoken in words. |
 | 2026-12-19 09:56 | c3caf5d | failure | 50461371734 | Two import lines were joined onto the line below in LandmarkPanel and LoudnessSummaryControl when an earlier pass added them to files whose imports start straight after the package line. Split back into separate lines. |
 | 2026-12-18 18:08 | c22039e | **success** | 50329555995 | BUILD SUCCESSFUL in 9m 52s, whole suite green. Carries the track and clip announcements that name their subject. |
