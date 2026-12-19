@@ -339,6 +339,14 @@ classes that reach his ear were swept across all of them at once, and each hit w
 | a state message with no live region | none left | The two passes that fixed these covered the package; the sweep finds no plain result line left. |
 | a dialog with no title | none left | Every dialog in the package now has a title, and the three full-screen EQ windows have headings. |
 
+## Pass 39: the core package, swept the same way
+
+The two hundred and odd files outside `ui/` were swept for the same classes. The only hits were six `error(...)` calls in
+`SpecControls.kt` that name a control id, and those are internal lookups that cannot be reached from a window; every
+refusal a person can trigger in the core names its value and its range. The one place that formats a time for speaking in
+the core, `WaveformLandmarkList.describe`, goes through the single written form, so a landmark reads "silence at
+00.01,20,00 lasting 1 second".
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
