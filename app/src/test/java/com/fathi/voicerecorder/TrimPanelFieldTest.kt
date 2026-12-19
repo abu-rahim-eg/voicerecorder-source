@@ -19,10 +19,20 @@ class TrimPanelFieldTest {
         return file.readText()
     }
 
+    private fun sharedField(): String {
+        val candidates = listOf(
+            File("src/main/java/com/fathi/voicerecorder/ui/ClockBoundField.kt"),
+            File("app/src/main/java/com/fathi/voicerecorder/ui/ClockBoundField.kt")
+        )
+        val file = candidates.firstOrNull { it.isFile } ?: error("Source not found for ClockBoundField.kt")
+        return file.readText()
+    }
+
     @Test
     fun oneTimeBoxPerEdgeInTheFourPlaces() {
         val source = panel()
-        assertTrue("the trim box must teach hours, minutes, seconds, hundredths", source.contains("ClockFields.PLACE_WORD"))
+        assertTrue("the trim box must be the shared four-part field", source.contains("ClockBoundField("))
+        assertTrue("the shared field must teach hours, minutes, seconds and hundredths", sharedField().contains("ClockFields.PLACE_WORD"))
         assertFalse("a raw millisecond position box came back", source.contains("liveMs"))
         assertFalse("a raw millisecond position box came back", source.contains("snapMs"))
         assertFalse("the panel sets a position from milliseconds again", source.contains("setCutStartMs") || source.contains("setCutEndMs"))

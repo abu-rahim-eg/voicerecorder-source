@@ -439,6 +439,12 @@ written down as a failure in the CI ledger, and the next commit carries the repa
 | `ui/ModelsDialog.kt` | yes | The model check results, including the per-model line, were written only. | Spoken as each one arrives. |
 | `test/SpokenFailureTest.kt` | extended | The five files could slide back. | Checks that each routes its result through the shared notice. |
 
+Repair on top of pass 47: the guard test from pass 43 asserted that FileTrimPanel still contained `ClockFields.PLACE_WORD`,
+but pass 43 itself had moved that label into ClockBoundField. The build failed on that assertion, not on the app. The test
+now checks the shared field for the word and the panel for using it. Lesson written down for the rest of the review: a
+guard test's literals are checked against the current sources before the push, the same way a command's output is read
+before the next step.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
