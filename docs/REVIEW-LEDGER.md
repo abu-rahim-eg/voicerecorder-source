@@ -307,6 +307,13 @@ separate recording" in a line of text is just as silent as a refusal in red.
 
 Every other dialog in the package has a title, a reachable close and goes through the shared wrapper.
 
+## Pass 35: the screens say what they are
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FilesScreen.kt` | yes | The recordings screen had no heading anywhere. Switching to it, the first thing he heard was "Recordings are saved in the folder ... in internal storage", which is a note about storage, not the name of the screen he is on. | The screen opens with "My recordings" as a heading, and the storage note follows it. |
+| `ui/RecordScreen.kt`, `ui/SettingsScreen.kt`, `ui/EqualizerScreen.kt`, the multitrack window | yes | Nothing wrong. The capture screen heads its status line, settings heads the screen and the open category, the equalizer heads its sections, and the project window heads the project name with a labelled close beside it. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

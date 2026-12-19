@@ -12,6 +12,7 @@ import android.content.Intent
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -210,6 +211,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
     val folderName = remember { com.fathi.voicerecorder.RecorderService.recordingsDir().name }
     val folderNote = remember { com.fathi.voicerecorder.StudioPro.recordings().reason }
     Column(Modifier.fillMaxSize()) {
+        Text("My recordings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() })
         Text("Recordings are saved in the folder " + folderName + " in internal storage.", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         folderNote?.let { note -> Text(note, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { contentDescription = note }) }
         TextButton(onClick={multitrackLinked=null;multitrack=true}) { Text("Multitrack project") }
