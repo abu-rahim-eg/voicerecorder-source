@@ -347,6 +347,18 @@ refusal a person can trigger in the core names its value and its range. The one 
 the core, `WaveformLandmarkList.describe`, goes through the single written form, so a landmark reads "silence at
 00.01,20,00 lasting 1 second".
 
+## Pass 40: a guard so none of this comes back
+
+The faults in passes 33 to 36 were all the same shape: a window that skipped the shared dialog, or one with no title. A
+guard is worth more than the fixes, because the next window will be written by someone who has not read this ledger.
+
+| File | What it guards |
+| --- | --- |
+| `app/src/test/java/com/fathi/voicerecorder/AccessibleDialogTest.kt` | No file in the ui package may import the Material dialog directly, so the shared wrapper cannot be bypassed again. Every dialog must have a title within its opening lines. Every full-screen window that draws its own text must open with a heading; a window that only calls another composable is judged in the file that draws it. |
+
+The guard reads the source files, the same way `SpokenRefsTest` and `SpokenSpacingTest` do, so it fails on the code
+shape rather than on a device.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
