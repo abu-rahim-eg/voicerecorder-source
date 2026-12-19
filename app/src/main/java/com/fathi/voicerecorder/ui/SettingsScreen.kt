@@ -294,7 +294,7 @@ fun SettingsScreen() {
             modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Open diagnostics") { AppLog.log("Diagnostics opened by user"); showLog = true }
         )
 
-        destinationError?.let{Text(it)}
+        SpokenNotice(destinationError)
         Text("Selected recording destination: "+com.fathi.voicerecorder.RecordingDestination.spokenName(destination)+". New finished recordings are verified here; local audio remains. Primary designation is opt-in below. Existing recordings are not moved. Continuations are excluded to avoid overwriting a prior remote copy. Provider failures keep the local file.")
         BypassControl("Make selected folder primary for future new recordings",primaryDestination,destination!=null){value->try{com.fathi.voicerecorder.RecordingDestination.setPrimary(ctx,value);primaryDestination=value}catch(e:Exception){destinationError=e.message}}
         Text("Primary mode designates verified new documents in that folder as primary and lists them separately. Local recovery audio is retained visibly, never automatically deleted. Local edits do not update the primary document. Primary documents currently support open/share only. Automatic post-recording enhancement handoff is skipped in primary mode; manually editing local recovery does not update the primary. Existing recordings are never moved/copied, and continuation stays local. Turn off to keep additional-copy semantics.")

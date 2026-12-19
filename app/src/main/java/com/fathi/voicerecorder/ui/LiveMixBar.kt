@@ -160,7 +160,7 @@ internal fun LiveMixBar(rawProject:MultitrackProject,opener:MultitrackSourceAcce
  Column(Modifier.fillMaxWidth()){
   if(playProject==null)Text("Preparing filters. Play is available when they are ready.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
   Text("Live player. "+MultitrackStatus.clock(posMs*project.rate/1000,project.rate)+" of "+MultitrackStatus.clock(project.durationFrames,project.rate)+". Edits pause it and it resumes by itself.")
-  error?.let{Text(it)}
+  SpokenNotice(error)
   HearWithFilterCheckbox()
   Row(Modifier.horizontalScroll(rememberScrollState())){
    TextButton(enabled=engine!=null && !busy && playProject!=null,onClick={gate.userTransport();try{engine?.play(transport.cursor.takeIf{it<project.durationFrames} ?: 0)}catch(x:Exception){error=x.message}},modifier=Modifier.semantics{contentDescription="Play live from the cursor"}){Text("Play")}

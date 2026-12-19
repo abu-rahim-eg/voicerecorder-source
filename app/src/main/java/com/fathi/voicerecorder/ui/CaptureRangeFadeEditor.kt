@@ -22,7 +22,7 @@ internal fun CaptureRangeFadeEditor(current:CaptureRange.Parameters,onDismiss:()
   RangeFadePicker("Fade out preset",if(output in choices)output.toString()+" ms" else "Custom: "+output+" ms",choices,{if(it<0)"Custom" else it.toString()+" ms"}){if(it>=0)output=it else output=maxOf(61,output)}
   EffectValueControl("Fade out custom or preset value",output,0..60000," ms",true){output=it}
   Text("Exit fade buffers audio before writing. High rates, stereo or long fades can exceed the 64 MiB safety limit and be refused when recording starts. An interrupted recording may lose that buffered tail.")
-  error?.let{Text(it)}
+  SpokenNotice(error)
  }},confirmButton={TextButton(onClick={try{val next=current.copy(fadeInMs=input,fadeOutMs=output);next.validate();onSave(next)}catch(e:Exception){error=e.message}}){Text("Save fades")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})
 }
 

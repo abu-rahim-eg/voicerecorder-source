@@ -41,7 +41,7 @@ internal fun TemporaryEqPreview(input: File,engine: EqEngine,initialPosition: Lo
    TextButton(onClick={preview?.side=AlignedPreviewPcm.Side.PROCESSED}) {Text("Temporary EQ")}
    TextButton(onClick={preview?.side=AlignedPreviewPcm.Side.REMOVED}) {Text("Difference")}
   }
-  issue?.let {Text(it)}
+  SpokenNotice(issue)
   EqualizerScreen(engine,Modifier.weight(1f),input,allowFileEdits=false,onOpenFileEdit={preview?.playing=false})
   PreviewControls(input.name,position,duration,playing,loop,onSeek={preview?.seekTo(it)},onToggle={preview?.togglePlaying()},onLoop={loop=it;preview?.loop=it},sourcePath=input.absolutePath)
  }}

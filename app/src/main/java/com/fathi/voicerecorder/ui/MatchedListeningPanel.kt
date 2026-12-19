@@ -26,5 +26,5 @@ import java.util.UUID
   key(selected,value){FilePreviewPlayer(if(selected)value.result else value.input)}
  }
  TextButton(enabled=!busy,onClick=onRaw){Text("Close matched listening, return to raw preview")}
- error?.let{Text(it)}
+ SpokenNotice(error)
 }

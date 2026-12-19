@@ -97,7 +97,7 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
     else MultitrackStatus.clock(transport.toFrame(posMs),project.rate)+" of ")+
    MultitrackStatus.clock(project.durationFrames,project.rate)+
    (if(bounded) ". Mix from "+ClockFields.speak(mixFromMs)+" to "+ClockFields.speak(mixToMs) else ""))
-  error?.let{Text(it)}
+  SpokenNotice(error)
   Row(Modifier.horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.Top){
    ClockBoundField("Start",mixFromMs,
     check={ ClockFields.checkStart(it,mixToMs,totalMs) },

@@ -33,6 +33,6 @@ import kotlinx.coroutines.withContext
   Text("No recording is uploaded. This information screen does not download anything. The separate Download or verify button works directly. An existing exact model is verified and reused rather than downloaded again.")
   Text("Full GNU General Public License version 3",Modifier.semantics{heading()})
   Text(license ?: failure ?: "Loading the bundled licence. No download has started.")
-  failure?.let{Text(it)}
+  SpokenNotice(failure)
  }},confirmButton={TextButton(onClick=onCancel){Text("Close")}})
 }

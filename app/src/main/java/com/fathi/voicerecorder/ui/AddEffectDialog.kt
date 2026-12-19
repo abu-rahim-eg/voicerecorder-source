@@ -64,7 +64,7 @@ internal fun QuickFiltersDialog(target:String,initial:List<OrderedAudioEffects.K
   TextButton(onClick={try{store.save(list);speak("Saved as the default for new tracks and tracks without their own list")}catch(e:Exception){note=e.message}}){Text("Use this list as the default for new tracks")}
   TextButton(onClick={store.resetToOriginalDefault();speak("Default list reset to the original eight")}){Text("Reset the default list to the original eight")}
   TextButton(onClick={onFollowDefault()}){Text("Make this track follow the default list")}
-  note?.let{Text(it)}
+  SpokenNotice(note)
  }},confirmButton={TextButton(onClick={onSave(list)}){Text("Save for this track")}},dismissButton={TextButton(onClick=onDismiss){Text("Cancel")}})
  if(adding)AddEffectDialog("quick list",emptyList(),{k->adding=false;try{list=QuickFilters.add(list,k);speak(k.label+" added as number "+list.size)}catch(e:Exception){note=e.message}},{adding=false})
 }

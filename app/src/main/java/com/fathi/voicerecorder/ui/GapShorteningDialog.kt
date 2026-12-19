@@ -68,7 +68,7 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
     TextButton(enabled=result!=null,onClick={selectedResult=true}) {Text("Shortened result")}
    }
    Text("No aligned A/B or removed-noise subtraction: shortening changes time positions. Switching source/result opens that timeline at its start. Seek and repeat are available below.")
-   report?.let {Text(it)};saved?.let {Text(it)};issue?.let {Text(it)}
+   report?.let {Text(it)};saved?.let {Text(it)};SpokenNotice(issue)
   }
   HorizontalDivider()
   val playback=if(selectedResult)result ?: recording.file else recording.file

@@ -153,7 +153,7 @@ private fun NoiseProfileControls(file:File,p:SpectralNoise.Parameters,enabled:Bo
    if(it)play(p.profileStartMs,p.profileDurationMs,true) else player.repeatMode=androidx.media3.common.Player.REPEAT_MODE_OFF
   }
   Text("When checked, the selected profile interval repeats continuously. Moving its start, end or duration restarts the updated interval without turning the checkbox off. Pause and stop remain available. Playback seek is limited to the selected interval until full-file play is chosen.")
-  Text(status);issue?.let {Text(it)}
+  Text(status);SpokenNotice(issue)
  }
 }
 

@@ -261,7 +261,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     val next=when(kind){"clip"->current.eq.copy(clips=current.eq.clips+(requireNotNull(id) to snapshot));"track"->current.eq.copy(tracks=current.eq.tracks+(requireNotNull(id) to snapshot));else->current.eq.copy(master=snapshot)}
     update(current.copy(eq=next));eqEdit=null
    }catch(e:Exception){issue=e.message ?: "EQ decisions rejected"}}){Text("Apply project EQ")};TextButton(onClick={eqEdit=null}){Text("Cancel EQ changes")}}
-   issue?.let{Text(it)}
+   SpokenNotice(issue)
    EqualizerScreen(engine,Modifier.weight(1f),allowFileEdits=false,allowRegionMute=false,onTools={choice->filterInitial=choice;filterEdit=kind to id})
   }}
  }}
@@ -648,7 +648,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
     status="Project saved privately: "+output.name+". Source references only, no audio embedded."
    }}){Text("Save project decisions")}
   }
-  Text(status);issue?.let{Text(it)}
+  Text(status);SpokenNotice(issue)
   if(busy){Text("Working");TextButton(onClick={job?.cancel()}){Text("Cancel operation")}}
  }
  project?.let{p->TrackNavAndRegionBar(p,selection,movementStep.frames(p.rate),!busy,onSelectTrack={chooseSelection(MultitrackEdits.Selection(tracks=setOf(it)))},onRegion={ds,de->hub.adjustRegion(ds,de)},say={say(it)})

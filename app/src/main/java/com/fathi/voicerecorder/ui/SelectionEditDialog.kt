@@ -126,7 +126,7 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
    }){Text("Listen to removed / difference")}
    if(!aligned)Text("Deletion changes time. Removed subtraction is unavailable; compare the separate timelines.")
    Text("Source and edited timelines open at their start. No aligned residual comparison for deletion. Player has seek and repeat controls.")
-   issue?.let {Text(it)};saved?.let {Text(it)}
+   SpokenNotice(issue);saved?.let {Text(it)}
   }
   val playback=if(hearDifference)difference ?: file else if(selectedResult)result ?: file else file
   key(playback) {FilePreviewPlayer(playback)}

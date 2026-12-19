@@ -29,7 +29,7 @@ internal fun FilePreviewPlayer(file: File, startLooped: Boolean = false) {
  var error by remember(file) {mutableStateOf<String?>(null)}
  DisposableEffect(player) {
   val listener=object:Player.Listener {
-   override fun onPlayerError(e: androidx.media3.common.PlaybackException) { error="Source playback failed: "+e.errorCodeName;AppLog.error("File preview playback failed",e) }
+   override fun onPlayerError(e: androidx.media3.common.PlaybackException) { error="The player stopped on this file. It may be damaged or in a format the player cannot open.";AppLog.error("File preview playback failed "+e.errorCodeName,e) }
   }
   player.addListener(listener)
   onDispose {
@@ -39,10 +39,10 @@ internal fun FilePreviewPlayer(file: File, startLooped: Boolean = false) {
  }
  LaunchedEffect(player){
   try{player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));player.repeatMode=if(loop)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF;player.prepare()}
-  catch(e:Exception){error="Source playback could not start: "+(e.message ?: e.javaClass.simpleName);AppLog.error("File preview initialization failed",e)}
+  catch(e:Exception){error="The player could not start on this file. It may be in use or in a format the player cannot open.";AppLog.error("File preview initialization failed",e)}
  }
  LaunchedEffect(player) {while(true) {position=player.currentPosition;duration=player.duration.coerceAtLeast(0);playing=player.isPlaying;delay(100)}}
- error?.let {androidx.compose.material3.Text(it)}
+ SpokenNotice(error)
  WaveformNavigation(file,position){player.seekTo(it.coerceIn(0L,duration))}
  PreviewControls("Source: "+file.name,position,duration,playing,loop,
   onSeek={player.seekTo(it.coerceIn(0L,duration))},

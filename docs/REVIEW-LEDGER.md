@@ -408,6 +408,26 @@ block, and Kotlin refuses a qualified extension property, so the build stopped o
 imported `semantics`, `liveRegion` and `LiveRegionMode`; the line now uses them plainly. The verdict for eb63140 is
 written down as a failure in the CI ledger, and the next commit carries the repair.
 
+## Pass 46: failures that were only shown, and a player that spoke machine codes
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/SpokenNotice.kt` | new | Nineteen places rendered a failure as plain text with nothing spoken, so a blind user pressed a button, nothing happened, and the reason sat on a screen he cannot see. | One shared notice: a live region that is announced again whenever the sentence changes, in the error colour. |
+| `ui/LiveMixBar.kt` | yes | Live playback failure, filter preparation failure, a refused live update, a refused resume: all set a red line only. | All through the shared notice. |
+| `ui/MultitrackPlayerBar.kt` | yes | Playback failure and "could not start" were shown, never spoken. | Same. |
+| `ui/MatchedListeningPanel.kt` | yes | Listening match failure was shown only. | Same. |
+| `ui/MultitrackDialog.kt` | yes | Project operations that failed after the movement path (split, rename, effects) set the issue line only. | Same. |
+| `ui/SelectionEditDialog.kt` | yes | Selection edit and burst search failures were shown only. | Same. |
+| `ui/SpectralNoiseControls.kt` | yes | Noise interval playback and search failures were shown only. | Same. |
+| `ui/GapShorteningDialog.kt` | yes | Gap edit and gap save failures were shown only. | Same. |
+| `ui/OrderedFileEntryDialog.kt` | yes | Input preparation failure was shown only. | Same. |
+| `ui/RoomDownloadNoticeDialog.kt` | yes | A failure to read the room model licence was shown only. | Same. |
+| `ui/SettingsScreen.kt` | yes | A refused destination folder was shown only. | Same. |
+| `ui/ProjectSaveWindow.kt`, `ui/RenderWindow.kt` | yes | Folder saved, reset and refused were all shown only, so a blind user could not tell whether the folder had been stored. | Same. |
+| `ui/AddEffectDialog.kt` | yes | A refused effect addition set a note that was shown only. | Same. |
+| `ui/FilePreviewPlayer.kt` | yes | Two failures were shown only, and both read out a machine code: "Source playback failed: ERROR_CODE_..." and an exception class name. | Both now say what happened in words ("The player stopped on this file. It may be damaged or in a format the player cannot open."), the machine code goes to the log, and the sentence is spoken. |
+| `test/SpokenFailureTest.kt` | new | Nothing stopped a failure going back to a red line only. | Fails the build on any of the six failure names rendered as plain text, checks the shared notice, and checks the player no longer speaks a machine code. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

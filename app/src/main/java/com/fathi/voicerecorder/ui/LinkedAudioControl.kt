@@ -59,7 +59,7 @@ internal fun LinkedAudioControl(revision: Int,onImport: (Uri)->Unit,onEditInPlac
             TextButton(onClick={library.remove(entry.uri);roots=library.list()}) {Text("Remove link: "+entry.name)}
         } } }
         if(folderBusy)TextButton(onClick={folderJob?.cancel()}){Text("Cancel folder listing")}
-        error?.let {Text(it)}
+        SpokenNotice(error)
     }
     if(stack.isNotEmpty()) AlertDialog(onDismissRequest={closeFolder()},title={Text("Folder: "+stack.last().name)},text={Column {
         if(folderBusy)Text("Reading folder. Close cancels after the current provider call returns.")
@@ -103,6 +103,6 @@ private fun LinkedAudioPlayer(uri: Uri,onDismiss: ()->Unit) {
                 AppLog.log("Linked playback play requested");player.play()
             }
         },onLoop={AppLog.log("Linked playback loop="+it);loop=it;player.repeatMode=if(it)androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_OFF})
-        issue?.let {Text(it)}
+        SpokenNotice(issue)
     }},confirmButton={TextButton(onClick=onDismiss) {Text("Close linked playback")}})
 }

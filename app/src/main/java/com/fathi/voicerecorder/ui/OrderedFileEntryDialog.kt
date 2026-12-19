@@ -42,7 +42,7 @@ private fun AudioWorkingCopyEntry(recording:Recording,title:String,continuation:
   Text("Filters with fixed model rates still need explicit rate preparation. This step does not resample or downmix for them.")
   BypassControl("I accept a separate decoded 32-bit float working copy, channels and decoded rate retained",accepted,!busy){accepted=it}
   if(busy)Text("Decoding locally. Close requests cancellation. A working copy already saved remains in the library.")
-  issue?.let{Text(it)}
+  SpokenNotice(issue)
  }},confirmButton={TextButton(enabled=!busy && accepted,onClick={require(accepted);busy=true;issue=null;job=scope.launch{
   try{
    val result=withContext(Dispatchers.IO){

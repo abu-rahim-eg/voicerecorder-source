@@ -29,6 +29,6 @@ internal fun EqFileAnalysisControl(engine: EqEngine,file: File,onApplied: ()->Un
     else {val enabled=result.bands.associate {it.id to it.detected};engine.bands.forEach {it.enabled=enabled[it.id] ?: it.enabled};onApplied();report=null}
    }) {Text("Apply detected EQ bands, bypass other EQ bands")}
   }
-  issue?.let {Text(it)}
+  SpokenNotice(issue)
  }
 }

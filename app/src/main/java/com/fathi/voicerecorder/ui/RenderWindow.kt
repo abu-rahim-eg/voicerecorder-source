@@ -101,7 +101,7 @@ internal fun RenderSettingsSection() {
         OutlinedTextField(value = path, onValueChange = { path = it; issue = null }, singleLine = true, label = { Text("Render folder, full path") })
         TextButton(onClick = { try { store.setFolder(path); issue = "Render folder saved"; rev++ } catch (e: IllegalArgumentException) { issue = e.message } }) { Text("Save Render folder") }
         TextButton(enabled = !store.isDefaultFolder(), onClick = { store.resetFolder(); path = store.folder().path; issue = "Render folder reset to default"; rev++ }) { Text("Reset Render folder to default") }
-        issue?.let { Text(it) }
+        SpokenNotice(issue)
         Row(Modifier.fillMaxWidth().toggleable(value = store.remember(), role = Role.Checkbox, onValueChange = { store.setRemember(it); rev++ })) {
             Checkbox(checked = store.remember(), onCheckedChange = null); Text("Remember my render settings. On by default.")
         }

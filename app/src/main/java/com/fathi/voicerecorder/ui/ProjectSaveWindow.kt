@@ -83,7 +83,7 @@ internal fun ProjectSettingsSection() {
         OutlinedTextField(value = path, onValueChange = { path = it; issue = null }, singleLine = true, label = { Text("Project folder, full path") })
         TextButton(onClick = { try { store.setFolder(path); issue = "Project folder saved"; rev++ } catch (e: IllegalArgumentException) { issue = e.message } }) { Text("Save Project folder") }
         TextButton(enabled = !store.isDefaultFolder(), onClick = { store.resetFolder(); path = store.folder().path; issue = "Project folder reset to default"; rev++ }) { Text("Reset Project folder to default") }
-        issue?.let { Text(it) }
+        SpokenNotice(issue)
         Row(Modifier.fillMaxWidth().toggleable(value = store.remember(), role = Role.Checkbox, onValueChange = { store.setRemember(it); rev++ })) {
             Checkbox(checked = store.remember(), onCheckedChange = null); Text("Remember my save settings. On by default.")
         }
