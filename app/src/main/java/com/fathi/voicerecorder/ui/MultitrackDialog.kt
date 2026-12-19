@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import com.fathi.voicerecorder.*
 import kotlinx.coroutines.*
@@ -235,9 +236,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  relinkProposal?.let{proposal->AlertDialog(onDismissRequest={relinkProposal=null},title={Text("Relink checked source?")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
   Text("All clips using this source will use the selected document. Original files are not changed. A matching duration and format does not guarantee the same performance. Approve only the audio you intend.")
   Text("Source: "+MultitrackSources.nameOf(proposal.original.sources.single{it.id==proposal.sourceId}.reference))
-  Text("Old reference: "+proposal.original.sources.single{it.id==proposal.sourceId}.reference)
-  Text("New reference: "+proposal.reference)
-  Text("Verified SHA-256: "+proposal.observed.identity.sha256)
+  Text("Old file: "+MultitrackSources.nameOf(proposal.original.sources.single{it.id==proposal.sourceId}.reference))
+  Text("New file: "+MultitrackSources.nameOf(proposal.reference))
+  Text("Verified fingerprint: "+proposal.observed.identity.sha256, modifier = Modifier.clearAndSetSemantics {})
   Text("Length: "+SpokenTime.position(proposal.observed.frames,proposal.observed.rate)+", rate: "+proposal.observed.rate+", channels: "+proposal.observed.channels)
  }},confirmButton={TextButton(onClick={relinkProposal=null;val current=project;if(current!=null)perform{
   val revised=withContext(Dispatchers.IO){
@@ -536,7 +537,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    sourceStatus?.let{list->MultitrackSources.summary(p,list)?.let{Text(it)}}
    sourceStatus?.forEach{item->Text("Source "+MultitrackSources.nameOf(p.sources.first{it.id==item.sourceId}.reference)+": "+MultitrackSources.spoken(item.status))}
    for(source in p.sources){
-    Text("Source "+source.id+": "+source.reference)
+    Text("Source "+MultitrackSources.nameOf(source.reference))
     TextButton(enabled=!busy,onClick={relinkId=source.id;relinkPicker.launch(arrayOf("audio/*","application/octet-stream"))}){Text("Choose relink document for "+MultitrackSources.nameOf(source.reference))}
    }
    for(track in p.tracks)key(track.id){

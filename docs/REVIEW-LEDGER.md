@@ -283,6 +283,14 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | `ui/FilesScreen.kt` sort and recovery paths | yes | Nothing wrong. The sort announces the chosen order by its label and the button says the current order before it is pressed; the recovery and link failures speak through the live region added in pass 26. | No change |
 | `RecorderService.kt` notices | yes | Nothing wrong. The recording notice text goes through the one place that decides what the status line says, which the capture pass already corrected. | No change |
 
+## Pass 32: the sources list and the relink decision
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/MultitrackDialog.kt` sources list | yes | The list printed every source as its internal id and its whole reference: "Source s-3f2a..., content://com.android.providers.media.documents/...". The line just above it already did the right thing, which is the file name plus a spoken status. | The list names the file. |
+| `ui/MultitrackDialog.kt` relink decision | yes | The dialog he must approve a relink from read out the old and new references as full addresses, and then a sixty-four character SHA-256 fingerprint. Nothing in that is a thing a person can judge by ear, and the fingerprint in particular is unreadable. | It says "Old file: name" and "New file: name", and the fingerprint line stays on screen for a sighted helper but is removed from what is spoken, because the line above it already says the file was verified. |
+| `MultitrackImport.kt`, `MultitrackAddSource.kt`, `MultitrackRelink.kt`, `MultitrackBatchOpen.kt` | yes | Nothing wrong. Every refusal names the file and the reason. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
