@@ -21,8 +21,9 @@ import java.io.File
 internal fun spokenTime(frame: Long, rate: Int): String = SpokenTime.position(frame, rate)
 
 /**
- * Trim the start and end of one file. Two time boxes (start and end of the kept part, h:mm:ss.mmm) and two millisecond
- * fields describe the same two positions and always agree. Writes a new copy, the original is not changed.
+ * Trim the start and end of one file. Two time boxes (start and end of the kept part, in hours, minutes, seconds and
+ * hundredths) and two millisecond fields describe the same two positions and always agree. Writes a new copy, the
+ * original is not changed.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
