@@ -39,7 +39,8 @@ internal fun ClockBoundField(
     announce: (String) -> Unit,
     onOpenBoxes: () -> Unit,
     boxesFocus: FocusRequester,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     fun fourParts(value: Long): String = ClockFields.written(value)
     var typed by remember { mutableStateOf(fourParts(ms)) }
@@ -69,13 +70,14 @@ internal fun ClockBoundField(
                 }
             },
             singleLine = true,
+            enabled = enabled,
             isError = refusal.isNotEmpty(),
             label = { Text(name) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             modifier = Modifier.fillMaxWidth()
         )
         Text(name + ": " + spoken, style = MaterialTheme.typography.labelSmall)
-        TextButton(onClick = onOpenBoxes, modifier = Modifier.focusRequester(boxesFocus).semantics { contentDescription = name + ", open the four boxes for hours, minutes, seconds and " + ClockFields.PLACE_WORD }) { Text("Boxes") }
+        TextButton(enabled = enabled, onClick = onOpenBoxes, modifier = Modifier.focusRequester(boxesFocus).semantics { contentDescription = name + ", open the four boxes for hours, minutes, seconds and " + ClockFields.PLACE_WORD }) { Text("Boxes") }
         Text("Four numbers: hours, minutes, seconds, then " + ClockFields.PLACE_WORD + ".", style = MaterialTheme.typography.labelSmall)
         if (refusal.isNotEmpty()) Text(refusal, style = MaterialTheme.typography.labelSmall, modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
     }

@@ -3,15 +3,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fathi.voicerecorder.*
@@ -21,8 +19,8 @@ import java.io.File
 internal fun spokenTime(frame: Long, rate: Int): String = SpokenTime.position(frame, rate)
 
 /**
- * Trim the start and end of one file. Two time boxes (start and end of the kept part, in hours, minutes, seconds and
- * hundredths) and two millisecond fields describe the same two positions and always agree. Writes a new copy, the
+ * Trim the start and end of one file. One time box per edge, typed in hours, minutes, seconds and hundredths, the same
+ * form he types everywhere else. There is no second box in milliseconds for the same position. Writes a new copy, the
  * original is not changed.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -84,7 +82,7 @@ internal fun FileTrimPanel(file: File) {
         val old = planNow.value
         if (record && old != null && old != new) history.add(old)
         plan = new
-        if (announce) view.announceForAccessibility("Start " + spokenTime(new.startFrame, new.rate) + ". End " + spokenTime(new.endFrame, new.rate) + ". Kept " + new.keptMs + " milliseconds")
+        if (announce) view.announceForAccessibility("Start " + spokenTime(new.startFrame, new.rate) + ". End " + spokenTime(new.endFrame, new.rate) + ". Kept " + SpokenTime.length(new.keptMs))
         if (mode == 1 && loopNow.value) playBoundary()
     }
     fun step(isStart: Boolean, plus: Boolean, ms: Int) { val p = planNow.value ?: return
@@ -110,21 +108,11 @@ internal fun FileTrimPanel(file: File) {
         if (p == null) { Text(message ?: "Opening the file"); return@Column }
         val on = !busy
         Text("Original length " + TrimPlan.format(p.totalFrames, p.rate) + ". Kept " + TrimPlan.format(p.keptFrames, p.rate) + ", that is " + SpokenTime.length(p.keptMs) + ".")
-        TrimSide("Start of kept part", true, p, on, view,
-            shown = p.startText, shownMs = p.cutStartMs.toString(), step = stepStart,
-            live = { t -> val f = TrimPlan.parseTime(t, p.rate); if (f != null && f in 0..(p.endFrame - TrimPlan.minFrames(p.totalFrames, p.rate))) { change(p.setStartText(t)!!, false, false); true } else false },
-            liveMs = { t -> val v = t.toLongOrNull(); if (v != null && TrimPlan.msToFrames(v, p.rate) <= p.endFrame - TrimPlan.minFrames(p.totalFrames, p.rate)) { change(p.setCutStartMs(v), false, false); true } else false },
-            snap = { t -> planNow.value?.setStartText(t)?.let { change(it, false) } },
-            snapMs = { t -> t.toLongOrNull()?.let { v -> planNow.value?.let { change(it.setCutStartMs(v), false) } } },
-            mark = { planNow.value }, record = { before -> val now = planNow.value; if (before != null && now != null && before != now) history.add(before) },
+        TrimSide("Start of kept part", true, p, on, view, stepStart,
+            onCommit = { ms -> change(p.withStart(TrimPlan.msToFrames(ms, p.rate)), true) },
             onStep = { plus -> step(true, plus, stepStart) }, onLong = { plus -> dialog = true to plus })
-        TrimSide("End of kept part", false, p, on, view,
-            shown = p.endText, shownMs = p.cutEndMs.toString(), step = stepEnd,
-            live = { t -> val f = TrimPlan.parseTime(t, p.rate); if (f != null && f in (p.startFrame + TrimPlan.minFrames(p.totalFrames, p.rate))..p.totalFrames) { change(p.setEndText(t)!!, false, false); true } else false },
-            liveMs = { t -> val v = t.toLongOrNull(); if (v != null && p.totalFrames - TrimPlan.msToFrames(v, p.rate) >= p.startFrame + TrimPlan.minFrames(p.totalFrames, p.rate)) { change(p.setCutEndMs(v), false, false); true } else false },
-            snap = { t -> planNow.value?.setEndText(t)?.let { change(it, false) } },
-            snapMs = { t -> t.toLongOrNull()?.let { v -> planNow.value?.let { change(it.setCutEndMs(v), false) } } },
-            mark = { planNow.value }, record = { before -> val now = planNow.value; if (before != null && now != null && before != now) history.add(before) },
+        TrimSide("End of kept part", false, p, on, view, stepEnd,
+            onCommit = { ms -> change(p.withEnd(TrimPlan.msToFrames(ms, p.rate)), true) },
             onStep = { plus -> step(false, plus, stepEnd) }, onLong = { plus -> dialog = false to plus })
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = loop, role = Role.Checkbox, onValueChange = { loop = it
             view.announceForAccessibility(if (it) "Loop the boundary being edited, checked" else "Loop the boundary being edited, unchecked")
@@ -153,7 +141,7 @@ internal fun FileTrimPanel(file: File) {
         var text by remember(dialog) { mutableStateOf("") }
         AlertDialog(onDismissRequest = { dialog = null }, title = { Text(verb) },
             text = { Column {
-                Text("Choose a value in milliseconds. It is applied once and becomes the step for this button.")
+                Text("Choose a step in milliseconds. It is applied once and becomes the step for this button.")
                 for (row in PRESETS.chunked(3)) Row { for (ms in row) TextButton(modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = verb + " " + ms + " milliseconds" }, onClick = {
                     if (isStart) stepStart = ms else stepEnd = ms; step(isStart, plus, ms); dialog = null }) { Text(ms.toString() + " ms") } }
                 OutlinedTextField(value = text, onValueChange = { text = it.filter { c -> c.isDigit() }.take(8) }, label = { Text("Typed value, milliseconds") }, singleLine = true,
@@ -169,34 +157,38 @@ private val PRESETS = listOf(1, 5, 10, 20, 50, 100, 250, 500, 1000, 5000)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TrimSide(
-    label: String, isStart: Boolean, p: TrimPlan, enabled: Boolean, view: android.view.View, shown: String, shownMs: String, step: Int,
-    live: (String) -> Boolean, liveMs: (String) -> Boolean, snap: (String) -> Unit, snapMs: (String) -> Unit,
-    mark: () -> TrimPlan?, record: (TrimPlan?) -> Unit, onStep: (Boolean) -> Unit, onLong: (Boolean) -> Unit
+    label: String, isStart: Boolean, p: TrimPlan, enabled: Boolean, view: android.view.View, step: Int,
+    onCommit: (Long) -> Unit, onStep: (Boolean) -> Unit, onLong: (Boolean) -> Unit
 ) {
     val side = if (isStart) "start" else "end"
-    var text by remember { mutableStateOf(shown) }; var focus by remember { mutableStateOf(false) }; var before by remember { mutableStateOf<TrimPlan?>(null) }
-    var msText by remember { mutableStateOf(shownMs) }; var msFocus by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val least = TrimPlan.minFrames(p.totalFrames, p.rate) * 1000L / p.rate
+    val here = if (isStart) p.startMs else p.endMs
+    val other = if (isStart) p.endMs else p.startMs
+    fun why(value: Long): String? = when {
+        value < 0L -> "The start cannot be before zero."
+        value > p.totalMs -> "The file ends at " + ClockFields.speak(p.totalMs) + "."
+        isStart && value > other - least -> "The end of the kept part is at " + ClockFields.speak(other) + ", so the start cannot pass " + ClockFields.speak(maxOf(0L, other - least)) + ". At least " + ClockFields.speak(least) + " has to stay kept."
+        !isStart && value < other + least -> "The start of the kept part is at " + ClockFields.speak(other) + ", so the end cannot come before " + ClockFields.speak(minOf(p.totalMs, other + least)) + ". At least " + ClockFields.speak(least) + " has to stay kept."
+        else -> null
+    }
+    var boxes by remember { mutableStateOf(false) }
+    val fieldFocus = remember { FocusRequester() }
+    var focusBack by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        OutlinedTextField(value = if (focus) text else shown, enabled = enabled, singleLine = true, isError = error != null,
-            onValueChange = { text = it; error = null; live(it) },
-            label = { Text(label + ", hours, minutes, seconds, " + ClockFields.PLACE_WORD) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { snap(text) }),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label + ", hours minutes seconds. Edit box. Now " + spokenTime(if (isStart) p.startFrame else p.endFrame, p.rate) }
-                .onFocusChanged { f -> if (f.isFocused && !focus) { text = shown; before = mark() }
-                    if (!f.isFocused && focus) { if (TrimPlan.parseTime(text, p.rate) == null) error = "Use hours, minutes, seconds and hundredths, for example 00.01,30,00" else snap(text); record(before) }
-                    focus = f.isFocused })
-        error?.let { Text(it) }
+        ClockBoundField(label, here, enabled = enabled, check = { why(it) }, onCommit = { onCommit(it) },
+            announce = { view.announceForAccessibility(it) },
+            onOpenBoxes = { boxes = true; view.announceForAccessibility(label + ", " + ClockFields.speak(here) + ". The four boxes change one number at a time.") },
+            boxesFocus = fieldFocus)
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             StepButton("-", "Give back to the " + side + ", " + step + " milliseconds", enabled, { onStep(false) }, { onLong(false) })
-            OutlinedTextField(value = if (msFocus) msText else shownMs, enabled = enabled, singleLine = true, modifier = Modifier.weight(1f)
-                .onFocusChanged { f -> if (f.isFocused && !msFocus) { msText = shownMs; before = mark() }; if (!f.isFocused && msFocus) { snapMs(msText); record(before) }; msFocus = f.isFocused },
-                onValueChange = { msText = it.filter { c -> c.isDigit() }.take(9); liveMs(msText) },
-                label = { Text("Cut from " + side + ", milliseconds") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { snapMs(msText) }))
             StepButton("+", "Cut more from the " + side + ", " + step + " milliseconds", enabled, { onStep(true) }, { onLong(true) })
         }
-        Text("Step " + step + " ms. Tap plus to cut more, minus to give back. Long press for a list of values.")
+        Text("Step " + step + " milliseconds. Tap plus to cut more, minus to give back. Long press for a list of values.")
     }
+    if (boxes) ClockBoxesDialog(name = label, ms = here, check = { why(it) }, onApply = { onCommit(it) },
+        onClose = { boxes = false; focusBack = true; view.announceForAccessibility(label + " is " + ClockFields.written(here) + ", " + ClockFields.speak(here) + ".") },
+        announce = { view.announceForAccessibility(it) })
+    LaunchedEffect(focusBack) { if (focusBack) { runCatching { fieldFocus.requestFocus() }; focusBack = false } }
 }
 
 @OptIn(ExperimentalFoundationApi::class)

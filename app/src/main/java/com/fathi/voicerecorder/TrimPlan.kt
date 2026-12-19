@@ -1,7 +1,7 @@
 package com.fathi.voicerecorder
 
-/** Start and end of the kept part of a file, stored as sample frames of the original. Every shown value (time boxes,
- * millisecond fields, kept length, loop range) is derived from the two frame numbers, so nothing drifts. */
+/** Start and end of the kept part of a file, stored as sample frames of the original. Every shown value (the two time
+ * boxes, the kept length, the loop range) is derived from the two frame numbers, so nothing drifts. */
 data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long = 0, val endFrame: Long = totalFrames, val last: Side? = null) {
     enum class Side { START, END }
     init {
@@ -10,6 +10,10 @@ data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long =
     }
     val keptFrames get() = endFrame - startFrame
     val cutStartMs get() = toMs(startFrame)
+    /** Where the two edges sit in the original file, in milliseconds, for the time boxes. */
+    val startMs get() = toMs(startFrame)
+    val endMs get() = toMs(endFrame)
+    val totalMs get() = toMs(totalFrames)
     val cutEndMs get() = toMs(totalFrames - endFrame)
     val keptMs get() = toMs(keptFrames)
     val startText get() = format(startFrame, rate)

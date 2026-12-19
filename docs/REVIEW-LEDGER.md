@@ -374,6 +374,15 @@ shape rather than on a device.
 
 Still open in this panel, and recorded rather than rushed: beside the time field there is a second box that takes the same position as a raw number of milliseconds. Two boxes for one value, one of them in a unit his rule does not use for a time. Removing it is a small change but it is a control he may be using, so it waits for its own pass with a test.
 
+## Pass 43: the trim panel had two boxes for one edge, and its refusal was silent
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FileTrimPanel.kt` | yes | Each edge had two boxes: the time box and a second one in raw milliseconds for the same position. He tabbed through the same value twice, the second one in a unit his rule does not use for a time. Worse, the time box refused a bad time with a red line of text that was never announced, so a typed mistake moved nothing and said nothing. | Both edges now use `ClockBoundField`: one box, four parts, and a refusal that is spoken and names the numbers ("The end of the kept part is at 00.01,30,00, so the start cannot pass 00.01,29,90. At least 00.00,00,10 has to stay kept."). The four boxes open from it and return focus to it. The millisecond box is gone. The step line says milliseconds in a word, and the kept length is spoken as a time, not as a count of milliseconds. |
+| `ui/ClockBoundField.kt` | yes | The shared field had no way to be switched off while a file is being written, so the trim panel could not use it and still block edits during a save. | Added `enabled`, default on, so every other caller is unchanged. |
+| `TrimPlan.kt` | yes | The two edge positions were only reachable as text or as cut-from-the-end milliseconds, so a box showing an absolute position had nothing to read. | Added `startMs`, `endMs` and `totalMs` beside `cutStartMs`. |
+| `test/TrimPanelFieldTest.kt` | new | Nothing stopped the millisecond box or the silent refusal from coming back. | Guards the four-part label, the absence of the millisecond box, the shared spoken field, and the step line saying "milliseconds". |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
