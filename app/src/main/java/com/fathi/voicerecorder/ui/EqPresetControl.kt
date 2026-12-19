@@ -43,7 +43,7 @@ internal fun EqPresetControl(engine: EqEngine,onLoaded: ()->Unit) {
             DropdownMenuItem(text={ Text("Save current settings as preset") },onClick={ expanded=false;name="";save=true;message=null })
         }
         Text("Named presets are in shared storage: VoiceRecorder / Equalizer / Presets. New EQ sessions still start neutral. Loading a preset is explicit.")
-        message?.let { Text(it) }
+        SpokenNotice(message)
     }
     if(save) AlertDialog(onDismissRequest={ save=false },title={ Text("Save EQ preset") },text={
         OutlinedTextField(value=name,onValueChange={ name=it },singleLine=true,label={ Text("Preset name") })

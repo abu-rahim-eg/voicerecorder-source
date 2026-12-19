@@ -31,6 +31,22 @@ class SpokenFailureTest {
     }
 
     @Test
+    fun aResultIsSpokenNotOnlyWritten() {
+        val must = listOf(
+            "EqPresetControl.kt" to "SpokenNotice(message)",
+            "DraftRecoveryDialog.kt" to "SpokenNotice(message)",
+            "CaptureRangeCalibration.kt" to "SpokenNotice(message)",
+            "EnhancementDialog.kt" to "SpokenNotice(message)",
+            "ModelsDialog.kt" to "SpokenNotice(results["
+        )
+        val all = uiSources().toMap()
+        for ((file, phrase) in must) {
+            val text = all[file] ?: error("$file missing")
+            assertTrue("$file shows its result without speaking it", text.contains(phrase))
+        }
+    }
+
+    @Test
     fun thePlayerNeverSpeaksAMachineCode() {
         val player = uiSources().toMap()["FilePreviewPlayer.kt"] ?: error("FilePreviewPlayer.kt missing")
         assertFalse("a machine error code reached him", player.contains("error=\"Source playback failed: \""))

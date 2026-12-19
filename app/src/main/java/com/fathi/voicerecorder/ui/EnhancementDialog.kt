@@ -139,7 +139,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   val listener=object: androidx.media3.common.Player.Listener {
    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
     AppLog.error("Enhancement file playback failed",error)
-    message="File playback failed: "+error.errorCodeName+". Original unchanged. See diagnostics."
+    message="The player stopped on this file. Original unchanged."
    }
   }
   player.addListener(listener)
@@ -427,7 +427,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    }
   }
   Row {Checkbox(checked=levelMatch,enabled=timelinePair==null,onCheckedChange={levelMatch=it;continuous?.matchLevels=it && timelinePair==null},modifier=Modifier.semantics {contentDescription="Match listening level"});Text("Match listening level")}
-  if(engine!="WebRTC NSx")matchReport?.let {Text(it)}
+  SpokenNotice(matchReport)
   Text("Listening: "+listening)
   appliedMatch?.let { Text("Applied sample-peak multiplier: "+it+" (one gain, linked channels)") }
 
@@ -445,7 +445,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
     if(draft===owner && ready)finalMeasurement=String.format(java.util.Locale.US,"Final measured result: %.2f LUFS, %.2f dBTP (estimate). Maximum stage gain reductions are listed above.",measured.lufs,measured.truePeakDb)
    } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. See diagnostics.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
   }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final LUFS and true peak")}
-  finalMeasurement?.let {Text(it)}
+  SpokenNotice(finalMeasurement)
   if(ready && !busy) dynamics.forEach { block ->
    TextButton(enabled=draft?.stagePair(block.slot)!=null,onClick={ draft?.stagePair(block.slot)?.let { compare(it,block.parameters.kind.label+" stage") } }) { Text(block.parameters.kind.label+" A/B") }
   }
@@ -454,7 +454,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    TextButton(onClick={ draft?.stagePair(slot)?.let { compare(it,"Normalize block "+(index+1)) } }) { Text("Normalize "+(index+1)+" A/B") }
   }
   WorkingAudioReadout(recording.file,message?.takeIf{it.startsWith("Saved separate recording:")})
-  message?.let { Text(it) }
+  SpokenNotice(message)
  }
  HorizontalDivider()
   PreviewControls(recording.name,position,duration,playing,loop,

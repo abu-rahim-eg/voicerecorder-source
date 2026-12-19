@@ -76,7 +76,7 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
   Text("Models folder",style=MaterialTheme.typography.titleMedium)
   Text("Large models live in the folder you choose, so they stay if the app is deleted. Right now it is "+com.fathi.voicerecorder.ModelFolder.describe(context)+".")
   TextButton(enabled=!busy,onClick={modelFolderPicker.launch(null)}){Text("Choose the models folder")}
-  results["Models folder"]?.let{Text(it)}
+  SpokenNotice(results["Models folder"])
   HorizontalDivider()
   Text("GTCRN and Silero use their bundled pins, or a verified private exact-pin recovery copy if the installed asset fails. Room uses its explicitly selected reusable folder, or its existing default reusable location if no folder is selected. Integrity verification reads exact pinned bytes; it does not run inference or prove device compatibility. Launch maintenance verifies current pins. External model downloads and network repairs require your explicit action. Existing exact local bytes may be reused or copied while preserving prior files. Daily upstream metadata checks only report candidates; they never download or install a new revision. No legacy inference fallback or automatic legacy deletion. Native libraries remain installed with the app and are not neural model files.")
   Text("Storage proposal: keep small authoritative bundled assets unchanged. Verify the selected Room model before use. Exact default Room bytes can be copied to a missing selected destination, without removing the default model. Any legacy duplicates must be inventoried, backed up and checked byte-for-byte before separate explicit cleanup approval. Unknown files are untouched. Corrupt regular model files are preserved before exact-pin repair. Check Diagnostics for maintenance results. The manual inventory below checks only known model locations, not the whole device.")
@@ -87,7 +87,7 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
    try{withContext(Dispatchers.IO){val c=currentCoroutineContext();com.fathi.voicerecorder.DeepFilterModel.download{!c.isActive}};results=results+("DeepFilter" to "Exact standard model verified; available in ordered filter lists.")}
    catch(e:CancellationException){throw e}catch(e:Exception){results=results+("DeepFilter" to (e.message ?: "Download failed"))}finally{busy=false}
   }}){Text("Download or verify standard DeepFilterNet3")}
-  results["DeepFilter"]?.let{Text(it)}
+  SpokenNotice(results["DeepFilter"])
   TextButton(enabled=!busy,onClick={licenseTitle="DeepFilterNet MIT";licenseJob=scope.launch{licenseText=withContext(Dispatchers.IO){context.assets.open("licenses/DeepFilterNet-MIT.txt").bufferedReader().use{it.readText()}}}}){Text("Read DeepFilterNet license")}
   HorizontalDivider()
   Text("FullSubNet 58-epoch",style=MaterialTheme.typography.titleMedium)
@@ -98,7 +98,7 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
    try{withContext(Dispatchers.IO){val c=currentCoroutineContext();com.fathi.voicerecorder.FullSubNetModelStore.download{!c.isActive}};results=results+("FullSubNet" to "Both model pins verified. Available in ordered filter lists.")}
    catch(e:CancellationException){throw e}catch(e:Exception){results=results+("FullSubNet" to (e.message ?: "Download failed"))}finally{busy=false}
   }}){Text("Download or verify FullSubNet models")}
-  results["FullSubNet"]?.let{Text(it)}
+  SpokenNotice(results["FullSubNet"])
   HorizontalDivider()
   Text("Read-only model inventory",style=MaterialTheme.typography.titleMedium)
   Text("Checks bundled assets and only the known reusable model locations. Does not search the whole device, request access, download, migrate or delete. Provider reads can take time; cancellation waits for the current provider call to return. Results describe bytes read during this check, not a permanent guarantee.")
@@ -148,7 +148,7 @@ internal fun ModelsDialog(onDismiss: ()->Unit) {
    HorizontalDivider();Text(model.name,style=MaterialTheme.typography.titleMedium)
    Text("Required input: "+model.requirement);Text("Pinned size: "+model.bytes+" bytes");Text(model.provenance);Text("SHA256: "+model.sha)
    if(model.bytes>5_000_000) Text("Persistent folder status: " + (persistent[model.asset]?.let{com.fathi.voicerecorder.PersistentModelStore.spoken(it)} ?: "Not checked"))
-   Text(results[model.asset] ?: "Not checked in this window")
+   SpokenNotice(results[model.asset] ?: "Not checked in this window")
    TextButton(enabled=!busy,onClick={ busy=true;results=results+(model.asset to "Checking installed asset")
     job=scope.launch { try {
      val result=withContext(Dispatchers.IO) {

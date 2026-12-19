@@ -428,6 +428,17 @@ written down as a failure in the CI ledger, and the next commit carries the repa
 | `ui/FilePreviewPlayer.kt` | yes | Two failures were shown only, and both read out a machine code: "Source playback failed: ERROR_CODE_..." and an exception class name. | Both now say what happened in words ("The player stopped on this file. It may be damaged or in a format the player cannot open."), the machine code goes to the log, and the sentence is spoken. |
 | `test/SpokenFailureTest.kt` | new | Nothing stopped a failure going back to a red line only. | Fails the build on any of the six failure names rendered as plain text, checks the shared notice, and checks the player no longer speaks a machine code. |
 
+## Pass 47: results that were written down and never said
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/EqPresetControl.kt` | yes | Saving, loading and replacing a preset, and every way those can fail, wrote a sentence into the window and said nothing. A blind user could not tell a saved preset from a lost one. | Spoken. |
+| `ui/EnhancementDialog.kt` | yes | The listening-only report, the final measurement, the comparison failure, the render failure and the save failure were all written only. The playback failure also read out a machine code. | All spoken, and the playback failure now says what happened in words. |
+| `ui/DraftRecoveryDialog.kt` | yes | The scan result, the scan failure, the recovery result and the recovery failure were written only. | Spoken. |
+| `ui/CaptureRangeCalibration.kt` | yes | The whole guided flow was written only: "Speak now. Stop ends the measurement without saving audio", "No usable interval", "Measurement cancelled; settings unchanged". A blind user was being walked through a measurement he could not hear. | Spoken at every step. |
+| `ui/ModelsDialog.kt` | yes | The model check results, including the per-model line, were written only. | Spoken as each one arrives. |
+| `test/SpokenFailureTest.kt` | extended | The five files could slide back. | Checks that each routes its result through the shared notice. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

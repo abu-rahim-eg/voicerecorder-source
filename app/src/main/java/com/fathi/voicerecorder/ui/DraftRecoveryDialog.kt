@@ -46,7 +46,7 @@ internal fun DraftRecoveryDialog(onDismiss: ()->Unit) {
     TextButton(enabled=!busy,onClick={ selected=item }) { Text("Recover separate accepted WAV") }
    }
   }
-  message?.let { Text(it) }
+  SpokenNotice(message)
  } },confirmButton={ TextButton(enabled=!busy,onClick={ scan() }) { Text("Scan again") } },dismissButton={ TextButton(onClick=onDismiss) { Text("Close") } })
  selected?.let { item ->AlertDialog(onDismissRequest={ selected=null },title={ Text("Recover separate audio copy?") },text={ Text("Copies the latest verified accepted stage to Recordings as float WAV. It may exceed full scale because no limiter is added. Start playback at low volume. No original or cache file is replaced or deleted.") },confirmButton={ TextButton(onClick={
   selected=null;busy=true;message=null
