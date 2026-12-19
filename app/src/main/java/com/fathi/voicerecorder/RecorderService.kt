@@ -196,7 +196,7 @@ class RecorderService : Service() {
                     recordingFailed=true
                     if(!session.cancelled && temporary.exists()) {
                         val kept=RecoveryFiles.preserve(temporary)
-                        lastCaptureMessage="Recording failed. Available WAV audio kept as " + kept.name + ". See diagnostics for the cause."
+                        lastCaptureMessage="Recording failed. Available WAV audio kept as " + kept.name + ". The details are in the log."
                         AppLog.error("Encoded capture failed; PCM retained for review: "+kept.name,e)
                     }
                     throw e
@@ -217,7 +217,7 @@ class RecorderService : Service() {
                         }
                         is CapturedPcmFinalizer.Result.Retained -> {
                             recordingFailed=true
-                            lastCaptureMessage="Could not save " + s.format.name + ". WAV audio kept as " + result.pcm.name + ". See diagnostics for the cause."
+                            lastCaptureMessage="Could not save " + s.format.name + ". WAV audio kept as " + result.pcm.name + ". The details are in the log."
                             AppLog.error("Local encoding not completed; PCM retained for review: "+result.pcm.name,result.cause)
                         }
                         is CapturedPcmFinalizer.Result.Discarded -> if(result.pcmRemains) AppLog.error("Could not discard temporary PCM: "+temporary.name)

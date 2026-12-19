@@ -81,7 +81,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
         val listener=object: Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 AppLog.error("Preview playback failed",error)
-                issue="Playback failed. Preview file is kept for retry; see diagnostics."
+                issue="Playback failed. Preview file is kept for retry; the details are in the log."
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer);player.addListener(listener)
@@ -133,13 +133,13 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                         if(existing!=null) { existing.replacePair(recording.file,files,selectedSide);existing.mix=EffectBypass.mix(mix.toInt(),bypass) }
                         else {
                             val seek=player.currentPosition.coerceAtLeast(0);val play=player.playWhenReady;player.pause()
-                            continuous=ContinuousPreview(recording.file,files,failure={ e -> scope.launch { AppLog.error("Continuous preview failed",e);issue="Preview failed. See diagnostics." } },retired={ file -> if(file.parentFile==directory)file.delete() }).also { preview ->
+                            continuous=ContinuousPreview(recording.file,files,failure={ e -> scope.launch { AppLog.error("Continuous preview failed",e);issue="Preview failed. The details are in the log." } },retired={ file -> if(file.parentFile==directory)file.delete() }).also { preview ->
                                 preview.seekTo(seek);preview.mix=EffectBypass.mix(mix.toInt(),bypass);preview.loop=loop;preview.side=selectedSide;preview.playing=play
                             }
                         }
                         handedOff=true;result=files;side=desiredSide
                     } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { AppLog.error("Denoise preview failed",e);issue=e.message ?: "Preview failed. See diagnostics." }
+                    catch (e: Exception) { AppLog.error("Denoise preview failed",e);issue=e.message ?: "Preview failed. The details are in the log." }
                     finally { if(!handedOff)produced?.delete();busy=false }
 
         } finally { busy=false }
@@ -235,7 +235,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                     saved=destination.first.name
                     savedStopsAtEnd=destination.second
                 } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { AppLog.error("Could not save denoise result",e);issue="Could not save result. Original unchanged. See diagnostics." }
+                catch (e: Exception) { AppLog.error("Could not save denoise result",e);issue="Could not save result. Original unchanged. The details are in the log." }
                 finally { busy=false;saving=false }
             }
         }) { Text(if(engine=="WebRTC NSx")"Save processed copy" else "Save separate result") }

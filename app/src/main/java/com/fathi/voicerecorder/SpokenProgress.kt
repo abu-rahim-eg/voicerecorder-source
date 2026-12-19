@@ -53,7 +53,7 @@ internal object SpokenProgress {
     fun startFailure(error: Throwable): String {
         val raw = (error.message ?: "").replace(Regex("\\s+"), " ").trim().trimEnd('.', ' ')
         val reason = if (raw.isEmpty()) "No reason was reported" else raw.take(200)
-        return "Recording could not start. $reason. See diagnostics for details."
+        return "Recording could not start. $reason. The details are in the log."
     }
 
     /** One short spoken line after a recording is saved: name, length and folder. Pure, so it can be unit tested. */

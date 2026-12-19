@@ -55,6 +55,6 @@ internal fun DraftRecoveryDialog(onDismiss: ()->Unit) {
     val coroutine=kotlin.coroutines.coroutineContext;val output=File(RecorderService.recordingsDir(),"recovered_enhancement_"+UUID.randomUUID()+".wav")
     DraftRecovery.exportLatest(item.directory,output) { !coroutine.isActive };output.name
    };message="Recovered separate recording: "+saved
-  } catch(e: CancellationException) { throw e } catch(e: Exception) { AppLog.error("Draft audio recovery failed",e);message="Recovery failed. Original and cache unchanged. See diagnostics." } finally { busy=false } }
+  } catch(e: CancellationException) { throw e } catch(e: Exception) { AppLog.error("Draft audio recovery failed",e);message="Recovery failed. Original and cache unchanged. The details are in the log." } finally { busy=false } }
  }) { Text("Recover separate copy") } },dismissButton={ TextButton(onClick={ selected=null }) { Text("Cancel") } }) }
 }

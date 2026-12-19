@@ -70,7 +70,7 @@ internal fun EqExportDialog(recording: Recording,snapshot: EqSnapshot,transport:
                     VerifiedAudioCopy.save(rendered,DraftJournal.identity(rendered) { !coroutine.isActive },target,workspace) { !coroutine.isActive };target.name
                 }
             } catch(e: CancellationException) { throw e }
-            catch(e: Exception) { AppLog.error("EQ save failed",e);issue="Save failed. Original unchanged. See diagnostics." }
+            catch(e: Exception) { AppLog.error("EQ save failed",e);issue="Save failed. Original unchanged. The details are in the log." }
             finally { busy=false }
         }
     }) { Text("Save separate EQ result") } },dismissButton={ TextButton(onClick=onDismiss) { Text("Close") } })

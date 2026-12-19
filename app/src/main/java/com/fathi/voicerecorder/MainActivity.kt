@@ -259,7 +259,7 @@ class MainActivity : ComponentActivity() {
                             val selected=Settings(this@MainActivity).source
                             val start={
                                 try { startForegroundService(Intent(this@MainActivity,RecorderService::class.java).setAction(RecorderService.ACTION_START));Unit }
-                                catch(e: Exception) { AppLog.error("Quick recording could not start",e);sayShort("Recording could not start. See diagnostics.");Unit }
+                                catch(e: Exception) { AppLog.error("Quick recording could not start",e);sayShort("Recording could not start. The microphone may be in use by another app. The details are in the log.");Unit }
                             }
                             if(selected==Source.SYSTEM_ONLY || selected==Source.MIC_AND_SYSTEM) askCapture(start) else start()
                         }

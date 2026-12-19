@@ -494,6 +494,16 @@ four places are written; a colon string keeps the old grammar. Both are written 
 | `ClipJoints.kt` | yes | The refusal for a typed joint length taught "such as 50ms". | It teaches the four places, with an example in them. |
 | `test/RefusalNamesNumbersTest.kt` | extended | The five messages could slide back. | Checks each one still reads through the spoken time form. |
 
+## Pass 52: "See diagnostics", said to a man who cannot see
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SpokenProgress.kt` | yes | A recording that could not start ended with "See diagnostics for details", and two tests pinned that sentence. | It ends with "The details are in the log", and the two tests follow. |
+| `MainActivity.kt` | yes | A quick recording that could not start said the same. | It names the likely cause: the microphone may be in use by another app. |
+| `RecorderService.kt` | yes | A capture failure and a save failure that kept the WAV both pointed at diagnostics. | Both say what was kept and that the details are in the log. |
+| `ui/FilesScreen.kt`, `ui/EnhancementDialog.kt`, `ui/DraftRecoveryDialog.kt`, `ui/EqExportDialog.kt`, `ui/DenoiseDialog.kt` (three places), `ui/SettingsScreen.kt` | yes | Nine more sentences ended at diagnostics: measuring a WAV, the final measurement, draft recovery, an EQ save, three denoise failures and the capture declarations check. | All end with the log instead, and each still says what was not changed. |
+| `test/RefusalNamesNumbersTest.kt` | extended | The phrase could come back anywhere in the source. | Fails the build on "See diagnostics" or "see diagnostics" in any main source file. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

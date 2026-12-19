@@ -294,7 +294,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                                             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                                             catch (e: Exception) {
                                                 AppLog.error("Could not measure WAV sample levels", e)
-                                                measurementResult = "Could not measure this WAV file. See diagnostics. The recording was not changed."
+                                                measurementResult = "Could not measure this WAV file. The details are in the log. The recording was not changed."
                                             }
                                         }
                                     }

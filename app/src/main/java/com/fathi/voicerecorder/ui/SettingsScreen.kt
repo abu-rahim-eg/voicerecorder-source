@@ -249,7 +249,7 @@ fun SettingsScreen() {
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (e: Exception) {
                         AppLog.error("Could not inspect capture declarations", e)
-                        message = "Could not inspect capture declarations. See diagnostics."
+                        message = "Could not inspect capture declarations. The details are in the log."
                     } finally { inspecting = false }
                 }
             }

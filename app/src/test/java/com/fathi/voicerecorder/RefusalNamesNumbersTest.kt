@@ -39,6 +39,16 @@ class RefusalNamesNumbersTest {
     }
 
     @Test
+    fun noRefusalSendsHimToDiagnostics() {
+        val root = listOf(File("src/main/java"), File("app/src/main/java")).firstOrNull { it.isDirectory }
+            ?: error("sources not found")
+        root.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") }.forEach { file ->
+            val text = file.readText()
+            assertFalse("${file.name} sends him to diagnostics", text.contains("See diagnostics") || text.contains("see diagnostics"))
+        }
+    }
+
+    @Test
     fun aRefusedTimeNamesItsLimitsAsTimes() {
         val core = listOf(
             "PauseSplit.kt" to "SpokenTime.length(100)",

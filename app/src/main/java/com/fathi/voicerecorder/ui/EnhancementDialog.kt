@@ -118,7 +118,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    if(existing!=null)existing.replacePair(pair.first,pair.second,AlignedPreviewPcm.Side.PROCESSED,release,gains.first,gains.second)
    else {
     val seek=player.currentPosition;val play=player.playWhenReady;player.pause()
-    continuous=ContinuousPreview(pair.first,pair.second,released=release,failure={ e ->scope.launch { AppLog.error("Enhancement comparison failed",e);message="Comparison failed. See diagnostics." } },initialOriginalGain=gains.first,initialProcessedGain=gains.second).also {it.seekTo(seek);it.loop=loop;it.playing=play}
+    continuous=ContinuousPreview(pair.first,pair.second,released=release,failure={ e ->scope.launch { AppLog.error("Enhancement comparison failed",e);message="Comparison failed. The details are in the log." } },initialOriginalGain=gains.first,initialProcessedGain=gains.second).also {it.seekTo(seek);it.loop=loop;it.playing=play}
    }
   } catch(e:Exception) {release();throw e}
   continuous?.matchLevels=levelMatch && timelinePair==null
@@ -443,7 +443,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    scope.launch {try {
     val measured=withContext(Dispatchers.IO) {val coroutine=kotlin.coroutines.coroutineContext;LoudnessWavAnalysis.measure(owner.latest()) {!coroutine.isActive}}
     if(draft===owner && ready)finalMeasurement=String.format(java.util.Locale.US,"Final measured result: %.2f LUFS, %.2f dBTP (estimate). Maximum stage gain reductions are listed above.",measured.lufs,measured.truePeakDb)
-   } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. See diagnostics.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
+   } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. The details are in the log.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
   }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final LUFS and true peak")}
   SpokenNotice(finalMeasurement)
   if(ready && !busy) dynamics.forEach { block ->
