@@ -4,6 +4,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -31,7 +34,7 @@ internal fun AudioBatchDialog(recordings:List<Recording>,onDismiss:()->Unit){
   if(!busy)choices.forEach{rec->BypassControl(rec.name,rec.file.absolutePath in selected){checked->selected=if(checked)selected+rec.file.absolutePath else selected-rec.file.absolutePath;accepted=false}}
   TextButton(enabled=!busy,onClick={editing=true}){Text("Edit common ordered filters")}
   BypassControl("I reviewed selected files, common filters and separate float WAV output",accepted,!busy){accepted=it}
-  Text(status)
+  Text(status, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite})
   results.forEach{r->Text(r.name+": "+(r.destination?.let{"Saved "+File(it).name} ?: "Failed: "+r.failure))}
   if(busy)TextButton(onClick={job?.cancel()}){Text("Cancel remaining batch")}
  }},confirmButton={TextButton(enabled=!busy && accepted && selected.size in 1..100,onClick={

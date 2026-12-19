@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -49,7 +52,7 @@ internal fun ModelFolderPrompt(missing: List<ModelReadiness.Item>, onDismiss: ()
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                 Text("The large models are kept in a folder you choose, so they stay if the app is deleted. Right now the models folder is " + ModelFolder.describe(context) + ".")
                 TextButton(enabled = !busy, onClick = { picker.launch(null) }) { Text("Choose the models folder") }
-                message?.let { Text(it) }
+                message?.let { Text(it, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
                 remaining.forEach { item ->
                     HorizontalDivider()
                     Text(ModelReadiness.describe(context, item))

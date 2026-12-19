@@ -8,6 +8,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
@@ -71,7 +74,7 @@ internal fun TimelineMovementBar(project:MultitrackProject,selection:MultitrackE
   Text("Steps are in hundredths: ten milliseconds a step. Milliseconds round to the nearest sample. Hold left/right to repeat until release. Snap may alter actual movement; announcements report actual movement.")
   TimelineMovement.millisecondPresets.forEach{value->TextButton(onClick={onStep(TimelineMovement.Step(value,unit));choosing=false},modifier=Modifier.semantics{contentDescription=spokenSize(TimelineMovement.Step(value,unit))}){Text(spokenSize(TimelineMovement.Step(value,unit)))}}
   OutlinedTextField(value=text,onValueChange={text=it},singleLine=true,label={Text("Custom positive step")})
-  issue?.let{Text(it)}
+  issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
  }},confirmButton={TextButton(onClick={
    val typed=text.trim().toLongOrNull()
    if(typed==null || typed<=0L){issue="Enter a supported positive whole number"}

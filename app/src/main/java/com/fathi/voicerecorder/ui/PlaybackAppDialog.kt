@@ -6,6 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -27,6 +30,6 @@ internal fun PlaybackAppDialog(onSelect: (String)->Unit,onDismiss: ()->Unit) {
   TextButton(onClick={ onSelect("") }) { Text("All eligible playback apps") }
   OutlinedTextField(value=query,onValueChange={ query=it },label={ Text("Search visible apps") },singleLine=true)
   for((pkg,label) in apps.filter { it.first.contains(query,true) || it.second.contains(query,true) }) TextButton(onClick={ onSelect(pkg) }) { Text(label+"\n"+pkg) }
-  issue?.let { Text(it) }
+  issue?.let { Text(it, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
  } },confirmButton={ TextButton(onClick=onDismiss) { Text("Cancel") } })
 }

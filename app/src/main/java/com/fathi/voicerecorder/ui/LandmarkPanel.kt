@@ -1,5 +1,9 @@
 package com.fathi.voicerecorder.ui
-import androidx.compose.foundation.layout.Column
+
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semanticsimport androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
@@ -74,6 +78,6 @@ internal fun LandmarkPanel(file:File,onSeek:((Long)->Unit)?,onSelect:((Long,Long
    i.landmarks.take(200).forEachIndexed{k,_->Text(L.describe(i,k+1))}
    if(i.landmarks.size>200)Text("List shows the first 200 of "+i.landmarks.size+". Use landmark number to jump to later ones.")
   } else if(i!=null)Text("No landmarks found with these settings")
-  message?.let{Text(it)}
+  message?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
  }
 }

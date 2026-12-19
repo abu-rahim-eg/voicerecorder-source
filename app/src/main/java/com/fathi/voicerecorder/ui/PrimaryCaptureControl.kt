@@ -6,6 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,10 +25,10 @@ import kotlinx.coroutines.withContext
  DisposableEffect(Unit){onDispose{latestVerification.value?.cancel()}}
  val ctx=LocalContext.current;val scope=rememberCoroutineScope();var show by remember{mutableStateOf(false)};var busy by remember{mutableStateOf(false)};var page by remember{mutableStateOf<PrimaryCaptureRegistry.Page?>(null)};var publications by remember{mutableStateOf<PrimaryPublicationJournal.Page?>(null)};var error by remember{mutableStateOf<String?>(null)}
  TextButton(enabled=!busy,onClick={busy=true;scope.launch{try{page=withContext(Dispatchers.IO){PrimaryCaptureLibrary.registry(ctx).list()};publications=withContext(Dispatchers.IO){PrimaryCaptureLibrary.journal(ctx).list()};error=null;show=true}catch(e:Exception){error=e.message}finally{busy=false}}}){Text("Primary destination recordings")}
- error?.let{Text(it)}
+ error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
  if(show)AlertDialog(onDismissRequest={verificationJob?.cancel();show=false},title={Text("Primary destination recordings")},text={Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState())){
   if(busy && verificationJob?.isActive==true)TextButton(onClick={verificationJob?.cancel()}){Text("Cancel content verification")}
-  error?.let{Text(it)}
+  error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
   Text("Only new captures explicitly designated primary are registered here. No existing files were migrated. Last saved verification is not a current availability guarantee. Provider grants/offline state may prevent opening. Local recovery is retained in the local list. Editing a local recovery never updates this primary document. Rename/delete/continuation/provider editing are not supported here.")
   TextButton(enabled=!busy,onClick={busy=true;scope.launch{try{val result=withContext(Dispatchers.IO){PrimaryRegistryReconciliation.repair(PrimaryCaptureLibrary.registry(ctx),PrimaryCaptureLibrary.journal(ctx))};page=withContext(Dispatchers.IO){PrimaryCaptureLibrary.registry(ctx).list()};publications=withContext(Dispatchers.IO){PrimaryCaptureLibrary.journal(ctx).list()};error="Local phase records reconciled: ${result.registeredJournalIds.size}; unresolved: ${result.unresolved.size}. Provider availability was not verified. No provider files changed."}catch(e:Exception){error="Local reconciliation refused: "+e.message}finally{busy=false}}}){Text("Reconcile local primary metadata only")}
   publications?.let{j->Text("Publication records unreadable: ${j.unreadable}");j.entries.filter{it.phase!=PrimaryPublicationJournal.Phase.REGISTERED}.forEach{e->Text("Unresolved publication: ${e.name}, ${PrimaryPublicationJournal.spoken(e.phase)}. Local recovery: ${e.source}. Provider object: ${e.uri.ifEmpty{"unknown, inspect selected folder"}}. Do not retry automatically or delete an uncertain provider object.")}}

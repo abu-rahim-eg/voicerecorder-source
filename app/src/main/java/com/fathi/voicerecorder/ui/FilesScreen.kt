@@ -217,7 +217,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
         TextButton(onClick={ addChoice=true }) { Text("Add file or folder") }
         PrimaryCaptureControl()
         LinkedAudioControl(linkedRevision,onImport={ importUri=it },onEditInPlace={multitrackLinked=it;multitrack=true})
-        linkError?.let { Text(it) }
+        linkError?.let { Text(it, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
         shareMessage?.let { message -> Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) }
         OutlinedTextField(
             value = query,

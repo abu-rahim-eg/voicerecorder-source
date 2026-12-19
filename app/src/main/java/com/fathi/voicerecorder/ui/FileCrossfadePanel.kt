@@ -4,6 +4,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalView
@@ -82,7 +85,7 @@ internal fun FileCrossfadePanel(file: File) {
             { lengthMs = it.toInt() }, { say(it) })
         Text("Curve: " + curve.label)
         TextButton(enabled = on, onClick = { curve = CrossfadePlan.Curve.values()[(curve.ordinal + 1) % CrossfadePlan.Curve.values().size]; view.announceForAccessibility("Curve " + curve.label) }) { Text("Change curve") }
-        problem?.let { Text(it) }
+        problem?.let { Text(it, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
         if (busy) { LinearProgressIndicator(progress = { progress }); TextButton(onClick = { job?.cancel() }) { Text("Stop") } }
         else {
             if (playing) TextButton(onClick = { playJob?.cancel() }) { Text("Stop playing") }
@@ -91,6 +94,6 @@ internal fun FileCrossfadePanel(file: File) {
         }
         Text("Save as: " + format.label + (if (format == TempoPitchFormat.forSource(file)) " (original format)" else ""))
         TextButton(enabled = on, onClick = { val all = TempoPitchFormat.values(); format = all[(format.ordinal + 1) % all.size]; view.announceForAccessibility("Save format " + format.label) }) { Text("Change save format") }
-        message?.let { Text(it) }
+        message?.let { Text(it, modifier = Modifier.semantics{liveRegion=LiveRegionMode.Polite}) }
     }
 }

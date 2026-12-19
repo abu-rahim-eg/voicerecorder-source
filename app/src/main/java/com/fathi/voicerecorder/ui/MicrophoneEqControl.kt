@@ -1,5 +1,9 @@
 package com.fathi.voicerecorder.ui
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import android.Manifest
 import android.content.pm.PackageManager
 import android.media.*
@@ -41,7 +45,7 @@ internal fun MicrophoneEqControl(engine:EqEngine,onApplied:()->Unit) {
    }
   }){Text(if(job==null)"Analyze microphone EQ layout" else "Stop microphone EQ analysis")}
   EffectValueControl("Proposed microphone EQ band count",count,1..256," bands",job==null){count=it;report=runCatching{analysis?.proposal(it)}.getOrNull()}
-  message?.let{Text(it)}
+  message?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
   report?.let{p->
    Text("Active energy range: "+p.activeLowHz.toInt()+" to "+p.activeHighHz.toInt()+" Hz. Suggested count: "+p.suggestedCount+". Selected count: "+p.bands.size+". Clipping observed: "+p.clipped+". All gains zero. Q is clamped to this EQ's supported 0.1 to 10 range. Applying replaces the current band layout, not output gain or bypass; save a named preset first if needed.")
    TextButton(enabled=job==null,onClick={count=p.suggestedCount;report=analysis?.proposal(count)}){Text("Use suggested band count")}

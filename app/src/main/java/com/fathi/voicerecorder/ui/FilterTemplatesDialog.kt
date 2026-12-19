@@ -5,6 +5,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalView
@@ -23,7 +26,7 @@ internal fun FilterTemplatesDialog(chain:OrderedAudioEffects,onChange:(OrderedAu
  fun say(t:String){message=t;view.announceForAccessibility(t)}
  AlertDialog(onDismissRequest=onDismiss,title={Text("Noise-reduction templates")},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())){
   Text("Adding a template puts its filters at the end of this list. Nothing already in the list is changed. Press Apply filter list afterward to keep it.")
-  message?.let{Text(it)}
+  message?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
   Text("Starter templates")
   NoiseTemplates.STARTERS.forEach{s->
    Text(s.name+": "+s.help)

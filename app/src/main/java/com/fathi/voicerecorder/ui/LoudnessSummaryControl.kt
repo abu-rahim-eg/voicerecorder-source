@@ -1,5 +1,9 @@
 package com.fathi.voicerecorder.ui
-import androidx.compose.foundation.layout.Column
+
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semanticsimport androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -19,7 +23,7 @@ internal fun LoudnessSummaryControl(file:File,enabled:Boolean=true){
    ensureActive();answer=result;view.announceForAccessibility(result)
   }catch(e:CancellationException){throw e}catch(e:Exception){answer=e.message ?: "Loudness measurement failed";view.announceForAccessibility(answer);AppLog.error("Loudness summary failed",e)}finally{busy=false}}}){Text(if(busy)"Measuring loudness" else "Measure LUFS / loudness summary")}
   if(busy)TextButton(onClick={job?.cancel()}){Text("Cancel measurement")}
-  answer?.let{Text(it)}
+  answer?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
   Text("Read-only analysis, not normalization. Maximum readings sampled every 100 ms, plus final window. LRA is gated statistical range, not peak minus average; short clips may yield 0 LU. Below 48 kHz, analysis alone is resampled to 48 kHz. Compressed audio uses private local decoding, possibly 16-bit decoder precision; no library copy or output is saved.")
  }
 }

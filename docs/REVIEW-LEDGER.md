@@ -240,6 +240,15 @@ against that rule.
 
 Both files were on the original stop list as still unread; they are read now.
 
+## Pass 26: every result that was only shown, not just the refusals
+
+Pass 21 made the refusals speak. This pass asked the same question of every other result line: a save that says "Saved
+separate recording" in a line of text is just as silent as a refusal in red.
+
+| Area | Read | Found | Done |
+| --- | --- | --- | --- |
+| status and result lines in the ui package | yes | Fourteen lines that carry the result of an action were plain text with no live region: the capture error, the crossfade problem and message, the file link error, the loudness answer, the microphone EQ message, the landmark message, the model folder message, the capture history status, the playback app issue, the movement issue, the batch status and the filter template message. After a save or a failure he would have heard nothing at all. | All fourteen are polite live regions now, so the result of the action is spoken as it appears. Lines that render a list of readings were deliberately left alone, because a live region there would read the whole list again on every change. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
