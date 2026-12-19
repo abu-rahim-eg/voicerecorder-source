@@ -328,6 +328,17 @@ The three EQ windows do not go through this wrapper, so their headings are read 
 | --- | --- | --- | --- |
 | `MainActivity.kt` | yes | Four refusals were shown only as a toast: the missing permissions, quick recording turned off in settings, a recording already running, and a recording that could not start. A toast is a visual popup; whether TalkBack says it is not dependable, so the reason a recording did not start could pass in silence. | A small helper shows the toast and says the same words through the window, so the refusal is heard every time. The four call sites use it. |
 
+## Pass 38: the rest of the ui package, swept as a group
+
+Seventy files in `ui/` had not been named in this ledger yet. Rather than read each one cover to cover, the three
+classes that reach his ear were swept across all of them at once, and each hit was opened and judged:
+
+| Class | Hits | Verdict |
+| --- | --- | --- |
+| a spoken or written line that carries an internal id or a full address | three | All three are counters or names: a count of sibilant controls, an EQ band number, and a destination named by its track name. Nothing to fix. |
+| a state message with no live region | none left | The two passes that fixed these covered the package; the sweep finds no plain result line left. |
+| a dialog with no title | none left | Every dialog in the package now has a title, and the three full-screen EQ windows have headings. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
