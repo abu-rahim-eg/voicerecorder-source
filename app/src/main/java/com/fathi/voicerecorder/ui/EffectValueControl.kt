@@ -18,27 +18,38 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import kotlinx.coroutines.delay
 
-/** Integer effect value with one-step taps, hold-repeat and checked direct entry. */
+/** Integer effect value with one-step taps, hold-repeat and checked direct entry. With asTime the number is a position
+ * or a length, so it is shown, spoken and typed in hours, minutes, seconds and hundredths like every other time, and a
+ * tap moves one hundredth. A filter setting such as a click window stays in milliseconds. */
 @Composable
-internal fun EffectValueControl(label: String,value: Int,range: IntRange,unit: String,enabled: Boolean,sliderStep: Int=1,onChange: (Int)->Unit) {
+internal fun EffectValueControl(label: String,value: Int,range: IntRange,unit: String,enabled: Boolean,sliderStep: Int=1,asTime: Boolean=false,onChange: (Int)->Unit) {
     var editing by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    fun shown(v: Int): String = if (asTime) com.fathi.voicerecorder.SpokenTime.length(v.toLong()) else v.toString()+unit
+    val stepMs = if (asTime) 10 else 1
     Column {
-        Text(label+": "+value+unit)
-        Slider(value=value.toFloat(),onValueChange={ onChange(if(sliderStep>1)(range.first+Math.round((it-range.first)/sliderStep)*sliderStep).coerceIn(range) else it.toInt().coerceIn(range)) },valueRange=range.first.toFloat()..range.last.toFloat(),steps=if(sliderStep>1)(range.last-range.first)/sliderStep-1 else 0,enabled=enabled,modifier=Modifier.sliderA11y(label,value.toString()+unit).valueActions(label,value.toDouble(),com.fathi.voicerecorder.ValueSpec(range.first.toDouble(),range.last.toDouble(),maxOf(1,sliderStep).toDouble(),maxOf(1,(range.last-range.first)/10).toDouble(),null,false){it.toInt().toString()+unit},enabled,onExact={ input=value.toString();error=false;editing=true }){onChange(it.toInt().coerceIn(range))})
+        Text(label+": "+shown(value))
+        Slider(value=value.toFloat(),onValueChange={ onChange(if(sliderStep>1)(range.first+Math.round((it-range.first)/sliderStep)*sliderStep).coerceIn(range) else it.toInt().coerceIn(range)) },valueRange=range.first.toFloat()..range.last.toFloat(),steps=if(sliderStep>1)(range.last-range.first)/sliderStep-1 else 0,enabled=enabled,modifier=Modifier.sliderA11y(label,shown(value)).valueActions(label,value.toDouble(),com.fathi.voicerecorder.ValueSpec(range.first.toDouble(),range.last.toDouble(),maxOf(1,sliderStep).toDouble(),maxOf(1,(range.last-range.first)/10).toDouble(),null,false){shown(it.toInt())},enabled,onExact={ input=value.toString();error=false;editing=true }){onChange(it.toInt().coerceIn(range))})
         Row(verticalAlignment=Alignment.CenterVertically) {
-            EffectStepButton("-","Decrease "+label,enabled && value>range.first) { onChange((value-1).coerceIn(range)) }
+            EffectStepButton("-","Decrease "+label,enabled && value>range.first) { onChange((value-stepMs).coerceIn(range)) }
             TextButton(enabled=enabled,modifier=Modifier.semantics {contentDescription="Enter "+label},onClick={ input=value.toString();error=false;editing=true }) { Text("Enter value") }
-            EffectStepButton("+","Increase "+label,enabled && value<range.last) { onChange((value+1).coerceIn(range)) }
+            EffectStepButton("+","Increase "+label,enabled && value<range.last) { onChange((value+stepMs).coerceIn(range)) }
         }
     }
     if(editing) AlertDialog(onDismissRequest={ editing=false },title={ Text(label) },text={
         Column {
-            OutlinedTextField(value=input,onValueChange={ input=it;error=false },singleLine=true,label={ Text(range.first.toString()+" to "+range.last+unit) },isError=error,keyboardOptions=KeyboardOptions(keyboardType=if(range.first<0) KeyboardType.Ascii else KeyboardType.Number))
-            if(error) Text("Enter a whole number from " + range.first + " to " + range.last + unit + ".",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
+            if (asTime) HundredthsField(label, value.toLong(),
+                check = { ms -> if (ms in range.first.toLong()..range.last.toLong()) null else "Use " + shown(range.first) + " to " + shown(range.last) + ". Nothing changed." },
+                onCommit = { onChange(it.toInt()) },
+                announce = { view.announceForAccessibility(it) })
+            else {
+                OutlinedTextField(value=input,onValueChange={ input=it;error=false },singleLine=true,label={ Text(range.first.toString()+" to "+range.last+unit) },isError=error,keyboardOptions=KeyboardOptions(keyboardType=if(range.first<0) KeyboardType.Ascii else KeyboardType.Number))
+                if(error) Text("Enter a whole number from " + range.first + " to " + range.last + unit + ".",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
+            }
         }
-    },confirmButton={ TextButton(onClick={
+    },confirmButton={ if (asTime) TextButton(onClick={ editing=false }) { Text("Close") } else TextButton(onClick={
         val parsed=input.toIntOrNull()
         if(parsed==null || parsed !in range) error=true else { onChange(parsed);editing=false }
     }) { Text("Apply") } },dismissButton={ TextButton(onClick={ editing=false }) { Text("Cancel") } })

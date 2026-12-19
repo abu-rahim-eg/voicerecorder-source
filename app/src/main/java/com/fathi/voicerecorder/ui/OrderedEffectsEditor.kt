@@ -209,14 +209,14 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    TextButton(onClick={change(i.copy(keepPitch=!i.keepPitch,pitchQuarters=0))}){Text(if(i.keepPitch)"Mode: keep voice height. Press for tape style, speed moves the pitch" else "Mode: tape style. Press to keep voice height")}
   }
   OrderedAudioEffects.Kind.TRIM->{
-   Text("Cuts this many milliseconds from the start and from the end of this stage's input. Changes the length, so later time ranges move. For exact positions with boxes and listening use the file's Trim start and end window.")
-   EffectValueControl("Cut from start",i.trimStartMs.toInt(),0..OrderedAudioEffects.MAX_TRIM_MS.toInt()," ms",true){change(i.copy(trimStartMs=it.toLong()))}
-   EffectValueControl("Cut from end",i.trimEndMs.toInt(),0..OrderedAudioEffects.MAX_TRIM_MS.toInt()," ms",true){change(i.copy(trimEndMs=it.toLong()))}
+   Text("Cuts a length from the start and from the end of this stage's input, typed in hours, minutes, seconds and hundredths. Changes the length, so later time ranges move. For exact positions with boxes and listening use the file's Trim start and end window.")
+   EffectValueControl("Cut from start",i.trimStartMs.toInt(),0..OrderedAudioEffects.MAX_TRIM_MS.toInt()," ms",true, asTime = true){change(i.copy(trimStartMs=it.toLong()))}
+   EffectValueControl("Cut from end",i.trimEndMs.toInt(),0..OrderedAudioEffects.MAX_TRIM_MS.toInt()," ms",true, asTime = true){change(i.copy(trimEndMs=it.toLong()))}
   }
   OrderedAudioEffects.Kind.CROSSFADE->{
-   Text("Overlaps the audio just before a point with the audio just after it, so one part melts into the other. The point and length are in milliseconds from the start of this stage's input. The result is shorter by the crossfade length, so later time ranges move.")
-   EffectValueControl("Point",i.crossfade.pointMs.toInt(),0..3_600_000," ms",true){change(i.copy(crossfade=i.crossfade.copy(pointMs=it.toLong())))}
-   EffectValueControl("Length",i.crossfade.lengthMs,1..CrossfadeAudio.MAX_MS," ms",true){change(i.copy(crossfade=i.crossfade.copy(lengthMs=it)))}
+   Text("Overlaps the audio just before a point with the audio just after it, so one part melts into the other. The point and the length are times from the start of this stage's input, in hours, minutes, seconds and hundredths. The result is shorter by the crossfade length, so later time ranges move.")
+   EffectValueControl("Point",i.crossfade.pointMs.toInt(),0..3_600_000," ms",true, asTime = true){change(i.copy(crossfade=i.crossfade.copy(pointMs=it.toLong())))}
+   EffectValueControl("Length",i.crossfade.lengthMs,1..CrossfadeAudio.MAX_MS," ms",true, asTime = true){change(i.copy(crossfade=i.crossfade.copy(lengthMs=it)))}
    TextButton(onClick={change(i.copy(crossfade=i.crossfade.copy(equalPower=!i.crossfade.equalPower)))}){Text(if(i.crossfade.equalPower)"Curve: equal power. Press for linear" else "Curve: linear. Press for equal power")}
   }
   OrderedAudioEffects.Kind.FADE->{
@@ -294,8 +294,8 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   }
   OrderedAudioEffects.Kind.SILENCE,OrderedAudioEffects.Kind.DELETE->{
    val view=LocalView.current
-   EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true){v->val next=v.toLong();if(next<i.endMs)change(i.copy(startMs=next)) else view.announceForAccessibility("The start must come before the end at "+i.endMs+" milliseconds. Nothing changed.")}
-   EffectValueControl("Selection end",i.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),1..Int.MAX_VALUE," ms",true){v->val next=v.toLong();if(next>i.startMs)change(i.copy(endMs=next)) else view.announceForAccessibility("The end must come after the start at "+i.startMs+" milliseconds. Nothing changed.")}
+   EffectValueControl("Selection start",i.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),0..Int.MAX_VALUE," ms",true, asTime = true){v->val next=v.toLong();if(next<i.endMs)change(i.copy(startMs=next)) else view.announceForAccessibility("The start must come before the end at "+com.fathi.voicerecorder.SpokenTime.length(i.endMs)+". Nothing changed.")}
+   EffectValueControl("Selection end",i.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),1..Int.MAX_VALUE," ms",true, asTime = true){v->val next=v.toLong();if(next>i.startMs)change(i.copy(endMs=next)) else view.announceForAccessibility("The end must come after the start at "+com.fathi.voicerecorder.SpokenTime.length(i.startMs)+". Nothing changed.")}
    Text(if(i.kind==OrderedAudioEffects.Kind.DELETE)"Deletes time from this target's result. Other clip starts stay unchanged; use timeline ripple commands to move later clips." else "Keeps duration unchanged.")
   }
  }

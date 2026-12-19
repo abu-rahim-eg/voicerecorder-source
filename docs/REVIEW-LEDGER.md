@@ -395,6 +395,14 @@ Still open in this panel, and recorded rather than rushed: beside the time field
 | `ui/PitchQuarterControl.kt` | yes | Already names its range and an example. | Nothing to change. |
 | `test/RefusalNamesNumbersTest.kt` | new | Nothing stopped a refusal going back to pointing at the screen. | Fails the build on "shown range", "check the example above", "see above", "as shown", and checks the named ranges and the announced rename. |
 
+## Pass 45: the effects editor took every time as a count of milliseconds
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/OrderedEffectsEditor.kt` | yes | Six time controls were plain whole numbers in milliseconds: cut from start, cut from end, crossfade point, crossfade length, selection start, selection end. He heard "Cut from start: 1500 ms" and had to type a count of milliseconds for a position, and the selection range ran from zero to two thousand million, which no one can aim at by ear. The refusal sentences also named the other edge in milliseconds. | All six ask for the time form. Each is shown and spoken as hours, minutes, seconds and hundredths, typed in the four places with the shared field, and a tap moves one hundredth. Both refusal sentences name the other edge as a time. |
+| `ui/EffectValueControl.kt` | yes | The control had one form only, a whole number with a unit, so a time could not be told apart from a click window. | New `asTime` switch: the spoken value, the slider's spoken value, the exact-value action, the typed entry and the step all follow it. Filter settings are unchanged and still in milliseconds. |
+| `test/EffectTimeControlTest.kt` | new | Nothing stopped a time control sliding back to milliseconds. | Checks the six labels in the editor and the three parts of the time form in the control. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
