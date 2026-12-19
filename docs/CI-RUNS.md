@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-19 22:41 | 4501c5b | **success** | 50536075960 | BUILD SUCCESSFUL in 9m 37s, whole suite green. Carries the window titles and the recordings screen heading. |
 | 2026-12-19 22:29 | 8e2a588 | failure | 50534835236 | One file stopped the build: TemporaryEqPreview had no semantics import at all, so the new heading did not resolve. Import added. |
 | 2026-12-19 11:04 | 91e3911 | **success** | 50467533944 | BUILD SUCCESSFUL in 9m 43s, whole suite green. Carries the failure wording and the machine-string sweep rows. |
 | 2026-12-19 10:36 | ed51273 | **success** | 50465020333 | BUILD SUCCESSFUL in 11m 37s, whole suite green. Carries the recording folder name spoken instead of its content address. |

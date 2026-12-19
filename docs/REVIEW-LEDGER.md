@@ -314,6 +314,14 @@ Every other dialog in the package has a title, a reachable close and goes throug
 | `ui/FilesScreen.kt` | yes | The recordings screen had no heading anywhere. Switching to it, the first thing he heard was "Recordings are saved in the folder ... in internal storage", which is a note about storage, not the name of the screen he is on. | The screen opens with "My recordings" as a heading, and the storage note follows it. |
 | `ui/RecordScreen.kt`, `ui/SettingsScreen.kt`, `ui/EqualizerScreen.kt`, the multitrack window | yes | Nothing wrong. The capture screen heads its status line, settings heads the screen and the open category, the equalizer heads its sections, and the project window heads the project name with a labelled close beside it. | No change |
 
+## Pass 36: what the first thing heard is
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/AccessibleDialog.kt` | yes | The title was a heading, but nothing took focus when a dialog opened, so the first thing he heard was whatever the first button happened to be: "Apply" before he knew what he was applying. | The title takes focus as the dialog opens, so the first thing heard is the name of the window. If the focus request cannot be honoured the dialog still opens normally, because the request is guarded. |
+
+The three EQ windows do not go through this wrapper, so their headings are read when the window is reached rather than on open. They are full-screen windows with their own close, so this is a smaller loss than a dialog opening on a destructive button, and it is recorded here rather than guessed at.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
