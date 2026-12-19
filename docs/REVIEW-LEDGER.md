@@ -249,6 +249,13 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | --- | --- | --- | --- |
 | status and result lines in the ui package | yes | Fourteen lines that carry the result of an action were plain text with no live region: the capture error, the crossfade problem and message, the file link error, the loudness answer, the microphone EQ message, the landmark message, the model folder message, the capture history status, the playback app issue, the movement issue, the batch status and the filter template message. After a save or a failure he would have heard nothing at all. | All fourteen are polite live regions now, so the result of the action is spoken as it appears. Lines that render a list of readings were deliberately left alone, because a live region there would read the whole list again on every change. |
 
+## Pass 27: what a job says while it runs
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/AudioExportJobsDialog.kt` | yes | Each export job was announced as its state enum name plus its message, so a finished job was read aloud as "COMPLETE: saved to ..." and a running one as "RUNNING: ...". An enum name is a word from the code, not a word a person uses. | The state is spoken in words: waiting to start, working, interrupted, failed, cancelled, done. The line is already a live region, so each change is heard as it happens. |
+| the export, render, save and import paths | yes | Cancellation is already spoken where it can happen ("Render cancelled. No file kept.", "Save cancelled. Nothing changed", "Cancelled, nothing was written"). | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

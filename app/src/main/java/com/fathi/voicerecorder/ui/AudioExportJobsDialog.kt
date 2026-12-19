@@ -30,7 +30,7 @@ import kotlinx.coroutines.*
    val interrupted=!active && job.state==AudioExportJobs.State.RUNNING
    Text(job.codec+" to "+job.destination)
    Text(if(job.targetRate==0)"Original sample rate retained, channels preserved" else "Selected output rate ${job.targetRate} Hz, channels preserved")
-   Text(if(interrupted)"Interrupted. Explicit retry available." else job.state.toString()+": "+job.message,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
+   Text(if(interrupted)"Interrupted. Explicit retry available." else spokenState(job.state)+": "+job.message,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})
    if(active)TextButton(onClick={AudioExportService.cancel(context,job.id)}){Text("Cancel export")}
    else{
     if(job.state!=AudioExportJobs.State.COMPLETE)TextButton(enabled=!busy && AudioExportService.activeId==null,onClick={try{AudioExportService.start(context,job.id);error=null}catch(e:Exception){error=e.message}}){Text("Retry / restart verified export")}
@@ -39,4 +39,14 @@ import kotlinx.coroutines.*
   }
   error?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
  }},confirmButton={TextButton(onClick=onDismiss){Text("Close")}})
+}
+
+/** The job state in words, because the enum name read aloud says nothing a person can act on. */
+private fun spokenState(state: AudioExportJobs.State): String = when (state) {
+    AudioExportJobs.State.READY -> "Waiting to start"
+    AudioExportJobs.State.RUNNING -> "Working"
+    AudioExportJobs.State.INTERRUPTED -> "Interrupted"
+    AudioExportJobs.State.FAILED -> "Failed"
+    AudioExportJobs.State.CANCELLED -> "Cancelled"
+    AudioExportJobs.State.COMPLETE -> "Done"
 }
