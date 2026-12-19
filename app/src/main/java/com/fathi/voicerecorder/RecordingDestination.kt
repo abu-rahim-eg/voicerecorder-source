@@ -11,6 +11,13 @@ import java.security.MessageDigest
 internal object RecordingDestination {
  private fun prefs(c:Context)=c.getSharedPreferences("recording_destination",0)
  fun selected(c:Context):Uri?=prefs(c).getString("tree",null)?.let(Uri::parse)
+ /** The folder name a person can hear, taken from the tree document id, never the whole content address. */
+ fun spokenName(tree:Uri?):String{
+  if(tree==null)return "off"
+  val id=runCatching{android.provider.DocumentsContract.getTreeDocumentId(tree)}.getOrNull()
+  val last=(id ?: tree.lastPathSegment ?: "").substringAfterLast(':').substringAfterLast('/')
+  return if(last.isBlank())"the chosen folder" else last
+ }
  fun primary(c:Context)=prefs(c).getBoolean("primary_new",false)
  fun setPrimary(c:Context,value:Boolean){require(!value || selected(c)!=null){"Choose a writable destination first"};check(prefs(c).edit().putBoolean("primary_new",value).commit())}
  fun clear(c:Context){check(prefs(c).edit().remove("tree").putBoolean("primary_new",false).commit())}

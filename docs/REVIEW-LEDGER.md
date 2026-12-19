@@ -256,6 +256,12 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | `ui/AudioExportJobsDialog.kt` | yes | Each export job was announced as its state enum name plus its message, so a finished job was read aloud as "COMPLETE: saved to ..." and a running one as "RUNNING: ...". An enum name is a word from the code, not a word a person uses. | The state is spoken in words: waiting to start, working, interrupted, failed, cancelled, done. The line is already a live region, so each change is heard as it happens. |
 | the export, render, save and import paths | yes | Cancellation is already spoken where it can happen ("Render cancelled. No file kept.", "Save cancelled. Nothing changed", "Cancelled, nothing was written"). | No change |
 
+## Pass 28: raw addresses read aloud
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/SettingsScreen.kt`, `RecordingDestination.kt` | yes | The settings line that tells him where recordings are saved read the whole content address aloud: "Selected recording destination: content://com.android.externalstorage.documents/tree/primary%3AMusic%2FRecordings". Nobody can act on that, and it buries the one thing he needs, which is the folder name. | A small helper takes the folder name out of the tree document id, and the line now says "Selected recording destination: Recordings", or "off" when none is chosen. Every other use of a content address in the app is internal identity, never spoken. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
