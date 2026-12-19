@@ -54,7 +54,7 @@ internal fun Pcm16PreparationDialog(recording:Recording,onDismiss:()->Unit,onPre
      }finally{if(wave!=recording.file)wave.delete()}
     };currentCoroutineContext().ensureActive();preview=result.first;report=result.second;original=result.third;expected=withContext(Dispatchers.IO){DraftJournal.identity(result.first)};speechView.announceForAccessibility("PCM16 preview ready. ${result.second.rate} Hz,${result.second.channels} channels retained,16-bit integer, gain ${result.second.gainDb} dB. Original unchanged.")
    }}){Text("Render PCM16 preview")}
-   report?.let{Text("Preview: ${String.format(java.util.Locale.US,"%.3f",it.frames.toDouble()/it.rate)} seconds, ${it.rate} Hz, ${it.channels} channels. Applied gain ${it.gainDb} dB.")}
+   report?.let{Text("Preview: "+SpokenTime.position(it.frames,it.rate)+", ${it.rate} Hz, ${it.channels} channels. Applied gain ${it.gainDb} decibels.")}
    issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)}
    if(busy)TextButton(onClick={job?.cancel()}){Text("Cancel processing")}
   }

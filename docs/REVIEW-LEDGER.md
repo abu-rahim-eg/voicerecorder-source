@@ -359,6 +359,13 @@ guard is worth more than the fixes, because the next window will be written by s
 The guard reads the source files, the same way `SpokenRefsTest` and `SpokenSpacingTest` do, so it fails on the code
 shape rather than on a device.
 
+## Pass 41: the guards find one more real fault
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `app/src/test/java/com/fathi/voicerecorder/SpokenPromiseTest.kt` (new) | written | Three promises guarded: a toast is never the only way a refusal is shown, no line joins a Boolean, and no spoken time is formatted with decimals. Written before it was run, and it immediately found a real one. | The guard is in. |
+| `ui/Pcm16PreparationDialog.kt` | yes | The PCM16 preview line said "Preview: 1.500 seconds, ...". A time with decimals, in the one place that reports what the preview will be, which is the line he needs most before saving. | It says "Preview: 1 second 50 hundredths, ...", and the gain is said as decibels rather than "dB". |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
