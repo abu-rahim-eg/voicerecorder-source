@@ -36,7 +36,7 @@ internal fun SpecNumberControl(def:ControlDef,value:Double,enabled:Boolean=true,
  }
  if(editing)AlertDialog(onDismissRequest={editing=false},title={Text(def.label)},text={Column{
   OutlinedTextField(value=text,onValueChange={text=it;error=false},singleLine=true,isError=error,label={Text(def.spoken(def.min)+" to "+def.spoken(def.max))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii))
-  if(error)Text("Enter a number.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
+  if(error)Text("Enter a number from "+def.spoken(def.min)+" to "+def.spoken(def.max)+".",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
  }},confirmButton={TextButton(onClick={
   val parsed=text.trim().toDoubleOrNull()
   if(parsed==null || !parsed.isFinite())error=true else {

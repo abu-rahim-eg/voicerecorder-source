@@ -467,6 +467,8 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
 private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
     var name by remember { mutableStateOf(rec.file.nameWithoutExtension) }
     var error by remember { mutableStateOf<String?>(null) }
+    val renameView = androidx.compose.ui.platform.LocalView.current
+    fun refuse(sentence: String) { error = sentence; renameView.announceForAccessibility(sentence) }
     AlertDialog(
         onDismissRequest = onDone,
         title = { Text("Rename") },
@@ -479,16 +481,16 @@ private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
                     singleLine = true,
                     isError = error != null
                 )
-                error?.let { Text(it) }
+                error?.let { Text(it, modifier = androidx.compose.ui.semantics.semantics { androidx.compose.ui.semantics.liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 val problem = com.fathi.voicerecorder.RecordingNames.renameProblem(rec.file, name)
                 when {
-                    problem != null -> error = problem
+                    problem != null -> refuse(problem)
                     RecordingsRepo.rename(rec, name) -> onDone()
-                    else -> error = "Could not rename this recording. The file may be in use or unavailable."
+                    else -> refuse("Could not rename this recording. The file may be in use or unavailable.")
                 }
             }) {
                 Text("Save")

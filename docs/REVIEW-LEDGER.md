@@ -383,6 +383,18 @@ Still open in this panel, and recorded rather than rushed: beside the time field
 | `TrimPlan.kt` | yes | The two edge positions were only reachable as text or as cut-from-the-end milliseconds, so a box showing an absolute position had nothing to read. | Added `startMs`, `endMs` and `totalMs` beside `cutStartMs`. |
 | `test/TrimPanelFieldTest.kt` | new | Nothing stopped the millisecond box or the silent refusal from coming back. | Guards the four-part label, the absence of the millisecond box, the shared spoken field, and the step line saying "milliseconds". |
 
+## Pass 44: a refusal that points at the screen, and a rename that failed in silence
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FilesScreen.kt` | yes | A rename that failed (a name the app refuses, a file in use, a file gone) set a red line under the box and said nothing. A blind user pressed Save and heard nothing at all, and could not tell a failed rename from a successful one. | The sentence is announced when it appears and is a live region as well. |
+| `ui/ValueActions.kt` | yes | Refusal was "Type a number inside the shown range." It points at a range he cannot see. | "Type a number from minus 30 to plus 30", the real numbers. |
+| `ui/SpecControlViews.kt` | yes | Refusal was "Enter a number." No numbers, no reason. | Names the low and high end in words. |
+| `ui/EffectValueControl.kt` | yes | Two refusals: "Enter a whole number in the shown range." and "Enter a finite number in the shown range." Both point at the screen. | Both name the low and high end and the unit. |
+| `ui/EqualizerScreen.kt` | yes | Refusal was "Not a value in the shown range. Check the example above, then press Apply again." It asks him to look at something. | "That is not a value here" followed by the range in words, then "Press Apply again, or Cancel." |
+| `ui/PitchQuarterControl.kt` | yes | Already names its range and an example. | Nothing to change. |
+| `test/RefusalNamesNumbersTest.kt` | new | Nothing stopped a refusal going back to pointing at the screen. | Fails the build on "shown range", "check the example above", "see above", "as shown", and checks the named ranges and the announced rename. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

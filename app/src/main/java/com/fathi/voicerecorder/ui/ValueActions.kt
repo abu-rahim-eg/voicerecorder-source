@@ -42,7 +42,7 @@ internal fun Modifier.valueActions(label: String, value: Double, spec: ValueSpec
         androidx.compose.foundation.layout.Column {
             OutlinedTextField(value = text, onValueChange = { text = it; error = false }, singleLine = true, isError = error,
                 label = { Text(spec.format(spec.min) + " to " + spec.format(spec.max)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-            if (error) Text("Type a number inside the shown range.", modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
+            if (error) Text("Type a number from " + spec.format(spec.min) + " to " + spec.format(spec.max) + ".", modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = { TextButton(onClick = { val v = spec.parse(text); if (v == null) error = true else { apply(v); asking = false } }) { Text("Apply") } },
         dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancel") } })

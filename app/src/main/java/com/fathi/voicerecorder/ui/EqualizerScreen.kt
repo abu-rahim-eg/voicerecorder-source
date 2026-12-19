@@ -465,7 +465,7 @@ private fun InlineValueRow(
         Column {
             OutlinedTextField(value = text, onValueChange = { text = it; error = false }, singleLine = true, isError = error,
                 label = { Text(hint) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii))
-            if (error) Text("Not a value in the shown range. Check the example above, then press Apply again.", color = MaterialTheme.colorScheme.error,
+            if (error) Text("That is not a value here. " + hint + " Press Apply again, or Cancel.", color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         }
     }, confirmButton = {
