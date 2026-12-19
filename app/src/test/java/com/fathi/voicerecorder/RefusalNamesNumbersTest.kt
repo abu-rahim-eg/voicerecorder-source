@@ -39,6 +39,22 @@ class RefusalNamesNumbersTest {
     }
 
     @Test
+    fun aRefusedTimeNamesItsLimitsAsTimes() {
+        val core = listOf(
+            "PauseSplit.kt" to "SpokenTime.length(100)",
+            "PauseSplit.kt" to "SpokenTime.length(60000)",
+            "FileFade.kt" to "SpokenTime.length(MAX_MS.toLong())",
+            "SilenceTrim.kt" to "SpokenTime.length(5000)",
+            "OrderedAudioEffects.kt" to "SpokenTime.length(MAX_TRIM_MS)"
+        )
+        for ((file, phrase) in core) {
+            val text = File("src/main/java/com/fathi/voicerecorder/$file").takeIf { it.isFile }
+                ?: File("app/src/main/java/com/fathi/voicerecorder/$file")
+            assertTrue("$file must name its limit as a time", text.readText().contains(phrase))
+        }
+    }
+
+    @Test
     fun aRefusedRenameIsHeardNotJustShown() {
         val text = uiSources().toMap()["FilesScreen.kt"] ?: error("FilesScreen.kt missing")
         assertTrue("the rename refusal must be announced", text.contains("renameView.announceForAccessibility(sentence)"))

@@ -25,8 +25,8 @@ internal data class OrderedAudioEffects(val items:List<Item> = emptyList(),val b
    require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")) && mix in 0..100)
    require(hasWetMix || mix==100){"This tool has its own amount control or changes time; generic wet mix is unavailable"}
    require(tempoPercent in 50..200 && pitchQuarters in PitchSteps.MIN..PitchSteps.MAX){"Tempo must be 50 to 200 percent and pitch -12 to 12 semitones"}
-   require(trimStartMs in 0..MAX_TRIM_MS && trimEndMs in 0..MAX_TRIM_MS){"Trim must be between 0 and "+MAX_TRIM_MS+" milliseconds"}
-   require(fade.inMs in 0..FileFade.MAX_MS && fade.outMs in 0..FileFade.MAX_MS){"Fade must be between 0 and "+FileFade.MAX_MS+" milliseconds"}
+   require(trimStartMs in 0..MAX_TRIM_MS && trimEndMs in 0..MAX_TRIM_MS){"A trim runs from off to "+SpokenTime.length(MAX_TRIM_MS)+"."}
+   require(fade.inMs in 0..FileFade.MAX_MS && fade.outMs in 0..FileFade.MAX_MS){"A fade runs from off to "+SpokenTime.length(FileFade.MAX_MS.toLong())+"."}
    crossfade.validate();pan.validate();deess.validate();lim.validate()
    require(balancePercent in BalanceAudio.MIN..BalanceAudio.MAX){"Balance must be between 100 left and 100 right"}
    require(gainDb.isFinite() && gainDb in -120.0..60.0)

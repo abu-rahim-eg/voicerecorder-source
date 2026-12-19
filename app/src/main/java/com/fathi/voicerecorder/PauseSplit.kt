@@ -11,10 +11,10 @@ internal object PauseSplit {
  const val WINDOW_MS=10
  data class Params(val pauseMs:Int=800,val thresholdDb:Double=-45.0,val minPieceMs:Int=500,val paddingMs:Int=100,val keepPauses:Boolean=true){
   fun validate(){
-   require(pauseMs in 100..60000){"Pause length must be 0.1 to 60 seconds"}
+   require(pauseMs in 100..60000){"A pause runs from "+SpokenTime.length(100)+" to "+SpokenTime.length(60000)+"."}
    require(thresholdDb.isFinite() && thresholdDb in -90.0..-10.0){"Threshold must be between minus 90 and minus 10 dB"}
-   require(minPieceMs in 50..600000){"Shortest piece must be 0.05 to 600 seconds"}
-   require(paddingMs in 0..5000){"Padding must be 0 to 5000 milliseconds"}
+   require(minPieceMs in 50..600000){"The shortest piece runs from "+SpokenTime.length(50)+" to "+SpokenTime.length(600000)+"."}
+   require(paddingMs in 0..5000){"The padding runs from off to "+SpokenTime.length(5000)+"."}
   }
  }
  data class Segment(val startMs:Long,val endMs:Long,val pause:Boolean,val before:Int=-1,val after:Int=-1){val lengthMs get()=endMs-startMs}

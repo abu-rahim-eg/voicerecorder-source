@@ -28,7 +28,7 @@ object FileFade {
 
     /** Refuses values out of range, or fades that together are longer than the file. */
     fun validate(p: Params, rate: Int, totalFrames: Long) {
-        require(p.inMs in 0..MAX_MS && p.outMs in 0..MAX_MS) { "Fade must be between 0 and $MAX_MS milliseconds" }
+        require(p.inMs in 0..MAX_MS && p.outMs in 0..MAX_MS) { "A fade runs from off to " + SpokenTime.length(MAX_MS.toLong()) + "." }
         require(frames(p.inMs, rate) + frames(p.outMs, rate) <= totalFrames) { "The two fades together are longer than the file. Use shorter fades." }
     }
 

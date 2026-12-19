@@ -483,6 +483,17 @@ milliseconds; the place carries at a hundred, so it is five hundred milliseconds
 existing test broke. The reader now runs only when the text carries a comma, a space or a full stop, which is how the
 four places are written; a colon string keeps the old grammar. Both are written down in the CI ledger as a failure.
 
+## Pass 51: refusals that named their limits in milliseconds or in decimal seconds
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `PauseSplit.kt` | yes | Three refusals: "Pause length must be 0.1 to 60 seconds", "Shortest piece must be 0.05 to 600 seconds", "Padding must be 0 to 5000 milliseconds". Decimals and a raw millisecond count for three times he sets by ear. | "A pause runs from 10 hundredths to 1 minute", "The shortest piece runs from 5 hundredths to 10 minutes", "The padding runs from off to 5 seconds". |
+| `FileFade.kt` | yes | "Fade must be between 0 and 10000 milliseconds". | "A fade runs from off to 10 seconds." |
+| `SilenceTrim.kt` | yes | "The kept margin runs from 0 to 5000 milliseconds". | "The kept margin runs from off to 5 seconds." |
+| `OrderedAudioEffects.kt` | yes | The trim and the fade in a stage named their limits in milliseconds. | Both name them as times. |
+| `ClipJoints.kt` | yes | The refusal for a typed joint length taught "such as 50ms". | It teaches the four places, with an example in them. |
+| `test/RefusalNamesNumbersTest.kt` | extended | The five messages could slide back. | Checks each one still reads through the spoken time form. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

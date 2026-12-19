@@ -13,7 +13,7 @@ object SilenceTrim {
     /** Returns start and end frame of the kept part, or null when the whole file is below the threshold. */
     fun find(totalFrames: Long, rate: Int, channels: Int, thresholdDb: Int = DEFAULT_DB, marginMs: Int = DEFAULT_MARGIN_MS, read: (Long, Int) -> ShortArray): Pair<Long, Long>? {
         require(thresholdDb in -120..0) { "The silence threshold runs from minus 120 to 0 decibels" }
-        require(marginMs in 0..5000) { "The kept margin runs from 0 to 5000 milliseconds" }
+        require(marginMs in 0..5000) { "The kept margin runs from off to " + SpokenTime.length(5000) + "." }
         val limit = 32768.0 * 10.0.pow(thresholdDb / 20.0)
         val block = maxOf(1L, TrimPlan.msToFrames(BLOCK_MS.toLong(), rate))
         val blocks = (totalFrames + block - 1) / block

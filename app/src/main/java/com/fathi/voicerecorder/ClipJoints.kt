@@ -44,7 +44,7 @@ internal object ClipJoints {
  fun crossfade(p:MultitrackProject,s:MultitrackEdits.Selection,frames:Long,curve:ClipFades.Curve,locked:Set<String> = emptySet()):Result{
   val (a,b)=pair(p,s);val track=trackOf(p,a.id)
   require(track.id !in locked){"The track is locked"}
-  require(frames>=2){"Type a length of at least a few milliseconds, such as 50ms"}
+  require(frames>=2){"Type a length in hours, minutes, seconds and hundredths, such as 00.00,00,50 for fifty hundredths"}
   require(!a.muted && !b.muted){"Unmute both clips first"}
   require(frames<=a.frames){"The first clip is only "+clock(p,a.frames)+" long. Type a shorter fade"}
   require(frames<=b.frames){"The second clip is only "+clock(p,b.frames)+" long. Type a shorter fade"}
