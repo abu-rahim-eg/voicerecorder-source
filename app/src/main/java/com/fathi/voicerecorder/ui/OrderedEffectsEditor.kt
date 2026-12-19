@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -169,6 +170,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
     val engine=remember(i.id){EqEngine().also{i.eq.applyTo(it)}}
     androidx.compose.ui.window.Dialog(onDismissRequest={editingEq=false},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
      Surface(Modifier.fillMaxSize()){Column{
+      Text("EQ for this filter",modifier=Modifier.semantics{heading()})
       Row{TextButton(onClick={change(i.copy(eq=EqSnapshot.capture(engine)));editingEq=false}){Text("Apply EQ settings")};TextButton(onClick={editingEq=false}){Text("Cancel")}}
       Text("Opening another tool keeps current EQ in this local list draft. Cancel the list to discard it.")
       onAudition?.let{audition->TextButton(onClick={audition(i.copy(eq=EqSnapshot.capture(engine)))}){Text("Preview stage input / result / removed")}}

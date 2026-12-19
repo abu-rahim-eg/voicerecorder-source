@@ -31,6 +31,7 @@ internal fun TemporaryEqPreview(input: File,engine: EqEngine,initialPosition: Lo
  }
  LaunchedEffect(preview) {while(isActive){preview?.let {position=it.positionMs;playing=it.playing};delay(100)}}
  Surface {Column(Modifier.fillMaxSize()) {
+  Text("Temporary EQ preview",modifier=Modifier.semantics{heading()})
   Row {TextButton(onClick=onUse) {Text("Use in draft")};TextButton(onClick=onCancel) {Text("Cancel EQ changes")}}
   Text("Temporary EQ on the input immediately before this chain stage. Later stages are not heard here. Changes affect preview blocks, not the accepted draft. Use applies settings; Cancel discards them. Playback may clip overrange audio.")
   Row {

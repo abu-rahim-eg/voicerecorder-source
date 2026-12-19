@@ -298,6 +298,15 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | `ui/AccessibleDialog.kt` | yes | The package has one shared `AlertDialog` wrapper that makes the title a heading, so TalkBack reads it first, and adds a "Cancel" action to the actions menu on every dialog. It wins over the Material one by name, which works only if a file does not import the Material one itself. | No change needed to the wrapper |
 | `ui/ValueActions.kt`, `ui/ClockBoxesDialog.kt` | yes | Both imported the Material dialog explicitly, so the shared wrapper never applied to them: no heading on the title and no Cancel action in the actions menu. The clock boxes are the dialog he uses for every time he types, so this is the one place the loss is felt most. | The import is gone in both, so they go through the shared wrapper like every other dialog in the package. |
 
+## Pass 34: every window says what it is
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FilesScreen.kt`, `ui/SettingsScreen.kt` | yes | Two dialogs had no title at all: the operation error and the plain message. Without a title the shared wrapper adds no heading, so he lands straight in the body. | "That did not work" and "Message" are now their titles. |
+| `ui/MultitrackDialog.kt`, `ui/OrderedEffectsEditor.kt`, `ui/TemporaryEqPreview.kt` | yes | The three EQ windows are full-screen dialogs, so the shared wrapper does not apply to them, and none of them said what window it was: two open on a row of Apply and Cancel buttons and the third on its own buttons, so the first thing he heard was "Apply EQ settings" with no idea where he was. | Each opens with a spoken heading: "EQ for this track", "EQ for this filter", "Temporary EQ preview". Each already had a reachable close. |
+
+Every other dialog in the package has a title, a reachable close and goes through the shared wrapper.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

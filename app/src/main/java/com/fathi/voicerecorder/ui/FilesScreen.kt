@@ -384,6 +384,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
     operationError?.let { error ->
         AlertDialog(
             onDismissRequest = { operationError = null },
+            title = { Text("That did not work") },
             text = { Text(error) },
             confirmButton = { TextButton(onClick = { operationError = null }) { Text("Close") } }
         )

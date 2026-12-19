@@ -310,6 +310,7 @@ fun SettingsScreen() {
     message?.let { m ->
         AlertDialog(
             onDismissRequest = { message = null },
+            title = { Text("Message") },
             text = { Text(m) },
             confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } }
         )
