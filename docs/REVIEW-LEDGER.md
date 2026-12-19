@@ -366,6 +366,14 @@ shape rather than on a device.
 | `app/src/test/java/com/fathi/voicerecorder/SpokenPromiseTest.kt` (new) | written | Three promises guarded: a toast is never the only way a refusal is shown, no line joins a Boolean, and no spoken time is formatted with decimals. Written before it was run, and it immediately found a real one. | The guard is in. |
 | `ui/Pcm16PreparationDialog.kt` | yes | The PCM16 preview line said "Preview: 1.500 seconds, ...". A time with decimals, in the one place that reports what the preview will be, which is the line he needs most before saving. | It says "Preview: 1 second 50 hundredths, ...", and the gain is said as decibels rather than "dB". |
 
+## Pass 42: the trim panel still taught the old written form
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FileTrimPanel.kt` | yes | The two trim fields still carried the old label "start, h:mm:ss.mmm" and the old refusal "Use h:mm:ss.mmm, mm:ss.mmm or seconds". The parser accepts both forms, so nothing was broken, but the label is the only thing that teaches him how to type a time, and it was teaching the form the rest of the app left behind. | Both fields say "hours, minutes, seconds, hundredths", and the refusal gives an example in that form. |
+
+Still open in this panel, and recorded rather than rushed: beside the time field there is a second box that takes the same position as a raw number of milliseconds. Two boxes for one value, one of them in a unit his rule does not use for a time. Removing it is a small change but it is a control he may be using, so it waits for its own pass with a test.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

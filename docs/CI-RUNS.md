@@ -57,6 +57,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-19 23:46 | fcf550c | **success** | 50542517021 | BUILD SUCCESSFUL in 8m 45s, whole suite green. Carries the spoken-promise guard and the PCM16 preview in the four places. |
 | 2026-12-19 23:31 | 9720ec5 | **success** | 50541043809 | BUILD SUCCESSFUL. Carries the dialog-shape guard, which passes against the whole ui package in CI. |
 | 2026-12-19 23:03 | ca17659 | **success** | 50538219103 | BUILD SUCCESSFUL in 11m 3s, whole suite green. Carries the four short refusals that are now spoken as well as shown. |
 | 2026-12-19 22:49 | ca45038 | **success** | 50537259986 | BUILD SUCCESSFUL. Carries the dialog title taking focus when the window opens. |

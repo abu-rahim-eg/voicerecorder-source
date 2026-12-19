@@ -179,11 +179,11 @@ private fun TrimSide(
     Column(Modifier.fillMaxWidth()) {
         OutlinedTextField(value = if (focus) text else shown, enabled = enabled, singleLine = true, isError = error != null,
             onValueChange = { text = it; error = null; live(it) },
-            label = { Text(label + ", h:mm:ss.mmm") },
+            label = { Text(label + ", hours, minutes, seconds, " + ClockFields.PLACE_WORD) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { snap(text) }),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label + ", hours minutes seconds. Edit box. Now " + spokenTime(if (isStart) p.startFrame else p.endFrame, p.rate) }
                 .onFocusChanged { f -> if (f.isFocused && !focus) { text = shown; before = mark() }
-                    if (!f.isFocused && focus) { if (TrimPlan.parseTime(text, p.rate) == null) error = "Use h:mm:ss.mmm, mm:ss.mmm or seconds" else snap(text); record(before) }
+                    if (!f.isFocused && focus) { if (TrimPlan.parseTime(text, p.rate) == null) error = "Use hours, minutes, seconds and hundredths, for example 00.01,30,00" else snap(text); record(before) }
                     focus = f.isFocused })
         error?.let { Text(it) }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
