@@ -291,6 +291,13 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | `ui/MultitrackDialog.kt` relink decision | yes | The dialog he must approve a relink from read out the old and new references as full addresses, and then a sixty-four character SHA-256 fingerprint. Nothing in that is a thing a person can judge by ear, and the fingerprint in particular is unreadable. | It says "Old file: name" and "New file: name", and the fingerprint line stays on screen for a sighted helper but is removed from what is spoken, because the line above it already says the file was verified. |
 | `MultitrackImport.kt`, `MultitrackAddSource.kt`, `MultitrackRelink.kt`, `MultitrackBatchOpen.kt` | yes | Nothing wrong. Every refusal names the file and the reason. | No change |
 
+## Pass 33: the two dialogs that skipped the shared one
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/AccessibleDialog.kt` | yes | The package has one shared `AlertDialog` wrapper that makes the title a heading, so TalkBack reads it first, and adds a "Cancel" action to the actions menu on every dialog. It wins over the Material one by name, which works only if a file does not import the Material one itself. | No change needed to the wrapper |
+| `ui/ValueActions.kt`, `ui/ClockBoxesDialog.kt` | yes | Both imported the Material dialog explicitly, so the shared wrapper never applied to them: no heading on the title and no Cancel action in the actions menu. The clock boxes are the dialog he uses for every time he types, so this is the one place the loss is felt most. | The import is gone in both, so they go through the shared wrapper like every other dialog in the package. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
