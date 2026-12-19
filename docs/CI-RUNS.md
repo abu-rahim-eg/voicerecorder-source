@@ -1,8 +1,10 @@
 # CI run ledger
 
-The CI status channel keeps only the newest run, and the access token cannot list runs through the GitHub API.
-So every run that is read is written down here, one row per read, and nothing is reported as green unless its row
-says green with the run id and URL.
+The CI status channel keeps only the newest run, and it lagged twice on 19 December: two pushes got a verdict before
+the channel showed it. The token can list runs through the API, checked on 20 December, so a run is read from
+`/repos/abu-rahim-eg/voicerecorder-source/actions/runs` when the channel is behind, and from the channel otherwise.
+Either way every run that is read is written down here, one row per read, and nothing is reported as green unless its
+row says green with the run id and URL.
 
 How a run is read: fetch `ci-status` from `abu-rahim-eg/voicerecorder-source`, read `last-run.json` (result, commit,
 run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle output), then add the row here.
@@ -57,6 +59,9 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-08 09:07 | 2b8244e | failure | 48025475009 | Same two compile lines as fea4784, because this commit only wrote the stop note. Fixed in bb9869c. |
 | 2026-12-18 07:14 | bb9869c | **success** | 50229439567 | BUILD SUCCESSFUL in 9m 37s, 34 tasks executed: Kotlin compiled, the unit test task ran with no failures, lint passed and the English source check passed. Carries the edit list repair and the gap and landmark fields typed in hundredths. |
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
+| 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
+| 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 00:04 | eb63140 | failure | 50545224896 | `compileDebugKotlin` stopped on two unresolved references at FilesScreen.kt:484, `semantics` and `liveRegion`, from a fully qualified `Modifier.semantics` block written inside the Text call. Repaired in the next commit with the imports the file already had. |
 | 2026-12-19 23:46 | fcf550c | **success** | 50542517021 | BUILD SUCCESSFUL in 8m 45s, whole suite green. Carries the spoken-promise guard and the PCM16 preview in the four places. |
 | 2026-12-19 23:31 | 9720ec5 | **success** | 50541043809 | BUILD SUCCESSFUL. Carries the dialog-shape guard, which passes against the whole ui package in CI. |
 | 2026-12-19 23:03 | ca17659 | **success** | 50538219103 | BUILD SUCCESSFUL in 11m 3s, whole suite green. Carries the four short refusals that are now spoken as well as shown. |

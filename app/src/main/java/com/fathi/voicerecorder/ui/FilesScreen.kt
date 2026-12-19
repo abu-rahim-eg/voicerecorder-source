@@ -481,7 +481,7 @@ private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
                     singleLine = true,
                     isError = error != null
                 )
-                error?.let { Text(it, modifier = androidx.compose.ui.semantics.semantics { androidx.compose.ui.semantics.liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
+                error?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             }
         },
         confirmButton = {

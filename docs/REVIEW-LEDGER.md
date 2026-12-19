@@ -403,6 +403,11 @@ Still open in this panel, and recorded rather than rushed: beside the time field
 | `ui/EffectValueControl.kt` | yes | The control had one form only, a whole number with a unit, so a time could not be told apart from a click window. | New `asTime` switch: the spoken value, the slider's spoken value, the exact-value action, the typed entry and the step all follow it. Filter settings are unchanged and still in milliseconds. |
 | `test/EffectTimeControlTest.kt` | new | Nothing stopped a time control sliding back to milliseconds. | Checks the six labels in the editor and the three parts of the time form in the control. |
 
+Repair on top of pass 45: the rename fix in pass 44 wrote the live region as a fully qualified `Modifier.semantics`
+block, and Kotlin refuses a qualified extension property, so the build stopped on FilesScreen.kt:484. The file already
+imported `semantics`, `liveRegion` and `LiveRegionMode`; the line now uses them plainly. The verdict for eb63140 is
+written down as a failure in the CI ledger, and the next commit carries the repair.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
