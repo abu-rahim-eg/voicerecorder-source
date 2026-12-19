@@ -56,7 +56,7 @@ internal fun MultiImportDialog(uris: List<Uri>, onDismiss: () -> Unit, onImporte
       }
       copied = copied + saved.name
      } catch (e: CancellationException) { throw e }
-     catch (e: Exception) { failed = failed + shown + ": " + (e.message ?: e.javaClass.simpleName) }
+     catch (e: Exception) { failed = failed + shown + ": " + (e.message ?: "the app could not say why") }
     }
     val summary = MultiImportSummary.text(copied.size, uris.size, failed)
     line = summary

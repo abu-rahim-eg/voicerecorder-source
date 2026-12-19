@@ -63,7 +63,7 @@ internal object StudioPro {
    if(!probe.createNewFile())return "the folder refused a new file"
    if(!probe.delete())return "the folder refused to remove its test file"
    null
-  } catch(e:Exception){"the folder refused a new file: "+(e.message ?: e.javaClass.simpleName)}
+  } catch(e:Exception){"the folder refused a new file: "+(e.message ?: "the app could not say why")}
  }
 
  /** Forgets the cached answer, so a folder that was fixed is tried again. */

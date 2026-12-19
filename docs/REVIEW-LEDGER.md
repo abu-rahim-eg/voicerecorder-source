@@ -268,6 +268,13 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | --- | --- | --- | --- |
 | every line in the ui package that prints an id, a code, a hash or a key | yes | Nothing wrong left. What remains are counters that are already spoken as places ("frequency mute region 1", "band 3"), enum names that are real words once lowercased ("click repair", "multiply"), and file paths, which stay because a path is at least readable and the folder name is what he acts on. | No change |
 
+## Pass 30: what a failure says when it has nothing to say
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/ProjectSaveWindow.kt`, `StudioPro.kt`, `ui/MultiImportDialog.kt` | yes | When an exception carried no message, three refusals fell back to the exception's class name, so he could hear "Save failed. IOException" or "the folder refused a new file: FileNotFoundException". That is a word from the code, not an answer. | All three now say "the app could not say why", the same wording the capture screen already uses. The diagnostics report still names the class, because that screen exists for reporting a fault. |
+| `ui/AddEffectDialog.kt`, `ui/BypassControl.kt`, `ui/EffectsEntryStrip.kt`, `ui/WorkingAudioReadout.kt` | yes | Nothing wrong. Positions are spoken as places and counts ("number 2 of 6"), and the readout already speaks through a live region. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

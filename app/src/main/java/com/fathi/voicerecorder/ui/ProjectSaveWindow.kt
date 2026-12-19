@@ -61,7 +61,7 @@ internal fun ProjectSaveWindow(project:MultitrackProject,onSaved:(String,String,
                         val text = withContext(Dispatchers.IO) { ProjectSaver.save(context, project, folder, name, c) { !isActive } }
                         say(text); onSaved(text, name, c); busy = false; onDismiss()
                     } catch (e: CancellationException) { say("Save cancelled. Nothing changed."); busy = false; throw e }
-                    catch (e: Exception) { AppLog.error("Project save failed", e); say("Save failed. " + (e.message ?: e.javaClass.simpleName)); busy = false }
+                    catch (e: Exception) { AppLog.error("Project save failed", e); say("Save failed. " + (e.message ?: "The app could not say why")); busy = false }
                 }
             }) { Text("Save") }
         },
