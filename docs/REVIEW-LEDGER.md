@@ -275,6 +275,14 @@ separate recording" in a line of text is just as silent as a refusal in red.
 | `ui/ProjectSaveWindow.kt`, `StudioPro.kt`, `ui/MultiImportDialog.kt` | yes | When an exception carried no message, three refusals fell back to the exception's class name, so he could hear "Save failed. IOException" or "the folder refused a new file: FileNotFoundException". That is a word from the code, not an answer. | All three now say "the app could not say why", the same wording the capture screen already uses. The diagnostics report still names the class, because that screen exists for reporting a fault. |
 | `ui/AddEffectDialog.kt`, `ui/BypassControl.kt`, `ui/EffectsEntryStrip.kt`, `ui/WorkingAudioReadout.kt` | yes | Nothing wrong. Positions are spoken as places and counts ("number 2 of 6"), and the readout already speaks through a live region. | No change |
 
+## Pass 31: opening, sorting and the capture notices
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/ProjectOpenWindow.kt`, `ui/HomeMultitrackOpen.kt`, `ui/QuickFilters.kt`, `ui/FilterTemplatesDialog.kt` | yes | Nothing wrong. Every action announces what it did, and the template names are words he types. | No change |
+| `ui/FilesScreen.kt` sort and recovery paths | yes | Nothing wrong. The sort announces the chosen order by its label and the button says the current order before it is pressed; the recovery and link failures speak through the live region added in pass 26. | No change |
+| `RecorderService.kt` notices | yes | Nothing wrong. The recording notice text goes through the one place that decides what the status line says, which the capture pass already corrected. | No change |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
