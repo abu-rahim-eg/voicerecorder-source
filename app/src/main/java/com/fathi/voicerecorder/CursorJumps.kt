@@ -5,10 +5,11 @@ import java.util.Locale
 /** Cursor moves by ear: go to a typed time, jump to the next or previous clip edge. Pure, no audio. */
 internal object CursorJumps {
  data class Jump(val frame:Long,val spoken:String)
- /** Parses seconds or milliseconds ("1:02.5", "250ms", "12", "12s"). Negative is refused. The cursor stops at the project end. */
+ /** Parses the four places ("00.01,02,50"), and the older seconds and milliseconds forms. Negative is refused. The
+  * cursor stops at the project end. */
  fun parse(text:String,p:MultitrackProject):Long {
-  require(text.isNotBlank()){"Type a time such as 1:02.5, 12s or 250ms"}
-  val f=try{TypedTimes.parseFrames(text,p.rate,false)}catch(e:Exception){throw IllegalArgumentException(e.message ?: "Not a time. Try 1:02.5, 12s or 250ms")}
+  require(text.isNotBlank()){"Type a time in hours, minutes, seconds and hundredths, such as 00.01,02,50. Twelve seconds can also be typed as 12s"}
+  val f=try{TypedTimes.parseFrames(text,p.rate,false)}catch(e:Exception){throw IllegalArgumentException(e.message ?: "Not a time. Try 00.01,02,50 for one minute, two seconds and fifty hundredths")}
   require(f>=0){"The time is before the start"}
   return f
  }

@@ -1,12 +1,23 @@
 package com.fathi.voicerecorder
 
-/** Typed times for exact nudges and selection by times. Accepts 1500ms, 12.5 or 12.5s (seconds), 1:02.250 or 1:02:03.5. */
+/** Typed times for exact nudges and selection by times. The four places come first, because that is the form the rest of
+ * the program teaches: 00.01,02,50 is one minute, two seconds and fifty hundredths. The older forms still work: 1500ms,
+ * 12.5 or 12.5s (seconds), 1:02.250 or 1:02:03.5. */
 internal object TypedTimes {
  fun parseFrames(text:String,rate:Int,allowNegative:Boolean=false):Long {
   require(rate>0)
-  var t=text.trim().lowercase(java.util.Locale.US).replace(" ","")
-  require(t.isNotEmpty()){"Type a time"}
-  val neg=t.startsWith("-");if(neg){require(allowNegative){"Negative times are not allowed here"};t=t.substring(1)} else if(t.startsWith("+"))t=t.substring(1)
+  val raw=text.trim()
+  require(raw.isNotEmpty()){"Type a time"}
+  val neg=raw.startsWith("-")
+  if(neg)require(allowNegative){"Negative times are not allowed here"}
+  val body=raw.removePrefix("-").removePrefix("+").trim()
+  val four=ClockFields.parseTyped(body)
+  if(four!=null){
+   val ms=when(four){is ClockFields.Result.Ok->four.ms;is ClockFields.Result.Refused->throw IllegalArgumentException(four.sentence)}
+   val f=msToFrames(ms.toDouble(),rate)
+   return if(neg)-f else f
+  }
+  var t=body.lowercase(java.util.Locale.US).replace(" ","")
   val frames:Long = when{
    t.endsWith("ms")->msToFrames(num(t.dropLast(2)),rate)
    t.contains(':')->{

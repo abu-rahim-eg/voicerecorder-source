@@ -8,6 +8,14 @@ class TypedTimesTest {
   assertEquals(48000L,TypedTimes.parseFrames("1",r));assertEquals(72000L,TypedTimes.parseFrames("1.5s",r));assertEquals(2400L,TypedTimes.parseFrames("50ms",r))
   assertTrue(runCatching{TypedTimes.parseFrames("90f",r)}.isFailure);assertEquals("1.500000s",TypedTimes.exact(72000,r));assertEquals(72000L,TypedTimes.parseFrames(TypedTimes.exact(72000,r),r));assertEquals(62L*48000+12000,TypedTimes.parseFrames("1:02.250",r));assertEquals(3723L*48000,TypedTimes.parseFrames("1:02:03",r))
  }
+ @Test fun theFourPlacesAreTypedLikeEverywhereElse(){
+  assertEquals(2978400L,TypedTimes.parseFrames("00.01,02,50",r))
+  assertEquals(2978400L,TypedTimes.parseFrames("00 01 02 50",r))
+  assertEquals(0L,TypedTimes.parseFrames("00.00,00,00",r))
+  assertEquals(-2978400L,TypedTimes.parseFrames("-00.01,02,50",r,true))
+  assertTrue(runCatching{TypedTimes.parseFrames("00.01,75,50",r)}.isFailure)
+  assertTrue(runCatching{TypedTimes.parseFrames("-00.01,02,50",r)}.isFailure)
+ }
  @Test fun signAndErrors(){
   assertEquals(-2400L,TypedTimes.parseFrames("-50ms",r,true));assertEquals(2400L,TypedTimes.parseFrames("+50ms",r,true))
   for(bad in listOf("","abc","-5","1:75","1:2:3:4","1.5f","--1","1e3"))assertTrue(bad,runCatching{TypedTimes.parseFrames(bad,r)}.isFailure)

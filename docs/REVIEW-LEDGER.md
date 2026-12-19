@@ -468,6 +468,15 @@ before the next step.
 | `ui/TempoPitchPanel.kt` | yes | Starting the tempo preview said "from 45 seconds", a position in raw seconds. | The same spoken time form. |
 | `test/CaptureTailGuardTest.kt` | extended | Nothing stopped the notification going back to a count of seconds. | Checks a paused and a saved time both read as minutes and seconds. |
 
+## Pass 50: the multitrack could not read a time typed the way the program teaches it
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `TypedTimes.kt` | yes | Every typed time in the multitrack went through this parser, and it only knew the old forms: 1500ms, 12.5s, 1:02.250, 1:02:03.5. The four places he types everywhere else, 00.01,02,50, were refused. So the window that teaches the four places and the parser behind it disagreed. | The four places are read first, with spaces, commas, colons or full stops between them, and the old forms still work after it. A part out of range is refused with the sentence the shared field already uses, not clamped. |
+| `CursorJumps.kt` | yes | Its refusal taught "1:02.5, 12s or 250ms". | It teaches the four places first, and still names the short seconds form. |
+| `MultitrackCommands.kt` | yes | The spoken description of the Go to time command taught the same old form. | Same fix. |
+| `test/TypedTimesTest.kt` | extended | Nothing tested the form the program teaches. | One minute two seconds and fifty hundredths, with commas and with spaces, zero, a negative that is refused, and a part out of range that is refused. The old forms stay covered by the tests already there. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
