@@ -1,0 +1,31 @@
+# Drive stages
+
+Folder: "Studio Pro - 2026-12-18", id 1DDV8aQXZgARo9AIcPXu-Ti5K5qeDUeUX, account fathy.mohamed00@gmail.com.
+
+## The rule for how often
+
+One stage per hour at most, cut from the newest green commit, or one stage at a meaningful closing point: a block of
+review finished, or a large fault repaired. Anything more urgent than that goes in the log, not in a new zip. The
+manifest and the log are uploaded with the stage itself, never on their own.
+
+The owner asked for this on 20 December at 01:38 after four stages went up in under three hours.
+
+## How a stage is made
+
+1. Take the commit that the CI ledger marks green, never a working tree.
+2. `git archive <commit> | tar -x` into an empty directory, so the file list is the commit's own tree.
+3. Zip that tree with the directory entries, and hash every file into a manifest beside the zip, not inside it.
+4. Read the zip back and hash every entry against the manifest. No mismatch, or the stage is not uploaded.
+5. Upload the zip, the manifest, a FULL-DETAILS text and the log entry together.
+6. Record the commit, the run id and the verdict in FULL-DETAILS.
+
+## Stages
+
+| Stage | Commit | Verdict | Zip bytes | Zip SHA-256 (first 8) | Note |
+| --- | --- | --- | --- | --- | --- |
+| en545 | 3697d56 | run 50543761512 green | 21,387,419 | d0cb7b3f | trim panel labels in the four places |
+| en546 | 5b22486 | run 50547875076 green | 21,396,284 | e3e5348f | one box per trim edge, spoken failures and results |
+| en547 | 5281ab5 | run 50549324128 green | 21,396,870 | c4e518c2 | playback failures in words, not codes |
+| en548 | 1a77c61 | run 50553455693 green | 21,398,741 | b5be74da | times typed and spoken as times in the multitrack |
+
+en544 and earlier are recorded in the log entries beside them in the same folder.
