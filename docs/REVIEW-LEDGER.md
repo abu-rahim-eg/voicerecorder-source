@@ -322,6 +322,12 @@ Every other dialog in the package has a title, a reachable close and goes throug
 
 The three EQ windows do not go through this wrapper, so their headings are read when the window is reached rather than on open. They are full-screen windows with their own close, so this is a smaller loss than a dialog opening on a destructive button, and it is recorded here rather than guessed at.
 
+## Pass 37: the messages that were only toasts
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MainActivity.kt` | yes | Four refusals were shown only as a toast: the missing permissions, quick recording turned off in settings, a recording already running, and a recording that could not start. A toast is a visual popup; whether TalkBack says it is not dependable, so the reason a recording did not start could pass in silence. | A small helper shows the toast and says the same words through the window, so the refusal is heard every time. The four call sites use it. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

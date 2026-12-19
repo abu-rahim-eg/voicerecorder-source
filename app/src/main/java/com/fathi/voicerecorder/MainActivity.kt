@@ -153,9 +153,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A toast is not reliably spoken, so every short refusal is said aloud as well as shown. */
+    fun sayShort(text: String) {
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        window?.decorView?.announceForAccessibility(text)
+    }
+
     fun ensureReady(): Boolean {
         if (granted(Manifest.permission.RECORD_AUDIO) && hasStorageAccess()) return true
-        Toast.makeText(this, "Grant the required permissions, then try recording again", Toast.LENGTH_LONG).show()
+        sayShort("Grant the required permissions, then try recording again")
         val need = missingPermissions()
         if (need.isNotEmpty()) permissionLauncher.launch(need.toTypedArray()) else askAllFilesAccess()
         return false
@@ -246,14 +252,14 @@ class MainActivity : ComponentActivity() {
                         while(!lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) delay(100)
                         quickRequest=false
                         if(!Settings(this@MainActivity).quickRecordShortcut) {
-                            Toast.makeText(this@MainActivity,"Quick recording is disabled in Settings",Toast.LENGTH_LONG).show()
+                            sayShort("Quick recording is disabled in Settings")
                         } else if(RecorderService.isRecording || RecorderService.session.state!=RecordingSession.State.IDLE) {
-                            Toast.makeText(this@MainActivity,"A recording is already active. Use its controls.",Toast.LENGTH_LONG).show()
+                            sayShort("A recording is already active. Use its controls.")
                         } else if(ensureReady()) {
                             val selected=Settings(this@MainActivity).source
                             val start={
                                 try { startForegroundService(Intent(this@MainActivity,RecorderService::class.java).setAction(RecorderService.ACTION_START));Unit }
-                                catch(e: Exception) { AppLog.error("Quick recording could not start",e);Toast.makeText(this@MainActivity,"Recording could not start. See diagnostics.",Toast.LENGTH_LONG).show();Unit }
+                                catch(e: Exception) { AppLog.error("Quick recording could not start",e);sayShort("Recording could not start. See diagnostics.");Unit }
                             }
                             if(selected==Source.SYSTEM_ONLY || selected==Source.MIC_AND_SYSTEM) askCapture(start) else start()
                         }
