@@ -110,7 +110,7 @@ internal class LiveMixEngine(project:MultitrackProject,private val reader:Multit
     while(running && sink.playedFrames()<synchronized(lock){written})Thread.sleep(15)
     if(running){running=false;listener?.onEnded()}
    }catch(e:InterruptedException){}
-   catch(e:Throwable){running=false;AppLog.error("Live mix failed",e);listener?.onError(e.message ?: e.javaClass.simpleName)}
+   catch(e:Throwable){running=false;AppLog.error("Live mix failed",e);listener?.onError(e.message ?: "No reason was given.")}
   },"live-mix")
   t.priority=Thread.MAX_PRIORITY
   thread=t;t.start()

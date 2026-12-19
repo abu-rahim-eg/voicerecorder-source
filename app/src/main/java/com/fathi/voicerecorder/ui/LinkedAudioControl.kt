@@ -85,7 +85,7 @@ private fun LinkedAudioPlayer(uri: Uri,onDismiss: ()->Unit) {
     var position by remember(player) {mutableStateOf(0L)};var duration by remember(player) {mutableStateOf(0L)};var active by remember(player) {mutableStateOf(false)};var loop by remember(player) {mutableStateOf(false)};var issue by remember(player) {mutableStateOf<String?>(null)}
     val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(player) {
-        val listener=object: androidx.media3.common.Player.Listener {override fun onPlayerError(error: androidx.media3.common.PlaybackException) {issue="Linked playback failed: "+error.errorCodeName;AppLog.error("Linked playback failed",error)}}
+        val listener=object: androidx.media3.common.Player.Listener {override fun onPlayerError(error: androidx.media3.common.PlaybackException) {issue="Linked playback failed: "+com.fathi.voicerecorder.PlaybackError.spoken(error.errorCodeName)+".";AppLog.error("Linked playback failed",error)}}
         val observer=androidx.lifecycle.LifecycleEventObserver {_,event ->if(event==androidx.lifecycle.Lifecycle.Event.ON_STOP)player.pause()}
         lifecycle.lifecycle.addObserver(observer);player.addListener(listener)
         AppLog.log("Linked read-only playback opened")

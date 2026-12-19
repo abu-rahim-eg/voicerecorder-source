@@ -8,7 +8,7 @@ internal object MultitrackRelink {
   val revised=try{MultitrackSources.relink(project,sourceId,reference,resolver,cancelled)}
    catch(e:java.util.concurrent.CancellationException){throw e}
    catch(e:IllegalArgumentException){throw e}
-   catch(e:Exception){throw IllegalArgumentException("That file cannot be read as a project source, so its format is different or the file is unreadable ("+(e.message ?: e.javaClass.simpleName)+"). Choose another file.",e)}
+   catch(e:Exception){throw IllegalArgumentException("That file cannot be read as a project source, so its format is different or the file is unreadable. Choose another file.",e)}
   val source=revised.sources.single{it.id==sourceId}
   return Proposal(project,sourceId,reference,MultitrackSources.Observed(requireNotNull(source.identity),source.frames,source.rate,source.channels))
  }

@@ -83,7 +83,7 @@ private fun NoiseProfileControls(file:File,p:SpectralNoise.Parameters,enabled:Bo
  }
  DisposableEffect(player,lifecycle) {
   val observer=LifecycleEventObserver {_,event ->if(event==Lifecycle.Event.ON_STOP)player.pause()}
-  val listener=object:androidx.media3.common.Player.Listener {override fun onPlayerError(error:androidx.media3.common.PlaybackException) {issue="Noise interval playback failed: "+error.errorCodeName}}
+  val listener=object:androidx.media3.common.Player.Listener {override fun onPlayerError(error:androidx.media3.common.PlaybackException) {issue="Noise interval playback failed: "+com.fathi.voicerecorder.PlaybackError.spoken(error.errorCodeName)+"."}}
   player.addListener(listener);lifecycle.lifecycle.addObserver(observer)
   onDispose {lifecycle.lifecycle.removeObserver(observer);player.removeListener(listener);player.release()}
  }
@@ -169,7 +169,7 @@ private fun NoiseRegionSolo(file:File,regions:List<SpectralNoise.Region>,index:I
  val latestJob=rememberUpdatedState(renderJob)
  DisposableEffect(player,lifecycle) {
   val observer=LifecycleEventObserver {_,event ->if(event==Lifecycle.Event.ON_STOP) {player.pause();onStop()}}
-  val listener=object:androidx.media3.common.Player.Listener {override fun onPlayerError(error:androidx.media3.common.PlaybackException) {status="Region solo playback failed: "+error.errorCodeName}}
+  val listener=object:androidx.media3.common.Player.Listener {override fun onPlayerError(error:androidx.media3.common.PlaybackException) {status="Region solo playback failed: "+com.fathi.voicerecorder.PlaybackError.spoken(error.errorCodeName)+"."}}
   lifecycle.lifecycle.addObserver(observer);player.addListener(listener)
   onDispose {disposed.set(true);lifecycle.lifecycle.removeObserver(observer);player.removeListener(listener);player.release();val job=latestJob.value;job?.cancel();if(job==null)com.fathi.voicerecorder.DraftWorkspace.remove(directory) else job.invokeOnCompletion {com.fathi.voicerecorder.DraftWorkspace.remove(directory)}}
  }

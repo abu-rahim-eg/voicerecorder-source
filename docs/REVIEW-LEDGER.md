@@ -445,6 +445,21 @@ now checks the shared field for the word and the panel for using it. Lesson writ
 guard test's literals are checked against the current sources before the push, the same way a command's output is read
 before the next step.
 
+## Pass 48: a class name or a player code where a reason belongs
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/PlayerDialog.kt` | yes | Two playback failures: one read out the player's own constant, the other fell back to a Java class name. | The code goes through the plain-word mapper the program already had, and the fallback is a sentence. |
+| `ui/LinkedAudioControl.kt` | yes | Linked playback failure read out the player constant. | Plain words. |
+| `ui/SpectralNoiseControls.kt` | yes | Two failures (noise interval playback, region solo) read out the player constant. | Plain words. |
+| `ui/MultitrackPlayerBar.kt` | yes | "Playback could not start" fell back to a Java class name. | A sentence. |
+| `ui/LiveMixBar.kt` | yes | Three failures fell back to a Java class name. | Sentences, and the engine behind them stopped passing one up. |
+| `LiveMixEngine.kt` | yes | The engine handed the window `e.message ?: <class name>`. | A sentence instead. |
+| `ui/RenderWindow.kt`, `ui/PauseSplitDialog.kt`, `ui/FilesScreen.kt` | yes | A render failure, a split failure and a shared-file import failure all fell back to a Java class name. | Sentences. |
+| `ui/DuckingDialog.kt`, `ui/FilterTemplatesDialog.kt` | yes | A preset read failure and a template read failure read out a Java class name in the middle of the sentence. | Sentences. |
+| `MultitrackRelink.kt` | yes | The refusal for an unreadable project source put a Java class name inside the parentheses he hears. | The sentence stands alone. |
+| `test/SpokenFailureTest.kt` | extended | The class names and the codes could come back. | Fails the build on either in the ui package. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

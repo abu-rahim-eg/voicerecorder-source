@@ -48,7 +48,7 @@ internal fun LiveMixBar(rawProject:MultitrackProject,opener:MultitrackSourceAcce
   }
  }}
  val engine=remember{
-  try{LiveMixEngine(if(needsPrepare)project.copy(effects=MultitrackEffects()) else project,session.reader,AudioTrackSink(project.rate),factory=factory)}catch(e:Exception){error="Live playback could not start: "+(e.message ?: e.javaClass.simpleName);null}
+  try{LiveMixEngine(if(needsPrepare)project.copy(effects=MultitrackEffects()) else project,session.reader,AudioTrackSink(project.rate),factory=factory)}catch(e:Exception){error="Live playback could not start. "+(e.message ?: "No reason was given.");null}
  }
  val transport=remember{MultitrackTransport(project.rate,project.durationFrames.coerceAtLeast(1))}
  var posMs by remember{mutableStateOf(startMs)}
@@ -126,7 +126,7 @@ internal fun LiveMixBar(rawProject:MultitrackProject,opener:MultitrackSourceAcce
    prepared=project to result
    view.announceForAccessibility("Filters ready")
   }catch(x:kotlinx.coroutines.CancellationException){throw x}
-  catch(x:Exception){error="Preparing filters failed: "+(x.message ?: x.javaClass.simpleName)}
+  catch(x:Exception){error="Preparing filters failed. "+(x.message ?: "No reason was given.")}
  }
  LaunchedEffect(playProject){
   val pp=playProject ?: return@LaunchedEffect
@@ -145,7 +145,7 @@ internal fun LiveMixBar(rawProject:MultitrackProject,opener:MultitrackSourceAcce
    }
    e.setLoop(0,0,false)
    if(!e.isPlaying)e.warm((e.position()-settings.get(LiveMixSettings.Key.EDIT_BACKUP_SECONDS).toLong()*pp.rate).coerceAtLeast(0))
-  }catch(x:Exception){error="Live update refused: "+(x.message ?: x.javaClass.simpleName)}
+  }catch(x:Exception){error="Live update refused. "+(x.message ?: "No reason was given.")}
   shown=pp;shownRaw=rawProject
  }
  LaunchedEffect(engine){while(true){

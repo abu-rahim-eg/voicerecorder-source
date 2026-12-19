@@ -49,7 +49,7 @@ internal fun MultitrackPlayerBar(project:MultitrackProject,file:File,startMs:Lon
  }
  LaunchedEffect(player){
   try{player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));player.prepare();transport.moveCursor(transport.toFrame(startMs));player.seekTo(transport.toMs(transport.cursor))}
-  catch(e:Exception){error="Playback could not start: "+(e.message ?: e.javaClass.simpleName)}
+  catch(e:Exception){error="Playback could not start. "+(e.message ?: "No reason was given.")}
  }
  LaunchedEffect(player){while(true){
   posMs=player.currentPosition;onPosition(posMs)

@@ -20,7 +20,7 @@ internal fun FilterTemplatesDialog(chain:OrderedAudioEffects,onChange:(OrderedAu
  val root=remember{LargeModelStore.root()}
  val templateRead=remember{runCatching{NoiseTemplates.list(root)}}
  var saved by remember{mutableStateOf(templateRead.getOrDefault(emptyList()))}
- LaunchedEffect(Unit){templateRead.exceptionOrNull()?.let{view.announceForAccessibility("Could not read the saved noise-reduction templates. "+(it.message ?: it.javaClass.simpleName)+". Starter templates still work.");AppLog.error("Could not read saved noise-reduction templates",it)}}
+ LaunchedEffect(Unit){templateRead.exceptionOrNull()?.let{view.announceForAccessibility("Could not read the saved noise-reduction templates. "+(it.message ?: "No reason was given.")+" Starter templates still work.");AppLog.error("Could not read saved noise-reduction templates",it)}}
  var name by remember{mutableStateOf("")}
  var message by remember{mutableStateOf<String?>(null)}
  fun say(t:String){message=t;view.announceForAccessibility(t)}

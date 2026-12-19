@@ -92,7 +92,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) { com.fathi.voicerecorder.AppLog.log("Player state=" + playbackState) }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                playbackError = "Playback failed: " + error.errorCodeName
+                playbackError = "Playback failed: " + com.fathi.voicerecorder.PlaybackError.spoken(error.errorCodeName) + "."
                 com.fathi.voicerecorder.AppLog.error("Playback failed", error)
             }
         }
@@ -114,7 +114,7 @@ fun PlayerDialog(recording: Recording, onDismiss: () -> Unit) {
             player.prepare()
             player.play()
         } catch(e: Exception) {
-            playbackError="Playback could not start: "+(e.message ?: e.javaClass.simpleName)
+            playbackError="Playback could not start. "+(e.message ?: "No reason was given.")
             com.fathi.voicerecorder.AppLog.error("Internal player initialization failed",e)
         }
     }

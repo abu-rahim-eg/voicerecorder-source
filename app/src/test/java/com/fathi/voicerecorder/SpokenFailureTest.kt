@@ -47,6 +47,14 @@ class SpokenFailureTest {
     }
 
     @Test
+    fun noClassNameOrErrorCodeReachesHim() {
+        for ((file, text) in uiSources()) {
+            assertFalse("$file speaks a Java class name", text.contains("javaClass.simpleName"))
+            assertFalse("$file reads out a player error code", text.contains("+error.errorCodeName") || text.contains("+ error.errorCodeName"))
+        }
+    }
+
+    @Test
     fun thePlayerNeverSpeaksAMachineCode() {
         val player = uiSources().toMap()["FilePreviewPlayer.kt"] ?: error("FilePreviewPlayer.kt missing")
         assertFalse("a machine error code reached him", player.contains("error=\"Source playback failed: \""))

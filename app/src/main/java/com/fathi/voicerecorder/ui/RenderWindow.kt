@@ -79,7 +79,7 @@ internal fun RenderWindow(project:MultitrackProject,opener:MultitrackSourceAcces
                         }
                         say(result); onDone(result); busy = false; onDismiss()
                     } catch (e: CancellationException) { say("Render cancelled. No file kept."); busy = false; throw e }
-                    catch (e: Exception) { AppLog.error("Render failed", e); say("Render failed. " + (e.message ?: e.javaClass.simpleName)); busy = false }
+                    catch (e: Exception) { AppLog.error("Render failed", e); say("Render failed. " + (e.message ?: "No reason was given.")); busy = false }
                 }
             }) { Text("Render") }
         },

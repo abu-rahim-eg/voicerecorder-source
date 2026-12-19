@@ -36,7 +36,7 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
     val presetRoot = remember { LargeModelStore.root() }
     val presetRead = remember { runCatching { DuckHelp.list(presetRoot) } }
     var saved by remember { mutableStateOf(presetRead.getOrDefault(emptyList())) }
-    LaunchedEffect(Unit) { presetRead.exceptionOrNull()?.let { say("Could not read the saved ducking presets. " + (it.message ?: it.javaClass.simpleName) + ". You can still set the fields and apply them."); AppLog.error("Could not read saved ducking presets", it) } }
+    LaunchedEffect(Unit) { presetRead.exceptionOrNull()?.let { say("Could not read the saved ducking presets. " + (it.message ?: "No reason was given.") + " You can still set the fields and apply them."); AppLog.error("Could not read saved ducking presets", it) } }
     var staged by remember { mutableStateOf(DuckingEngine.Params()) }
     val fields = remember { mutableStateMapOf<String, String>() }
     fun trackName(id: String) = project.tracks.firstOrNull { it.id == id }?.name ?: id

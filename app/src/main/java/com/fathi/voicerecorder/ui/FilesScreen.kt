@@ -180,7 +180,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
             }
         }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (e: Exception) { AppLog.error("Shared files could not be imported", e); stopped = e.message ?: e.javaClass.simpleName }
+        catch (e: Exception) { AppLog.error("Shared files could not be imported", e); stopped = e.message ?: "No reason was given." }
         val done = if (imported.size == 1) "Imported one shared file: " else "Imported " + imported.size + " shared files: "
         val left = if (skipped.size == 1) "one was skipped: " else skipped.size.toString() + " were skipped: "
         shareMessage = when {

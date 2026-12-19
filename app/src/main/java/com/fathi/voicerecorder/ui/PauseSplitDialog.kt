@@ -48,7 +48,7 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
  }
  fun guard(block:suspend ()->Unit){
   if(busy)return;busy=true
-  job=scope.launch{try{block()}catch(e:CancellationException){say("Cancelled");throw e}catch(e:Exception){AppLog.error("Split at pauses",e);say(e.message ?: e.javaClass.simpleName)}finally{busy=false}}
+  job=scope.launch{try{block()}catch(e:CancellationException){say("Cancelled");throw e}catch(e:Exception){AppLog.error("Split at pauses",e);say(e.message ?: "The split failed. No reason was given.")}finally{busy=false}}
  }
  suspend fun doSplit():PauseSplit.Result{
   val l=analyze();val p=params();val segs=PauseSplit.plan(l,p)
