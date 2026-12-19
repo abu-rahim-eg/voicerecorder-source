@@ -460,6 +460,14 @@ before the next step.
 | `MultitrackRelink.kt` | yes | The refusal for an unreadable project source put a Java class name inside the parentheses he hears. | The sentence stands alone. |
 | `test/SpokenFailureTest.kt` | extended | The class names and the codes could come back. | Fails the build on either in the ui package. |
 
+## Pass 49: a time spoken as a count of seconds
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `CaptureTailGuard.kt` | yes | The recording notification, which he hears every time he records, said "Paused at 65 seconds" and "Saved: 65 seconds": a raw count, and the seconds were cut down rather than rounded. | "Paused at 1 minute, 5 seconds", the same form as everywhere else. |
+| `ui/TempoPitchPanel.kt` | yes | Starting the tempo preview said "from 45 seconds", a position in raw seconds. | The same spoken time form. |
+| `test/CaptureTailGuardTest.kt` | extended | Nothing stopped the notification going back to a count of seconds. | Checks a paused and a saved time both read as minutes and seconds. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

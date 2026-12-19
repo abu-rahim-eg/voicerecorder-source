@@ -58,7 +58,7 @@ internal fun TempoPitchPanel(file:File,positionMs:Long?=null){
     if(editedNow.value)TempoPitchPreview.render(seg,0,engine,paramsNow.value,isCancelled=stop)
     else{require(seg.samples.isNotEmpty()){"Nothing to preview here, move the position earlier"};seg}}
    if(rendered==null){say("Preview cancelled");return@launch}
-   if(announceStart)say("Playing the "+(if(editedNow.value)"edited sound" else "original")+" from "+(from/1000)+" seconds")
+   if(announceStart)say("Playing the "+(if(editedNow.value)"edited sound" else "original")+" from "+com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(from))
    withContext(Dispatchers.IO){val c=currentCoroutineContext();TempoPitchPreview.play(rendered){!c.isActive}}
    if(announceStart)say("Preview finished")
   }catch(e:CancellationException){if(e.message!="restart")view.announceForAccessibility("Preview stopped");throw e}

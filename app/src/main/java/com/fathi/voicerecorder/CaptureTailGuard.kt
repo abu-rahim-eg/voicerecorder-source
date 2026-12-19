@@ -14,7 +14,7 @@ internal object CaptureNotificationTiming {
  fun chronometer(automatic:Boolean,manualPaused:Boolean)=!automatic && !manualPaused
  fun text(automatic:Boolean,waiting:Boolean,manualPaused:Boolean,writtenMs:Long,shorteningOnly:Boolean=false):String {
   require(writtenMs>=0)
-  val duration=(writtenMs/1000).toString()+" seconds"
+  val duration=SpokenTime.positionFromMilliseconds((writtenMs/1000)*1000)
   return when {
    manualPaused->"Paused at "+duration
    automatic && shorteningOnly->"Live silence shortening. Saved: "+duration
