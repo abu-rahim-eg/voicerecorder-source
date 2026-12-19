@@ -477,6 +477,12 @@ before the next step.
 | `MultitrackCommands.kt` | yes | The spoken description of the Go to time command taught the same old form. | Same fix. |
 | `test/TypedTimesTest.kt` | extended | Nothing tested the form the program teaches. | One minute two seconds and fifty hundredths, with commas and with spaces, zero, a negative that is refused, and a part out of range that is refused. The old forms stay covered by the tests already there. |
 
+Repair on top of pass 50: two mistakes in it, both caught by the run. The new test read fifty hundredths as fifty
+milliseconds; the place carries at a hundred, so it is five hundred milliseconds and the answer is 3,000,000 frames, not
+2,978,400. And the four-part reader was reached by `1:2:3:4`, which the old colon grammar refuses at three parts, so an
+existing test broke. The reader now runs only when the text carries a comma, a space or a full stop, which is how the
+four places are written; a colon string keeps the old grammar. Both are written down in the CI ledger as a failure.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

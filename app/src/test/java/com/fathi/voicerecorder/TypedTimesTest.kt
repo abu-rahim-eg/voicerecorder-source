@@ -9,10 +9,12 @@ class TypedTimesTest {
   assertTrue(runCatching{TypedTimes.parseFrames("90f",r)}.isFailure);assertEquals("1.500000s",TypedTimes.exact(72000,r));assertEquals(72000L,TypedTimes.parseFrames(TypedTimes.exact(72000,r),r));assertEquals(62L*48000+12000,TypedTimes.parseFrames("1:02.250",r));assertEquals(3723L*48000,TypedTimes.parseFrames("1:02:03",r))
  }
  @Test fun theFourPlacesAreTypedLikeEverywhereElse(){
-  assertEquals(2978400L,TypedTimes.parseFrames("00.01,02,50",r))
-  assertEquals(2978400L,TypedTimes.parseFrames("00 01 02 50",r))
+  // One minute, two seconds and fifty hundredths is 62,500 milliseconds, which is 3,000,000 frames at 48,000.
+  assertEquals(3000000L,TypedTimes.parseFrames("00.01,02,50",r))
+  assertEquals(3000000L,TypedTimes.parseFrames("00 01 02 50",r))
   assertEquals(0L,TypedTimes.parseFrames("00.00,00,00",r))
-  assertEquals(-2978400L,TypedTimes.parseFrames("-00.01,02,50",r,true))
+  assertEquals(-3000000L,TypedTimes.parseFrames("-00.01,02,50",r,true))
+  assertTrue(runCatching{TypedTimes.parseFrames("1:2:3:4",r)}.isFailure)
   assertTrue(runCatching{TypedTimes.parseFrames("00.01,75,50",r)}.isFailure)
   assertTrue(runCatching{TypedTimes.parseFrames("-00.01,02,50",r)}.isFailure)
  }

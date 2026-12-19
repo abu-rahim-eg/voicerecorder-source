@@ -11,7 +11,8 @@ internal object TypedTimes {
   val neg=raw.startsWith("-")
   if(neg)require(allowNegative){"Negative times are not allowed here"}
   val body=raw.removePrefix("-").removePrefix("+").trim()
-  val four=ClockFields.parseTyped(body)
+  // Only when it is written as the four places. A colon string keeps the old grammar, which stops at three parts.
+  val four=if(body.contains(',') || body.contains(' ') || body.contains('.')) ClockFields.parseTyped(body) else null
   if(four!=null){
    val ms=when(four){is ClockFields.Result.Ok->four.ms;is ClockFields.Result.Refused->throw IllegalArgumentException(four.sentence)}
    val f=msToFrames(ms.toDouble(),rate)
