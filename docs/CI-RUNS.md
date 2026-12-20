@@ -11,6 +11,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 16:58 | 1167071 | success | 50638489359 | Green. Every spoken level now says dBFS as "decibels" and dBTP as "true peak decibels". |
+| 2026-12-20 16:58 | c86c9a6 | cancelled | 50638399411 | Overtaken by the push that carried the spoken-unit repair while it was still running. Not a code result. Its tree is inside 1167071. |
 | 2026-12-20 16:36 | 2165608 | success | 50636248172 | Green. Carries the stage en561 record and the eighth red's repair in its tree. |
 | 2026-12-20 16:15 | ec6aee7 | success | 50633591563 | Green, the eighth red repaired. The EQ ratio says "4 to 1", the app's own form, with only the decimal removed. This commit also carries rule 9 in the gate and the counted closing section of the review ledger. |
 | 2026-12-20 15:50 | 098f25f | failure | 50631109063 | The eighth red, and mine again: two tests in EqPortTest. Pass 89 removed the decimals from four EQ values, and while doing it I changed the ratio wording from the form the app already used ("4 to 1") to one I invented ("4 to one"). The tests held the established wording and were right. Repaired in the commit that follows by keeping the app's form and taking out only the decimal. |
