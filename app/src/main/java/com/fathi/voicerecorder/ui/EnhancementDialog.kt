@@ -429,7 +429,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   Row {Checkbox(checked=levelMatch,enabled=timelinePair==null,onCheckedChange={levelMatch=it;continuous?.matchLevels=it && timelinePair==null},modifier=Modifier.semantics {contentDescription="Match listening level"});Text("Match listening level")}
   SpokenNotice(matchReport)
   Text("Listening: "+listening)
-  appliedMatch?.let { Text("Applied sample-peak multiplier: "+it+" (one gain, linked channels)") }
+  appliedMatch?.let { Text("Applied sample-peak match gain: "+com.fathi.voicerecorder.SpokenLevel.db(20*kotlin.math.log10(it),"decibels")+" (one gain, linked channels)") }
 
   peak?.let { p -> Text("Sample peak: "+if(p==0.0) "silence" else com.fathi.voicerecorder.SpokenLevel.db(20*kotlin.math.log10(p)))
    if(p>=1) { Text("Float result reaches full scale. Playback/conversion can clip. The final selected settings did not keep samples below full scale.");Row { Checkbox(checked=overrange,onCheckedChange={ overrange=it });Text("Keep overrange float result") } }

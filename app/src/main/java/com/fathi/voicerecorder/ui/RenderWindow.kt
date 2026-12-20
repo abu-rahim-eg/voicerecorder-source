@@ -74,7 +74,7 @@ internal fun RenderWindow(project:MultitrackProject,opener:MultitrackSourceAcces
                                 val range = if (mixFrom > 0L || mixTo < project.durationFrames)
                                     " From " + com.fathi.voicerecorder.ClockFields.speak(mixFrom * 1000 / project.rate) +
                                         " to " + com.fathi.voicerecorder.ClockFields.speak(mixTo * 1000 / project.rate) + "." else ""
-                                RenderOptions.summary(c, folder, out) + range + " Sample peak " + report.samplePeak + ", overrange samples " + report.overrangeSamples + "."
+                                RenderOptions.summary(c, folder, out) + range + " Peak " + com.fathi.voicerecorder.SpokenLevel.peak(report.samplePeak) + ", " + com.fathi.voicerecorder.SpokenFormat.overrange(report.overrangeSamples) + "."
                             } finally { mix.delete(); if (!done) out.delete() }
                         }
                         say(result); onDone(result); busy = false; onDismiss()

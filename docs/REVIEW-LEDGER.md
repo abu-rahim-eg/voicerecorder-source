@@ -596,6 +596,19 @@ read before anything is dismissed.
 | --- | --- | --- | --- |
 | `ui/FilesScreen.kt` | yes | A delete that worked closed the window and said nothing, and a rename that worked closed its window and said nothing. He could not tell a finished delete from a window that closed by accident, and a delete cannot be undone. | Both say what happened: "Deleted rec_...", "Renamed to ...". The failure path is unchanged and already opens a window with the reason, which takes focus by its title. |
 
+## Pass 63: the numbers in a sentence about a file were read out as digits and a point
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/RenderWindow.kt` | yes | The sentence he hears when a render finishes said the sample peak as the raw ratio: "Sample peak 1.0348213". A screen reader reads that as digits and a point, and it says nothing about whether the file goes past full scale. The rate in the same sentence came from the on-screen label, "48000 Hz", read out as digits and two letters. | The peak is whole decibels: "minus 6 decibels", "0 decibels", "6 decibels above full scale", and "silent" for an empty file. The overrange count is a count with the right singular: "no sample over full scale", "4 samples over full scale". The rate is "48 thousand samples per second". |
+| `ui/MultitrackDialog.kt` | yes | The same two numbers appeared raw in three more sentences: the separate mixed master, the bounce, and the mixed preview. | All three go through the same two helpers. The relink window also said "rate: 48000, channels: 2"; it now says "rate 48 thousand samples per second, two channels, stereo". |
+| `ui/PauseSplitDialog.kt` | yes | Changing the export rate said "48000 Hz". | It says "48 thousand samples per second". |
+| `ui/EnhancementDialog.kt` | yes | The applied peak-match gain was shown as a raw multiplier, "0.8321". | Whole decibels with "minus". |
+| `SpokenLevel.kt` | extended | There was no way to say a linear peak, so four callers each did it themselves or not at all. | `peak(linear)`. |
+| `SpokenFormat.kt` | new | Rates, channel counts and overrange counts had no spoken form. | `rate`, `channels`, `describe`, `overrange`. |
+| `test/SpokenLevelTest.kt` | extended | Nothing tested a peak, and the decimal guard only looked for explicit `%.1f` formats, so a raw `Double` went straight into a sentence. | Peak cases, and a guard that fails the build when a peak or an overrange count is put into a sentence without the helper. |
+| `test/SpokenFormatTest.kt` | new | Nothing tested a rate or a channel count. | The four spoken forms, and a guard against speaking a rate through the on-screen label. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

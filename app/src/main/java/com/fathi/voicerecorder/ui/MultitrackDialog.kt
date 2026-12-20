@@ -239,7 +239,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   Text("Old file: "+MultitrackSources.nameOf(proposal.original.sources.single{it.id==proposal.sourceId}.reference))
   Text("New file: "+MultitrackSources.nameOf(proposal.reference))
   Text("Verified fingerprint: "+proposal.observed.identity.sha256, modifier = Modifier.clearAndSetSemantics {})
-  Text("Length: "+SpokenTime.position(proposal.observed.frames,proposal.observed.rate)+", rate: "+proposal.observed.rate+", channels: "+proposal.observed.channels)
+  Text("Length: "+SpokenTime.position(proposal.observed.frames,proposal.observed.rate)+", "+SpokenFormat.describe(proposal.observed.rate,proposal.observed.channels)+".")
  }},confirmButton={TextButton(onClick={relinkProposal=null;val current=project;if(current!=null)perform{
   val revised=withContext(Dispatchers.IO){
    val checked=MultitrackRelink.commit(current,proposal,resolver){!isActive}
@@ -296,7 +296,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val (mixFrom,mixTo)=snapshot.mixPair
   val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,target,opener,startFrame=mixFrom,endFrame=mixTo){!isActive}}
   val range=if(mixFrom>0L || mixTo<snapshot.durationFrames) " From "+ClockFields.speak(mixFrom*1000/snapshot.rate)+" to "+ClockFields.speak(mixTo*1000/snapshot.rate)+"." else ""
-  status="Saved separate mixed master: "+target.absolutePath+"."+range+" Sample peak "+report.samplePeak+", overrange samples "+report.overrangeSamples+"."
+  status="Saved separate mixed master: "+target.absolutePath+"."+range+" Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+"."
  }}){Text("Save new float WAV")}},dismissButton={TextButton(onClick={exportTarget=null}){Text("Cancel")}})}
  recoveryEntries?.let{inspection->AlertDialog(onDismissRequest={recoveryEntries=null},title={Text("Restore decision checkpoint")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
   Text("Restore replaces current window decisions, not source audio. Check sources afterward. Checkpoints are not explicit project saves. Up to three recent checkpoints are kept; future checkpoints can replace older ones.")
@@ -470,7 +470,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  }},confirmButton={TextButton(onClick={bounceId=null;speakConversion(bp);val solo=try{ClipBounce.solo(bp,cid)}catch(e:Exception){say(e.message ?: "Cannot bounce this clip");null}
   if(solo!=null){val target=File(RecorderService.recordingsDir(),ClipBounce.fileName(bp,cid,System.currentTimeMillis()))
    perform{val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,target,opener){!isActive}}
-    status="Bounced "+ClipBounce.describe(bp,cid)+" to "+target.absolutePath+". Sample peak "+report.samplePeak+", overrange samples "+report.overrangeSamples+"."}}
+    status="Bounced "+ClipBounce.describe(bp,cid)+" to "+target.absolutePath+". Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+"."}}
  }){Text("Bounce to new WAV")}},dismissButton={TextButton(onClick={bounceId=null}){Text("Cancel")}})}
  if(silenceOpen)AlertDialog(onDismissRequest={silenceOpen=false},title={Text("Insert silence at the cursor")},text={Column{
   Text("Type the length as hours, minutes, seconds and hundredths. The hundredths place runs 0 to 99. Later clips move later by that length. Which tracks move follows the ripple setting. A clip under the cursor is split there.")
@@ -636,7 +636,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(enabled=!busy,onClick={speakConversion(p);preview=null;perform{
     val snapshot=p;val output=File(directory,"preview_"+UUID.randomUUID()+".wav")
     val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,output,opener){!isActive}}
-    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="mixed, with filters";resumeMs=0;preview=output;status="Mixed preview ready. Sample peak ${report.samplePeak}, overrange samples ${report.overrangeSamples}. Playback clamps overrange; no limiter applies unless you added one."
+    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="mixed, with filters";resumeMs=0;preview=output;status="Mixed preview ready. Peak ${SpokenLevel.peak(report.samplePeak)}, ${SpokenFormat.overrange(report.overrangeSamples)}. Playback clamps overrange; no limiter applies unless you added one."
    }}){Text("Render mixed preview")}
    TextButton(enabled=!busy,onClick={perform{
     val entry=withContext(Dispatchers.IO){recovery.save(p)}

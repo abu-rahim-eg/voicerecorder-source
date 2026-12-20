@@ -50,7 +50,7 @@ internal object RenderOptions {
   if(f.exists() && !f.isDirectory)return "That path is a file, not a folder"
   return null
  }
- fun summary(c:Choice,folder:File,file:File)="Rendered "+file.name+" to "+folder.absolutePath+". Format "+c.format.label+", "+rateLabel(c.rate)+(if(qualities(c.format).isEmpty())"" else ", "+qualityLabel(c.format,c.quality))+"."
+ fun summary(c:Choice,folder:File,file:File)="Rendered "+file.name+" to "+folder.absolutePath+". Format "+c.format.label+", "+SpokenFormat.rate(c.rate)+(if(qualities(c.format).isEmpty())"" else ", "+qualityLabel(c.format,c.quality))+"."
 
  /** Stored choices. Strings and numbers, so tests run without Android. */
  interface Backing{fun getString(k:String):String?;fun putString(k:String,v:String);fun getInt(k:String,d:Int):Int;fun putInt(k:String,v:Int);fun remove(k:String)}

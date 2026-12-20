@@ -3,6 +3,7 @@ package com.fathi.voicerecorder
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** A level is said in words: whole decibels, "minus" instead of a dash, and never three decimals. A screen reader reads
@@ -16,6 +17,31 @@ class SpokenLevelTest {
         assertEquals("6 dBFS", SpokenLevel.db(5.5))
         assertEquals("minus 14 LUFS", SpokenLevel.db(-14.023, "LUFS"))
         assertEquals("not known", SpokenLevel.db(Double.NaN))
+    }
+
+    @Test
+    fun aSamplePeakIsWholeDecibelsAndSaysHowFarOver() {
+        assertEquals("silent", SpokenLevel.peak(0.0))
+        assertEquals("silent", SpokenLevel.peak(Double.NaN))
+        assertEquals("0 decibels", SpokenLevel.peak(1.0))
+        assertEquals("minus 6 decibels", SpokenLevel.peak(0.5))
+        assertEquals("minus 12 decibels", SpokenLevel.peak(0.25))
+        assertEquals("6 decibels above full scale", SpokenLevel.peak(1.995))
+    }
+
+    @Test
+    fun noSpokenLineInterpolatesARawSamplePeak() {
+        val dirs = listOf(File("src/main/java/com/fathi/voicerecorder"), File("app/src/main/java/com/fathi/voicerecorder"))
+        val dir = dirs.firstOrNull { it.isDirectory } ?: error("sources not found")
+        val raw = listOf("+report.samplePeak", "+ report.samplePeak", "\${report.samplePeak}",
+            "+report.overrangeSamples", "+ report.overrangeSamples", "\${report.overrangeSamples}")
+        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".kt") }!! +
+            File(dir, "ui").listFiles { f -> f.isFile && f.name.endsWith(".kt") }!!.toList()
+        for (file in files) for (line in file.readLines()) for (pattern in raw) {
+            if (!line.contains(pattern)) continue
+            assertTrue(file.name + " puts a raw peak or overrange count into a sentence: " + line.trim(),
+                line.contains("SpokenLevel.peak") || line.contains("SpokenFormat.overrange"))
+        }
     }
 
     @Test

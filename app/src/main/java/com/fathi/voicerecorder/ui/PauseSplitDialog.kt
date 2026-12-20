@@ -87,7 +87,7 @@ internal fun PauseSplitDialog(project:MultitrackProject,clipId:String,opener:Mul
     Row(Modifier.fillMaxWidth().toggleable(value=on,role=Role.Checkbox,enabled=!busy,onValueChange={v->formats=if(v)formats+(f to RenderOptions.defaultQuality(f)) else formats-f})){Checkbox(checked=on,onCheckedChange=null);Text(f.label)}
     if(on && RenderOptions.qualities(f).isNotEmpty()){val q=formats.getValue(f);TextButton(enabled=!busy,onClick={formats=formats+(f to RenderOptions.nextQuality(f,q));say(RenderOptions.qualityLabel(f,formats.getValue(f)))}){Text("Quality for "+f.extension.uppercase()+": "+RenderOptions.qualityLabel(f,q)+". Press to change")}}
    }
-   TextButton(enabled=!busy,onClick={rate=RenderOptions.nextRate(rate);say(RenderOptions.rateLabel(rate))}){Text("Sample rate: "+RenderOptions.rateLabel(rate))}
+   TextButton(enabled=!busy,onClick={rate=RenderOptions.nextRate(rate);say(SpokenFormat.rate(rate))}){Text("Sample rate: "+RenderOptions.rateLabel(rate))}
    TextButton(enabled=!busy && pieceIds.isNotEmpty(),onClick={guard{doExport(pieceIds,project)}}){Text("Export the "+counted(pieceIds.size,"piece"))}
    TextButton(enabled=!busy,onClick={guard{val r=doSplit();doExport(r.pieceIds,r.project)}}){Text("Split and export")}
    message?.let{Text(it)}
