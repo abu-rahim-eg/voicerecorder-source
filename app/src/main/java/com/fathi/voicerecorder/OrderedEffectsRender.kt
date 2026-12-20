@@ -32,7 +32,7 @@ internal object OrderedEffectsRender {
       OrderedAudioEffects.Kind.BALANCE->draft.renderDenoise(stage){source,output->BalanceAudio.render(source,output,item.balancePercent,cancelled)}
       OrderedAudioEffects.Kind.NORMALIZE->{val normalized=draft.renderNormalize(stage,item.normalization)
        // The ceiling and its headroom can make the requested loudness unreachable. Applying less in silence would hide it.
-       if(normalized.plan.capped)progress("Normalize could not reach the requested loudness because the ceiling and headroom come first. Applied "+String.format(java.util.Locale.US,"%.1f dB",normalized.plan.appliedGainDb)+" instead of "+String.format(java.util.Locale.US,"%.1f dB",normalized.plan.requestedGainDb)+".")}
+       if(normalized.plan.capped)progress("Normalize could not reach the requested loudness because the ceiling and headroom come first. Applied "+SpokenLevel.db(normalized.plan.appliedGainDb,"decibels")+" instead of "+SpokenLevel.db(normalized.plan.requestedGainDb,"decibels")+".")}
       OrderedAudioEffects.Kind.PEAK_MATCH->draft.renderPeakMatch(stage)
       OrderedAudioEffects.Kind.COMPRESSOR,OrderedAudioEffects.Kind.SATURATION->draft.renderDynamics(stage,item.dynamics)
       OrderedAudioEffects.Kind.GAPS->draft.renderGaps(item.gaps,stage)
@@ -49,13 +49,13 @@ internal object OrderedEffectsRender {
          OrderedAudioEffects.Kind.GTCRN->StereoModelAdapter.render(filterInput,wet,cancelled){a,b,c->GtcrnRuntime(requireNotNull(context)).use{GtcrnAudio.render(a,b,it,100,c)}}
          OrderedAudioEffects.Kind.ROOM->RoomRuntime(requireNotNull(context),cancelled).use{RoomAudio.render(filterInput,wet,100,it,cancelled)}
          OrderedAudioEffects.Kind.SILERO->StereoModelAdapter.render(filterInput,wet,cancelled){a,b,c->SileroRuntime(requireNotNull(context),WavIO.read(a).sampleRate).use{SileroAudio.render(a,b,item.silero,it,c)}}
-         OrderedAudioEffects.Kind.MULTIBAND->{val report=MultibandCompressor.render(stageInput,wet,item.multiband,cancelled);progress("Multiband maximum gain reduction: "+report.maximumReductionDb.mapIndexed{b,v->"band "+(b+1)+" "+String.format(java.util.Locale.US,"%.2f dB",v)}.joinToString(", "))}
+         OrderedAudioEffects.Kind.MULTIBAND->{val report=MultibandCompressor.render(stageInput,wet,item.multiband,cancelled);progress("Multiband maximum gain reduction: "+report.maximumReductionDb.mapIndexed{b,v->"band "+(b+1)+" "+SpokenLevel.db(v,"decibels")}.joinToString(", "))}
          OrderedAudioEffects.Kind.NOISE_GATE->NoiseGateAudio.render(stageInput,wet,item.noiseGate,cancelled)
          OrderedAudioEffects.Kind.TRIM->{val total=WavIO.read(stageInput).let{it.dataSize/it.frameSize};val rate=WavIO.read(stageInput).sampleRate
           TrimAudio.render(stageInput,wet,TrimPlan.msToFrames(item.trimStartMs,rate),total-TrimPlan.msToFrames(item.trimEndMs,rate),cancelled)}
          OrderedAudioEffects.Kind.TEMPO_PITCH->{val tp=TempoPitchParams.clamped(item.tempoPercent/100f,PitchSteps.semitones(item.pitchQuarters),item.keepPitch)
           if(tp.isIdentity){val i=WavIO.read(stageInput);TrimAudio.render(stageInput,wet,0,i.dataSize/i.frameSize,cancelled)}
-          else{val r=TempoPitchAudio.render(stageInput,wet,tp,cancelled);progress("Tempo and pitch: "+String.format(java.util.Locale.US,"%.3f",r.outputFrames.toDouble()/WavIO.read(wet).sampleRate)+" seconds out. Sonic works in 16-bit steps inside."+(if(r.clippedSamples>0)" "+r.clippedSamples+" samples beyond full scale were clipped." else ""))}}
+          else{val r=TempoPitchAudio.render(stageInput,wet,tp,cancelled);progress("Tempo and pitch: "+SpokenTime.position(r.outputFrames,WavIO.read(wet).sampleRate)+" out. Sonic works in 16-bit steps inside."+(if(r.clippedSamples>0)" "+r.clippedSamples+" samples beyond full scale were clipped." else ""))}}
          OrderedAudioEffects.Kind.CROSSFADE->CrossfadeAudio.render(stageInput,wet,item.crossfade,cancelled)
          OrderedAudioEffects.Kind.FADE->FadeAudio.render(stageInput,wet,item.fade,cancelled)
          OrderedAudioEffects.Kind.CLICK->ClickRepair.render(stageInput,wet,item.click,cancelled)
@@ -63,8 +63,8 @@ internal object OrderedEffectsRender {
          OrderedAudioEffects.Kind.BREATH,OrderedAudioEffects.Kind.PLOSIVE->IntervalRepair.render(stageInput,wet,item.interval.copy(mode=if(item.kind==OrderedAudioEffects.Kind.BREATH)IntervalRepair.Mode.BREATH else IntervalRepair.Mode.PLOSIVE),cancelled)
          OrderedAudioEffects.Kind.SILENCE,OrderedAudioEffects.Kind.DELETE->TimeSelectionEdit.render(stageInput,wet,item.startMs,item.endMs,if(item.kind==OrderedAudioEffects.Kind.DELETE)TimeSelectionEdit.Mode.DELETE else TimeSelectionEdit.Mode.SILENCE,cancelled)
          OrderedAudioEffects.Kind.PAN_RANGE->PanRangeMute.render(stageInput,wet,item.pan,cancelled)
-         OrderedAudioEffects.Kind.LIMITER->{val report=Limiter.render(stageInput,wet,item.lim,cancelled);progress("Limiter maximum reduction: "+String.format(java.util.Locale.US,"%.1f dB",report.maximumReductionDb))}
-         OrderedAudioEffects.Kind.DEESSER->{val report=Deesser.render(stageInput,wet,item.deess,cancelled);progress("De-esser maximum reduction: Sibilant Sh "+String.format(java.util.Locale.US,"%.1f dB",report.shMaximumDb)+", Sibilant S "+String.format(java.util.Locale.US,"%.1f dB",report.sMaximumDb))}
+         OrderedAudioEffects.Kind.LIMITER->{val report=Limiter.render(stageInput,wet,item.lim,cancelled);progress("Limiter maximum reduction: "+SpokenLevel.db(report.maximumReductionDb,"decibels"))}
+         OrderedAudioEffects.Kind.DEESSER->{val report=Deesser.render(stageInput,wet,item.deess,cancelled);progress("De-esser maximum reduction: Sibilant Sh "+SpokenLevel.db(report.shMaximumDb,"decibels")+", Sibilant S "+SpokenLevel.db(report.sMaximumDb,"decibels"))}
          else->error("Filter has no renderer")
         }
         if(item.kind==OrderedAudioEffects.Kind.DELETE || item.kind==OrderedAudioEffects.Kind.TRIM || item.kind==OrderedAudioEffects.Kind.CROSSFADE || item.kind==OrderedAudioEffects.Kind.TEMPO_PITCH) {

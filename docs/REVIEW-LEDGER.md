@@ -683,6 +683,15 @@ quarter has no decimal-free form yet. That needs its own decision and its own pa
 | `SpokenLevel.kt` | extended | Nothing could say a quarter step without a decimal. | `quarterPhrase(quarters, unit)`. |
 | `test/SpokenLevelTest.kt`, `test/TempoPitchEditTest.kt` | extended | Nothing tested the pitch sentence. | Every quarter case, and the negative pitch in the speed sentence. |
 
+## Pass 71: the progress lines of a render read decimals
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `OrderedEffectsRender.kt` | yes | The lines a render announces while it works held decimals: "Applied -3.2 dB instead of -1.0 dB", "Multiband maximum gain reduction: band 1 -3.25 dB", "Limiter maximum reduction: -6.4 dB", the de-esser's two reductions, and "Tempo and pitch: 12.345 seconds out". These are the only thing he hears while a long render runs. | Whole decibels with "minus" through `SpokenLevel.db`, and the output length through `SpokenTime`: "12 seconds 35 hundredths out". |
+
+Still holding decimals, each needing a decision: the effect control specs (`SpecControls.kt`, whose values step in tenths)
+and the ducking step fields (`DuckHelp.step`).
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
