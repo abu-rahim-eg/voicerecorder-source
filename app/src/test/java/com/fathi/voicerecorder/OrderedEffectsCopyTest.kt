@@ -24,8 +24,8 @@ class OrderedEffectsCopyTest {
     @Test
     fun everyNormalizeModeIsNamedTheWayItIsHeard() {
         assertEquals("Peak", normalizeModeLabel(Normalization.Mode.PEAK))
-        assertEquals("LUFS", normalizeModeLabel(Normalization.Mode.LUFS))
-        assertEquals("LUFS plus limiter", normalizeModeLabel(Normalization.Mode.LUFS_LIMITER))
+        assertEquals("Loudness units", normalizeModeLabel(Normalization.Mode.LUFS))
+        assertEquals("Loudness units plus limiter", normalizeModeLabel(Normalization.Mode.LUFS_LIMITER))
         val text = source("ui/OrderedEffectsEditor.kt")
         assertTrue("The ordered editor should name the mode through normalizeModeLabel", text.contains("normalizeModeLabel(mode)"))
         assertFalse("The raw enum name must not be read out", text.contains("mode.name.replace"))

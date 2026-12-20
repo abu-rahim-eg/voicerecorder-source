@@ -20,7 +20,7 @@ internal object Normalization {
    require(samplePeak>0) { "Silent audio has no sample peak to normalize" }
    request.target-20*log10(samplePeak)
   } else {
-   require(loudness!=null && loudness.lufs.isFinite() && loudness.truePeak.isFinite() && loudness.truePeak>0) { "LUFS is unavailable for silence or very short audio" }
+   require(loudness!=null && loudness.lufs.isFinite() && loudness.truePeak.isFinite() && loudness.truePeak>0) { "Loudness units are unavailable for silence or very short audio" }
    request.target-loudness.lufs
   }
   require(desired.isFinite())

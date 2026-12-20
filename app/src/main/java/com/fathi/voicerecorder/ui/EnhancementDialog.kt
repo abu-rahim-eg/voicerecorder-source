@@ -123,7 +123,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   } catch(e:Exception) {release();throw e}
   continuous?.matchLevels=levelMatch && timelinePair==null
   if(timelinePair!=null)continuous?.seekTo(0)
-  matchReport="Listening-only RMS attenuation: input "+gains.first+", output "+gains.second+". Removed stays the raw aligned difference. Not LUFS matching."
+  matchReport="Listening-only RMS attenuation: input "+gains.first+", output "+gains.second+". Removed stays the raw aligned difference. Not loudness matching."
   if(timelinePair!=null)matchReport="Changed timelines: input/result restart at zero; removed subtraction and RMS matching disabled. Later same-timeline stage comparisons remain available."
   listening=label
  }
@@ -170,8 +170,8 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
         val request=Normalization.Request(block.mode,block.target.toDoubleOrNull() ?: error("Enter target for every Normalize block"),if(block.mode!=Normalization.Mode.PEAK) block.ceiling.toDoubleOrNull() ?: error("Enter true-peak ceiling") else null)
         val result=next.renderNormalize(EnhancementSlots.normalize(position,index),request)
         val gain=com.fathi.voicerecorder.SpokenLevel.db(result.plan.appliedGainDb,"dB")
-        val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"true peak decibels") } ?: "sample-peak target "+(block.target.toDoubleOrNull()?.let { com.fathi.voicerecorder.SpokenLevel.db(it) } ?: block.target)
-        reports.add("Normalize "+(blocks.indexOf(block)+1)+": gain "+gain+" dB, "+achieved+(if(result.plan.capped) ". Requested LUFS target NOT reached because of ceiling/headroom." else ".")+" Later stages may change these values."+(if(block.mode==Normalization.Mode.LUFS_LIMITER)" Gain is the pre-limiter request, not a constant final gain. Compare achieved LUFS to target; limiting can prevent reaching it." else ""))
+        val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"loudness units")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"true peak decibels") } ?: "sample-peak target "+(block.target.toDoubleOrNull()?.let { com.fathi.voicerecorder.SpokenLevel.db(it) } ?: block.target)
+        reports.add("Normalize "+(blocks.indexOf(block)+1)+": gain "+gain+" dB, "+achieved+(if(result.plan.capped) ". Requested loudness target NOT reached because of ceiling/headroom." else ".")+" Later stages may change these values."+(if(block.mode==Normalization.Mode.LUFS_LIMITER)" Gain is the pre-limiter request, not a constant final gain. Compare achieved loudness to target; limiting can prevent reaching it." else ""))
        }
       }
       normalizeAt(0)
@@ -355,7 +355,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    Text("Render the chain once before opening temporary EQ stage preview. Opening the neutral editor starts a new neutral snapshot, so use the saved snapshot mute controls separately.")
    EffectValueControl("Equalizer app mix",eqMix,0..100,"%",!saving) { eqMix=it;invalidate() }
   }
-  Text("Dynamics order: compressor, saturation, de-esser after EQ, before fixed gain. Limiter runs last, after all Normalize blocks and peak match. Only explicit LUFS-plus-limiter Normalize mode includes its own limiter; otherwise Normalize is constant gain.")
+  Text("Dynamics order: compressor, saturation, de-esser after EQ, before fixed gain. Limiter runs last, after all Normalize blocks and peak match. Only the explicit loudness-plus-limiter Normalize mode includes its own limiter; otherwise Normalize is constant gain.")
   dynamics.forEach { block ->
    val kind=block.parameters.kind
    fun update(value: DynamicsBlock) { dynamics=dynamics.map { if(it.parameters.kind==kind)value else it };invalidate() }
@@ -374,8 +374,8 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   }
   Row { Checkbox(checked=usePeakMatch,enabled=!saving,onCheckedChange={ usePeakMatch=it;invalidate() });Text("Include original peak match stage") }
   if(usePeakMatch) BypassControl("Bypass original peak match stage",bypassMatch,!saving) { bypassMatch=it;invalidate() }
-  Text("Sample-peak match applies one constant gain to both channels so the result maximum sample magnitude matches the original WAV. Not perceived loudness, LUFS or true peak. Runs after fixed gain and can cancel its intended level. Off until you choose it. No original is changed.")
-  Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample decibels, not a true-peak ceiling. LUFS uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
+  Text("Sample-peak match applies one constant gain to both channels so the result maximum sample magnitude matches the original WAV. Not perceived loudness, not loudness units, not true peak. Runs after fixed gain and can cancel its intended level. Off until you choose it. No original is changed.")
+  Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample decibels, not a true-peak ceiling. The loudness mode uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
   Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below 48 kilohertz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
   TextButton(enabled=!saving && normalizers.size<64,onClick={ normalizers=normalizers+NormalizeBlock();invalidate() }) { Text("Add Normalize block") }
   normalizers.forEachIndexed { index,block ->
@@ -442,9 +442,9 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    measuring=true
    scope.launch {try {
     val measured=withContext(Dispatchers.IO) {val coroutine=kotlin.coroutines.coroutineContext;LoudnessWavAnalysis.measure(owner.latest()) {!coroutine.isActive}}
-    if(draft===owner && ready)finalMeasurement="Final measured result: "+com.fathi.voicerecorder.SpokenLevel.db(measured.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(measured.truePeakDb,"true peak decibels")+" (estimate). Maximum stage gain reductions are listed above."
+    if(draft===owner && ready)finalMeasurement="Final measured result: "+com.fathi.voicerecorder.SpokenLevel.db(measured.lufs,"loudness units")+", "+com.fathi.voicerecorder.SpokenLevel.db(measured.truePeakDb,"true peak decibels")+" (estimate). Maximum stage gain reductions are listed above."
    } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. The details are in the log.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
-  }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final LUFS and true peak")}
+  }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final loudness and true peak")}
   SpokenNotice(finalMeasurement)
   if(ready && !busy) dynamics.forEach { block ->
    TextButton(enabled=draft?.stagePair(block.slot)!=null,onClick={ draft?.stagePair(block.slot)?.let { compare(it,block.parameters.kind.label+" stage") } }) { Text(block.parameters.kind.label+" A/B") }

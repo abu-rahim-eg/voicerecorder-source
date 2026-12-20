@@ -154,8 +154,8 @@ internal fun OrderedEffectsEditor(title:String,initial:OrderedAudioEffects,onApp
 /** The three Normalize modes said the way they are heard, so the raw enum name never reaches the user. */
 internal fun normalizeModeLabel(mode: Normalization.Mode): String = when (mode) {
     Normalization.Mode.PEAK -> "Peak"
-    Normalization.Mode.LUFS -> "LUFS"
-    Normalization.Mode.LUFS_LIMITER -> "LUFS plus limiter"
+    Normalization.Mode.LUFS -> "Loudness units"
+    Normalization.Mode.LUFS_LIMITER -> "Loudness units plus limiter"
 }
 
 @Composable

@@ -307,7 +307,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                                                 fun db(value: Double): String = if (value == Double.NEGATIVE_INFINITY)
                                                     "Silence" else com.fathi.voicerecorder.SpokenLevel.db(value)
                                                 measurementResult = buildString {
-                                                    append("Sample-domain measurement only, not LUFS or true peak. Full-scale samples do not by themselves prove audible clipping.\n")
+                                                    append("Sample-domain measurement only, not loudness units or true peak. Full-scale samples do not by themselves prove audible clipping.\n")
                                                     result.channels.forEachIndexed { index, channel ->
                                                         append("\nChannel " + (index + 1) + ":\nSample peak: " + db(channel.peakDbfs))
                                                         append("\nRMS: " + db(channel.rmsDbfs))

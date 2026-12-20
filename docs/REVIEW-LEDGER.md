@@ -962,6 +962,14 @@ control now says dBFS as "decibels" and dBTP as "true peak decibels"; the true-p
 the final measurement line and the ceiling field label in the enhancement window; the true-peak line in the loudness
 summary; and the two refusals that named the ceiling, one of which also carried a dash instead of "minus".
 
+Then, also on the owner's word, LUFS: it was said as letters wherever a measured loudness was spoken. Every spoken
+loudness now says "loudness units" ("minus 18 loudness units"): the five loudness lines in the summary, the achieved line
+and the final measurement line in the enhancement window, the refusal that names it, the measure button, and the four
+explanation lines that named it in prose. The owner then settled the rest of it: the choice in the list says
+"Loudness units" and "Loudness units plus limiter", because he hears that list, and the loudness range says "4 and a half
+loudness units" instead of "LU". Rule 10 in the gate now says it for every unit: a spoken unit is said in words, and the
+abbreviation stays for the eye.
+
 ## What is left in the whole review
 
 Counted on 20 December at the end of pass 90: `app/src/main` holds 439 Kotlin files and 219 of them
