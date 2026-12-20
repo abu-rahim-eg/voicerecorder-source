@@ -147,6 +147,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
     var measurementResult by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var operationError by remember { mutableStateOf<String?>(null) }
+    val filesView = androidx.compose.ui.platform.LocalView.current
     val fmt = remember { SimpleDateFormat("EEEE yyyy-MM-dd HH:mm", Locale.ENGLISH) }
 
     fun reload() {
@@ -456,7 +457,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                 TextButton(onClick = {
                     if (!RecordingsRepo.delete(rec)) {
                         operationError = "Could not delete this recording. The file may be in use or unavailable."
-                    }
+                    } else filesView.announceForAccessibility("Deleted " + rec.name)
                     deleteTarget = null
                     reload()
                 }) { Text("Delete") }
@@ -511,7 +512,7 @@ private fun RenameDialog(rec: Recording, onDone: () -> Unit) {
                 val problem = com.fathi.voicerecorder.RecordingNames.renameProblem(rec.file, name)
                 when {
                     problem != null -> refuse(problem)
-                    RecordingsRepo.rename(rec, name) -> onDone()
+                    RecordingsRepo.rename(rec, name) -> { renameView.announceForAccessibility("Renamed to " + name.trim()); onDone() }
                     else -> refuse("Could not rename this recording. The file may be in use or unavailable.")
                 }
             }) {

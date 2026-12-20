@@ -590,6 +590,12 @@ read before anything is dismissed.
 | `ui/FilesScreen.kt` | yes | Typing in the search box filtered the list and said nothing. The only feedback was a line of text that appeared when nothing matched, and it was not a live region. A blind user typed a few letters and had no idea whether the search had found one recording, five, or none. | The count is said once he stops typing: "3 recordings match", "1 recording matches", "No recording matches". Nothing is said for an empty box or while the list is still loading. |
 | `test/RecordingDetailTest.kt` | extended | Nothing tested the sentence. | Zero, one and many. |
 
+## Pass 62: deleting and renaming a recording said nothing when it worked
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FilesScreen.kt` | yes | A delete that worked closed the window and said nothing, and a rename that worked closed its window and said nothing. He could not tell a finished delete from a window that closed by accident, and a delete cannot be undone. | Both say what happened: "Deleted rec_...", "Renamed to ...". The failure path is unchanged and already opens a window with the reason, which takes focus by its title. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
