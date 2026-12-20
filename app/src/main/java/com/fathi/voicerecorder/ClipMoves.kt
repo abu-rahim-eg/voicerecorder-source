@@ -1,7 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
-
 /** Moves for the clip panel. Pure helpers: how far, and where. The actual move still goes through the existing movement code
  * (locks, ripple, snap, undo). */
 internal object ClipMoves {
@@ -9,6 +7,10 @@ internal object ClipMoves {
   val t=requireNotNull(p.tracks.firstOrNull{tr->tr.clips.any{it.id==clipId}}){"Unknown clip"}
   return t to t.clips.first{it.id==clipId}
  }
+ /** The sentence for a mute toggle, from the state the clip is in after it. Muting a clip and being told "unmuted" is
+  * worse than silence: he cannot trust the state he cannot see. */
+ fun muteLine(name:String,mutedNow:Boolean)=name+(if(mutedNow)" muted" else " unmuted")
+
  /** Amount to move, in frames. Percent is of this clip's current length. */
  fun amountFrames(text:String,percentMode:Boolean,clipFrames:Long,rate:Int):Long{
   val f=if(percentMode){
@@ -28,7 +30,7 @@ internal object ClipMoves {
   val (t,c)=find(p,clipId)
   fun s(f:Long)=SpokenTime.position(f,p.rate)
   val src=p.sources.firstOrNull{it.id==c.sourceId}
-  val used=if(src==null)"" else ", uses "+String.format(Locale.US,"%.1f",c.frames*100.0/src.frames)+" percent of its source"
+  val used=if(src==null)"" else ", uses "+Math.round(c.frames*100.0/src.frames)+" percent of its source"
   return "Clip "+SpokenRefs.clip(p,clipId)+" on "+t.name+", start "+s(c.position)+", length "+s(c.frames)+", end "+s(c.position+c.frames)+used+if(c.muted)", muted" else ""
  }
  fun describeMove(delta:Long,newStart:Long,rate:Int):String=
@@ -39,7 +41,7 @@ internal object ClipMoves {
  fun trackLine(t:MultitrackProject.Track):String{
   val pan=Math.round(t.pan*100).toInt()
   val panText=if(pan==0)"pan center" else if(pan<0)"pan left "+(-pan)+" percent" else "pan right "+pan+" percent"
-  return "Track "+t.name+", volume "+String.format(Locale.US,"%.1f",t.gainDb)+" dB, "+panText+", "+(if(t.muted)"muted" else "not muted")+", "+(if(t.solo)"solo on" else "solo off")
+  return "Track "+t.name+", volume "+SpokenLevel.db(t.gainDb,"decibels")+", "+panText+", "+(if(t.muted)"muted" else "not muted")+", "+(if(t.solo)"solo on" else "solo off")
  }
  /** Track that next and previous start from: the single selected track, else the track of a single selected clip, else none. */
  fun currentTrackIndex(p:MultitrackProject,sel:MultitrackEdits.Selection):Int{
@@ -74,13 +76,13 @@ internal object ClipMoves {
   l+="End: "+sec(c.position+c.frames,r)
   l+="Source: "+(src?.reference ?: c.sourceId)
   l+="Source offset: "+sec(c.sourceStart,r)
-  if(src!=null)l+="Uses "+String.format(Locale.US,"%.1f",c.frames*100.0/src.frames)+" percent of the source"
-  l+="Gain: "+String.format(Locale.US,"%.1f",c.gainDb)+" dB"
+  if(src!=null)l+="Uses "+Math.round(c.frames*100.0/src.frames)+" percent of the source"
+  l+="Gain: "+SpokenLevel.db(c.gainDb,"decibels")
   l+="Muted: "+(if(c.muted)"yes" else "no")
   l+="Fade in: "+sec(c.fadeInFrames,r)
   l+="Fade out: "+sec(c.fadeOutFrames,r)
   l+="Fade curve: "+ClipFades.spoken(c.fadeCurve)
-  l+="Track gain: "+String.format(Locale.US,"%.1f",t.gainDb)+" dB"
+  l+="Track gain: "+SpokenLevel.db(t.gainDb,"decibels")
   val pan=Math.round(t.pan*100).toInt()
   l+="Track pan: "+(if(pan==0)"center" else if(pan<0)"left "+(-pan)+" percent" else "right "+pan+" percent")
   return l

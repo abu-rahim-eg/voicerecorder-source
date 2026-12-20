@@ -623,6 +623,16 @@ read before anything is dismissed.
 | `ui/OrderedFileEffectsDialog.kt` | yes | A save goes to Studio Pro/Exports. When that folder cannot be used, the result lands in the original file's folder or in the recordings folder instead, and the reason was written to the status line at the start of the render. The success line then replaced it, so he heard "Saved separate result: <name>" and nothing about the folder being a different one. A queued export had the same hole. He would look in the folder the window names and find nothing. | The reason is kept and carried into both the saved line and the queued line, so the sentence says the Exports folder was not used and where the file actually went. |
 | `test/ExportFolderNoticeTest.kt` | new | Nothing stopped the reason being dropped again. | Fails the build if the reason is not kept, or is missing from either line. |
 
+## Pass 66: the clip panel said the opposite of what it did, and read out decimals
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/MultitrackDialog.kt` | yes | The clip mute toggle changed the clip and then re-read the project to decide what to say, so it compared the state after the change with the word for the state before it: muting a clip said "unmuted", and unmuting said "muted". A blind user cannot see the clip to check. | The sentence is built from the state the toggle leaves the clip in, and the decision is a pure function so it can be tested: `ClipMoves.muteLine`. |
+| `ClipMoves.kt` | yes | The clip report and the clip properties list, both of which are read aloud, formatted numbers with one decimal: "uses 37.5 percent of its source", "Gain: -3.2 dB", "Track gain: 0.0 dB". A screen reader says a point, and the minus is a dash. | Whole percent, and whole decibels with "minus", through `SpokenLevel.db`. |
+| `test/ClipMovesTest.kt` | extended | Nothing tested the mute sentence, and the decimal guard only looked at the ui folder, so these lines were never checked. | Both mute states, and a check that none of these sentences holds a digit, a point and a digit. |
+
+The decimal guard still stops at the ui folder. Fourteen files in the core package format a decimal somewhere, and they need their own pass to sort spoken ones from internal ones.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

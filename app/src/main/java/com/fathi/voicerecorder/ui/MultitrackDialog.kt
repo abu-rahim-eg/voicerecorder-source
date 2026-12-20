@@ -428,7 +428,10 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   onEffects={e->project?.let{q->update(q.copy(effects=q.effects.copy(clips=if(e.items.isEmpty())q.effects.clips-cid else q.effects.clips+(cid to e))))}},
   onMoveLater={ids,delta->moveSelection(MultitrackEdits.Selection(clips=ids.toSet()),delta,movementRipple,null)!=null},
   onFades={fi,fo,cv->try{project?.let{q->update(ClipFades.set(q,cid,fi,fo,cv))}}catch(e:Exception){say(e.message ?: "Fade refused")}},
-  onMute={project?.let{q->update(q.copy(tracks=q.tracks.map{t->t.copy(clips=t.clips.map{c->if(c.id==cid)c.copy(muted=!c.muted) else c})}))};project?.let{q->say(SpokenRefs.clip(q,cid)+(if(q.tracks.flatMap{t->t.clips}.firstOrNull{c->c.id==cid}?.muted==true)" unmuted" else " muted"))}},
+  onMute={project?.let{q->
+   val nowMuted=q.tracks.flatMap{t->t.clips}.firstOrNull{c->c.id==cid}?.muted!=true
+   update(q.copy(tracks=q.tracks.map{t->t.copy(clips=t.clips.map{c->if(c.id==cid)c.copy(muted=!c.muted) else c})}))
+   say(ClipMoves.muteLine(SpokenRefs.clip(q,cid),nowMuted))}},
   onTransfer={target,atCursor->try{project?.let{q->val r=SelectionMoves.transfer(q,MultitrackEdits.Selection(clips=setOf(cid)),target,if(atCursor)hub.cursor() else null,movementLocks);update(r.project);say(SelectionMoves.speak(r.project,r,if(atCursor)"Clip moved to the other track, starting at the cursor" else "Clip moved to the other track, same start"))}}catch(e:Exception){say(e.message ?: "Clip transfer failed")}},
   onEq={project?.let{q->eqEdit=Triple("clip",cid,EqEngine().also{engine->q.eq.clips[cid]?.applyTo(engine)})}},
   onFilters={filterInitial=null;filterEdit="clip" to cid},onRemoveDecisions={removeDecision="clip" to cid},

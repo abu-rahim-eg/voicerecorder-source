@@ -51,4 +51,17 @@ class ClipMovesTest {
   assertEquals(40000L-16000L,ClipMoves.beforeNextDelta(p,"a"));assertNull(ClipMoves.beforeNextDelta(p,"b"))
   assertEquals(104000L,ClipMoves.afterNextDelta(p,"a")!!+0);assertNull(ClipMoves.afterNextDelta(p,"b"))
  }
+
+ @Test
+ fun aMuteToggleSaysTheStateItLeftTheClipIn(){
+  assertEquals("Clip 1 muted",ClipMoves.muteLine("Clip 1",true))
+  assertEquals("Clip 1 unmuted",ClipMoves.muteLine("Clip 1",false))
+ }
+
+ @Test
+ fun nothingInTheClipSentencesCarriesADecimal(){
+  val p=project()
+  val lines=ClipMoves.properties(p,"a")+listOf(ClipMoves.describe(p,"a"),ClipMoves.trackLine(p.tracks.first()))
+  for(line in lines) assertFalse(line,Regex("[0-9]\\.[0-9]").containsMatchIn(line))
+ }
 }
