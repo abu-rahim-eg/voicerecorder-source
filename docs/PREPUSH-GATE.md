@@ -19,9 +19,11 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
 
 ## What the gate checks
 
-- **Sweep.** Every string literal and every small expression the change removes from `app/src/main` must be gone from
+- **Sweep.** Every sentence-shaped string literal the change removes from `app/src/main` must be gone from
   `app/src/test`. A test still holding one fails the build. This is the class that produced three of the four red runs:
-  a stale expectation, or a guard pinning an expression that moved.
+  a stale expectation, or a guard pinning an expression that moved. Only literals of twenty-four characters or more are
+  swept: a unit suffix such as " milliseconds" or a field name such as "centre frequency" appears in dozens of tests
+  that have nothing to do with the change, and sweeping those made the gate cry wolf.
 - **Review list.** For every test line that asserts on an identifier the change touched, print it, so a composed
   sentence whose wording changed is read against the test before the push. This is the fourth red run's class.
 - **Structure.** Every Kotlin file the change touches must still balance its braces, brackets and parentheses. This is
@@ -38,7 +40,8 @@ Kept at `/downloads/tools/prepush-gate.py` on the working machine, and reproduce
 Three checks, all from the working diff of the app sources (main and test, because a test-only change can unbalance a
 file just as easily):
 
-1. SWEEP. Every string literal and every small expression the change removes must be gone from the test tree. A test
+1. SWEEP. Every sentence-shaped string literal (twenty-four characters or more) the change removes must be gone from
+   the test tree. A test
    still holding one will fail the build; this is the class of failure that produced three of today's four red runs.
 2. STRUCTURE. Every Kotlin file the change touches must still balance its braces, brackets and parentheses, in main and
    in test alike.
@@ -68,7 +71,11 @@ def removed_tokens(lines):
             continue
         body = line[1:]
         for m in re.finditer(r'"((?:[^"\\]|\\.){10,})"', body):
-            lits.add(m.group(1))
+            # Only sentence-shaped literals are swept. A unit suffix such as " milliseconds" or a field name such as
+            # "centre frequency" appears in dozens of tests that have nothing to do with the change, and sweeping those
+            # made the gate cry wolf. Every red this sweep has caught was a full sentence.
+            if len(m.group(1)) >= 24:
+                lits.add(m.group(1))
         for m in re.finditer(r'\b([a-z][A-Za-z0-9_]{4,})\b', body):
             idents.add(m.group(1))
     return lits, exprs, idents

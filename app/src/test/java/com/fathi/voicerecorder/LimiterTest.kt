@@ -105,7 +105,7 @@ class LimiterTest {
   val c=OrderedAudioEffects().add(listOf(K))
   val l=Limiter.fromLegacy(DynamicsAudio.Parameters(DynamicsAudio.Kind.LIMITER,ceilingDb=-40.0,lookaheadMs=50.0,releaseMs=5.0))
   assertEquals(-30.0,l.ceilingDb,0.0);assertEquals(10.0,l.lookaheadMs,0.0);assertEquals(10.0,l.releaseMs,0.0)
-  assertTrue(l.notice,l.notice.startsWith("Limiter opened from an older file"));assertTrue(l.notice.contains("ceiling -40 decibels moved to -30 decibels"));l.validate()}
+  assertTrue(l.notice,l.notice.startsWith("Limiter opened from an older file"));assertTrue(l.notice.contains("ceiling minus 40 decibels moved to minus 30 decibels"));l.validate()}
  @Test fun olderSaturationOversamplingMapsToOffOrEightTimes(){
   val c=OrderedAudioEffects().add(listOf(OrderedAudioEffects.Kind.SATURATION))
   val four=OrderedEffectsFile.decode(asV12(storedOversampling(c,4))).items.single().dynamics

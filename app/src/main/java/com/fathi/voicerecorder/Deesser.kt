@@ -53,16 +53,16 @@ internal object Deesser {
   val programRelease:Boolean=false,val autoMakeup:Boolean=false
  ) {
   fun validate(name:String) {
-   require(listOf(freqHz,thresholdDb,ratio,maxReductionDb,attackMs,releaseMs).all{it.isFinite()}){"Enter finite $name settings"}
-   require(freqHz in 3000.0..12000.0){"$name centre frequency must be 3000 to 12000 Hz"}
-   require(thresholdDb in -60.0..0.0){"$name threshold must be -60 to 0 dB"}
-   require(ratio in 1.0..20.0){"$name ratio must be 1 to 20"}
-   require(maxReductionDb in 0.0..30.0){"$name most reduction must be 0 to 30 dB"}
-   require(attackMs in 0.1..50.0){"$name attack must be 0.1 to 50 ms"}
-   require(releaseMs in 10.0..1000.0){"$name release must be 10 to 1000 ms"}
-   require(mixPct in 0..100){"$name mix must be 0 to 100 percent"}
-   require(holdMs.isFinite() && holdMs in 0.0..500.0){"$name hold must be 0 to 500 milliseconds"}
-   require(kneeDb.isFinite() && kneeDb in 0.0..24.0){"$name knee must be 0 to 24 decibels"}
+   require(listOf(freqHz,thresholdDb,ratio,maxReductionDb,attackMs,releaseMs).all{it.isFinite()}){"Every "+name+" setting has to be a real number. Nothing was changed."}
+   require(freqHz in 3000.0..12000.0){SettingsRefusal.say(name+" centre frequency", "from 3000 hertz to 12 kilohertz")}
+   require(thresholdDb in -60.0..0.0){SettingsRefusal.say(name+" threshold", "from minus 60 to 0 decibels")}
+   require(ratio in 1.0..20.0){SettingsRefusal.say(name+" ratio", "from 1 to 20")}
+   require(maxReductionDb in 0.0..30.0){SettingsRefusal.say(name+" most reduction", "from 0 to 30 decibels")}
+   require(attackMs in 0.1..50.0){SettingsRefusal.say(name+" attack", "from a tenth of a millisecond to 50 milliseconds")}
+   require(releaseMs in 10.0..1000.0){SettingsRefusal.say(name+" release", "from 10 milliseconds to 1 second")}
+   require(mixPct in 0..100){SettingsRefusal.say(name+" mix", "from 0 to 100 percent")}
+   require(holdMs in 0.0..500.0){SettingsRefusal.say(name+" hold", "from 0 to 500 milliseconds")}
+   require(kneeDb in 0.0..24.0){SettingsRefusal.say(name+" knee", "from 0 to 24 decibels")}
   }
   val works:Boolean get()=on && mixPct>0 && maxReductionDb>0.0
  }
@@ -82,8 +82,8 @@ internal object Deesser {
   fun validateFor(rate:Int,channels:Int) {
    validate()
    require(rate in 8000..192000 && channels in 1..2)
-   if(sh.on)require(sh.freqHz<rate*0.45){"Sibilant Sh centre frequency must be below 45% of this file's sample rate ("+(rate*0.45).toInt()+" Hz)"}
-   if(s.on)require(s.freqHz<rate*0.45){"Sibilant S centre frequency must be below 45% of this file's sample rate ("+(rate*0.45).toInt()+" Hz)"}
+   if(sh.on)require(sh.freqHz<rate*0.45){SettingsRefusal.say("Sibilant Sh centre frequency", "below 45 percent of this file's sample rate, which is "+Math.round(rate*0.45)+" hertz")}
+   if(s.on)require(s.freqHz<rate*0.45){SettingsRefusal.say("Sibilant S centre frequency", "below 45 percent of this file's sample rate, which is "+Math.round(rate*0.45)+" hertz")}
    if(midSide)require(channels==2){"De-esser mid and side needs a stereo file. This one has 1 channel."}
   }
   /** True when nothing would change. */
@@ -113,17 +113,17 @@ internal object Deesser {
  /** Builds the settings from the oldest saved de-esser (before the filter list had its own block). Out of range values are moved and said. */
  fun fromLegacy(d:DynamicsAudio.Parameters):Parameters {
   val notes=ArrayList<String>()
-  fun fit(name:String,value:Double,lo:Double,hi:Double,unit:String):Double{
+  fun fit(name:String,value:Double,lo:Double,hi:Double,say:(Double)->String):Double{
    val v=value.coerceIn(lo,hi)
-   if(v!=value)notes.add(name+" "+String.format(java.util.Locale.US,"%.4g",value)+unit+" moved to "+String.format(java.util.Locale.US,"%.4g",v)+unit)
+   if(v!=value)notes.add(name+" "+say(value)+" moved to "+say(v))
    return v
   }
-  val freq=fit("centre frequency",d.frequencyHz,3000.0,12000.0," hertz")
-  val threshold=fit("threshold",d.thresholdDb,-60.0,0.0," decibels")
-  val ratio=fit("ratio",d.ratio,1.0,20.0," to one")
-  val maxReduction=fit("most reduction",d.maximumReductionDb,0.0,30.0," decibels")
-  val attack=fit("attack",d.attackMs,0.1,50.0," milliseconds")
-  val release=fit("release",d.releaseMs,10.0,1000.0," milliseconds")
+  val freq=fit("centre frequency",d.frequencyHz,3000.0,12000.0){Math.round(it).toString()+" hertz"}
+  val threshold=fit("threshold",d.thresholdDb,-60.0,0.0){SpokenLevel.halfLevel(it)}
+  val ratio=fit("ratio",d.ratio,1.0,20.0){Math.round(it).toString()+" to one"}
+  val maxReduction=fit("most reduction",d.maximumReductionDb,0.0,30.0){SpokenLevel.halfLevel(it)}
+  val attack=fit("attack",d.attackMs,0.1,50.0){SpokenLevel.tenthsPhrase((it*10).roundToInt())}
+  val release=fit("release",d.releaseMs,10.0,1000.0){SpokenLevel.tenthsPhrase((it*10).roundToInt())}
   val low=freq.coerceIn(500.0,8000.0)
   return migrate(Legacy(freq,threshold,ratio,maxReduction,Detect.SINGLE_VOCAL,d.deessMode==DynamicsAudio.DeessMode.SPLIT_BAND,low,16000.0,0.0,attack,release,100,false,false,false,(d.mix*100.0).roundToInt().coerceIn(0,100),notes))
  }

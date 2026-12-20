@@ -50,39 +50,38 @@ internal object Limiter {
   val notice:String=""
  ) {
   fun validate() {
-   require(listOf(ceilingDb,lookaheadMs,attackMs,releaseMs,inputGainDb).all{it.isFinite()}){"Enter finite limiter settings"}
-   require(algorithm in 0..7){"Limiter algorithm must be one of 8"}
-   require(ceilingDb in -30.0..0.0){"Limiter output ceiling must be -30 to 0 dB"}
-   require(lookaheadMs in 0.0..10.0){"Limiter look-ahead must be 0 to 10 ms"}
-   require(attackMs in 0.0..10.0){"Limiter attack must be 0 to 10 ms"}
-   require(releaseMs in 10.0..1000.0){"Limiter release must be 10 to 1000 ms"}
-   require(linkPct in 0..100){"Limiter channel link must be 0 to 100 percent"}
-   require(oversample in 0..5){"Limiter oversampling must be off or 2 to 32 times"}
-   require(inputGainDb in -24.0..24.0){"Limiter input gain must be -24 to 24 dB"}
-   require(dither in 0..2){"Limiter dither must be off, 16 bit or 24 bit"}
-   require(mixPct in 0..100){"Limiter mix must be 0 to 100 percent"}
+   require(listOf(ceilingDb,lookaheadMs,attackMs,releaseMs,inputGainDb).all{it.isFinite()}){"Every limiter setting has to be a real number. Nothing was changed."}
+   require(algorithm in 0..7){SettingsRefusal.say("limiter algorithm", "one of the eight it offers")}
+   require(ceilingDb in -30.0..0.0){SettingsRefusal.say("output ceiling", "from minus 30 to 0 decibels")}
+   require(lookaheadMs in 0.0..10.0){SettingsRefusal.say("look-ahead", "from 0 to 10 milliseconds")}
+   require(attackMs in 0.0..10.0){SettingsRefusal.say("attack", "from 0 to 10 milliseconds")}
+   require(releaseMs in 10.0..1000.0){SettingsRefusal.say("release", "from 10 milliseconds to 1 second")}
+   require(linkPct in 0..100){SettingsRefusal.say("channel link", "from 0 to 100 percent")}
+   require(oversample in 0..5){SettingsRefusal.say("oversampling", "off or 2 to 32 times")}
+   require(inputGainDb in -24.0..24.0){SettingsRefusal.say("input gain", "from minus 24 to 24 decibels")}
+   require(dither in 0..2){SettingsRefusal.say("dither", "off, 16 bit or 24 bit")}
+   require(mixPct in 0..100){SettingsRefusal.say("mix", "from 0 to 100 percent")}
   }
   fun validateFor(rate:Int,channels:Int) {
    validate()
-   require(rate in 8000..192000 && channels in 1..2)
-   if(midSide)require(channels==2){"Limiter mid and side needs a stereo file. This one has 1 channel."}
+   require(rate in 8000..192000){"This file's sample rate is not one Studio Pro can work with. Nothing was changed."}
+   require(channels in 1..2){"This file has a channel count the limiter cannot work with. Nothing was changed."}
+   if(midSide)require(channels==2){"Mid and side needs a stereo file, and this one has "+channels+" channel"+(if(channels==1)"" else "s")+". Nothing was changed."}
   }
  }
 
  /** Builds the new settings from an older saved limiter. Out of range values are moved to the nearest end and said. */
- private fun fmt(v:Double):String=java.math.BigDecimal(v).round(java.math.MathContext(4)).stripTrailingZeros().toPlainString()
-
  fun fromLegacy(d:DynamicsAudio.Parameters):Parameters {
   val notes=ArrayList<String>()
-  fun fit(name:String,value:Double,lo:Double,hi:Double,unit:String):Double{
+  fun fit(name:String,value:Double,lo:Double,hi:Double,say:(Double)->String):Double{
    val v=value.coerceIn(lo,hi)
-   if(v!=value)notes.add(name+" "+fmt(value)+unit+" moved to "+fmt(v)+unit)
+   if(v!=value)notes.add(name+" "+say(value)+" moved to "+say(v))
    return v
   }
-  val ceiling=fit("ceiling",d.ceilingDb,-30.0,0.0," decibels")
-  val look=fit("look-ahead",d.lookaheadMs,0.0,10.0," milliseconds")
-  val attack=fit("attack",d.attackMs,0.0,10.0," milliseconds")
-  val release=fit("release",d.releaseMs,10.0,1000.0," milliseconds")
+  val ceiling=fit("ceiling",d.ceilingDb,-30.0,0.0){SpokenLevel.halfLevel(it)}
+  val look=fit("look-ahead",d.lookaheadMs,0.0,10.0){SpokenLevel.tenthsPhrase((it*10).roundToInt())}
+  val attack=fit("attack",d.attackMs,0.0,10.0){SpokenLevel.tenthsPhrase((it*10).roundToInt())}
+  val release=fit("release",d.releaseMs,10.0,1000.0){SpokenLevel.tenthsPhrase((it*10).roundToInt())}
   val factor=if(d.oversampling>=32)5 else if(d.oversampling>=16)4 else if(d.oversampling>=8)3 else if(d.oversampling>=4)2 else if(d.oversampling>=2)1 else 0
   val mix=(d.mix.coerceIn(0.0,1.0)*100).roundToInt()/5*5
   val note=if(notes.isEmpty())"" else "Limiter opened from an older file. "+notes.joinToString(", ")+"."

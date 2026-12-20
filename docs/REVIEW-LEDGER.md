@@ -772,6 +772,22 @@ Gate: sweep clean, structure clean, and the eleven lines the review list printed
 With this, no processor refuses a setting with a sentence that names no field. The four remaining places that still say
 "working input must be nonempty float WAV" are the next pass, not this one.
 
+## Pass 79: the de-esser and the limiter refused in abbreviations
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `Deesser.kt` | yes | Ten refusals read "Sibilant S threshold must be -60 to 0 dB", "attack must be 0.1 to 50 ms", "release must be 10 to 1000 ms", and the two band refusals read "below 45% of this file's sample rate (21600 Hz)". A dash where a minus belongs, "dB" and "ms" read out as letters, a decimal in a range, and no word about the file being left alone. The migration note that says what was moved used `%.4g`, which prints a large frequency as "1.6e+04". | Every refusal is a sentence: "The Sibilant S threshold has to be from minus 60 to 0 decibels. Nothing was changed.", "from a tenth of a millisecond to 50 milliseconds", "from 10 milliseconds to 1 second", "below 45 percent of this file's sample rate, which is 21600 hertz". The migration note says its numbers in words: "centre frequency 1500 hertz moved to 3000 hertz", "threshold minus 40 decibels moved to minus 60 decibels". |
+| `Limiter.kt` | yes | Eleven refusals in the same shape ("Limiter output ceiling must be -30 to 0 dB", "look-ahead must be 0 to 10 ms"), a `require(rate in 8000..192000 && channels in 1..2)` with no message at all, so a bad file said "Failed requirement", a mid-and-side refusal that hardcoded "1 channel", and the same `%.4g`-style note formatting. | Eleven named refusals in words, the sample-rate and channel checks with their own sentences, a mid-and-side sentence that counts the channels it actually found, and the migration note in words. |
+| `test/SettingsRefusalTest.kt` | extended | It covered the six processors of passes 77 and 78. | Nineteen more refusals asserted word for word, ten for the limiter and nine for the de-esser. |
+| `test/LimiterTest.kt` | one line | It pinned the old note, "ceiling -40 decibels moved to -30 decibels". | Expects "ceiling minus 40 decibels moved to minus 30 decibels", which is the same value said with a minus. |
+
+Gate: sweep clean (27 sentence literals removed, none left in the tests), structure clean (4 touched files balance),
+and the eleven lines the review list printed were read.
+
+The gate itself was corrected in this pass: it was sweeping every literal of ten characters or more, so a unit suffix
+like " milliseconds" made it fail on dozens of unrelated tests. It now sweeps only sentence-shaped literals, which is
+what every red it has caught actually was.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

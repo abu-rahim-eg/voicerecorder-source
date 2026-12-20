@@ -78,4 +78,29 @@ class SettingsRefusalTest {
   expect("attack", "from 0 to 2 seconds") { SpectralRegion.Settings(attackMs=2001.0).validate(48000) }
   expect("release", "from 1 millisecond to 5 seconds") { SpectralRegion.Settings(releaseMs=0.5).validate(48000) }
  }
+
+ @Test fun theLimiterRefusalsNameTheSetting() {
+  expect("limiter algorithm", "one of the eight it offers") { Limiter.Parameters(algorithm=8).validate() }
+  expect("output ceiling", "from minus 30 to 0 decibels") { Limiter.Parameters(ceilingDb=-31.0).validate() }
+  expect("look-ahead", "from 0 to 10 milliseconds") { Limiter.Parameters(lookaheadMs=11.0).validate() }
+  expect("attack", "from 0 to 10 milliseconds") { Limiter.Parameters(attackMs=11.0).validate() }
+  expect("release", "from 10 milliseconds to 1 second") { Limiter.Parameters(releaseMs=5.0).validate() }
+  expect("channel link", "from 0 to 100 percent") { Limiter.Parameters(linkPct=101).validate() }
+  expect("oversampling", "off or 2 to 32 times") { Limiter.Parameters(oversample=6).validate() }
+  expect("input gain", "from minus 24 to 24 decibels") { Limiter.Parameters(inputGainDb=25.0).validate() }
+  expect("dither", "off, 16 bit or 24 bit") { Limiter.Parameters(dither=3).validate() }
+  expect("mix", "from 0 to 100 percent") { Limiter.Parameters(mixPct=101).validate() }
+ }
+
+ @Test fun theDeEsserRefusalsNameTheSetting() {
+  expect("Sibilant S centre frequency", "from 3000 hertz to 12 kilohertz") { Deesser.Target(freqHz=2000.0).validate("Sibilant S") }
+  expect("Sibilant S threshold", "from minus 60 to 0 decibels") { Deesser.Target(thresholdDb=-61.0).validate("Sibilant S") }
+  expect("Sibilant S ratio", "from 1 to 20") { Deesser.Target(ratio=21.0).validate("Sibilant S") }
+  expect("Sibilant S most reduction", "from 0 to 30 decibels") { Deesser.Target(maxReductionDb=31.0).validate("Sibilant S") }
+  expect("Sibilant S attack", "from a tenth of a millisecond to 50 milliseconds") { Deesser.Target(attackMs=0.05).validate("Sibilant S") }
+  expect("Sibilant S release", "from 10 milliseconds to 1 second") { Deesser.Target(releaseMs=5000.0).validate("Sibilant S") }
+  expect("Sibilant S mix", "from 0 to 100 percent") { Deesser.Target(mixPct=-1).validate("Sibilant S") }
+  expect("Sibilant S hold", "from 0 to 500 milliseconds") { Deesser.Target(holdMs=501.0).validate("Sibilant S") }
+  expect("Sibilant S knee", "from 0 to 24 decibels") { Deesser.Target(kneeDb=25.0).validate("Sibilant S") }
+ }
 }
