@@ -13,7 +13,7 @@ internal object OrderedEffectsFile {
    o.writeInt(MAGIC);o.writeInt(15);o.writeBoolean(chain.bypass);o.writeInt(chain.items.size)
    for(i in chain.items){
     i.validate();o.writeUTF(i.id);o.writeUTF(i.kind.name);o.writeBoolean(i.bypass);o.writeInt(i.mix)
-    val eq=i.eq.encode().toByteArray(Charsets.UTF_8);require(eq.size<=1024*1024);o.writeInt(eq.size);o.write(eq)
+    val eq=i.eq.encode().toByteArray(Charsets.UTF_8);require(eq.size<=1024*1024){"The equaliser settings are too large to save. Nothing was changed."};o.writeInt(eq.size);o.write(eq)
     val d=i.dynamics;o.writeUTF(d.kind.name)
     listOf(d.thresholdDb,d.ratio,d.attackMs,d.releaseMs,d.kneeDb,d.makeupDb,d.driveDb,d.frequencyHz,d.maximumReductionDb,d.ceilingDb).forEach{o.writeDouble(it)}
     o.writeBoolean(d.truePeakGuard);o.writeDouble(d.lookaheadMs);o.writeInt(d.oversampling);o.writeUTF(d.detector.name);o.writeDouble(d.rmsWindowMs);o.writeUTF(d.deessMode.name);o.writeDouble(d.mix)
@@ -38,19 +38,19 @@ internal object OrderedEffectsFile {
     for(t in de.targets){o.writeBoolean(t.on);o.writeDouble(t.freqHz);o.writeInt(t.width.ordinal);listOf(t.thresholdDb,t.ratio,t.maxReductionDb,t.attackMs,t.releaseMs).forEach{o.writeDouble(it)};o.writeInt(t.mixPct);o.writeBoolean(t.listen);o.writeInt(t.detector.ordinal);o.writeDouble(t.holdMs);o.writeDouble(t.kneeDb);o.writeBoolean(t.programRelease);o.writeBoolean(t.autoMakeup)}
     o.writeInt(de.detect.ordinal);o.writeDouble(de.lookaheadMs);o.writeInt(de.stereoLinkPct);o.writeBoolean(de.midSide);o.writeBoolean(de.oversample)
     val li=i.lim;o.writeInt(li.algorithm);o.writeDouble(li.ceilingDb);o.writeBoolean(li.truePeak);o.writeDouble(li.lookaheadMs);o.writeDouble(li.attackMs);o.writeBoolean(li.autoRelease);o.writeDouble(li.releaseMs);o.writeInt(li.linkPct);o.writeBoolean(li.midSide);o.writeInt(li.oversample);o.writeDouble(li.inputGainDb);o.writeBoolean(li.unity);o.writeBoolean(li.dcFilter);o.writeBoolean(li.audition);o.writeInt(li.dither);o.writeBoolean(li.noiseShaping);o.writeInt(li.mixPct)
-    require(bytes.size()<=MAX_BYTES){"Filter decisions too large"}
+    require(bytes.size()<=MAX_BYTES){"These filter settings are too large to save. Nothing was changed."}
    }
   }
   return bytes.toByteArray()
  }
  fun decode(bytes:ByteArray):OrderedAudioEffects {
-  require(bytes.size<=MAX_BYTES){"Filter decisions too large"}
+  require(bytes.size<=MAX_BYTES){"These filter settings are too large to open. Nothing was changed."}
   return DataInputStream(ByteArrayInputStream(bytes)).use{d->
-   require(d.readInt()==MAGIC){"Unsupported filter decisions"};val version=d.readInt();require(version in 1..15){"Unsupported filter decisions"};val bypass=version>=2 && d.readBoolean()
-   val count=d.readInt();require(count in 0..64)
+   require(d.readInt()==MAGIC){"This is not a Studio Pro filter settings file. Nothing was changed."};val version=d.readInt();require(version in 1..15){"These filter settings were saved by a newer version of Studio Pro. Nothing was changed."};val bypass=version>=2 && d.readBoolean()
+   val count=d.readInt();require(count in 0..64){"This file has a filter count Studio Pro cannot read. Nothing was changed."}
    val items=List(count){
     val id=d.readUTF();val kind=OrderedAudioEffects.Kind.valueOf(d.readUTF());val bypass=d.readBoolean();val mix=d.readInt()
-    val length=d.readInt();require(length in 0..1024*1024 && length<=d.available()){ "Invalid EQ settings length" }
+    val length=d.readInt();require(length in 0..1024*1024 && length<=d.available()){ "The saved equaliser settings in this file are damaged. Nothing was changed." }
     val eqBytes=ByteArray(length);d.readFully(eqBytes);val eq=EqSnapshot.decode(eqBytes.toString(Charsets.UTF_8))
     val storedDynamics=DynamicsAudio.Parameters(DynamicsAudio.Kind.valueOf(d.readUTF()),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readDouble(),d.readBoolean(),d.readDouble(),d.readInt(),DynamicsAudio.Detector.valueOf(d.readUTF()),d.readDouble(),DynamicsAudio.DeessMode.valueOf(d.readUTF()),d.readDouble())
     val mappedOversampling=if(storedDynamics.oversampling<=2)1 else 8
@@ -71,19 +71,19 @@ internal object OrderedEffectsFile {
     val tempoPercent=if(version>=8)d.readInt() else 100;val pitchQuarters=if(version>=8)d.readInt() else 0;val keepPitch=if(version>=8)d.readBoolean() else true
     val balance=if(version>=9)d.readInt() else 0
     val crossfade=if(version>=10)CrossfadeAudio.Params(d.readLong(),d.readInt(),d.readBoolean()) else CrossfadeAudio.Params()
-    val pan=if(version>=11){val rangeCount=d.readInt();require(rangeCount in 0..PanRangeMute.MAX_RANGES){"Invalid pan range count"}
+    val pan=if(version>=11){val rangeCount=d.readInt();require(rangeCount in 0..PanRangeMute.MAX_RANGES){"This file has a pan range count Studio Pro cannot read. Nothing was changed."}
      val ranges=List(rangeCount){PanRangeMute.Range(if(d.readBoolean())PanRangeMute.Side.RIGHT else PanRangeMute.Side.LEFT,d.readInt(),d.readInt(),d.readInt(),d.readBoolean())}
      PanRangeMute.Parameters(ranges,d.readInt(),d.readInt(),d.readInt())} else PanRangeMute.Parameters()
     fun target(extended:Boolean):Deesser.Target{
-     val on=d.readBoolean();val freq=d.readDouble();val width=Deesser.Width.values()[d.readInt().also{require(it in 0..2){"Invalid de-esser width"}}]
+     val on=d.readBoolean();val freq=d.readDouble();val width=Deesser.Width.values()[d.readInt().also{require(it in 0..2){"The saved de-esser width is not one Studio Pro knows. Nothing was changed."}}]
      val thr=d.readDouble();val ratio=d.readDouble();val maxRed=d.readDouble();val attack=d.readDouble();val release=d.readDouble();val mix=d.readInt();val listen=d.readBoolean()
      if(!extended)return Deesser.Target(on,freq,width,thr,ratio,maxRed,attack,release,mix,listen)
-     val det=Deesser.LevelDetector.values()[d.readInt().also{require(it in 0..1){"Invalid de-esser detector"}}]
+     val det=Deesser.LevelDetector.values()[d.readInt().also{require(it in 0..1){"The saved de-esser detector is not one Studio Pro knows. Nothing was changed."}}]
      return Deesser.Target(on,freq,width,thr,ratio,maxRed,attack,release,mix,listen,det,d.readDouble(),d.readDouble(),d.readBoolean(),d.readBoolean())
     }
-    val deess=if(version>=15){val sh=target(true);val sTarget=target(true);val mode=d.readInt();require(mode in 0..1){"Invalid de-esser detection"}
+    val deess=if(version>=15){val sh=target(true);val sTarget=target(true);val mode=d.readInt();require(mode in 0..1){"The saved de-esser detection mode is not one Studio Pro knows. Nothing was changed."}
       val q=Deesser.Parameters(sh,sTarget,Deesser.Detect.values()[mode],d.readDouble(),d.readInt(),d.readBoolean(),d.readBoolean());q.validate();q}
-     else if(version>=14){val sh=target(false);val sTarget=target(false);val mode=d.readInt();require(mode in 0..1){"Invalid de-esser detection"}
+     else if(version>=14){val sh=target(false);val sTarget=target(false);val mode=d.readInt();require(mode in 0..1){"The saved de-esser detection mode is not one Studio Pro knows. Nothing was changed."}
       val q=Deesser.Parameters(sh,sTarget,Deesser.Detect.values()[mode],d.readDouble(),d.readInt(),d.readBoolean(),d.readBoolean())
       val opened=if(kind==OrderedAudioEffects.Kind.DEESSER)q.copy(notice="De-esser opened from a file with 25 controls. Detector, hold, knee, release behaviour and make-up are now set for each target and start at peak, no hold, 6 decibels of knee, fixed release and no make-up.") else q
       opened.validate();opened}
@@ -94,7 +94,7 @@ internal object OrderedEffectsFile {
      else if(kind==OrderedAudioEffects.Kind.LIMITER)Limiter.fromLegacy(storedDynamics) else Limiter.Parameters()
     OrderedAudioEffects.Item(id,kind,bypass,mix,eq,dynamic,click,hum,interval,silero,gaps,gain,Normalization.Request(mode,target,ceiling),start,end,df,gate,mb,fade,trimStart,trimEnd,tempoPercent,pitchQuarters,keepPitch,balance,crossfade,pan,deess,lim)
    }
-   require(d.read()==-1){"Unexpected filter decision data"}
+   require(d.read()==-1){"This file has extra data after the filter settings. Nothing was changed."}
    OrderedAudioEffects(items,bypass)
   }
  }

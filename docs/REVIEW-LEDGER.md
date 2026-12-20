@@ -788,6 +788,19 @@ The gate itself was corrected in this pass: it was sweeping every literal of ten
 like " milliseconds" made it fail on dozens of unrelated tests. It now sweeps only sentence-shaped literals, which is
 what every red it has caught actually was.
 
+## Pass 80: a damaged filter block said "Filter decisions too large"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `OrderedEffectsFile.kt` | yes | Ten refusals that reach him when a saved filter chain cannot be opened or saved, and not one of them says what happened or that his file was left alone: a bare phrase for a block that is too large, one for a file that is not a filter file at all, one for a newer version, a damaged equaliser block, a pan range count, three for a de-esser value Studio Pro does not know, and trailing data. Worse, the filter count check had no message at all, so a damaged block was heard as the bare failed-check line Kotlin gives. | Every refusal is a sentence that says what happened and that nothing was changed: "These filter settings are too large to open. Nothing was changed.", "These filter settings were saved by a newer version of Studio Pro. Nothing was changed.", "The saved equaliser settings in this file are damaged. Nothing was changed.", "This file has a filter count Studio Pro cannot read. Nothing was changed.", "The saved de-esser width is not one Studio Pro knows. Nothing was changed.", and the rest in the same shape. |
+| `test/OrderedEffectsFileRefusalTest.kt` | new | Nothing guarded these refusals. | Reads the source file and fails if any refusal in it does not end by saying nothing was changed. |
+
+Gate: sweep clean (6 literals removed, none left in the tests), structure clean, and the seventeen lines the review list
+printed were read.
+
+The gate earned its keep twice in this pass: it caught the new test quoting the removed phrases in its own comment, and
+it caught two unbalanced parentheses in that test, one from a bare "(" inside a string.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
