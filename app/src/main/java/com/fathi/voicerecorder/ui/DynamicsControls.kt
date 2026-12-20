@@ -42,8 +42,8 @@ internal fun DynamicsControls(p: DynamicsAudio.Parameters,enabled: Boolean,onCha
         if(p.kind==DynamicsAudio.Kind.SATURATION) EffectValueControl("Saturation drive",p.driveDb.toInt(),0..30," dB",enabled) { onChange(p.copy(driveDb=it.toDouble())) }
         if(p.kind==DynamicsAudio.Kind.DEESSER) {
             Text("S and SH are starting ranges, not letter recognition. Choose a target, then tune frequency and maximum reduction by listening. Only the selected setting is applied; use different passes if both need different treatment.")
-            TextButton(enabled=enabled,onClick={onChange(p.copy(frequencyHz=7500.0,maximumReductionDb=6.0))}) {Text("S target preset: 7500 Hz, maximum 6 dB reduction")}
-            TextButton(enabled=enabled,onClick={onChange(p.copy(frequencyHz=4000.0,maximumReductionDb=6.0))}) {Text("SH target preset: 4000 Hz, maximum 6 dB reduction")}
+            TextButton(enabled=enabled,onClick={onChange(p.copy(frequencyHz=7500.0,maximumReductionDb=6.0))}) {Text("S target preset: 7500 Hz, maximum 6 decibels reduction")}
+            TextButton(enabled=enabled,onClick={onChange(p.copy(frequencyHz=4000.0,maximumReductionDb=6.0))}) {Text("SH target preset: 4000 Hz, maximum 6 decibels reduction")}
             EffectValueControl("De-esser detector frequency",p.frequencyHz.toInt(),1000..16000," Hz (must fit file rate)",enabled) { onChange(p.copy(frequencyHz=it.toDouble())) }
             EffectValueControl("De-esser maximum reduction",p.maximumReductionDb.toInt(),0..40," dB",enabled) { onChange(p.copy(maximumReductionDb=it.toDouble())) }
         }

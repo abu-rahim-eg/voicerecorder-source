@@ -935,12 +935,33 @@ Repaired the same hour: the first attempt at the ratio rewrote the wording to "4
 never said. Run 50631109063 failed on the two tests that hold the app's own form. The ratio went back to "4 to 1" with
 only the decimal removed, and rule 9 in the gate now says a pass changes the fault and never the wording that works.
 
+## Pass 90: the shared value control said its unit with letters and symbols
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/EffectValueControl.kt` | whole file | Every integer effect value in the interface is built by this one control, and it printed the unit exactly as it was written: " dB", " ms", " Hz", "%", ":1". A screen reader says those as letters and symbols, so a band attack of 20 was "twenty m s", a gate threshold of minus 40 was "minus forty d B", and a wet mix of 50 was "fifty percent sign". Eighty-one call sites across the ui package used a letter or symbol unit, which is the whole of this class in one place. | One function now says the unit in words: decibels, milliseconds, hertz, percent, "to 1", "decibels per octave". A unit already written in words is left exactly as it is, and the two letter-named units dBTP and dBFS stay as they are, because that is the name he hears for them everywhere else. |
+| `ui/MultibandControls.kt` | whole file | The band ratio was labelled "Band ratio x10" with the unit "/10 :1", so it was read as "x ten" and "slash ten colon one"; the three slope buttons said "12 dB/octave". | "Band ratio" with "tenths to 1", so it says "Band ratio: 40 tenths to 1", and the slope buttons say "12 decibels per octave". |
+| `ui/MicGateControls.kt` | whole file | Seven values, five of them with a letter unit: hysteresis " dB below opening threshold", attenuation " dB", attack, hold and release " ms", amount "%". | All of them through the shared control's wording: decibels below opening threshold, decibels, milliseconds, percent. |
+| `ui/DynamicsControls.kt` | whole file | Every value carried a letter or symbol unit, and the two de-esser presets said "maximum 6 dB reduction". | The units are words through the shared control, and the presets say "maximum 6 decibels reduction". |
+| `ui/DeepFilterControls.kt` | whole file | Four values with " dB", and the explanation lines he hears said "0 dB attenuation", "100 dB means no attenuation cap" and "-100 to 100 dB". | The values say decibels through the shared control, and the lines say "0 decibels of attenuation", "100 decibels" and "minus 100 to 100 decibels". |
+| `ui/SelectedTargetCommands.kt` | the track and clip sections | Track gain and clip gain said " dB". | Decibels, through the shared control. |
+| `ui/ClipPanelDialog.kt` | whole file | The two gain buttons said "Gain minus 1 dB" and "Gain plus 1 dB", and their spoken description ended with the clip gain cut to a whole number and signed with a dash: "now -6 decibels". | "Gain minus 1 decibel", "Gain plus 1 decibel", and the description says the level through the level helper: "minus 6 and a half decibels". |
+| `test/SpokenSpacingTest.kt` | the two DeepFilter pins | Both pinned the old wording. | Updated to the new wording; the spacing property they guard is the same. |
+
+Also read this pass, line by line, with nothing to change in them: `ui/MixPairFields.kt`, `ui/PanRangeSoloDialog.kt`,
+`ui/ModelFolderPrompt.kt`, `ui/AudioImportDialog.kt`. The other unread files in `ui` were scanned for a spoken unit, a
+decimal formatter, a dash before a number and a machine name, and nothing else was found in them; they are not yet read
+line by line, and the closing count below does not include them.
+
+Gate: sweep clean (4 literals removed, none left in the tests), structure clean (6 touched files), spacing guard clean
+after the two pins were updated, and the nineteen assertion lines the review list printed were read.
+
 ## What is left in the whole review
 
-Counted on 20 December at the end of pass 89: `app/src/main` holds 439 Kotlin files and 213 of them are named in this
-ledger; `app/src/test` holds 315 and 36 are named. The rest of the main sources are still unread, and the order stays
-the audio core first, then the capture and export paths, then the windows, one pass at a time, each pass written down
-here with what it covered and what it did not.
+Counted on 20 December at the end of pass 90: `app/src/main` holds 439 Kotlin files and 219 of them
+are named in this ledger; `app/src/test` holds 315 and 38 are named. The rest of the main sources are
+still unread, and the order stays the audio core first, then the capture and export paths, then the windows, one pass at
+a time, each pass written down here with what it covered and what it did not.
 
 The classes this review has been working through, so the next pass can pick up where this one stopped:
 - A refusal that names no field, or says a machine word, or leaves the listener unsure whether his file was touched.

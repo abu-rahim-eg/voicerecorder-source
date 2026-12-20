@@ -72,8 +72,8 @@ internal fun ClipPanelDialog(
                 Text("Edges and level")
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(onClick = onEdges) { Text("Edit clip edges") }
-                    TextButton(onClick = { onGain(maxOf(-60.0, clip.gainDb - 1.0)) }, modifier = Modifier.semantics { contentDescription = "Clip gain down one decibel, now " + clip.gainDb.toInt() + " decibels" }) { Text("Gain minus 1 dB") }
-                    TextButton(onClick = { onGain(minOf(12.0, clip.gainDb + 1.0)) }, modifier = Modifier.semantics { contentDescription = "Clip gain up one decibel, now " + clip.gainDb.toInt() + " decibels" }) { Text("Gain plus 1 dB") }
+                    TextButton(onClick = { onGain(maxOf(-60.0, clip.gainDb - 1.0)) }, modifier = Modifier.semantics { contentDescription = "Clip gain down one decibel, now " + SpokenLevel.halfLevel(clip.gainDb) }) { Text("Gain minus 1 decibel") }
+                    TextButton(onClick = { onGain(minOf(12.0, clip.gainDb + 1.0)) }, modifier = Modifier.semantics { contentDescription = "Clip gain up one decibel, now " + SpokenLevel.halfLevel(clip.gainDb) }) { Text("Gain plus 1 decibel") }
                     TextButton(onClick = onMute) { Text(if (clip.muted) "Unmute clip" else "Mute clip") }
                 }
                 SpeedPitchSection("Speed and pitch, applied as you type", project.effects.clips[clipId], clip.frames, project.rate,

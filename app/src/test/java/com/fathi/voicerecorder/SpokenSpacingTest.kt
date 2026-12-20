@@ -56,7 +56,7 @@ class SpokenSpacingTest {
         fixed("ui/WaveformNavigation.kt", "Local peaks: 20 ms", "Local peaks:20ms")
         fixed("ui/MultibandControls.kt", "static 0 decibels", "static0dBFS")
         fixed("ui/MultibandControls.kt", "is 5 ms look-ahead, 100 ms release", "is5ms look-ahead,100ms release")
-        fixed("ui/DeepFilterControls.kt", "range -100 to 100 dB", "range-100 to100dB")
+        fixed("ui/DeepFilterControls.kt", "range minus 100 to 100 decibels", "range minus 100 to100decibels")
     }
 
     @Test
@@ -73,7 +73,7 @@ class SpokenSpacingTest {
 
     @Test
     fun theStageAndModelNoticesSayTheirNumbersSeparately() {
-        fixed("ui/DeepFilterControls.kt", "App wet mix is separate. 0 dB attenuation is unchanged audio; 100 dB means", "separate.0dB")
+        fixed("ui/DeepFilterControls.kt", "App wet mix is separate. 0 decibels of attenuation is unchanged audio; 100 decibels means", "separate.0decibels")
         fixed("ui/DeepFilterControls.kt", "supports beta 0 to 1", "supports beta0 to1")
         fixed("ui/EnhancementDialog.kt", "conversion below 48 kilohertz", "conversion below48 kHz")
         fixed("ui/GapStageControls.kt", "Amount 0 preserves time; 100 applies", "Amount0 preserves time;100 applies")

@@ -11,7 +11,7 @@ internal fun MultibandControls(p:MultibandCompressor.Parameters,onChange:(Multib
   Text("Presets are input-dependent starting values, not loudness targets. Loading resets other multiband settings, auto makeup off.")
   EffectValueControl("Low/mid crossover",p.lowHz,20..20000," Hz",true){onChange(p.copy(lowHz=it))}
   EffectValueControl("Mid/high crossover",p.highHz,40..30000," Hz",true){onChange(p.copy(highHz=it))}
-  for(slope in listOf(12,24,48))TextButton(onClick={onChange(p.copy(slope=slope))}){Text((if(p.slope==slope)"Selected " else "")+slope+" dB/octave")}
+  for(slope in listOf(12,24,48))TextButton(onClick={onChange(p.copy(slope=slope))}){Text((if(p.slope==slope)"Selected " else "")+slope+" decibels per octave")}
   DynamicsAudio.Detector.values().forEach{d->TextButton(onClick={onChange(p.copy(detector=d))}){Text((if(p.detector==d)"Selected " else "")+d.name+" detector")}}
   if(p.detector==DynamicsAudio.Detector.RMS)EffectValueControl("RMS detector time",p.rmsMs,1..200," ms",true){onChange(p.copy(rmsMs=it))}
   BypassControl("Link threshold, ratio, times, knee and makeup edits across bands",p.linkBands){onChange(p.copy(linkBands=it))}
@@ -22,7 +22,7 @@ internal fun MultibandControls(p:MultibandCompressor.Parameters,onChange:(Multib
    BypassControl("Link stereo detector band "+(index+1),b.stereoLink){onChange(p.copy(bands=p.bands.mapIndexed{i,v->if(i==index)v.copy(stereoLink=it)else v}))}
    fun update(next:MultibandCompressor.Band){onChange(p.replaceBand(index,next))}
    EffectValueControl("Band threshold",b.thresholdDb.toInt(),-80..0," decibels",true){update(b.copy(thresholdDb=it.toDouble()))}
-   EffectValueControl("Band ratio x10",(b.ratio*10).toInt(),10..400," /10 :1",true){update(b.copy(ratio=it/10.0))}
+   EffectValueControl("Band ratio",(b.ratio*10).toInt(),10..400," tenths to 1",true){update(b.copy(ratio=it/10.0))}
    EffectValueControl("Band attack",b.attackMs.toInt(),0..1000," ms",true){update(b.copy(attackMs=it.toDouble()))}
    EffectValueControl("Band release",b.releaseMs.toInt(),1..5000," ms",true){update(b.copy(releaseMs=it.toDouble()))}
    EffectValueControl("Band knee",b.kneeDb.toInt(),0..24," dB",true){update(b.copy(kneeDb=it.toDouble()))}
