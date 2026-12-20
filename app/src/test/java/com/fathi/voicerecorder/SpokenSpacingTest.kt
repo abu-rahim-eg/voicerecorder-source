@@ -52,7 +52,7 @@ class SpokenSpacingTest {
         fixed("ui/SileroControls.kt", "decisions have 32 ms resolution", "decisions have32ms")
         fixed("ui/LiveSilenceControls.kt", "measured in 20 ms windows", "measured in20ms")
         fixed("ui/WaveformNavigation.kt", "Waveform landmarks, read-only", "Waveform landmarks,read-only")
-        fixed("ui/WaveformNavigation.kt", "at least 200 ms at or below -60 decibels", "at least200ms at/below-60dBFS")
+        fixed("ui/WaveformNavigation.kt", "at least 200 ms at or below minus 60 decibels", "at least200ms at/below-60dBFS")
         fixed("ui/WaveformNavigation.kt", "Local peaks: 20 ms", "Local peaks:20ms")
         fixed("ui/MultibandControls.kt", "static 0 decibels", "static0dBFS")
         fixed("ui/MultibandControls.kt", "is 5 ms look-ahead, 100 ms release", "is5ms look-ahead,100ms release")

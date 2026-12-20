@@ -905,6 +905,16 @@ somewhere in `app/src/main` before looking at the tests.
 Gate: sweep clean (10 literals removed, none left in the tests), structure clean (21 touched files), spacing guard clean,
 and the thirty-one lines the review list printed were read.
 
+## Pass 87: the trim panel said "-60 dB", a dash and two letters
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FileTrimPanel.kt` | yes | Five lines about the silence threshold read "-60 dB": the spoken result "Everything is quieter than -60 dB, nothing changed", the refusal "No silence to trim at -60 dB", the button text, the announcement when the threshold changes, and the label that shows the current one. A dash is read as a dash, and the letters as letters. | Every one goes through the level helper now: "quieter than minus 60 decibels", "No silence to trim at minus 60 decibels", "Silence threshold minus 60 decibels", and the button says "50 milliseconds kept". |
+| `ui/WaveformNavigation.kt` | the landmark line | The landmark note read "at least 200 ms at or below -60 decibels", the one place left where a level was written with a hyphen. | "at or below minus 60 decibels", and the spacing pin with it. |
+
+Gate: sweep clean, structure clean (3 touched files), spacing guard clean, and the five lines the review list printed
+were read.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

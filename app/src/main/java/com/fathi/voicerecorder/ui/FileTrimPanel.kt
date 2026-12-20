@@ -90,10 +90,10 @@ internal fun FileTrimPanel(file: File) {
     fun trimSilence() { val p0 = planNow.value ?: return; stopPlay(); message = null
         scope.launch { try {
             val found = withContext(Dispatchers.IO) { val c = currentCoroutineContext(); SilenceTrim.find(inputFor { !c.isActive }, silenceDb) }
-            if (found == null) { say("Everything is quieter than " + silenceDb + " dB, nothing changed"); return@launch }
+            if (found == null) { say("Everything is quieter than " + SpokenLevel.db(silenceDb.toDouble()) + ", nothing changed"); return@launch }
             val p = planNow.value ?: p0
             val next = p.reset().withEnd(found.second).withStart(found.first)
-            if (next == p) say("No silence to trim at " + silenceDb + " dB") else { change(next, true, false)
+            if (next == p) say("No silence to trim at " + SpokenLevel.db(silenceDb.toDouble())) else { change(next, true, false)
                 say("Trimmed silence: start " + spokenTime(next.startFrame, next.rate) + ", end " + spokenTime(next.endFrame, next.rate) + ". Adjust by ear, or undo.") }
         } catch (e: CancellationException) { throw e } catch (e: Throwable) { say(e.message ?: "Silence trim failed"); AppLog.error("Silence trim failed", e) } } }
     fun apply() { val p = plan ?: return; stopPlay(); busy = true; progress = 0f; message = null
@@ -126,8 +126,8 @@ internal fun FileTrimPanel(file: File) {
             TextButton(onClick = { playKept() }) { Text("Play kept part") }
             TextButton(enabled = !p.isUntouched, onClick = { playDeleted() }) { Text("Play deleted part") }
             TextButton(enabled = history.isNotEmpty(), onClick = { val last = history.removeAt(history.lastIndex); change(last, false) }) { Text("Undo last change") }
-            TextButton(onClick = { trimSilence() }) { Text("Trim silence at start and end (quieter than " + silenceDb + " dB, 50 ms kept)") }
-            TextButton(onClick = { val all = SilenceTrim.CHOICES_DB; silenceDb = all[(all.indexOf(silenceDb) + 1) % all.size]; view.announceForAccessibility("Silence threshold " + silenceDb + " dB") }) { Text("Change silence threshold, now " + silenceDb + " dB") }
+            TextButton(onClick = { trimSilence() }) { Text("Trim silence at start and end, quieter than " + SpokenLevel.db(silenceDb.toDouble()) + ", 50 milliseconds kept") }
+            TextButton(onClick = { val all = SilenceTrim.CHOICES_DB; silenceDb = all[(all.indexOf(silenceDb) + 1) % all.size]; view.announceForAccessibility("Silence threshold " + SpokenLevel.db(silenceDb.toDouble())) }) { Text("Change silence threshold, now " + SpokenLevel.db(silenceDb.toDouble())) }
             TextButton(enabled = !p.isUntouched, onClick = { change(p.reset(), true); say("Back to the original, nothing cut") }) { Text("Reset to original") }
             TextButton(enabled = !p.isUntouched, onClick = { apply() }) { Text("Apply to a new copy: cut " + SpokenTime.length(p.cutStartMs) + " from the start and " + SpokenTime.length(p.cutEndMs) + " from the end") }
         }

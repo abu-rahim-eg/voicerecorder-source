@@ -11,6 +11,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 14:22 | 4c18865 | **success** | 50622209773 | Green. Carries pass 86: every spoken level says decibels instead of the four letters, the level helper's default unit with it, and the automatic noise search no longer reads a level or a ratio with a decimal. |
+| 2026-12-20 14:22 | 142e421 | cancelled | 50622111823 | Overtaken by the pass 86 push. Not a code result: it is the docs commit that recorded stage en559, and its tree is inside 4c18865. |
 | 2026-12-20 13:58 | 3aacc95 | **success** | 50620601735 | Green. Carries pass 85: the gap summary, the noise gate summary and the EQ slope say decibels instead of the letters, and the sweep no longer treats a literal that still lives in the main sources as removed. |
 | 2026-12-20 13:42 | f85e599 | **success** | 50618235700 | Green. Carries pass 84: every remaining spoken sample rate is said in words, so a search of the main sources finds no rate written with the two-letter form. |
 | 2026-12-20 13:17 | 096af1a | **success** | 50615920863 | Green. The docs commit that recorded stage en558. |
