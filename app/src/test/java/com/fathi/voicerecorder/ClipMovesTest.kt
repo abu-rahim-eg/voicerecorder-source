@@ -24,12 +24,12 @@ class ClipMovesTest {
   val m=MultitrackEdits.move(p,MultitrackEdits.Selection(clips=setOf("b")),d,MultitrackEdits.Ripple.OFF,emptySet()).project
   assertEquals(16000L,m.tracks[0].clips[1].position)
   assertTrue(ClipMoves.describe(p,"b").contains("start 5 seconds, length 8 seconds, end 13 seconds"))
-  assertTrue(ClipMoves.describe(p,"b").contains("6.4 percent of its source"))
+  assertTrue(ClipMoves.describe(p,"b").contains("6 percent of its source"))
   assertTrue(ClipMoves.describeMove(-24000,16000,8000).startsWith("Earlier by 3 seconds. Start 2 seconds"))
  }
  @Test fun osaraTrackLineClipCursorAndRegion(){
   val p=project()
-  assertEquals("Track T, volume 0.0 dB, pan center, not muted, solo off",ClipMoves.trackLine(p.tracks[0]))
+  assertEquals("Track T, volume 0 decibels, pan center, not muted, solo off",ClipMoves.trackLine(p.tracks[0]))
   assertTrue(ClipMoves.trackLine(p.tracks[0].copy(pan=-0.25,muted=true,solo=true,gainDb=-3.0)).contains("pan left 25 percent, muted, solo on"))
   val none=MultitrackEdits.Selection()
   assertEquals("T",ClipMoves.neighborTrack(p,none,1)?.name)
