@@ -609,6 +609,13 @@ read before anything is dismissed.
 | `test/SpokenLevelTest.kt` | extended | Nothing tested a peak, and the decimal guard only looked for explicit `%.1f` formats, so a raw `Double` went straight into a sentence. | Peak cases, and a guard that fails the build when a peak or an overrange count is put into a sentence without the helper. |
 | `test/SpokenFormatTest.kt` | new | Nothing tested a rate or a channel count. | The four spoken forms, and a guard against speaking a rate through the on-screen label. |
 
+## Pass 64: the project window finished things in silence
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/MultitrackDialog.kt` | yes | The line at the bottom of the window holds the answer to almost every action in it: a saved mixed master, a saved project, a private checkpoint, a restored checkpoint, an opened project, a linked WAV, a relinked source, a rendered preview, a track or clip heard alone, a filter bypassed, undo and redo. That line is plain text, not a live region, and nothing announced it. So a render that took a minute, or a save he was told to make, ended with the window unchanged and no word. Only two of those paths announced anything. | One spoken status sets the line and says it, and every outcome goes through it. The three lines that stay silent are the routine "Project changed" line, the move line whose callers already speak the result, and the auto-save line that announces a short "Auto-saved". The saved master and the bounced file are also named by file name and the recordings folder instead of a full path read out slash by slash. |
+| `test/ProjectWindowSpeechTest.kt` | new | Nothing stopped a new outcome going back to the silent line. | Fails the build if the spoken status goes away, and if a fourth silent `status=` line appears. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

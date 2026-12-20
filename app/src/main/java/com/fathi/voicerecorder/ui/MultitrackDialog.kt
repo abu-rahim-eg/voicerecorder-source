@@ -116,6 +116,9 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  val operationOwner=remember{ProjectOperationOwner({DraftWorkspace.remove(directory)},{error->AppLog.error("Multitrack ownership cleanup failed",error)})}
  DisposableEffect(Unit){onDispose{operationOwner.dispose()}}
  fun update(value:MultitrackProject){redoStack=emptyList();history=(history+listOf(project)).takeLast(20);project=value;preview=null;previewPlain=null;abPlain=false;sourceStatus=null;status="Project changed. Render preview to hear current settings.";issue=null}
+ /** Sets the line at the bottom of the window and says it. That line is not a live region, so a save, a render or an
+  * opened project would otherwise finish in silence and he would only see it if he went looking for it. */
+ fun sayStatus(text:String){status=text;accessibilityView.announceForAccessibility(text)}
  fun chooseSelection(value:MultitrackEdits.Selection){selection=value;movementReference=project?.durationFrames ?: 0L}
  fun moveSelection(value:MultitrackEdits.Selection,delta:Long,ripple:MultitrackEdits.Ripple,tolerance:Long?):TimelineMovement.Report? {
   return try{
@@ -133,8 +136,8 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val p=project ?: return;val frames=movementStep.frames(p.rate)
   moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+", "+Math.round(r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.positionFromMilliseconds(Math.round(r.startMilliseconds)))}
  }
- fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Change redone. Render preview again."}}
- fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Previous project decisions restored. Render preview again."}}
+ fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;sayStatus("Change redone. Render preview again.")}}
+ fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;sayStatus("Previous project decisions restored. Render preview again.")}}
  LaunchedEffect(project){
   val p=project
   if(p==null){selection=MultitrackEdits.Selection();movementLocks=emptySet()}
@@ -149,7 +152,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   }
  }
  // The conversion is explained out loud before a render: in full the first time in a session, one short line after.
- fun speakConversion(p:MultitrackProject){val text=ConversionPlan.projectSpokenBefore(MultitrackEffectsRender.conversionPlans(p),p.rate);if(text.isNotBlank()){status=text;accessibilityView.announceForAccessibility(text)}}
+ fun speakConversion(p:MultitrackProject){val text=ConversionPlan.projectSpokenBefore(MultitrackEffectsRender.conversionPlans(p),p.rate);if(text.isNotBlank())sayStatus(text)}
  fun perform(action:suspend ()->Unit) {
   val token=operationOwner.begin() ?: return
   busy=true;issue=null
@@ -166,7 +169,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val selected=initialLinked
   if(selected!=null)perform{
    val added=withContext(Dispatchers.IO){MultitrackAddSource.add(null,selected.uri.toString(),selected.name,resolver){!isActive}}
-   currentCoroutineContext().ensureActive();update(added);status="Linked WAV opened in place. Existing file or folder read permission is used; no copy or move."
+   currentCoroutineContext().ensureActive();update(added);sayStatus("Linked WAV opened in place. Existing file or folder read permission is used; no copy or move.")
   }
  }
  fun requestClose(){if(!busy){if(project!=savedBaseline)closeRequested=true else onDismiss()}}
@@ -183,7 +186,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    added
   }
   currentCoroutineContext().ensureActive();update(next)
-  status="External WAV attached read-only in its original location. Keep its document permission and source available."
+  sayStatus("External WAV attached read-only in its original location. Keep its document permission and source available.")
  }}
  val multiPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->if(uris.isNotEmpty() && !busy)pendingUris=uris}
  val insertPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()){uris->if(uris.isNotEmpty() && !busy){
@@ -203,7 +206,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    currentCoroutineContext().ensureActive()
    val r=InsertFile.place(before,requireNotNull(next),InsertFile.targetTrack(before,sel),at,push,{"c"+UUID.randomUUID().toString().replace("-","")},movementLocks)
    update(r.project);chooseSelection(MultitrackEdits.Selection(clips=r.clipIds.toSet()));hub.moveCursor(r.end)
-   status=InsertFile.speak(r,names,before.rate);accessibilityView.announceForAccessibility(status)
+   sayStatus(InsertFile.speak(r,names,before.rate))
   }}
  }}
  fun importPicked(mode:MultitrackImport.Mode){
@@ -223,8 +226,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    currentCoroutineContext().ensureActive()
    val arranged=if(before==null || next==null)next else MultitrackImport.arrange(before,next,mode,target)
    update(requireNotNull(arranged))
-   status=clipCount(uris.size)+" added in place, no copy or move. "+(if(uris.size==1)(if(mode==MultitrackImport.Mode.OWN_TRACKS)"It is on its own new track." else "It stays on the same track.") else (if(mode==MultitrackImport.Mode.OWN_TRACKS)"Each is on its own new track." else "They follow one another on the same track."))
-   accessibilityView.announceForAccessibility(status)
+   sayStatus(clipCount(uris.size)+" added in place, no copy or move. "+(if(uris.size==1)(if(mode==MultitrackImport.Mode.OWN_TRACKS)"It is on its own new track." else "It stays on the same track.") else (if(mode==MultitrackImport.Mode.OWN_TRACKS)"Each is on its own new track." else "They follow one another on the same track.")))
   }
  }
  val relinkPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
@@ -247,7 +249,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    context.contentResolver.takePersistableUriPermission(android.net.Uri.parse(proposal.reference),Intent.FLAG_GRANT_READ_URI_PERMISSION)
    checked
   }
-  currentCoroutineContext().ensureActive();update(revised);status="Source relinked to the approved checked document. Original audio unchanged."
+  currentCoroutineContext().ensureActive();update(revised);sayStatus("Source relinked to the approved checked document. Original audio unchanged.")
  }}){Text("Approve checked source relink")}},dismissButton={TextButton(onClick={relinkProposal=null}){Text("Cancel")}})}
  if(timeline)project?.let{MultitrackTimelineDialog(it,timelineClip,onTools={choice->filterInitial=choice;filterEdit=if(timelineClip==null)"master" to null else "clip" to timelineClip;timeline=false;timelineClip=null}){timeline=false;timelineClip=null}}
  removeDecision?.let{(kind,id)->AlertDialog(onDismissRequest={removeDecision=null},title={Text("Remove "+kind+" decisions?")},text={Text("This removes the selected "+kind+" from this project only. Original audio files and document permissions are never deleted. Undo is available in this window. Clip removal uses ripple "+MultitrackEdits.spoken(movementRipple)+". Ripple moves items starting at or after the removed end; overlapping clips keep their starts.")},confirmButton={TextButton(onClick={removeDecision=null;try{val current=requireNotNull(project);val next=if(kind=="track"){require(id !in movementLocks){"Track movement is locked"};current.removeTrack(id)}else MultitrackEdits.remove(current,id,movementRipple,movementLocks);update(next);accessibilityView.announceForAccessibility(if(kind=="track")"Track removed from this project. Original audio and its permission are unchanged. Undo is available." else "Removed. "+TrackRipple.speak(current,next))}catch(e:Exception){issue=e.message ?: "Removal failed"}}){Text("Remove project "+kind)}},dismissButton={TextButton(onClick={removeDecision=null}){Text("Cancel")}})}
@@ -284,7 +286,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   for(f in files)TextButton(onClick={folderList=null;perform{
    val loaded=withContext(Dispatchers.IO){ProjectSaver.openFile(f){!isActive}}
    currentCoroutineContext().ensureActive();update(loaded);savedBaseline=loaded
-   status="Opened "+f.name+". "+counted(loaded.tracks.size,"track")+". Check sources before preview."
+   sayStatus("Opened "+f.name+". "+counted(loaded.tracks.size,"track")+". Check sources before preview.")
   }}){Text(f.name)}
  }},confirmButton={TextButton(onClick={folderList=null}){Text("Cancel")}})}
  if(renderOpen)project?.let{p->RenderWindow(p,opener,{status=it},{renderOpen=false})}
@@ -296,7 +298,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   val (mixFrom,mixTo)=snapshot.mixPair
   val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,target,opener,startFrame=mixFrom,endFrame=mixTo){!isActive}}
   val range=if(mixFrom>0L || mixTo<snapshot.durationFrames) " From "+ClockFields.speak(mixFrom*1000/snapshot.rate)+" to "+ClockFields.speak(mixTo*1000/snapshot.rate)+"." else ""
-  status="Saved separate mixed master: "+target.absolutePath+"."+range+" Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+"."
+  sayStatus("Saved separate mixed master: "+target.name+", in the recordings folder."+range+" Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+".")
  }}){Text("Save new float WAV")}},dismissButton={TextButton(onClick={exportTarget=null}){Text("Cancel")}})}
  recoveryEntries?.let{inspection->AlertDialog(onDismissRequest={recoveryEntries=null},title={Text("Restore decision checkpoint")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
   Text("Restore replaces current window decisions, not source audio. Check sources afterward. Checkpoints are not explicit project saves. Up to three recent checkpoints are kept; future checkpoints can replace older ones.")
@@ -305,7 +307,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   for(entry in inspection.entries)TextButton(onClick={recoveryEntries=null;perform{
    val restored=withContext(Dispatchers.IO){recovery.restore(entry.filename)}
    currentCoroutineContext().ensureActive();update(restored);savedBaseline=null
-   status="Decision checkpoint restored. Check sources and save a project version to keep it permanently. Original audio unchanged."
+   sayStatus("Decision checkpoint restored. Check sources and save a project version to keep it permanently. Original audio unchanged.")
   }}){Text(entry.projectName+", "+entry.filename)}
  }},confirmButton={TextButton(onClick={recoveryEntries=null}){Text("Cancel restore")}})}
  saved?.let{entries->AlertDialog(onDismissRequest={saved=null},title={Text("Open saved project")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
@@ -314,7 +316,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   for(entry in entries)TextButton(onClick={saved=null;perform{
    val loaded=withContext(Dispatchers.IO){MultitrackProjectLibrary.load(File(context.filesDir,"multitrack_projects"),entry.filename)}
    currentCoroutineContext().ensureActive();update(loaded);savedBaseline=loaded
-   status="Project opened. Check sources before preview. Missing or changed audio is never relinked automatically."
+   sayStatus("Project opened. Check sources before preview. Missing or changed audio is never relinked automatically.")
   }}){Text(entry.filename)}
  }},confirmButton={TextButton(onClick={saved=null}){Text("Cancel")}})}
  if(choose)AlertDialog(onDismissRequest={choose=false},title={Text("Add recording as track")},text={Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())){
@@ -417,7 +419,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
   onHearAlone={perform{
    val out=File(directory,"track_"+UUID.randomUUID()+".wav");val solo=TrackPanel.alone(project!!,tid)
    withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
-   currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="track "+tid+" alone";preview=out;status="Track alone is ready in the player below."}},
+   currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel="track "+tid+" alone";preview=out;sayStatus("Track alone is ready in the player below.")}},
   onSelect={chooseSelection(MultitrackEdits.Selection(tracks=setOf(tid)))},say={say(it)},onDismiss={trackPanel=null})}}
  panelClip?.let{cid->project?.let{p->ClipPanelDialog(p,cid,loopOn=(loopClipId==cid),cursor={hub.cursor()},moveSizeFrames=movementStep.frames(p.rate),
   onMove={delta->moveSelection(MultitrackEdits.Selection(clips=setOf(cid)),delta,movementRipple,null)?.startFrame},
@@ -438,7 +440,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  edgesClip?.let{cid->project?.let{p->ClipEdgesDialog(p,cid,onApply={update(it)},onHear={solo,label->speakConversion(p);perform{
   val out=File(directory,"clip_"+UUID.randomUUID()+".wav")
   withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
-  currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=label;preview=out;status="Preview of "+label+" is ready in the player below."}},say={say(it)},onDismiss={edgesClip=null})}}
+  currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=label;preview=out;sayStatus("Preview of "+label+" is ready in the player below.")}},say={say(it)},onDismiss={edgesClip=null})}}
  detailsClip?.let{cid->project?.let{p->ClipDetailsDialog(p,cid,movementRipple,movementLocks,onApply={update(it)},say={say(it)},onDismiss={detailsClip=null})}}
  if(sendsOpen)project?.let{p->SendsDialog(p,selection,onUpdate={update(it)},say={say(it)},onDismiss={sendsOpen=false})}
  if(duckingOpen)project?.let{p->DuckingDialog(p,selection,opener,onUpdate={update(it)},say={say(it)},onDismiss={duckingOpen=false},onCursor={hub.moveCursor(it)},cursor={hub.cursor()})}
@@ -470,7 +472,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  }},confirmButton={TextButton(onClick={bounceId=null;speakConversion(bp);val solo=try{ClipBounce.solo(bp,cid)}catch(e:Exception){say(e.message ?: "Cannot bounce this clip");null}
   if(solo!=null){val target=File(RecorderService.recordingsDir(),ClipBounce.fileName(bp,cid,System.currentTimeMillis()))
    perform{val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,target,opener){!isActive}}
-    status="Bounced "+ClipBounce.describe(bp,cid)+" to "+target.absolutePath+". Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+"."}}
+    sayStatus("Bounced "+ClipBounce.describe(bp,cid)+" to "+target.name+", in the recordings folder. Peak "+SpokenLevel.peak(report.samplePeak)+", "+SpokenFormat.overrange(report.overrangeSamples)+".")}}
  }){Text("Bounce to new WAV")}},dismissButton={TextButton(onClick={bounceId=null}){Text("Cancel")}})}
  if(silenceOpen)AlertDialog(onDismissRequest={silenceOpen=false},title={Text("Insert silence at the cursor")},text={Column{
   Text("Type the length as hours, minutes, seconds and hundredths. The hundredths place runs 0 to 99. Later clips move later by that length. Which tracks move follows the ripple setting. A clip under the cursor is split there.")
@@ -576,7 +578,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
      TextButton(enabled=!busy,modifier=Modifier.semantics{contentDescription="Hear "+cname+" alone"},onClick={speakConversion(p);perform{
       val out=File(directory,"clip_"+UUID.randomUUID()+".wav");val solo=MultitrackStatus.clipAlone(p,clip.id)
       withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,solo,out,opener){!isActive}}
-      currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=cname+" alone";preview=out;status=cname+" alone is ready in the player below."}}){Text("Hear clip alone: "+cname)}
+      currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;resumeMs=0;previewLabel=cname+" alone";preview=out;sayStatus(cname+" alone is ready in the player below.")}}){Text("Hear clip alone: "+cname)}
      TimelineDragHandle(cname,!busy,onSelect={chooseSelection(dragClip(clip.id))},onStep={dragStep(dragClip(clip.id),it)},
       extraActions=listOf("Open clip panel" to {chooseSelection(MultitrackEdits.Selection(clips=setOf(clip.id)));panelClip=clip.id},"Edit clip edges" to {edgesClip=clip.id},
        "Move clip to cursor" to {moveSelection(MultitrackEdits.Selection(clips=setOf(clip.id)),hub.cursor()-clip.position,movementRipple,null)?.let{r->say("Clip start "+ClockFields.speak(Math.round(r.startFrame.toDouble()*1000/p.rate)))}}),
@@ -636,16 +638,16 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(enabled=!busy,onClick={speakConversion(p);preview=null;perform{
     val snapshot=p;val output=File(directory,"preview_"+UUID.randomUUID()+".wav")
     val report=withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,snapshot,output,opener){!isActive}}
-    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="mixed, with filters";resumeMs=0;preview=output;status="Mixed preview ready. Peak ${SpokenLevel.peak(report.samplePeak)}, ${SpokenFormat.overrange(report.overrangeSamples)}. Playback clamps overrange; no limiter applies unless you added one."
+    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="mixed, with filters";resumeMs=0;preview=output;sayStatus("Mixed preview ready. Peak ${SpokenLevel.peak(report.samplePeak)}, ${SpokenFormat.overrange(report.overrangeSamples)}. Playback clamps overrange; no limiter applies unless you added one.")
    }}){Text("Render mixed preview")}
    TextButton(enabled=!busy,onClick={perform{
     val entry=withContext(Dispatchers.IO){recovery.save(p)}
-    status="Private decision checkpoint written: "+entry.filename+". This does not mark the project saved."
+    sayStatus("Private decision checkpoint written: "+entry.filename+". This does not mark the project saved.")
    }}){Text("Write private recovery checkpoint")}
    TextButton(enabled=!busy,onClick={perform{
     val output=withContext(Dispatchers.IO){val folder=File(context.filesDir,"multitrack_projects").apply{check(isDirectory || mkdirs())};File(folder,"project_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+".vrm").also{MultitrackProjectFile.saveNew(p,it)}}
     savedBaseline=p
-    status="Project saved privately: "+output.name+". Source references only, no audio embedded."
+    sayStatus("Project saved privately: "+output.name+". Source references only, no audio embedded.")
    }}){Text("Save project decisions")}
   }
   Text(status);SpokenNotice(issue)
@@ -674,7 +676,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    onToggleAb={if(abPlain){abPlain=false}else if(previewPlain!=null){abPlain=true}else perform{
     val out=File(directory,"plain_"+UUID.randomUUID()+".wav");val plainProject=p.copy(effects=MultitrackEffects())
     withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,plainProject,out,opener){!isActive}}
-    currentCoroutineContext().ensureActive();previewPlain=out;abPlain=true;status="Without filters rendered. A/B switches between with and without at the same position."}})}}}
+    currentCoroutineContext().ensureActive();previewPlain=out;abPlain=true;sayStatus("Without filters rendered. A/B switches between with and without at the same position.")}})}}}
  MultitrackQuickBar{runCommand(it)}
  }}}}
  if(selectedCommands)project?.let{p->SelectedTargetCommands(p,selection,movementLocks,onUpdate={update(it)},onEq={kind,id->
@@ -716,16 +718,16 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
    TextButton(onClick={
     importMode=if(importMode==MultitrackImport.Mode.OWN_TRACKS)MultitrackImport.Mode.ONE_AFTER_ANOTHER else MultitrackImport.Mode.OWN_TRACKS
     Settings(context).multitrackImportOwnTracks=importMode==MultitrackImport.Mode.OWN_TRACKS
-    status="Now placing them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track")+". This is remembered."
+    sayStatus("Now placing them "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track")+". This is remembered.")
    }){Text("Switch to "+(if(importMode==MultitrackImport.Mode.OWN_TRACKS)"each on its own new track" else "one after another on the same track"))}
   }},
   dismissButton={TextButton(onClick={pendingUris=emptyList()}){Text("Cancel")}})
  renameFor?.let{tid->AlertDialog(onDismissRequest={renameFor=null},title={Text("Rename track")},text={OutlinedTextField(value=renameText,onValueChange={renameText=it},singleLine=true,label={Text("Track name")})},
   confirmButton={TextButton(onClick={try{project?.let{p->update(MultitrackImport.rename(p,tid,renameText))};renameFor=null}catch(e:Exception){issue=e.message}}){Text("Save name")}},dismissButton={TextButton(onClick={renameFor=null}){Text("Cancel")}})}
- if(bypassPick)project?.let{p->AlertDialog(onDismissRequest={bypassPick=false},title={Text("Bypass which filter?")},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Only for listening. The project is not changed.");if(p.effects.isEmpty || TrackPrerender.liveSupported(p.effects))TextButton(onClick={bypassPick=false;HearWithFilter.bypassed=emptySet();status="All filters are heard again."}){Text("Hear all filters again")};MultitrackStatus.filters(p).forEach{ref->TextButton(onClick={bypassPick=false;if(preview==null && (p.effects.isEmpty || TrackPrerender.liveSupported(p.effects))){HearWithFilter.bypassed=HearWithFilter.bypassed+ref.itemId;status="Live: "+ref.label+" is bypassed for listening only. Choose Hear all filters again to go back."} else perform{
+ if(bypassPick)project?.let{p->AlertDialog(onDismissRequest={bypassPick=false},title={Text("Bypass which filter?")},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Only for listening. The project is not changed.");if(p.effects.isEmpty || TrackPrerender.liveSupported(p.effects))TextButton(onClick={bypassPick=false;HearWithFilter.bypassed=emptySet();sayStatus("All filters are heard again.")}){Text("Hear all filters again")};MultitrackStatus.filters(p).forEach{ref->TextButton(onClick={bypassPick=false;if(preview==null && (p.effects.isEmpty || TrackPrerender.liveSupported(p.effects))){HearWithFilter.bypassed=HearWithFilter.bypassed+ref.itemId;sayStatus("Live: "+ref.label+" is bypassed for listening only. Choose Hear all filters again to go back.")} else perform{
     val out=File(directory,"bypass_"+UUID.randomUUID()+".wav");val variant=p.copy(effects=MultitrackStatus.bypassOne(p.effects,ref))
     withContext(Dispatchers.IO){MultitrackEffectsRender.render(context,variant,out,opener){!isActive}}
-    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="without "+ref.label;preview=out;status="Rendered with that filter bypassed, same position kept. Use Render mixed preview to go back."}}){Text(ref.label)}}}},confirmButton={TextButton(onClick={bypassPick=false}){Text("Cancel")}})}
+    currentCoroutineContext().ensureActive();previewPlain=null;abPlain=false;previewLabel="without "+ref.label;preview=out;sayStatus("Rendered with that filter bypassed, same position kept. Use Render mixed preview to go back.")}}){Text(ref.label)}}}},confirmButton={TextButton(onClick={bypassPick=false}){Text("Cancel")}})}
  addEffectFor?.let{(kind,id)->AddEffectDialog(if(kind=="track")"track "+(project?.tracks?.firstOrNull{it.id==id}?.name ?: "") else if(kind=="clip")"clip "+id else "the master",quickStore.load(),{k->filterInitial=k;filterEdit=kind to id;addEffectFor=null},{addEffectFor=null})}
  customizeTrack?.let{tid->project?.let{p->p.tracks.firstOrNull{it.id==tid}?.let{track->
   QuickFiltersDialog(track.name,track.quick ?: quickStore.load(),track.quick==null,quickStore,
