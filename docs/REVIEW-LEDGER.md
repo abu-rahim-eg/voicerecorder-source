@@ -650,6 +650,19 @@ Still holding decimals, each needing a decision rather than a mechanical change:
 action report, the EQ band speech, the tempo and pitch sentence (semitones), the effect control specs, the render
 progress lines, and the ducking step fields.
 
+## Pass 68: the equalizer read its gain and its frequencies with a decimal
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `EqSpeech.kt` | yes | Every band sentence said the gain with a decimal: "cut, minus 3.5 dB", "boost, plus 3 dB". A half-decibel step is the fine step of the control, so rounding it away would say a number that was not applied. The frequency said "1.25 kilohertz", which a screen reader says as digits and a point, and the threshold and notch depth had the same decimal. | A half step is said in words: "cut, minus 3 and a half decibels", "cut, minus half a decibel", "boost, plus 2 and a half decibels". A frequency that is not a whole kilohertz is said in whole hertz: "1250 hertz", while a whole one stays "20 kilohertz". The band range speaks whole hertz or whole kilohertz, never a mix, so it can no longer say "800 to 1600 kilohertz". |
+| `SpokenLevel.kt` | extended | There was no way to say a level whose control moves in half steps without a decimal. | `halfPhrase(value, unit)`. |
+| `test/SpokenLevelTest.kt` | extended | Nothing tested a half step. | Half, whole, zero, an empty unit and a value that is not a number. |
+| `test/EqSpeechTest.kt`, `test/EqPortTest.kt` | extended | They pinned the old decimal text. | The new sentences, including "cut, minus half a decibel". |
+
+Still holding decimals, each needing a decision: the loudness summary (LUFS), the ducking action report, the EQ ratio, Q,
+octaves and milliseconds, the tempo and pitch sentence (semitones), the effect control specs, the render progress lines,
+and the ducking step fields.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

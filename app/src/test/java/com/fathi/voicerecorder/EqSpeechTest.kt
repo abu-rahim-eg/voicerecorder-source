@@ -32,8 +32,8 @@ class EqSpeechTest {
     }
     @Test fun aRangeNeverGoesOutsideTheSettableBand() {
         val top = EqSpeech.row(EqBand(6, freqHz = 20000f))
-        assertTrue(top, top.contains(" to 20 kilohertz, "))
-        assertFalse(top, top.contains("22.46"))
+        assertTrue(top, top.contains(" to 20000 hertz, "))
+        assertFalse(top, top.contains("22.46")); assertFalse(top, top.contains("17.7"))
         val bottom = EqSpeech.row(EqBand(1, freqHz = 20f))
         assertTrue(bottom, bottom.contains(", 20 to 22 hertz, "))
         assertFalse(bottom, bottom.contains("18 to"))
