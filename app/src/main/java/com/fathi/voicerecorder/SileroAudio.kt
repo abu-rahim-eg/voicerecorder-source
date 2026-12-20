@@ -27,7 +27,7 @@ internal object SileroAudio {
  data class Report(val windows: Long,val speechWindows: Long)
  fun render(input: File,output: File,p: Parameters,detector: Detector,cancelled: ()->Boolean={false}): Report {
   p.validate();require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
-  val sourceSnapshot=VerifiedWavSource.capture(input,cancelled);val info=sourceSnapshot.info;require(info.encoding==3 && info.bits==32 && info.channels==1 && info.sampleRate in listOf(8000,16000) && info.dataSize>0) {"Silero gate requires mono float WAV at 8 or 16 kHz, no implicit resampling"}
+  val sourceSnapshot=VerifiedWavSource.capture(input,cancelled);val info=sourceSnapshot.info;require(info.encoding==3 && info.bits==32 && info.channels==1 && info.sampleRate in listOf(8000,16000) && info.dataSize>0) {"The Silero speech gate needs a mono float WAV at 8 kilohertz or 16 kilohertz. Nothing is resampled for you."}
   val identity=sourceSnapshot.identity;val chunk=if(info.sampleRate==16000)512 else 256;val frames=info.dataSize/4;val windows=(frames+chunk-1)/chunk
   val temporary=File.createTempFile(".vad_render_", ".wav.part",output.absoluteFile.parentFile)
   var decisions:File?=null;var expanded:File?=null

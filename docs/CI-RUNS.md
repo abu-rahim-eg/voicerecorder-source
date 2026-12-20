@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 12:27 | b526a9b | **success** | 50611146270 | Green. The seventh red repaired: the five rate expectations now hold the values the formatter actually produces, computed before they were written. Rule 8 is in the gate with them. |
 | 2026-12-20 12:04 | 2f4b4bb | failure | 50608976093 | The seventh red, and my own: five expectations in two test files. Pass 82 made the rate text say a whole thousand in kilohertz, so 48000 is "48 kilohertz" and 16000 is "16 kilohertz", and I had written the expectations as "48000 hertz" from the shape of the old text instead of computing them. The app code was right. Repaired in the commit that follows, with rule 8 added to the gate: no expectation holds a number that was guessed. |
 | 2026-12-20 11:41 | 8db96bf | **success** | 50606698223 | Green. The docs commit that recorded the green run behind pass 81. |
 | 2026-12-20 11:18 | 95dff56 | **success** | 50604833579 | Green. Carries pass 81: the rate conversion refusals say what happened and whether anything was kept, and the pan range is said as "Right 24 percent to 78 percent, 40 decibels down" instead of "40 dB down". |

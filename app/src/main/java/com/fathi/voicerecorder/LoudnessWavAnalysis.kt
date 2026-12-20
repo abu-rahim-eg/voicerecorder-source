@@ -12,7 +12,7 @@ internal object LoudnessWavAnalysis {
   val truePeakDb: Double get()=if(truePeak==0.0) Double.NEGATIVE_INFINITY else 20*log10(truePeak)
  }
  fun measure(file: File,cancelled: ()->Boolean={false}): Result {
-  val info=WavIO.read(file);require(info.encoding==3 && info.bits==32 && info.channels in 1..2 && info.sampleRate in 8000..192000) { "Loudness analysis requires mono/stereo float WAV at 8..192 kHz" }
+  val info=WavIO.read(file);require(info.encoding==3 && info.bits==32 && info.channels in 1..2 && info.sampleRate in 8000..192000) { "Loudness analysis needs a mono or stereo float WAV from 8 kilohertz to 192 kilohertz. Nothing was changed." }
   val identity=DraftJournal.identity(file,cancelled)
   val answer=LoudnessRuntime(info.sampleRate,info.channels).use { meter ->
    RandomAccessFile(file,"r").use { source ->source.seek(info.dataOffset);var remaining=info.dataSize

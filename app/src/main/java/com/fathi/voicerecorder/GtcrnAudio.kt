@@ -16,7 +16,7 @@ internal object GtcrnAudio {
         require(mixPercent in 0..100)
         require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && source.canonicalFile!=output.canonicalFile) { "Choose a new output filename" }
         val sourceSnapshot=VerifiedWavSource.capture(source,cancelled);val info=sourceSnapshot.info
-        require(info.sampleRate==16000 && info.channels==1) { "GTCRN currently requires a 16 kHz mono WAV. No silent rate/channel conversion is applied." }
+        require(info.sampleRate==16000 && info.channels==1) { "GTCRN needs a mono WAV at 16 kilohertz. Nothing is converted for you." }
         val frames=info.dataSize/info.frameSize
         require(frames>0 && frames*4<=0xffffffffL-36) { "Unsupported GTCRN output length" }
         val identity=sourceSnapshot.identity

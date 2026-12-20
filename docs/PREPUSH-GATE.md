@@ -94,6 +94,30 @@ def strip_literals(text):
     out = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", out)
     return out
 
+def spacing_guard():
+    """The spacing guard in SpokenSpacingTest pins a phrase in a named source file. Check every one of those pins
+    against the source now: a pass that rewrites a pinned message without updating the pin fails the build, and the
+    sweep cannot see it because the pinned phrase is not always a removed literal."""
+    test = ROOT / "app/src/test/java/com/fathi/voicerecorder/SpokenSpacingTest.kt"
+    if not test.is_file():
+        return []
+    entries = re.findall(r'fixed\("([^"]+)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\)',
+                         test.read_text(errors="ignore"))
+    problems = []
+    for path, good, bad in entries:
+        if "\\" in good or "\\" in bad:
+            continue  # an interpolated phrase is Kotlin's to check, not ours
+        f = MAIN / "java/com/fathi/voicerecorder" / path
+        if not f.is_file():
+            problems.append((path, "no such source file", good))
+            continue
+        text = f.read_text(errors="ignore")
+        if good not in text:
+            problems.append((path, "the pinned phrase is gone", good))
+        if bad in text:
+            problems.append((path, "the glued phrase is back", bad))
+    return problems
+
 def test_files():
     return sorted(TESTS.rglob("*.kt"))
 
@@ -140,6 +164,15 @@ def main():
             print("  " + name + "  " + pair + ": " + str(delta))
         return 1
     print("structure clean: " + str(len(changed_files)) + " touched files balance their braces and brackets")
+
+    # The spacing guard pins phrases in named source files. Check every pin against the source before pushing.
+    problems = spacing_guard()
+    if problems:
+        print("SPACING GUARD FAILED - a pinned phrase and its source disagree:")
+        for path, why, phrase in problems:
+            print("  " + path + "  " + why + ": " + phrase[:90])
+        return 1
+    print("spacing guard clean: every pinned phrase is still in its source file")
 
     # Only the names this change actually touched, and only the tests that mention them, so the list stays readable.
     changed = set()

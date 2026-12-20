@@ -16,7 +16,7 @@ internal object FrozenFileExport {
   MP3("MP3 LAME, lossy PCM16 input","mp3",true)
  }
  fun renderAtRate(input:File,output:File,format:Format,quality:Int,root:File,targetRate:Int,cancelled:()->Boolean={false}){
-  require(targetRate in listOf(0,16000,44100,48000)){"Choose keep original, 16000, 44100 or 48000 Hz"}
+  require(targetRate in listOf(0,16000,44100,48000)){"Choose keeping the original rate, 16 kilohertz, 44100 hertz or 48 kilohertz. Nothing was changed."}
   val rate=WavIO.read(input).sampleRate
   if(targetRate==0 || targetRate==rate){render(input,output,format,quality,root,cancelled);return}
   val prepared=File(root,"rate_"+UUID.randomUUID()+".wav")

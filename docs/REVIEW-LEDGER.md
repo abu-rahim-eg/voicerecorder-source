@@ -839,6 +839,33 @@ Still to do in this class, and named so it is not lost: the refusals in `FrozenF
 and `VorbisWavExport.kt` still say a rate as letters. Several of them are pinned by the spacing guard, so that is its
 own pass.
 
+## Pass 83: a tool refused a file's rate in letters
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `DeepFilterAudio.kt` | the format check | "DeepFilter requires 48000 Hz mono float workspace; no automatic resampling". | "DeepFilter needs a mono float workspace at 48 kilohertz. Nothing is resampled for you." |
+| `GtcrnAudio.kt` | the format check | "GTCRN currently requires a 16 kHz mono WAV. No silent rate/channel conversion is applied." | "GTCRN needs a mono WAV at 16 kilohertz. Nothing is converted for you." |
+| `SileroAudio.kt` | the format check | "Silero gate requires mono float WAV at 8 or 16 kHz, no implicit resampling". | "The Silero speech gate needs a mono float WAV at 8 kilohertz or 16 kilohertz. Nothing is resampled for you." |
+| `SpeexAudio.kt` | the format check | "Speex currently requires 16-bit PCM WAV at 8, 16, 32, 44.1 or 48 kHz, mono or stereo. No silent conversion is applied." | Every rate said in words: "at 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz", and the last sentence is the plain one. |
+| `WebrtcAudio.kt` | the format check | "WebRTC NSx requires original PCM16 WAV at 8 or 16 kHz, mono/stereo. No automatic conversion." | "The WebRTC noise suppressor needs the original PCM16 WAV at 8 kilohertz or 16 kilohertz, mono or stereo. Nothing is converted for you." |
+| `Mp3WavExport.kt` | the format check | "MP3 export currently requires 16-bit PCM WAV at 16, 44.1 or 48 kHz. No silent conversion." | The same shape, with every rate in words. |
+| `VorbisWavExport.kt` | the format check | "Vorbis requires 16-bit PCM WAV at 44.1/48 kHz, mono/stereo, 64..192 kbps selected rates. No silent conversion." | "Vorbis needs a 16-bit PCM WAV at 44100 hertz or 48 kilohertz, mono or stereo, with a bitrate from 64 to 192 kilobits a second. Nothing is converted for you." |
+| `LoudnessWavAnalysis.kt` | the format check | "Loudness analysis requires mono/stereo float WAV at 8..192 kHz". | "Loudness analysis needs a mono or stereo float WAV from 8 kilohertz to 192 kilohertz. Nothing was changed." |
+| `FrozenFileExport.kt` | the rate refusal | "Choose keep original, 16000, 44100 or 48000 Hz", three bare numbers and a letter. | "Choose keeping the original rate, 16 kilohertz, 44100 hertz or 48 kilohertz. Nothing was changed." |
+| `test/SpokenSpacingTest.kt` | seven pins | Six of them pinned the old wording and were updated here. | The seventh, for `DeepFilterAudio.kt`, was missed at first and the new gate check caught it before the push. |
+
+Gate: sweep clean (9 literals removed), structure clean (10 touched files), spacing guard clean, and the thirty-three
+lines the review list printed were read.
+
+The gate gained a third check in this pass: the spacing guard pins a phrase in a named source file, and a pass that
+rewrites that message without updating the pin fails the build in a way nothing else here could see. The gate now reads
+every pin out of `SpokenSpacingTest` and checks it against the source it names. It caught the missed `DeepFilterAudio`
+pin on its first run.
+
+Still to do in this class, and named so it is not lost: the explanatory windows still say a rate as "48 kHz" and the
+like in `ui/SileroControls.kt`, `ui/EnhancementDialog.kt`, `ui/DenoiseDialog.kt`, `ui/LiveDenoiseControls.kt`,
+`ui/Pcm16PreparationDialog.kt`, `ui/Mp3ExportDialog.kt` and `TempoPitchJob.kt`.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
