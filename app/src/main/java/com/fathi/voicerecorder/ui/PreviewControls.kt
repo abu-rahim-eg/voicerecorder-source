@@ -64,6 +64,17 @@ internal fun PreviewControls(filename: String,position: Long,duration: Long,play
  LaunchedEffect(endMs,sourcePath,loop){ if(sourcePath!=null) com.fathi.voicerecorder.RenderEnd.setPath(sourcePath,if(loop) endMs else 0L) }
  DisposableEffect(sourcePath){ onDispose { com.fathi.voicerecorder.RenderEnd.clear(sourcePath) } }
  val boundSeek:(Long)->Unit = { target -> onSeek(ClockFields.inside(target,boundStart,boundEnd)) }
+ // The position line under the slider is plain text, so a seek button that only moved the cursor was silent. Every seek
+ // from these buttons says where it landed, in the same words as the line.
+ fun seekAndSay(target:Long){
+  boundSeek(target)
+  val landed=com.fathi.voicerecorder.PlaybackPosition.clamp(ClockFields.inside(target,boundStart,boundEnd),duration)
+  announce("Position "+ClockPosition.spoken(ClockPosition.of(landed,boundStart,boundEnd,duration)))
+ }
+ fun toggleAndSay(){
+  onToggle()
+  announce(if(playing)"Paused" else "Playing")
+ }
  // Playback stops at the end, or returns to the start when loop is on.
  var endReached by remember{mutableStateOf(false)}
  LaunchedEffect(position,endMs,startMs,loop,playing){
@@ -90,11 +101,11 @@ internal fun PreviewControls(filename: String,position: Long,duration: Long,play
     announce=announce, onOpenBoxes={ openBoxes("Start") }, boxesFocus=startBoxesFocus, modifier=Modifier.weight(1f))
    Column(Modifier.padding(horizontal=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
     Row(verticalAlignment=Alignment.CenterVertically) {
-     PreviewSeekButton(false) { latestSeek(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,-5000,latestDuration)) }
-     Box(Modifier.minimumInteractiveComponentSize().combinedClickable(role=Role.Button,onClickLabel=if(playing) "Pause preview" else "Play preview",onLongClickLabel="Restart preview from the start field",onClick=onToggle,onLongClick={ latestSeek(0) }).semantics { contentDescription=if(playing) "Pause audio preview" else "Play audio preview" },contentAlignment=Alignment.Center) {
+     PreviewSeekButton(false) { seekAndSay(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,-5000,latestDuration)) }
+     Box(Modifier.minimumInteractiveComponentSize().combinedClickable(role=Role.Button,onClickLabel=if(playing) "Pause preview" else "Play preview",onLongClickLabel="Restart preview from the start field",onClick={ toggleAndSay() },onLongClick={ seekAndSay(boundStart); announce("Restarting from the start box") }).semantics { contentDescription=if(playing) "Pause audio preview" else "Play audio preview" },contentAlignment=Alignment.Center) {
       Icon(if(playing) AppIcons.Pause else Icons.Filled.PlayArrow,contentDescription=null)
      }
-     PreviewSeekButton(true) { latestSeek(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,5000,latestDuration)) }
+     PreviewSeekButton(true) { seekAndSay(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,5000,latestDuration)) }
     }
    }
    ClockBoundField("End",endMs,
@@ -102,11 +113,11 @@ internal fun PreviewControls(filename: String,position: Long,duration: Long,play
     onCommit={ ms -> endMs=ms; endChosen=true; if(position>ms) onSeek(ms) },
     announce=announce, onOpenBoxes={ openBoxes("End") }, boxesFocus=endBoxesFocus, modifier=Modifier.weight(1f))
   } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-   PreviewSeekButton(false) { latestSeek(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,-5000,latestDuration)) }
-   Box(Modifier.minimumInteractiveComponentSize().combinedClickable(role=Role.Button,onClickLabel=if(playing) "Pause preview" else "Play preview",onLongClickLabel="Restart preview from the start field",onClick=onToggle,onLongClick={ latestSeek(0) }).semantics { contentDescription=if(playing) "Pause audio preview" else "Play audio preview" },contentAlignment=Alignment.Center) {
+   PreviewSeekButton(false) { seekAndSay(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,-5000,latestDuration)) }
+   Box(Modifier.minimumInteractiveComponentSize().combinedClickable(role=Role.Button,onClickLabel=if(playing) "Pause preview" else "Play preview",onLongClickLabel="Restart preview from the start field",onClick={ toggleAndSay() },onLongClick={ seekAndSay(boundStart); announce("Restarting from the start box") }).semantics { contentDescription=if(playing) "Pause audio preview" else "Play audio preview" },contentAlignment=Alignment.Center) {
     Icon(if(playing) AppIcons.Pause else Icons.Filled.PlayArrow,contentDescription=null)
    }
-   PreviewSeekButton(true) { latestSeek(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,5000,latestDuration)) }
+   PreviewSeekButton(true) { seekAndSay(com.fathi.voicerecorder.PlaybackPosition.shift(latestPosition,5000,latestDuration)) }
   }
   if(duration>0 && loop && boxes.isNotEmpty()) {
    val forStart = boxes=="Start"
@@ -130,7 +141,7 @@ internal fun PreviewControls(filename: String,position: Long,duration: Long,play
   LaunchedEffect(focusBack){ focusBack?.let{ runCatching { it.requestFocus() }; focusBack=null } }
   if(duration>0)TextButton(onClick={goToTime=true}){Icon(AppIcons.AccessTime,contentDescription=null);Text("Go to time")}
   if(goToTime && duration>0)GoToTimeDialog(safePosition,duration,boundSeek){goToTime=false}
-  Row(verticalAlignment=Alignment.CenterVertically) { Checkbox(checked=loop,onCheckedChange=onLoop,modifier=Modifier.semantics { contentDescription="Loop audio preview" });Text("Loop") }
+  Row(verticalAlignment=Alignment.CenterVertically) { Checkbox(checked=loop,onCheckedChange={ onLoop(it); announce(if(it)"Loop on. The start and end fields bound the file." else "Loop off. The whole file plays and renders.") },modifier=Modifier.semantics { contentDescription="Loop audio preview" });Text("Loop") }
  }
 }
 

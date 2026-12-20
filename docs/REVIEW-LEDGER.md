@@ -714,6 +714,15 @@ same template feeds the visible field, so they need a decision on where the numb
 
 That closes the decimal sweep that started at pass 56: no line the program speaks reads a digit and a point any more.
 
+## Pass 74: the preview controls moved the sound in silence
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/PreviewControls.kt` | yes | The one set of playback controls, used by six windows. The position line under the slider is plain text, not a live region, and nothing announced it. So the two five-second seek buttons moved the cursor and said nothing, the play and pause button changed the icon and said nothing, the long press restarted from the start box and said nothing, and the loop box changed what the whole file does and said nothing. A blind user pressing back five seconds had no way to know where he had landed. | Each of them answers at once: the seek buttons say "Position 2 minutes 30 seconds" in the same words as the line, play and pause say "Playing" or "Paused", the long press says it is restarting from the start box, and the loop box says what it now does, "Loop on. The start and end fields bound the file." or "Loop off. The whole file plays and renders." |
+
+Gate: sweep clean (6 literals and 8 expressions removed, none still in the tests); the five assertion lines it printed
+are all about a different `preview`, none about these sentences.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
