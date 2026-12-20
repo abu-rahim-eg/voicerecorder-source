@@ -12,7 +12,17 @@ import kotlin.math.*
 internal object SileroAudio {
  interface Detector {fun probability(samples: FloatArray): Float}
  data class Parameters(val threshold: Float=.5f,val releaseThreshold: Float=.35f,val minimumSpeechMs: Int=250,val minimumSilenceMs: Int=100,val paddingMs: Int=100,val attenuationDb: Double=-40.0,val mix: Int=100,val attackMs: Int=5,val releaseMs: Int=50) {
-  fun validate() {require(threshold.isFinite() && releaseThreshold.isFinite() && threshold in 0f..1f && releaseThreshold in 0f..threshold && minimumSpeechMs in 0..10000 && minimumSilenceMs in 0..10000 && paddingMs in 0..2000 && attenuationDb.isFinite() && attenuationDb in -100.0..0.0 && mix in 0..100 && attackMs in 0..500 && releaseMs in 0..2000) {"VAD parameters outside supported range"}}
+  fun validate() {
+   require(threshold in 0f..1f) { SettingsRefusal.say("speech threshold", "from 0 to 100 percent") }
+   require(releaseThreshold in 0f..threshold) { SettingsRefusal.say("release threshold", "no higher than the speech threshold") }
+   require(minimumSpeechMs in 0..10000) { SettingsRefusal.say("shortest speech", "from 0 to 10 seconds") }
+   require(minimumSilenceMs in 0..10000) { SettingsRefusal.say("shortest silence", "from 0 to 10 seconds") }
+   require(paddingMs in 0..2000) { SettingsRefusal.say("padding", "from 0 to 2 seconds") }
+   require(attenuationDb in -100.0..0.0) { SettingsRefusal.say("attenuation", "from minus 100 to 0 decibels") }
+   require(mix in 0..100) { SettingsRefusal.say("wet mix", "from 0 to 100 percent") }
+   require(attackMs in 0..500) { SettingsRefusal.say("attack", "from 0 to 500 milliseconds") }
+   require(releaseMs in 0..2000) { SettingsRefusal.say("release", "from 0 to 2 seconds") }
+  }
  }
  data class Report(val windows: Long,val speechWindows: Long)
  fun render(input: File,output: File,p: Parameters,detector: Detector,cancelled: ()->Boolean={false}): Report {

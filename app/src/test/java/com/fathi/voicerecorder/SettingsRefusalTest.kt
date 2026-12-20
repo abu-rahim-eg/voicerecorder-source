@@ -54,4 +54,28 @@ class SettingsRefusalTest {
   assertEquals("Every dynamics setting has to be a real number. Nothing was changed.",
    heard { DynamicsAudio.Parameters(kind=DynamicsAudio.Kind.COMPRESSOR, thresholdDb=Double.NaN).validate(48000) })
  }
+
+ @Test fun theSpeechGateRefusalsNameTheSetting() {
+  expect("speech threshold", "from 0 to 100 percent") { SileroAudio.Parameters(threshold=1.5f).validate() }
+  expect("release threshold", "no higher than the speech threshold") { SileroAudio.Parameters(releaseThreshold=0.9f).validate() }
+  expect("shortest speech", "from 0 to 10 seconds") { SileroAudio.Parameters(minimumSpeechMs=10001).validate() }
+  expect("shortest silence", "from 0 to 10 seconds") { SileroAudio.Parameters(minimumSilenceMs=-1).validate() }
+  expect("padding", "from 0 to 2 seconds") { SileroAudio.Parameters(paddingMs=2001).validate() }
+  expect("attenuation", "from minus 100 to 0 decibels") { SileroAudio.Parameters(attenuationDb=1.0).validate() }
+  expect("wet mix", "from 0 to 100 percent") { SileroAudio.Parameters(mix=101).validate() }
+  expect("attack", "from 0 to 500 milliseconds") { SileroAudio.Parameters(attackMs=501).validate() }
+  expect("release", "from 0 to 2 seconds") { SileroAudio.Parameters(releaseMs=2001).validate() }
+ }
+
+ @Test fun theSpectralRegionRefusalsNameTheSetting() {
+  expect("lower edge", "0 hertz or above") { SpectralRegion.Settings(fromHz=-1).validate(48000) }
+  expect("upper edge", "above the lower edge") { SpectralRegion.Settings(toHz=500).validate(48000) }
+  expect("upper edge", "no higher than half this file's sample rate") { SpectralRegion.Settings(toHz=30000).validate(48000) }
+  expect("amount", "from 0 to 100 percent") { SpectralRegion.Settings(amount=101).validate(48000) }
+  expect("lower level", "from minus 120 to 0 decibels") { SpectralRegion.Settings(lowerDb=-121.0).validate(48000) }
+  expect("threshold", "from minus 120 to 0 decibels") { SpectralRegion.Settings(thresholdDb=-121.0).validate(48000) }
+  expect("ratio", "from 1 to 40") { SpectralRegion.Settings(ratio=0.5).validate(48000) }
+  expect("attack", "from 0 to 2 seconds") { SpectralRegion.Settings(attackMs=2001.0).validate(48000) }
+  expect("release", "from 1 millisecond to 5 seconds") { SpectralRegion.Settings(releaseMs=0.5).validate(48000) }
+ }
 }

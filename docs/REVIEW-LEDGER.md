@@ -759,6 +759,19 @@ twenty-two lines the review list printed were read: the only test that calls the
 
 Still lumped, and next: `SileroAudio.kt` and `SpectralRegion.kt` carry the same unnamed sentence.
 
+## Pass 78: the last two lumped settings refusals
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SileroAudio.kt` | yes | Nine settings behind one `require`: "VAD parameters outside supported range". The two thresholds are probabilities between nothing and one, and one of them may not pass the other, which the old sentence could not say. | Nine named refusals: "The speech threshold has to be from 0 to 100 percent. Nothing was changed.", "The release threshold has to be no higher than the speech threshold. Nothing was changed.", lengths said as lengths ("from 0 to 10 seconds", "from 0 to 2 seconds"). |
+| `SpectralRegion.kt` | yes | Nine checks behind "Spectral region settings outside supported range", two of them about the band edges, one of which depends on the file's own sample rate. | Nine named refusals: "The lower edge has to be 0 hertz or above. Nothing was changed.", "The upper edge has to be above the lower edge. Nothing was changed.", "The upper edge has to be no higher than half this file's sample rate. Nothing was changed.", and the rest in the same shape. |
+| `test/SettingsRefusalTest.kt` | extended | It covered the four processors of pass 77. | Eighteen more refusals asserted word for word, nine for the speech gate and nine for the spectral region. |
+
+Gate: sweep clean, structure clean, and the eleven lines the review list printed were read.
+
+With this, no processor refuses a setting with a sentence that names no field. The four remaining places that still say
+"working input must be nonempty float WAV" are the next pass, not this one.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
