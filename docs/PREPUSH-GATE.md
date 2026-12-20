@@ -20,6 +20,9 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
    formatter on the actual values first, or work the arithmetic out and write it down, before writing the expectation.
    The gate cannot see a wrong number: it only checks removed text and balanced brackets. Every red from this class was a
    number written from the shape of the old text instead of computed.
+9. No pass rewords a spoken line that already works. Before changing one, read the wording the app already uses and the
+   tests that hold it, and change only the fault (a decimal, a dash, a unit read out as letters). Two of the eight reds
+   came from rewriting working wording while fixing a fault inside it.
 
 ## What the gate checks
 
