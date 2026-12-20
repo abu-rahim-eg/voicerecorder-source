@@ -16,14 +16,15 @@ class EqSpeechTest {
         assertEquals("high mid", EqSpeech.region(3000f)); assertEquals("high", EqSpeech.region(10000f))
     }
     @Test fun valueIsAWordNeverASign() {
-        assertEquals("cut, minus 4 dB", EqSpeech.gain(-4f)); assertEquals("boost, plus 3 dB", EqSpeech.gain(3f)); assertEquals("at default", EqSpeech.gain(0f))
-        assertEquals("cut, minus 3.5 dB", EqSpeech.gain(-3.5f)); assertEquals("at default", EqSpeech.gain(0.04f))
+        assertEquals("cut, minus 4 decibels", EqSpeech.gain(-4f)); assertEquals("boost, plus 3 decibels", EqSpeech.gain(3f)); assertEquals("at default", EqSpeech.gain(0f))
+        assertEquals("cut, minus 3 and a half decibels", EqSpeech.gain(-3.5f)); assertEquals("at default", EqSpeech.gain(0.04f))
+        assertEquals("cut, minus half a decibel", EqSpeech.gain(-0.5f)); assertEquals("boost, plus 2 and a half decibels", EqSpeech.gain(2.5f))
     }
     @Test fun rowSentenceFollowsTheOrder() {
         val b = EqBand(2, freqHz = 300f, gainDb = -4f, q = 1.0f, type = FilterType.LOW_SHELF)
-        assertEquals("Band 2, body, below 300 hertz, low shelf, cut, minus 4 dB, on", EqSpeech.row(b))
+        assertEquals("Band 2, body, below 300 hertz, low shelf, cut, minus 4 decibels, on", EqSpeech.row(b))
         val bell = EqBand(3, freqHz = 1000f, gainDb = 3f, q = 1.414f, type = FilterType.BELL, enabled = false, solo = true)
-        val s = EqSpeech.row(bell); assertTrue(s, s.startsWith("Band 3, mid, ")); assertTrue(s, s.endsWith(", boost, plus 3 dB, off, solo")); assertTrue(s, s.contains(" to "))
+        val s = EqSpeech.row(bell); assertTrue(s, s.startsWith("Band 3, mid, ")); assertTrue(s, s.endsWith(", boost, plus 3 decibels, off, solo")); assertTrue(s, s.contains(" to "))
         val low = EqSpeech.row(EqBand(1, freqHz = 20f))
         assertTrue(low, low.startsWith("Band 1, sub, "))
         assertTrue(low, low.endsWith(", at default, on"))
@@ -40,7 +41,7 @@ class EqSpeechTest {
         assertTrue(narrow, narrow.contains(" to 20 kilohertz, "))
     }
     @Test fun frequencyWords() {
-        assertEquals("200 hertz", EqSpeech.frequency(200f)); assertEquals("1.25 kilohertz", EqSpeech.frequency(1250f)); assertEquals("20 kilohertz", EqSpeech.frequency(20000f))
+        assertEquals("200 hertz", EqSpeech.frequency(200f)); assertEquals("1250 hertz", EqSpeech.frequency(1250f)); assertEquals("20 kilohertz", EqSpeech.frequency(20000f))
     }
     @Test fun passFilterSpeaksItsSlope() {
         val b = EqBand(4, freqHz = 80f, type = FilterType.HIGH_PASS, slopeDb = 24)

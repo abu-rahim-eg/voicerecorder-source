@@ -61,6 +61,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
 | 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 05:57 | 99cbc92 | **success** | 50578210347 | BUILD SUCCESSFUL, whole suite green. Pass 67: the level command and the clip, track and send reports are whole decibels and whole percent. |
 | 2026-12-20 05:43 | d546053 | **success** | 50577079626 | BUILD SUCCESSFUL, whole suite green. The two clip tests now expect the whole-number sentences. |
 | 2026-12-20 05:30 | 82655f0 | failure | 50575923326 | `testDebugUnitTest`: 1849 tests, 2 failed, both in ClipMovesTest (`osaraTrackLineClipCursorAndRegion`, `movesThroughExistingEditsAndDescribes`). My own doing: the two tests pinned the old decimal text, "6.4 percent of its source" and "volume 0.0 dB", which pass 66 replaced with whole numbers. Neither the code nor the guard was wrong; the expected strings were stale. |
 | 2026-12-20 05:16 | 1546387 | **success** | 50574724114 | BUILD SUCCESSFUL, whole suite green. Pass 65: a save that landed in another folder says so. |

@@ -91,7 +91,7 @@ class EqPortTest {
         assertTrue(s, s.startsWith("Band 7, mid. "))
         assertTrue(s, s.contains("From 884 to 1116 hertz. "))
         assertTrue(s, s.contains("Bell. "))
-        assertTrue(s, s.contains("boost, plus 3 dB, in a range of minus 30 to plus 30 decibels. "))
+        assertTrue(s, s.contains("boost, plus 3 decibels, in a range of minus 30 to plus 30 decibels. "))
         assertTrue(s, s.contains("On."))
         assertTrue(s, s.contains("Dynamic from minus 30 decibels, ratio 4 to 1."))
         assertTrue(s, s.contains("Solo: you hear only this band's region."))
@@ -226,7 +226,7 @@ class EqPortTest {
         e.bands[3].gainDb = 30f; e.bands[4].gainDb = -30f
         val back = EqSnapshot.decode(EqSnapshot.capture(e).encode())
         assertEquals(30f, back.bands[3].gainDb, 0f); assertEquals(-30f, back.bands[4].gainDb, 0f)
-        assertEquals("boost, plus 30 dB", EqSpeech.gain(30f)); assertEquals("cut, minus 30 dB", EqSpeech.gain(-30f))
+        assertEquals("boost, plus 30 decibels", EqSpeech.gain(30f)); assertEquals("cut, minus 30 decibels", EqSpeech.gain(-30f))
         assertEquals(30f, EqSpeech.parseGain("30")!!, 0f); assertEquals(-30f, EqSpeech.parseGain("-30")!!, 0f)
         assertTrue(EqSpeech.sentence(back.bands[3]).contains("in a range of minus 30 to plus 30 decibels"))
     }

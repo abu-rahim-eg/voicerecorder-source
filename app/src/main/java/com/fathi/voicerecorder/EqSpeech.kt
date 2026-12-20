@@ -39,10 +39,8 @@ internal object EqSpeech {
 
     /** 200 hertz, 1.25 kilohertz. */
     fun frequency(hz: Float): String =
-        if (hz >= 1000f) trimmed(hz / 1000.0, 2) + " kilohertz" else trimmed(hz.toDouble(), 0) + " hertz"
-
-    private fun frequencyNumber(hz: Double): String =
-        if (hz >= 1000.0) trimmed(hz / 1000.0, 2) else trimmed(hz, 0)
+        if (hz >= 1000f && Math.round(hz) % 1000 == 0) (Math.round(hz) / 1000).toString() + " kilohertz"
+        else Math.round(hz.toDouble()).toString() + " hertz"
 
     /** Width in octaves for a given Q. */
     fun octaves(q: Float): Double = 2.0 * asinh(1.0 / (2.0 * q)) / ln(2.0)
@@ -54,11 +52,9 @@ internal object EqSpeech {
     }
 
     private fun spanText(low: Int, high: Int): String {
-        val sameUnit = (low >= 1000) == (high >= 1000)
-        return if (sameUnit) {
-            if (high >= 1000) frequencyNumber(low.toDouble()) + " to " + frequencyNumber(high.toDouble()) + " kilohertz"
-            else low.toString() + " to " + high + " hertz"
-        } else frequency(low.toFloat()) + " to " + frequency(high.toFloat())
+        val wholeKilo = low % 1000 == 0 && high % 1000 == 0
+        return if (wholeKilo) (low / 1000).toString() + " to " + (high / 1000) + " kilohertz"
+        else low.toString() + " to " + high + " hertz"
     }
 
     /** The range a band covers: 200 to 400 hertz, 800 hertz to 1.6 kilohertz, below 200 hertz, above 8 kilohertz. */
@@ -97,20 +93,20 @@ internal object EqSpeech {
 
     /** Boost, plus 3 dB. Cut, minus 4 dB. At default. The word and the signed number are both spoken. */
     fun gain(db: Float): String {
-        val r = round(db * 10.0) / 10.0
+        val r = round(db * 2.0) / 2.0
         return when {
-            r > 0.0 -> "boost, plus " + trimmed(r, 1) + " dB"
-            r < 0.0 -> "cut, minus " + trimmed(-r, 1) + " dB"
+            r > 0.0 -> "boost, plus " + SpokenLevel.halfPhrase(r)
+            r < 0.0 -> "cut, minus " + SpokenLevel.halfPhrase(-r)
             else -> "at default"
         }
     }
 
     /** Minus 30, plus 3, 0. The sign is always a word, never a dash. */
     fun signed(v: Double): String {
-        val r = round(v * 10.0) / 10.0
+        val r = round(v * 2.0) / 2.0
         return when {
-            r > 0.0 -> "plus " + trimmed(r, 1)
-            r < 0.0 -> "minus " + trimmed(-r, 1)
+            r > 0.0 -> "plus " + SpokenLevel.halfPhrase(r, "")
+            r < 0.0 -> "minus " + SpokenLevel.halfPhrase(-r, "")
             else -> "0"
         }
     }
@@ -126,7 +122,7 @@ internal object EqSpeech {
     /** A notch cutting the region out completely, or cutting a set depth. */
     fun depthWord(band: EqBand): String =
         if (band.notchDepthDb >= 59f) "cutting the region out completely"
-        else "cutting " + trimmed(band.notchDepthDb.toDouble(), 1) + " decibels"
+        else "cutting " + SpokenLevel.halfPhrase(band.notchDepthDb.toDouble())
 
     /** The value part of the sentence, by shape. */
     fun value(band: EqBand): String = when {

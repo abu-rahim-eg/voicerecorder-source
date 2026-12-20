@@ -12,6 +12,22 @@ internal object SpokenLevel {
         return if (rounded > 0) rounded.toString() + " decibels above full scale" else db(decibels, "decibels")
     }
 
+    /** The words for a level whose control moves in half decibels: "3 and a half decibels", "half a decibel",
+     * "0 decibels". A decimal is never said, and the number he hears is the number that was applied. */
+    fun halfPhrase(value: Double, unit: String = "decibels"): String {
+        if (!value.isFinite()) return "not known"
+        val halves = Math.round(Math.abs(value) * 2.0).toInt()
+        val whole = halves / 2
+        val half = halves % 2 != 0
+        val tail = if (unit.isBlank()) "" else " " + unit
+        return when {
+            whole == 0 && half -> if (unit.isBlank()) "half" else "half a " + unit.removeSuffix("s")
+            whole == 0 -> "0" + tail
+            half -> whole.toString() + " and a half" + tail
+            else -> whole.toString() + tail
+        }
+    }
+
     fun db(value: Double, unit: String = "dBFS"): String {
         if (!value.isFinite()) return "not known"
         val rounded = Math.round(value).toInt()

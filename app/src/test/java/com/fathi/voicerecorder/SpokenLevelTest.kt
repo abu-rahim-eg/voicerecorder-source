@@ -45,6 +45,17 @@ class SpokenLevelTest {
     }
 
     @Test
+    fun aHalfStepLevelIsSaidWithoutADecimal() {
+        assertEquals("3 and a half decibels", SpokenLevel.halfPhrase(3.5))
+        assertEquals("half a decibel", SpokenLevel.halfPhrase(0.5))
+        assertEquals("2 decibels", SpokenLevel.halfPhrase(2.0))
+        assertEquals("0 decibels", SpokenLevel.halfPhrase(0.0))
+        assertEquals("3 and a half", SpokenLevel.halfPhrase(3.4, ""))
+        assertEquals("half", SpokenLevel.halfPhrase(0.5, ""))
+        assertEquals("not known", SpokenLevel.halfPhrase(Double.NaN))
+    }
+
+    @Test
     fun noSpokenLineCarriesADecimalNumber() {
         val dirs = listOf(File("src/main/java/com/fathi/voicerecorder/ui"), File("app/src/main/java/com/fathi/voicerecorder/ui"))
         val dir = dirs.firstOrNull { it.isDirectory } ?: error("ui sources not found")
