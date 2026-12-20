@@ -55,6 +55,26 @@ internal object SpokenLevel {
     fun halfLevel(value: Double, unit: String = "decibels"): String =
         (if (value < 0) "minus " else "") + halfPhrase(value, unit)
 
+    /** A value whose control moves in tenths, said in words: "12 milliseconds and 3 tenths", "half a millisecond",
+     * "a tenth of a millisecond". A decimal is never said, and nothing is rounded away silently. */
+    fun tenthsPhrase(tenths: Int, unit: String = "milliseconds"): String {
+        val t = Math.abs(tenths)
+        val whole = t / 10
+        val rem = t % 10
+        val singular = unit.removeSuffix("s")
+        val words = when {
+            rem == 0 -> if (whole == 0) "0 " + unit else whole.toString() + " " + unit
+            whole == 0 -> when (rem) {
+                1 -> "a tenth of a " + singular
+                5 -> "half a " + singular
+                else -> rem.toString() + " tenths of a " + singular
+            }
+            rem == 5 -> whole.toString() + " and a half " + unit
+            else -> whole.toString() + " " + unit + " and " + rem + " tenths"
+        }
+        return words.trim()
+    }
+
     fun db(value: Double, unit: String = "dBFS"): String {
         if (!value.isFinite()) return "not known"
         val rounded = Math.round(value).toInt()

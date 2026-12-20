@@ -27,7 +27,7 @@ internal fun SpecNumberControl(def:ControlDef,value:Double,enabled:Boolean=true,
  Column{
   Text(def.line(value))
   Slider(value=def.position(value).toFloat(),onValueChange={commit(def.fromPosition(it.toDouble()))},enabled=enabled,
-   modifier=Modifier.sliderA11y(def.label,def.spoken(value)).valueActions(def.label,value,ValueSpec(def.min,def.max,def.step,def.pageStep,def.default,false){def.spoken(it)},enabled,onExact={text=value.toString();error=false;editing=true}){commit(it)})
+   modifier=Modifier.sliderA11y(def.label,def.words(value)).valueActions(def.label,value,ValueSpec(def.min,def.max,def.step,def.pageStep,def.default,false){def.words(it)},enabled,onExact={text=value.toString();error=false;editing=true}){commit(it)})
   Row(verticalAlignment=Alignment.CenterVertically){
    EffectStepButton("-","Decrease "+def.label,enabled && value>def.min){commit(value-def.step)}
    TextButton(enabled=enabled,modifier=Modifier.semantics{contentDescription="Enter "+def.label},onClick={text=value.toString();error=false;editing=true}){Text("Enter value")}
@@ -35,8 +35,8 @@ internal fun SpecNumberControl(def:ControlDef,value:Double,enabled:Boolean=true,
   }
  }
  if(editing)AlertDialog(onDismissRequest={editing=false},title={Text(def.label)},text={Column{
-  OutlinedTextField(value=text,onValueChange={text=it;error=false},singleLine=true,isError=error,label={Text(def.spoken(def.min)+" to "+def.spoken(def.max))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii))
-  if(error)Text("Enter a number from "+def.spoken(def.min)+" to "+def.spoken(def.max)+".",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
+  OutlinedTextField(value=text,onValueChange={text=it;error=false},singleLine=true,isError=error,label={Text(def.words(def.min)+" to "+def.words(def.max))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Ascii))
+  if(error)Text("Enter a number from "+def.words(def.min)+" to "+def.words(def.max)+".",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
  }},confirmButton={TextButton(onClick={
   val parsed=text.trim().toDoubleOrNull()
   if(parsed==null || !parsed.isFinite())error=true else {

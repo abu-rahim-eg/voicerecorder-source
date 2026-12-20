@@ -35,11 +35,33 @@ internal data class ControlDef(
   "switch"->if(value>=0.5)"on" else "off"
   else->SpecFormat.apply(template,value)
  }
+ /** The value in words, for everything he hears. The template keeps its number: it draws the field he types in, and the
+  * spec test compares it with the processor table, so the words are a second rendering of the same value. */
+ fun words(value:Double):String = when(kind){
+  "choice"->choices[value.toInt().coerceIn(0,choices.size-1)]
+  "switch"->if(value>=0.5)"on" else "off"
+  else->SpecFormat.words(template,value)
+ }
  /** The spoken line: name and value. */
- fun line(value:Double):String=label+": "+spoken(value)
+ fun line(value:Double):String=label+": "+words(value)
 }
 
 internal object SpecFormat {
+ /** The same value as [apply], said in words: a time in the four places, a level in half decibels, a whole percent, a
+  * whole hertz, a ratio as "4 and a half to 1". No decimal is ever spoken. */
+ fun words(template:String,value:Double):String {
+  val m=Regex("%(\\+?)\\.(\\d+)([fg])").find(template) ?: return template
+  val tail=template.substring(m.range.last+1).trim()
+  return when {
+   tail.startsWith("milliseconds") -> SpokenLevel.tenthsPhrase(Math.round(value*10.0).toInt())
+   tail.startsWith("decibels") -> SpokenLevel.halfLevel(value)+tail.removePrefix("decibels")
+   tail.startsWith("percent") -> SpokenLevel.halfPhrase(value,"percent")
+   tail.startsWith("hertz") -> Math.round(value).toString()+" hertz"
+   tail.startsWith(":1") -> SpokenLevel.halfPhrase(value,"")+" to 1"
+   else -> SpokenLevel.halfPhrase(value,"")
+  }
+ }
+
  /** Supports the templates used in the spec: %.Nf, %+.Nf with trailing text, and %.4g with trailing text. */
  fun apply(template:String,value:Double):String {
   val m=Regex("%(\\+?)\\.(\\d+)([fg])").find(template) ?: return template
