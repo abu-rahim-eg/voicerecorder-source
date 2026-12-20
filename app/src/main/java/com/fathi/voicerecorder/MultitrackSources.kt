@@ -37,7 +37,7 @@ internal object MultitrackSources {
  }
  /** What differs, in words, when a chosen file cannot stand in for the original. Null when it can. */
  fun mismatch(expectedFrames:Long,expectedRate:Int,expectedChannels:Int,actual:Observed):String?=when{
-  actual.rate!=expectedRate->"its sample rate is "+actual.rate+" Hz and this project needs "+expectedRate+" Hz"
+  actual.rate!=expectedRate->"its sample rate is "+SettingsNormalization.rateText(actual.rate)+" and this project needs "+SettingsNormalization.rateText(expectedRate)
   actual.channels!=expectedChannels->"it has "+actual.channels+" channel"+(if(actual.channels==1)" and this project needs "+expectedChannels else "s and this project needs "+expectedChannels)
   actual.frames!=expectedFrames->"it is a different length and the timeline needs the original length exactly"
   else->null

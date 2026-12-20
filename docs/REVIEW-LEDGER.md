@@ -970,9 +970,24 @@ explanation lines that named it in prose. The owner then settled the rest of it:
 loudness units" instead of "LU". Rule 10 in the gate now says it for every unit: a spoken unit is said in words, and the
 abbreviation stays for the eye.
 
+## Pass 91: the landmark list spoke its position as a written clock, and a rate as letters
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `WaveformLandmarkList.kt` | whole file | The spoken landmark line gave its position in the written clock form, the one with dots and commas ("00.00,01,25"), while the silence length in the same sentence went through the spoken form. The two halves of one sentence were said in two different languages. | The position goes through the spoken form: "Landmark 2 of 7, silence at 1 second and 25 hundredths lasting 25 hundredths". The written form is no longer used there at all. |
+| `RipplePreview.kt` | whole file | The preview ended "1 clips in all" when one clip would move. | "1 clip in all", and the plural stays for more than one. |
+| `MultitrackSources.kt` | whole file | The sentence for a file that cannot stand in for a source said the rates as raw numbers with the two letters: "its sample rate is 44100 Hz and this project needs 48000 Hz". | Both rates go through the rate wording the app already uses: "its sample rate is 44100 hertz and this project needs 48 kilohertz". |
+| `AppExit.kt`, `KeepAliveService.kt` | whole files | Nothing to change: the exit steps and the battery warnings are whole sentences, and a warning is said once until the battery is charged or recovers five points. | - |
+| `PlaybackError.kt` | whole file | Nothing to change: every player failure is a sentence, and an unknown code says "the player reported something new" without its constant name. | - |
+| `TimelineMovement.kt` | whole file | Nothing to change: the movement arithmetic is exact, a step that would start before the project is refused, and no line in it is spoken. | - |
+| `FilterOrder.kt`, `EqSnapshot.kt` | whole files | Nothing to change: filter labels are a number and a copy name spoken separately, and the saved equalizer is decoded and checked before the engine is touched. | - |
+
+Gate: sweep clean (1 literal removed), structure clean (3 touched files), spacing guard clean, and the ten assertion lines
+the review list printed were read.
+
 ## What is left in the whole review
 
-Counted on 20 December at the end of pass 90: `app/src/main` holds 439 Kotlin files and 219 of them
+Counted on 20 December at the end of pass 91: `app/src/main` holds 439 Kotlin files and 228 of them
 are named in this ledger; `app/src/test` holds 315 and 38 are named. The rest of the main sources are
 still unread, and the order stays the audio core first, then the capture and export paths, then the windows, one pass at
 a time, each pass written down here with what it covered and what it did not.

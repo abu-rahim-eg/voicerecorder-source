@@ -18,7 +18,7 @@ internal object RipplePreview {
  private fun moved(before:MultitrackProject,after:MultitrackProject,skip:Set<String> = emptySet())=TrackRipple.speak(before,after,skip)
  fun nudge(p:MultitrackProject,s:MultitrackEdits.Selection,delta:Long,ripple:MultitrackEdits.Ripple,locked:Set<String>):String=wrap{
   val r=MultitrackEdits.move(p,s,delta,ripple,locked)
-  "The selection would move "+(if(delta>=0)"later" else "earlier")+" by "+MultitrackStatus.clockMs(Math.abs(delta),p.rate)+". "+moved(p,r.project,s.clips+p.tracks.flatMap{t->t.clips.filter{t.id in s.tracks}.map{it.id}})+". "+r.movedIds.size+" clips in all"
+  "The selection would move "+(if(delta>=0)"later" else "earlier")+" by "+MultitrackStatus.clockMs(Math.abs(delta),p.rate)+". "+moved(p,r.project,s.clips+p.tracks.flatMap{t->t.clips.filter{t.id in s.tracks}.map{it.id}})+". "+(if(r.movedIds.size==1)"1 clip in all" else r.movedIds.size.toString()+" clips in all")
  }
  fun deleteAndClose(p:MultitrackProject,s:MultitrackEdits.Selection,locked:Set<String>):String=wrap{
   val (q,gap)=ClipEditing.deleteRipple(p,s,locked)
