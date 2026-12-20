@@ -6,7 +6,7 @@ internal object LoudnessSummary {
   require(seconds.isFinite() && seconds>=0)
   fun value(x:Double,unit:String)=if(x.isFinite())SpokenLevel.db(x,unit)else "Unavailable, silence or insufficient duration"
   fun range(x:Double)=if(x.isFinite())SpokenLevel.halfPhrase(x,"LU")else "Unavailable, silence or insufficient duration"
-  return listOf("Integrated: "+value(r.lufs,"LUFS"),"True peak: "+value(r.truePeakDb,"dBTP"),
+  return listOf("Integrated: "+value(r.lufs,"LUFS"),"True peak: "+value(r.truePeakDb,"decibels"),
    "Momentary, final 400 ms: "+if(seconds>=.4)value(r.momentaryEnd,"LUFS")else "Unavailable, needs 400 ms",
    "Momentary maximum: "+if(seconds>=.4)value(r.momentaryMax,"LUFS")else "Unavailable, needs 400 ms",
    "Short-term, final 3 seconds: "+if(seconds>=3)value(r.shortTermEnd,"LUFS")else "Unavailable, needs 3 seconds",

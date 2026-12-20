@@ -268,7 +268,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   OrderedAudioEffects.Kind.NORMALIZE->{
    Normalization.Mode.values().forEach{mode->TextButton(onClick={change(i.copy(normalization=Normalization.Request(mode,if(mode==Normalization.Mode.PEAK)-1.0 else -16.0,if(mode==Normalization.Mode.PEAK)null else -1.0)))}){Text((if(mode==i.normalization.mode)"Selected: " else "")+normalizeModeLabel(mode))}}
    EffectValueControl("Target",i.normalization.target.toInt(),if(i.normalization.mode==Normalization.Mode.PEAK)-60..0 else -70..0,if(i.normalization.mode==Normalization.Mode.PEAK)" decibels" else " LUFS",true){change(i.copy(normalization=i.normalization.copy(target=it.toDouble())))}
-   if(i.normalization.mode!=Normalization.Mode.PEAK)EffectValueControl("True peak ceiling",i.normalization.ceilingDbtp!!.toInt(),-24..0," dBTP",true){change(i.copy(normalization=i.normalization.copy(ceilingDbtp=it.toDouble())))}
+   if(i.normalization.mode!=Normalization.Mode.PEAK)EffectValueControl("True peak ceiling",i.normalization.ceilingDbtp!!.toInt(),-24..0," decibels",true){change(i.copy(normalization=i.normalization.copy(ceilingDbtp=it.toDouble())))}
   }
   OrderedAudioEffects.Kind.CLICK->{
    EffectValueControl("Click threshold",i.click.thresholdDb.toInt(),-80..0," decibels",true){change(i.copy(click=i.click.copy(thresholdDb=it.toDouble())))}

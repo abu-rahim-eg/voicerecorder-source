@@ -93,7 +93,7 @@ class SpokenSpacingTest {
         fixed("ui/MultibandControls.kt", "starting values, not loudness targets", "values,not loudness")
         fixed("ui/MultibandControls.kt", "Link threshold, ratio, times, knee and makeup", "threshold,ratio,times")
         fixed("ui/MultibandControls.kt", "Detector-only high-pass, 0 means off", "high-pass,0 means")
-        fixed("ui/MultibandControls.kt", " decibels, not dBTP", "dBFS,not dBTP")
+        fixed("ui/MultibandControls.kt", " decibels, sample peak", "decibels,sample peak")
         fixed("ui/FlacExportDialog.kt", "match rate, depth, channels and length", "rate,depth,channels")
         fixed("ui/MonoPreparationDialog.kt", "32-bit float, mono.", "32-bit float,mono.")
         fixed("ui/AudioBatchDialog.kt", "Choose files, review common filters, then start.", "files,review common filters,then start")

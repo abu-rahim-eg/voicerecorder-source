@@ -9,7 +9,7 @@ internal object Normalization {
   init {
    require(target.isFinite()) { "Enter a finite normalization target" }
    if(mode!=Mode.PEAK)require(ceilingDbtp!=null && ceilingDbtp.isFinite()) { "Enter a finite true-peak ceiling" }
-   if(mode==Mode.LUFS_LIMITER)require(ceilingDbtp!! in -24.0..0.0) {"Loudness limiter ceiling must be -24 to 0 dBTP"}
+   if(mode==Mode.LUFS_LIMITER)require(ceilingDbtp!! in -24.0..0.0) {"Loudness limiter ceiling must be minus 24 to 0 true peak decibels"}
   }
  }
  data class Plan(val factor: Double,val requestedGainDb: Double,val appliedGainDb: Double,val capped: Boolean)

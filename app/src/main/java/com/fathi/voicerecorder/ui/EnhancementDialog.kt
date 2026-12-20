@@ -170,7 +170,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
         val request=Normalization.Request(block.mode,block.target.toDoubleOrNull() ?: error("Enter target for every Normalize block"),if(block.mode!=Normalization.Mode.PEAK) block.ceiling.toDoubleOrNull() ?: error("Enter true-peak ceiling") else null)
         val result=next.renderNormalize(EnhancementSlots.normalize(position,index),request)
         val gain=com.fathi.voicerecorder.SpokenLevel.db(result.plan.appliedGainDb,"dB")
-        val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"dBTP") } ?: "sample-peak target "+(block.target.toDoubleOrNull()?.let { com.fathi.voicerecorder.SpokenLevel.db(it) } ?: block.target)
+        val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"true peak decibels") } ?: "sample-peak target "+(block.target.toDoubleOrNull()?.let { com.fathi.voicerecorder.SpokenLevel.db(it) } ?: block.target)
         reports.add("Normalize "+(blocks.indexOf(block)+1)+": gain "+gain+" dB, "+achieved+(if(result.plan.capped) ". Requested LUFS target NOT reached because of ceiling/headroom." else ".")+" Later stages may change these values."+(if(block.mode==Normalization.Mode.LUFS_LIMITER)" Gain is the pre-limiter request, not a constant final gain. Compare achieved LUFS to target; limiting can prevent reaching it." else ""))
        }
       }
@@ -392,7 +392,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    TextButton(enabled=!saving,onClick={update(block.copy(mode=Normalization.Mode.LUFS_LIMITER))}){Text(if(block.mode==Normalization.Mode.LUFS_LIMITER)"Selected: LUFS plus limiter" else "LUFS plus limiter")}
    if(block.mode==Normalization.Mode.LUFS_LIMITER)Text("One linked-channel sample limiter after target gain: 5 ms lookahead, immediate attack, 150 ms release, full wet. Measured true-peak guard may add constant attenuation with 0.5 dB headroom. Achieved LUFS is reported, not guaranteed. No separate limiter is enabled automatically. If you enabled another limiter stage yourself, both will run; bypass it to avoid double limiting.")
    OutlinedTextField(value=block.target,onValueChange={ update(block.copy(target=it)) },enabled=!saving,label={ Text(if(block.mode==Normalization.Mode.PEAK) "Required target decibels" else "Required target LUFS") },singleLine=true)
-   if(block.mode!=Normalization.Mode.PEAK) OutlinedTextField(value=block.ceiling,onValueChange={ update(block.copy(ceiling=it)) },enabled=!saving,label={ Text("Required true-peak ceiling dBTP") },singleLine=true)
+   if(block.mode!=Normalization.Mode.PEAK) OutlinedTextField(value=block.ceiling,onValueChange={ update(block.copy(ceiling=it)) },enabled=!saving,label={ Text("Required true peak ceiling, true peak decibels") },singleLine=true)
    TextButton(enabled=!saving,onClick={ normalizers=normalizers.filterNot { it.id==block.id };invalidate() }) { Text("Remove Normalize block "+(index+1)) }
   }
   }
@@ -442,7 +442,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    measuring=true
    scope.launch {try {
     val measured=withContext(Dispatchers.IO) {val coroutine=kotlin.coroutines.coroutineContext;LoudnessWavAnalysis.measure(owner.latest()) {!coroutine.isActive}}
-    if(draft===owner && ready)finalMeasurement="Final measured result: "+com.fathi.voicerecorder.SpokenLevel.db(measured.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(measured.truePeakDb,"dBTP")+" (estimate). Maximum stage gain reductions are listed above."
+    if(draft===owner && ready)finalMeasurement="Final measured result: "+com.fathi.voicerecorder.SpokenLevel.db(measured.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(measured.truePeakDb,"true peak decibels")+" (estimate). Maximum stage gain reductions are listed above."
    } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. The details are in the log.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
   }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final LUFS and true peak")}
   SpokenNotice(finalMeasurement)

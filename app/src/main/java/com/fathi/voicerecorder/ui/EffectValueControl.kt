@@ -20,8 +20,8 @@ import kotlinx.coroutines.delay
 
 /** A unit written for the eye, said in words for the ear: " dB" is " decibels", " ms" is " milliseconds", " Hz" is
  * " hertz", "%" is " percent", ":1" is " to 1", " dB/octave" is " decibels per octave". A unit that is already words
- * is left exactly as it is, and the two letter-named units dBTP and dBFS stay as they are, because that is how the app
- * names them everywhere he hears them. */
+ * is left exactly as it is. The two units the app writes with letters are said in full: dBFS is "decibels", as the
+ * owner decided, and dBTP is "true peak decibels". */
 internal fun unitWords(unit: String): String {
     val trimmed = unit.trimStart()
     val lead = unit.substring(0, unit.length - trimmed.length)
@@ -30,7 +30,8 @@ internal fun unitWords(unit: String): String {
         trimmed.startsWith("%") -> lead + "percent" + rest("%")
         trimmed.startsWith(":1") -> lead + "to 1" + rest(":1")
         trimmed.startsWith("dB/octave") -> lead + "decibels per octave" + rest("dB/octave")
-        trimmed.startsWith("dBTP") || trimmed.startsWith("dBFS") -> unit
+        trimmed.startsWith("dBTP") -> lead + "true peak decibels" + rest("dBTP")
+        trimmed.startsWith("dBFS") -> lead + "decibels" + rest("dBFS")
         trimmed.startsWith("dB") -> lead + "decibels" + rest("dB")
         trimmed.startsWith("ms") -> lead + "milliseconds" + rest("ms")
         trimmed.startsWith("Hz") -> lead + "hertz" + rest("Hz")

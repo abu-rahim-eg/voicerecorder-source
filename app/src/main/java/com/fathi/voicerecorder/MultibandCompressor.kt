@@ -18,7 +18,7 @@ internal object MultibandCompressor {
    require(outputDb.isFinite() && outputDb in -60.0..24.0){"Output gain runs from minus 60 to 24 decibels"}
    require(detectorHighpassHz in 0..2000){"The detector high pass runs from 0 to 2000 Hz"}
    require(lookaheadMs in 0..50){"The look-ahead runs from 0 to 50 milliseconds"}
-   require(ceilingDb.isFinite() && ceilingDb in -24.0..0.0){"The limiter ceiling runs from minus 24 to 0 dBTP"}
+   require(ceilingDb.isFinite() && ceilingDb in -24.0..0.0){"The limiter ceiling runs from minus 24 to 0 true peak decibels"}
   }
   fun replaceBand(index:Int,band:Band):Parameters {require(index in 0..2);band.validate();return copy(bands=if(linkBands)bands.map{it.copy(thresholdDb=band.thresholdDb,ratio=band.ratio,attackMs=band.attackMs,releaseMs=band.releaseMs,kneeDb=band.kneeDb,makeupDb=band.makeupDb)}else bands.mapIndexed{i,b->if(i==index)band else b})}
  }

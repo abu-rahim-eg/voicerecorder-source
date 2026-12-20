@@ -35,7 +35,7 @@ internal fun MultibandControls(p:MultibandCompressor.Parameters,onChange:(Multib
   EffectValueControl("Detector-only high-pass, 0 means off",p.detectorHighpassHz,0..2000," Hz",true){onChange(p.copy(detectorHighpassHz=it))}
   EffectValueControl("Compensated look-ahead",p.lookaheadMs,0..50," ms",true){onChange(p.copy(lookaheadMs=it))}
   BypassControl("Final linked sample-ceiling limiter",p.limiter){onChange(p.copy(limiter=it))}
-  if(p.limiter)EffectValueControl("Final sample ceiling",p.ceilingDb.toInt(),-24..0," decibels, not dBTP",true){onChange(p.copy(ceilingDb=it.toDouble()))}
+  if(p.limiter)EffectValueControl("Final sample ceiling",p.ceilingDb.toInt(),-24..0," decibels, sample peak",true){onChange(p.copy(ceilingDb=it.toDouble()))}
   Text("Final limiter is 5 ms look-ahead, 100 ms release and sample safety cap after parallel mix/output gain. Not a true-peak guarantee or distortion-free promise. Independent stereo compression can shift the stereo image. Crossovers above 49% of rate are refused, never silently clamped.")
  }
 }
