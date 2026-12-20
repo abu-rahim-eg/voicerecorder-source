@@ -95,8 +95,8 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
                 fields["amount"] = String.format(java.util.Locale.US, "%.1f", db)
                 say("About " + com.fathi.voicerecorder.SpokenLevel.db(Math.abs(db),"decibels") + " lower. Apply the fields to use it.") } catch (e: Exception) { say(e.message ?: "Not valid") } } }, singleLine = true, label = { Text("Percent of the music heard while speaking, for example 20") })
             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", -1); say("Lighter: amount " + fields["amount"] + " decibels. Apply the fields to use it.") }) { Text("Lighter") }
-                TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", 1); say("Stronger: amount " + fields["amount"] + " decibels. Apply the fields to use it.") }) { Text("Stronger") }
+                TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", -1); say("Lighter: amount " + DuckHelp.spokenField("amount", fields["amount"] ?: "") + ". Apply the fields to use it.") }) { Text("Lighter") }
+                TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", 1); say("Stronger: amount " + DuckHelp.spokenField("amount", fields["amount"] ?: "") + ". Apply the fields to use it.") }) { Text("Stronger") }
                 TextButton(enabled = !busy && triggers.isNotEmpty(), onClick = {
                     work {
                         val t = withContext(Dispatchers.IO) { MultitrackSourceAccess.ReadSession(opener).use { s -> DuckingEngine.measureVoiceThreshold(DuckingMix.trackLevels(project, triggers, s.reader)) } }
@@ -108,8 +108,8 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
             if (advanced) for ((k, l) in labels) {
                 OutlinedTextField(value = fields[k] ?: "", onValueChange = { fields[k] = it }, singleLine = true, label = { Text(l) })
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    TextButton(onClick = { fields[k] = DuckHelp.step(k, fields[k] ?: "", -1); say(l.substringBefore(",") + " " + fields[k]) }, modifier = Modifier.semantics { contentDescription = "Minus, " + l.substringBefore(",") }) { Text("Minus") }
-                    TextButton(onClick = { fields[k] = DuckHelp.step(k, fields[k] ?: "", 1); say(l.substringBefore(",") + " " + fields[k]) }, modifier = Modifier.semantics { contentDescription = "Plus, " + l.substringBefore(",") }) { Text("Plus") }
+                    TextButton(onClick = { fields[k] = DuckHelp.step(k, fields[k] ?: "", -1); say(l.substringBefore(",") + " " + DuckHelp.spokenField(k, fields[k] ?: "")) }, modifier = Modifier.semantics { contentDescription = "Minus, " + l.substringBefore(",") }) { Text("Minus") }
+                    TextButton(onClick = { fields[k] = DuckHelp.step(k, fields[k] ?: "", 1); say(l.substringBefore(",") + " " + DuckHelp.spokenField(k, fields[k] ?: "")) }, modifier = Modifier.semantics { contentDescription = "Plus, " + l.substringBefore(",") }) { Text("Plus") }
                 }
             }
             Text("Saved presets of your own, kept in the Filter folder and shared by all projects")

@@ -19,6 +19,16 @@ internal object DuckHelp {
   Field("release",50.0,1.0,5000.0,true),Field("look",10.0,0.0,500.0,true),Field("ignore",10.0,0.0,1000.0,true),Field("sentence",100.0,0.0,5000.0,true),
   Field("floor",1.0,-90.0,0.0,false),Field("ratio",0.5,1.5,20.0,false))
  fun field(key:String)=FIELDS.first{it.key==key}
+ /** The value of a field as words, for the sentence after a step. The field keeps its own number, because he types in it
+  * and the app parses it back; this is what he hears. */
+ fun spokenField(key:String,text:String):String{
+  val v=text.trim().toDoubleOrNull() ?: return "not a number"
+  return when {
+   key=="ratio" -> SpokenLevel.halfPhrase(v)+" to 1"
+   field(key).whole -> SpokenTime.count(Math.round(v))
+   else -> SpokenLevel.halfLevel(v)
+  }
+ }
  /** New text for a field after pressing plus or minus. */
  fun step(key:String,current:String,dir:Int):String{
   val f=field(key);val v=(current.trim().toDoubleOrNull() ?: f.min).let{(it+dir*f.step).coerceIn(f.min,f.max)}

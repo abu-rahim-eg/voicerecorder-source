@@ -30,4 +30,14 @@ class DuckHelpTest {
    assertTrue(DuckHelp.delete(dir,"a/b:c"));assertTrue(runCatching{DuckHelp.load(dir,"nope")}.isFailure);assertTrue(runCatching{DuckHelp.safeName("  ")}.isFailure)
   }finally{dir.deleteRecursively()}
  }
+
+ @Test fun aFieldValueIsSaidInWordsWhileTheFieldKeepsItsNumber(){
+  assertEquals("11 decibels",DuckHelp.spokenField("amount","11.0"))
+  assertEquals("minus 41 decibels",DuckHelp.spokenField("threshold","-41.0"))
+  assertEquals("minus 3 and a half decibels",DuckHelp.spokenField("floor","-3.5"))
+  assertEquals("1 hundredth",DuckHelp.spokenField("attack","10"))
+  assertEquals("40 hundredths",DuckHelp.spokenField("hold","400"))
+  assertEquals("4 and a half to 1",DuckHelp.spokenField("ratio","4.5"))
+  assertEquals("not a number",DuckHelp.spokenField("amount",""))
+ }
 }

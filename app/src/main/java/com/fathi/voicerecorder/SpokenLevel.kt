@@ -51,6 +51,10 @@ internal object SpokenLevel {
         return words.trim()
     }
 
+    /** A half-step level with its sign as a word: "minus 3 and a half decibels", "11 decibels". */
+    fun halfLevel(value: Double, unit: String = "decibels"): String =
+        (if (value < 0) "minus " else "") + halfPhrase(value, unit)
+
     fun db(value: Double, unit: String = "dBFS"): String {
         if (!value.isFinite()) return "not known"
         val rounded = Math.round(value).toInt()

@@ -692,6 +692,18 @@ quarter has no decimal-free form yet. That needs its own decision and its own pa
 Still holding decimals, each needing a decision: the effect control specs (`SpecControls.kt`, whose values step in tenths)
 and the ducking step fields (`DuckHelp.step`).
 
+## Pass 72: the ducking step buttons said a bare decimal
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/DuckingDialog.kt` | yes | The plus and minus buttons on the advanced ducking fields said the field's raw text and nothing else: "Attack 10.0", "Threshold -41.0". No unit, and a decimal. The amount buttons said "Lighter: amount 11.0 decibels". | Each says the value in words with its unit: "Attack 1 hundredth", "Threshold minus 41 decibels", "Ratio 4 and a half to 1", "Lighter: amount 11 decibels". The field itself keeps its number, because he types in it and the app parses it back. |
+| `DuckHelp.kt` | yes | There was no way to say a field value, so each call site built its own sentence. | `spokenField(key, text)`: milliseconds as the four-place time, decibels in half steps with "minus", the ratio as "4 and a half to 1". |
+| `SpokenLevel.kt` | extended | A half-step level had no signed form. | `halfLevel`. |
+| `test/DuckHelpTest.kt` | extended | Nothing tested a field sentence. | Six cases, including a field that holds no number. |
+
+The effect control specs (`SpecControls.kt`) are the last place a decimal is spoken. Their values step in tenths and the
+same template feeds the visible field, so they need a decision on where the number stays and where the words go.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
