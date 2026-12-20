@@ -23,7 +23,7 @@ internal fun FlacExportDialog(recording: Recording,onDismiss: () -> Unit) {
     prepared?.let{input->FlacExportDialog(input){prepared=null}}
     val scope=rememberCoroutineScope();var level by remember { mutableStateOf(5) };var busy by remember { mutableStateOf(false) };var message by remember { mutableStateOf<String?>(null) };var job by remember { mutableStateOf<Job?>(null) }
     val currentJob=rememberUpdatedState(job);DisposableEffect(Unit) { onDispose { currentJob.value?.cancel() } }
- LaunchedEffect(recording.file){try{inputDescription=withContext(Dispatchers.IO){val i=WavIO.read(recording.file);require(i.encoding==1 && i.bits in listOf(16,24)){"Needs PCM16 or PCM24 WAV. Prepare an explicit integer copy first; no silent conversion."};"${i.sampleRate} Hz,${i.bits}-bit integer,${i.channels} channels retained"}}catch(e:CancellationException){throw e}catch(e:Exception){message=e.message}}
+ LaunchedEffect(recording.file){try{inputDescription=withContext(Dispatchers.IO){val i=WavIO.read(recording.file);require(i.encoding==1 && i.bits in listOf(16,24)){"Needs PCM16 or PCM24 WAV. Prepare an explicit integer copy first; no silent conversion."};"${SettingsNormalization.rateText(i.sampleRate)},${i.bits}-bit integer,${i.channels} channels retained"}}catch(e:CancellationException){throw e}catch(e:Exception){message=e.message}}
  val speechView=LocalView.current
  LaunchedEffect(message){message?.let{speechView.announceForAccessibility(it)}}
     AlertDialog(onDismissRequest=onDismiss,title={ Text("Export FLAC copy") },text={ Column(Modifier.heightIn(max=600.dp)) {

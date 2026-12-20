@@ -16,7 +16,7 @@ internal object DeepFilterPcm {
  fun render(input:File,output:File,session:DeepFilterSession,delay:QualifiedDelay,cancelled:()->Boolean={false}):Report {
   require(!output.exists() && input.canonicalFile!=output.canonicalFile)
   val sourceSnapshot=VerifiedWavSource.capture(input,cancelled);val info=sourceSnapshot.info
-  require(info.sampleRate==48000 && info.channels==1 && info.bits==16 && info.encoding==1 && info.dataSize>0 && info.dataSize%2==0L) {"DeepFilter mobile requires original mono PCM16 WAV at 48000 Hz; no hidden conversion"}
+  require(info.sampleRate==48000 && info.channels==1 && info.bits==16 && info.encoding==1 && info.dataSize>0 && info.dataSize%2==0L) {"DeepFilter mobile requires original mono PCM16 WAV at 48 kilohertz; no hidden conversion"}
   val total=info.dataSize/2;val identity=sourceSnapshot.identity
   val hop=480;val needed=total+delay.samples;val blocks=(needed+hop-1)/hop
   val bytes=ByteArray(960);val buffer=ByteBuffer.allocateDirect(960).order(ByteOrder.LITTLE_ENDIAN)

@@ -30,15 +30,15 @@ internal object PanRangeMute {
  data class Range(val side:Side,val startPct:Int,val endPct:Int,val depthDb:Int,val enabled:Boolean=true) {
   fun validate() {
    require(startPct in 0..100 && endPct in 0..100 && startPct<endPct){"Pan range must go from a lower to a higher position, 0 to 100"}
-   require(depthDb in 0..60){"Mute depth must be 0 to 60 dB"}
+   require(depthDb in 0..60){"Mute depth must be 0 to 60 decibels"}
   }
  }
  data class Parameters(val ranges:List<Range> = defaultRanges(),val attackMs:Int=20,val releaseMs:Int=150,val edgePct:Int=5) {
   fun validate() {
    require(ranges.size<=MAX_RANGES){"At most $MAX_RANGES pan ranges"}
    ranges.forEach{it.validate()}
-   require(attackMs in 0..500){"Mute attack must be 0 to 500 ms"}
-   require(releaseMs in 1..2000){"Mute release must be 1 to 2000 ms"}
+   require(attackMs in 0..500){"Mute attack must be 0 to 500 milliseconds"}
+   require(releaseMs in 1..2000){"Mute release must be 1 to 2000 milliseconds"}
    require(edgePct in 0..20){"Edge softness must be 0 to 20"}
   }
   /** True when nothing would change: no enabled range with a depth above zero. */

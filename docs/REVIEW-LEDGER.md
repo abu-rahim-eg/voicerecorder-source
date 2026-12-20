@@ -991,9 +991,34 @@ what the sentence says, and the gate's review list was widened so a short litera
 test: every test line that names a file or a name the change touched is collected, and the ones pinning a number or a
 unit are printed first. Replayed against the ninth red's own diff, the new list prints the failing line first.
 
+## Pass 92: every refusal in the audio core said its units in letters and its minus as a dash
+
+A refusal is spoken: it is what he hears when a setting is out of range or an operation cannot run. This pass read the
+refusal and check messages of nineteen audio-core files and put every one of them into words.
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `Pcm16Preparation.kt` | the refusal lines and the code around them | "Preparation gain must be -120 to 0 dB": a dash he hears as a dash and two letters he hears as letters. | "must be minus 120 to 0 decibels". |
+| `DuckingEngine.kt`, `DuckRules.kt` | the refusal lines | "Amount must be 3 to 30 dB", "Threshold must be -80 to 0 dB", "Music floor must be -90 to 0 dB", "Target amount must be 3 to 30 dB". | All four in words: "3 to 30 decibels", "minus 80 to 0 decibels", "minus 90 to 0 decibels". |
+| `PanRangeMute.kt` | the refusal lines | Mute depth "0 to 60 dB", attack "0 to 500 ms", release "1 to 2000 ms". | "decibels" and "milliseconds". |
+| `PauseSplit.kt` | the refusal line | "between minus 90 and minus 10 dB": the minus was already a word, the unit was not. | "minus 90 and minus 10 decibels". |
+| `TrackPanel.kt`, `TrackSends.kt` | the refusal lines | Volume "between minus 60 and 12 dB", and two send-level refusals "between -60 and 12 dB". | All three in words, and the send ones say "minus 60". |
+| `MultibandCompressor.kt` | the refusal lines | "a rate from 8000 to 192000 Hz", "12, 24 or 48 dB per octave", "from 0 to 2000 Hz". | "8 kilohertz to 192 kilohertz", "decibels per octave", "0 to 2 kilohertz". |
+| `DeepFilterPcm.kt`, `FullSubNetOffline.kt` | the refusal lines | The two model refusals named their rate as "48000 Hz" and "16000 Hz". | "48 kilohertz" and "16 kilohertz". |
+| `IntervalRepair.kt` | the refusal line | "reduction -120 to 0 dB, cutoff 20 to 1000 Hz". | "reduction minus 120 to 0 decibels, cutoff 20 hertz to 1 kilohertz". |
+| `LevelWavRender.kt`, `ui/EnhancementDialog.kt` | the refusal lines | "Enter a finite gain in dB" and "Enter a valid gain in dB". | Both say "decibels". |
+| `TrimPlan.kt`, `NoiseProfileSearch.kt`, `Deesser.kt` | the refusal lines | "at least 250 ms", "an exact 20 ms frame size", "0 to 15 ms". | "milliseconds", and the noise search says "a frame size of exactly 20 milliseconds". |
+| `OrderedAudioEffects.kt` | the refusal line | "pitch -12 to 12 semitones". | "pitch minus 12 to 12 semitones". |
+| `AudioExportJobs.kt` | the guidance line | "An export rate is 16, 44.1 or 48 thousand samples a second": a decimal read out with a point. | "16 kilohertz, 44100 hertz or 48 kilohertz". |
+| `ui/FlacExportDialog.kt` | the line that lists what a FLAC export keeps | "${i.sampleRate} Hz": the rate as raw digits and two letters. | The rate through the app's own rate wording: "48 kilohertz". |
+| `test/SpokenSpacingTest.kt` | one pin | The FullSubNet pin named the old rate wording. | Updated; the spacing property is the same. |
+
+Gate: sweep clean (24 literals removed, none left in the tests), structure clean (20 touched files), spacing guard clean,
+and the eighty assertion lines the review list printed were read.
+
 ## What is left in the whole review
 
-Counted on 20 December at the end of pass 91: `app/src/main` holds 439 Kotlin files and 228 of them
+Counted on 20 December at the end of pass 92: `app/src/main` holds 439 Kotlin files and 232 of them
 are named in this ledger; `app/src/test` holds 315 and 38 are named. The rest of the main sources are
 still unread, and the order stays the audio core first, then the capture and export paths, then the windows, one pass at
 a time, each pass written down here with what it covered and what it did not.

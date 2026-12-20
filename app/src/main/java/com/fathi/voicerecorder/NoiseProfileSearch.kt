@@ -15,7 +15,7 @@ internal object NoiseProfileSearch {
  data class Candidate(val startMs:Long,val durationMs:Int,val rmsDb:Double,val examinedWindows:Long)
  fun search(input:File,settings:Settings,cancelled:()->Boolean={false}):Candidate? {
   settings.validate();val info=WavIO.read(input)
-  require(info.sampleRate%50==0) {"Noise search requires an exact 20 ms frame size"}
+  require(info.sampleRate%50==0) {"Noise search requires a frame size of exactly 20 milliseconds"}
   val identity=DraftJournal.identity(input,cancelled);val blockFrames=info.sampleRate/50
   val count=settings.durationMs/20;val ring=DoubleArray(count);var sum=0.0;var blocks=0L;var examined=0L;var best=Double.POSITIVE_INFINITY;var bestStart=0L
   val bytes=ByteArray(blockFrames*info.frameSize);val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)

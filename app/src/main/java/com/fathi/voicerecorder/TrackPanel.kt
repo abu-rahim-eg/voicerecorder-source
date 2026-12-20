@@ -62,7 +62,7 @@ internal object TrackPanel {
    eq=p.eq.copy(clips=p.eq.clips.filterKeys{it in clipIds},tracks=p.eq.tracks.filterKeys{it==id}),
    effects=MultitrackEffects(clips=p.effects.clips.filterKeys{it in clipIds},tracks=p.effects.tracks.filterKeys{it==id}))
  }
- fun setGain(p:MultitrackProject,id:String,db:Double):MultitrackProject{require(db.isFinite() && db in -60.0..12.0){"Volume must be between minus 60 and 12 dB"};return edit(p,id){it.copy(gainDb=db)}}
+ fun setGain(p:MultitrackProject,id:String,db:Double):MultitrackProject{require(db.isFinite() && db in -60.0..12.0){"Volume must be between minus 60 and 12 decibels"};return edit(p,id){it.copy(gainDb=db)}}
  fun setPan(p:MultitrackProject,id:String,percent:Double):MultitrackProject{require(percent.isFinite() && percent in -100.0..100.0){"Pan must be between minus 100 and 100"};return edit(p,id){it.copy(pan=percent/100.0)}}
  fun edit(p:MultitrackProject,id:String,f:(MultitrackProject.Track)->MultitrackProject.Track):MultitrackProject{find(p,id);return p.copy(tracks=p.tracks.map{if(it.id==id)f(it) else it})}
 }

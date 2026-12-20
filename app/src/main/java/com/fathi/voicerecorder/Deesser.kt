@@ -76,7 +76,7 @@ internal object Deesser {
  ) {
   fun validate() {
    sh.validate("Sibilant Sh");s.validate("Sibilant S")
-   require(lookaheadMs.isFinite() && lookaheadMs in 0.0..15.0){"De-esser look-ahead must be 0 to 15 ms"}
+   require(lookaheadMs.isFinite() && lookaheadMs in 0.0..15.0){"De-esser look-ahead must be 0 to 15 milliseconds"}
    require(stereoLinkPct in 0..100){"De-esser stereo link must be 0 to 100 percent"}
   }
   fun validateFor(rate:Int,channels:Int) {

@@ -9,14 +9,14 @@ internal object MultibandCompressor {
  data class Parameters(val lowHz:Int=120,val highHz:Int=4000,val slope:Int=24,val bands:List<Band> = List(3){Band()},val detector:DynamicsAudio.Detector=DynamicsAudio.Detector.RMS,val rmsMs:Int=10,val mix:Int=100,val outputDb:Double=0.0,val autoMakeup:Boolean=false,val linkBands:Boolean=false,val detectorHighpassHz:Int=0,val lookaheadMs:Int=0,val limiter:Boolean=false,val ceilingDb:Double=-1.0){
   /** Every limit names itself and its range, so a refusal says which value is wrong instead of "failed requirement". */
   fun validate(rate:Int){
-   require(rate in 8000..192000){"The multiband compressor needs a rate from 8000 to 192000 Hz"}
+   require(rate in 8000..192000){"The multiband compressor needs a rate from 8 kilohertz to 192 kilohertz"}
    require(lowHz in 20..20000 && highHz in 40..30000 && lowHz<highHz && highHz<rate*.49){"Crossovers must be ordered and below 49% of input rate"}
-   require(slope in listOf(12,24,48) && bands.size==3){"The slope is 12, 24 or 48 dB per octave, in three bands"}
+   require(slope in listOf(12,24,48) && bands.size==3){"The slope is 12, 24 or 48 decibels per octave, in three bands"}
    bands.forEach{it.validate()}
    require(rmsMs in 1..200){"The detector window runs from 1 to 200 milliseconds"}
    require(mix in 0..100){"The wet mix runs from 0 to 100 percent"}
    require(outputDb.isFinite() && outputDb in -60.0..24.0){"Output gain runs from minus 60 to 24 decibels"}
-   require(detectorHighpassHz in 0..2000){"The detector high pass runs from 0 to 2000 Hz"}
+   require(detectorHighpassHz in 0..2000){"The detector high pass runs from 0 to 2 kilohertz"}
    require(lookaheadMs in 0..50){"The look-ahead runs from 0 to 50 milliseconds"}
    require(ceilingDb.isFinite() && ceilingDb in -24.0..0.0){"The limiter ceiling runs from minus 24 to 0 true peak decibels"}
   }

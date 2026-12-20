@@ -65,7 +65,7 @@ class SpokenSpacingTest {
         fixed("OrderedEffectsCompatibility.kt", "requires 48000 Hz", "requires48000Hz")
         fixed("OrderedEffectsCompatibility.kt", "more than 256 samples per channel", "more than256samples")
         fixed("DeepFilterAudio.kt", "needs a mono float workspace at 48 kilohertz", "requires48000Hz")
-        fixed("FullSubNetOffline.kt", "at 16000 Hz, more than 256 samples", "at16000Hz, more than256samples")
+        fixed("FullSubNetOffline.kt", "at 16 kilohertz, more than 256 samples", "at16kilohertz, more than256samples")
         fixed("AudioExportJobs.kt", "Export job storage limit 1 GiB reached", "storage limit1GiB")
         fixed("LoudnessSummary.kt", "final 400 ms", "final400ms")
         fixed("LoudnessSummary.kt", "Unavailable, needs 400 ms", "Unavailable, needs400ms")

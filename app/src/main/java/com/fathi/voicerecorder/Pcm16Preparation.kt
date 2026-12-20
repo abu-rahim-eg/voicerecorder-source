@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 internal object Pcm16Preparation {
  data class Report(val frames:Long,val channels:Int,val rate:Int,val samplePeak:Double,val gainDb:Double)
  fun render(input:File,output:File,gainDb:Double=0.0,cancelled:()->Boolean={false}):Report {
-  require(gainDb.isFinite() && gainDb in -120.0..0.0){"Preparation gain must be -120 to 0 dB"}
+  require(gainDb.isFinite() && gainDb in -120.0..0.0){"Preparation gain must be minus 120 to 0 decibels"}
   require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
   val captured=VerifiedWavSource.capture(input,cancelled);val info=captured.info
   require(info.dataSize>0){"Input contains no audio"}

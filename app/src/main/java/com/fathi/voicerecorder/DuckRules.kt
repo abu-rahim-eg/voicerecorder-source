@@ -23,7 +23,7 @@ internal object DuckRules {
    require(r.triggers.isNotEmpty() && r.triggers.distinct().size==r.triggers.size && r.triggers.all{it in tracks}){"Trigger tracks are not valid"}
    require(r.targets.isNotEmpty() && r.targets.map{it.trackId}.distinct().size==r.targets.size && r.targets.all{it.trackId in tracks}){"Target tracks are not valid"}
    require(r.targets.none{it.trackId in r.triggers}){"A track cannot trigger and be ducked by the same rule"}
-   require(r.targets.all{it.amountDb in 3.0..30.0}){"Target amount must be 3 to 30 dB"}
+   require(r.targets.all{it.amountDb in 3.0..30.0}){"Target amount must be 3 to 30 decibels"}
    require(r.targets.all{(it.attackMs==null||it.attackMs in 1..2000)&&(it.releaseMs==null||it.releaseMs in 1..5000)&&(it.ratio==null||it.ratio in 1.5..20.0)&&(it.floorDb==null||it.floorDb in -90.0..0.0)}){"A target attack, release, ratio or floor is out of range"}
    require(r.wet in 0.0..1.0){"Dry and wet mix must be 0 to 100 percent"}
    require(r.manual.size<=MAX_MANUAL && r.manual.map{it.ms}.distinct().size==r.manual.size && r.manual.all{it.ms in 0..86_400_000L && it.db in 0.0..30.0}){"Manual points are not valid"}

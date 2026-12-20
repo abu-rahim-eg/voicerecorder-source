@@ -11,7 +11,7 @@ import kotlin.math.pow
 /** Constant linked-channel gain only, no limiter, LUFS or true-peak calculation. */
 internal object LevelWavRender {
  fun factor(db: Double): Double {
-  require(db.isFinite()) { "Enter a finite gain in dB" }
+  require(db.isFinite()) { "Enter a finite gain in decibels" }
   val factor=10.0.pow(db/20)
   require(factor.isFinite() && factor>0 && factor.toFloat().isFinite() && factor.toFloat()>0) { "Gain cannot be represented safely" }
   return factor

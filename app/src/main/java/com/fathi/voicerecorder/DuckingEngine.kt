@@ -16,11 +16,11 @@ internal object DuckingEngine {
   val ratioMode:Boolean=false,val ratio:Double=4.0,val curve:Curve=Curve.SMOOTH
  ){
   init{
-   require(amountDb in 3.0..30.0){"Amount must be 3 to 30 dB"}
-   require(thresholdDb in -80.0..0.0){"Threshold must be -80 to 0 dB"}
+   require(amountDb in 3.0..30.0){"Amount must be 3 to 30 decibels"}
+   require(thresholdDb in -80.0..0.0){"Threshold must be minus 80 to 0 decibels"}
    require(attackMs in 1..2000 && holdMs in 0..5000 && releaseMs in 1..5000){"Attack, hold or release is out of range"}
    require(lookAheadMs in 0..500 && ignoreShortMs in 0..1000 && sentenceHoldMs in 0..5000){"Look-ahead, short-noise or sentence time is out of range"}
-   require(musicFloorDb in -90.0..0.0){"Music floor must be -90 to 0 dB"}
+   require(musicFloorDb in -90.0..0.0){"Music floor must be minus 90 to 0 decibels"}
    require(ratio in 1.5..20.0){"Ratio must be 1.5 to 20"}
   }
  }

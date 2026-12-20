@@ -21,7 +21,7 @@ internal object TrackSends {
    for(s in t.sends){
     require(s.targetId in ids){"Send target is missing"}
     require(s.targetId!=t.id){"A track cannot send to itself"}
-    require(s.levelDb.isFinite() && s.levelDb in MIN_DB..MAX_DB){"Send level must be between -60 and 12 dB"}
+    require(s.levelDb.isFinite() && s.levelDb in MIN_DB..MAX_DB){"Send level must be between minus 60 and 12 decibels"}
    }
    if(t.sends.isNotEmpty())require(t.id !in buses){"A bus cannot send to another bus"}
   }
@@ -72,7 +72,7 @@ internal object TrackSends {
   return edit(p,fromId){it.copy(sends=it.sends.filterNot{s->s.targetId==toId})}
  }
  fun setLevel(p:MultitrackProject,fromId:String,toId:String,levelDb:Double):MultitrackProject{
-  require(levelDb.isFinite() && levelDb in MIN_DB..MAX_DB){"Send level must be between -60 and 12 dB"}
+  require(levelDb.isFinite() && levelDb in MIN_DB..MAX_DB){"Send level must be between minus 60 and 12 decibels"}
   require(track(p,fromId).sends.any{it.targetId==toId}){"No such send"}
   return edit(p,fromId){it.copy(sends=it.sends.map{s->if(s.targetId==toId)s.copy(levelDb=levelDb) else s})}
  }

@@ -12,7 +12,7 @@ internal object PauseSplit {
  data class Params(val pauseMs:Int=800,val thresholdDb:Double=-45.0,val minPieceMs:Int=500,val paddingMs:Int=100,val keepPauses:Boolean=true){
   fun validate(){
    require(pauseMs in 100..60000){"A pause runs from "+SpokenTime.length(100)+" to "+SpokenTime.length(60000)+"."}
-   require(thresholdDb.isFinite() && thresholdDb in -90.0..-10.0){"Threshold must be between minus 90 and minus 10 dB"}
+   require(thresholdDb.isFinite() && thresholdDb in -90.0..-10.0){"Threshold must be between minus 90 and minus 10 decibels"}
    require(minPieceMs in 50..600000){"The shortest piece runs from "+SpokenTime.length(50)+" to "+SpokenTime.length(600000)+"."}
    require(paddingMs in 0..5000){"The padding runs from off to "+SpokenTime.length(5000)+"."}
   }

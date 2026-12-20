@@ -17,7 +17,7 @@ internal object IntervalRepair {
   val total=info.dataSize/info.frameSize
   val fileMs=total*1000/info.sampleRate
   require(p.startMs>=0 && p.endMs>p.startMs && p.endMs<=fileMs) {"Repair interval must be inside the file: start 0 or more, end after the start, and no later than "+fileMs+" milliseconds"}
-  require(p.reductionDb in -120..0 && p.cutoffHz in 20..1000 && p.cutoffHz<info.sampleRate/2 && p.fadeMs in 0..1000 && p.amount in 0..100) {"Breath or plosive settings outside their range: reduction -120 to 0 dB, cutoff 20 to 1000 Hz and below half this file's rate, fade 0 to 1000 milliseconds, amount 0 to 100 percent"}
+  require(p.reductionDb in -120..0 && p.cutoffHz in 20..1000 && p.cutoffHz<info.sampleRate/2 && p.fadeMs in 0..1000 && p.amount in 0..100) {"Breath or plosive settings outside their range: reduction minus 120 to 0 decibels, cutoff 20 hertz to 1 kilohertz and below half this file's rate, fade 0 to 1000 milliseconds, amount 0 to 100 percent"}
   val start=p.startMs*info.sampleRate/1000;val end=p.endMs*info.sampleRate/1000;val fade=minOf(p.fadeMs*info.sampleRate/1000L,(end-start)/2)
   val filters=Array(info.channels) {BiquadFilter().also {it.configure(EqBand(1,freqHz=p.cutoffHz.toFloat(),q=.7071f,type=FilterType.HIGH_PASS),info.sampleRate)}}
   val gain=10.0.pow(p.reductionDb/20.0);val identity=snapshot.identity

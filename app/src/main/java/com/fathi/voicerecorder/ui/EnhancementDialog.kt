@@ -217,7 +217,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
        }
       }
       dynamicsAt(false)
-      if(gainEnabled) next.renderGain(gain.toDoubleOrNull() ?: error("Enter a valid gain in dB"),2900)
+      if(gainEnabled) next.renderGain(gain.toDoubleOrNull() ?: error("Enter a valid gain in decibels"),2900)
       normalizeAt(3)
       val match=if(matchEnabled) next.renderPeakMatch(3900) else null
       normalizeAt(4)

@@ -26,7 +26,7 @@ internal object FullSubNetOffline {
  /** Fresh engine state is required per call. No reset/retry after a failed frame. */
  fun render(input:File,output:File,engine:Engine,cancelled:()->Boolean={false}){
   val source=VerifiedWavSource.capture(input,cancelled);val info=source.info
-  require(info.sampleRate==16000 && info.channels==1 && info.bits==32 && info.encoding==3 && info.dataSize>256*4){"FullSubNet qualification requires mono float WAV at 16000 Hz, more than 256 samples"}
+  require(info.sampleRate==16000 && info.channels==1 && info.bits==32 && info.encoding==3 && info.dataSize>256*4){"FullSubNet qualification requires mono float WAV at 16 kilohertz, more than 256 samples"}
   require(!output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
   require(info.dataSize<=0xffffffffL-36){"FullSubNet output exceeds WAV limit"}
   val frames=info.dataSize/4;val time=frames/256+1;val padded=time+2

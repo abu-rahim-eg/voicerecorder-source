@@ -6,7 +6,7 @@ data class TrimPlan(val totalFrames: Long, val rate: Int, val startFrame: Long =
     enum class Side { START, END }
     init {
         require(rate in 8000..192000 && totalFrames > 0)
-        require(startFrame in 0..totalFrames && endFrame in 0..totalFrames && endFrame - startFrame >= minFrames(totalFrames, rate)) { "Kept part must be at least $MIN_KEPT_MS ms" }
+        require(startFrame in 0..totalFrames && endFrame in 0..totalFrames && endFrame - startFrame >= minFrames(totalFrames, rate)) { "Kept part must be at least $MIN_KEPT_MS milliseconds" }
     }
     val keptFrames get() = endFrame - startFrame
     val cutStartMs get() = toMs(startFrame)
