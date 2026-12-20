@@ -10,7 +10,8 @@ class MultitrackSourceMessageTest {
   assertFalse(MultitrackSources.nameOf("/x/y/z.wav").contains("/"))
  }
  @Test fun aRefusedFileSaysExactlyWhatDiffers(){
-  assertTrue(MultitrackSources.mismatch(100,48000,1,observed.copy(rate=16000))!!.contains("16000"))
+  val rateSaid=MultitrackSources.mismatch(100,48000,1,observed.copy(rate=16000))!!
+  assertTrue(rateSaid,rateSaid.contains("16 kilohertz")&&rateSaid.contains("48 kilohertz"))
   assertTrue(MultitrackSources.mismatch(100,48000,1,observed.copy(channels=2))!!.contains("channel"))
   assertTrue(MultitrackSources.mismatch(100,48000,1,observed.copy(frames=101))!!.contains("length"))
   assertNull(MultitrackSources.mismatch(100,48000,1,observed))

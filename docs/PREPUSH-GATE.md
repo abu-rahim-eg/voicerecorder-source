@@ -20,6 +20,11 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
    formatter on the actual values first, or work the arithmetic out and write it down, before writing the expectation.
    The gate cannot see a wrong number: it only checks removed text and balanced brackets. Every red from this class was a
    number written from the shape of the old text instead of computed.
+11. Any change to a spoken line, one character included, reads the tests that name the same function before the push.
+   The review list the gate prints is that reading: it collects every test line that names a file or a name the change
+   touched, and prints the ones that pin a number or a unit first. The ninth red was a test holding contains("16000")
+   against a refusal whose rate wording I changed to "16 kilohertz"; the old list skipped it because the identifier was
+   too common and the literal too short to look like a sentence.
 10. Every spoken unit is said in words, and an abbreviation is for the eye only. A level says "decibels", a true peak
    says "true peak decibels", a loudness says "loudness units", a length says "milliseconds", a rate says "hertz", a share
    says "percent", a ratio says "to 1". The letters dBFS, dBTP, LUFS, LU, ms, Hz and the percent sign stay in what is only
@@ -186,27 +191,44 @@ def main():
         return 1
     print("spacing guard clean: every pinned phrase is still in its source file")
 
-    # Only the names this change actually touched, and only the tests that mention them, so the list stays readable.
+    # The tests that hold what this change touched, most likely to break first. The ninth red was a test asserting
+    # contains("16000") on a line this list never printed: the identifier was too common and the literal too short.
+    # Now every test line that names a file this change touched, or a name the change used, is collected, and the ones
+    # that pin a number or a unit are printed first, because that is the text a wording change breaks.
     changed = set()
-    for line in app_diff:
+    main_touched = set()
+    for line in main_diff:
+        if line.startswith("+++") and line.endswith(".kt"):
+            main_touched.add(pathlib.Path(line[6:].strip()).stem)
+            continue
         if line.startswith("+++") or line.startswith("---"):
             continue
-        for m in re.finditer(r'\b[a-z][A-Za-z0-9_]{7,}', line):
+        for m in re.finditer(r'\b[a-z][A-Za-z0-9_]{6,}', line):
+            if m.group(0) in ("asserttrue", "assertfalse", "assertequals", "contains", "lowercase", "replace"):
+                continue
             changed.add(m.group(0))
+    names = main_touched | changed
+    unit = re.compile(r'(\d|dB|dBFS|dBTP|LUFS|\bms\b|Hz|percent|%|kilohertz|hertz)')
+    rows = []
+    for p, t in texts.items():
+        for i, line in enumerate(t.splitlines(), 1):
+            if not re.search(r'(assert|contains\()', line):
+                continue
+            if not any(n in line for n in names):
+                continue
+            quoted = re.findall(r'"([^"]+)"', line)
+            if not quoted:
+                continue
+            best = 3 if any(unit.search(q) for q in quoted) else (2 if max(len(q) for q in quoted) <= 24 else 1)
+            # A test that names the changed file itself comes before one that only shares a word with the change.
+            near = 0 if any(stem in line for stem in main_touched) else 1
+            rows.append((near, -best, p.name, i, line.strip()[:200]))
+    rows.sort()
     shown = 0
-    for name in sorted(changed):
-        holders = [p for p, t in texts.items() if name in t]
-        if not holders or len(holders) > 4:
-            continue
-        for p in holders:
-            for i, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
-                if name not in line:
-                    continue
-                if not re.search(r'"([^"]{10,})"', line):
-                    continue
-                print("  " + p.name + ":" + str(i) + "  " + line.strip()[:220])
-                shown += 1
-    print("review list: " + str(shown) + " assertion lines to read before pushing")
+    for near, neg, name, i, line in rows[:80]:
+        print("  " + name + ":" + str(i) + "  " + line)
+        shown += 1
+    print("review list: " + str(shown) + " assertion lines to read before pushing, " + str(len(rows)) + " matched")
     return 0
 
 if __name__ == "__main__":

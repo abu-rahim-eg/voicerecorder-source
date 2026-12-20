@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 17:46 | 8748616 | failure | 50643422149 | The ninth red, mine: MultitrackSourceMessageTest.aRefusedFileSaysExactlyWhatDiffers held contains("16000") against the source refusal, and pass 91 changed that refusal to say "16 kilohertz". One test failed of 1866. The test now holds the spoken form, and the gate review list was widened so a short literal and a common name cannot hide a test again. |
 | 2026-12-20 17:23 | 2d25454 | success | 50640647376 | Green. Carries every spoken unit in words and the loudness units wording, with the stage en562 record in its tree. |
 | 2026-12-20 16:58 | 1167071 | success | 50638489359 | Green. Every spoken level now says dBFS as "decibels" and dBTP as "true peak decibels". |
 | 2026-12-20 16:58 | c86c9a6 | cancelled | 50638399411 | Overtaken by the push that carried the spoken-unit repair while it was still running. Not a code result. Its tree is inside 1167071. |

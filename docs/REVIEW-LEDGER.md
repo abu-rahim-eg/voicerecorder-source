@@ -985,6 +985,12 @@ abbreviation stays for the eye.
 Gate: sweep clean (1 literal removed), structure clean (3 touched files), spacing guard clean, and the ten assertion lines
 the review list printed were read.
 
+Repaired after the ninth red: the rate wording in this pass broke `MultitrackSourceMessageTest`, which held
+`contains("16000")` against the refusal. The test now holds the spoken form ("16 kilohertz" and "48 kilohertz"), which is
+what the sentence says, and the gate's review list was widened so a short literal and a common name no longer hide a
+test: every test line that names a file or a name the change touched is collected, and the ones pinning a number or a
+unit are printed first. Replayed against the ninth red's own diff, the new list prints the failing line first.
+
 ## What is left in the whole review
 
 Counted on 20 December at the end of pass 91: `app/src/main` holds 439 Kotlin files and 228 of them
