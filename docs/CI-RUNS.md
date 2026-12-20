@@ -61,6 +61,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
 | 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 05:59 | 04f6031 | cancelled | 50588671429 | Cancelled by the next push fifteen seconds in: no code verdict. |
+| 2026-12-20 05:59 | 4bccd5a | failure | 50588684302 | `testDebugUnitTest`: 1858 tests, 1 failed, `RefusalNamesNumbersTest.everyTypedValueRefusalNamesItsRange`. The guard pinned the exact expression in `SpecControlViews.kt`, which pass 73 changed from `def.spoken` to `def.words` so the refusal names the range in words. The guard was right to fire; the expression it pins had to move with the code. |
 | 2026-12-20 07:45 | 02cb8fe | **success** | 50587565659 | BUILD SUCCESSFUL, whole suite green. Records stage en553 and its run. |
 | 2026-12-20 07:32 | 1a9e931 | **success** | 50586414318 | BUILD SUCCESSFUL, whole suite green. The ducking ratio phrase says "4 and a half to 1". Stage en553 cut from this commit. |
 | 2026-12-20 07:18 | 8fe70cb | failure | 50585259501 | `testDebugUnitTest`: 1854 tests, 1 failed, my own new `DuckHelpTest.aFieldValueIsSaidInWordsWhileTheFieldKeepsItsNumber`. I called the half-step phrase for the ratio without clearing its unit, so it said "4 and a half semitones to 1". The test caught it before any of this reached the app. |

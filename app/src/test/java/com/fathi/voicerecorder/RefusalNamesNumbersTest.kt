@@ -27,7 +27,7 @@ class RefusalNamesNumbersTest {
     fun everyTypedValueRefusalNamesItsRange() {
         val named = listOf(
             "ValueActions.kt" to "from \" + spec.format(spec.min) + \" to \" + spec.format(spec.max)",
-            "SpecControlViews.kt" to "from \"+def.spoken(def.min)+\" to \"+def.spoken(def.max)",
+            "SpecControlViews.kt" to "from \"+def.words(def.min)+\" to \"+def.words(def.max)",
             "EffectValueControl.kt" to "Enter a whole number from ",
             "PitchQuarterControl.kt" to "Enter a number from -12 to 12 in steps of 0.25"
         )
