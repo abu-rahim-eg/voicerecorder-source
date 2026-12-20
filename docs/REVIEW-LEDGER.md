@@ -576,6 +576,13 @@ read before anything is dismissed.
 | `SpokenProgress.kt` | yes | The transitions had no pure form to test. | `stateNotice(previous, current)` holds them. |
 | `test/SpokenProgressTest.kt` | extended | Nothing tested them. | Every transition, the same state, and the end of a recording which must stay silent. |
 
+## Pass 60: a list of recordings that all sounded like a date
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/FilesScreen.kt` | yes | Every row of the recordings list spoke its name and nothing else, and the name of a recording is the timestamp it was made at. A blind user browsing the list heard one date after another, with no way to tell which one is the ten-minute one he wants, except by opening each. The length and the date were only in the info window. | Each row now speaks its length in the same words as everywhere else and the date it was recorded, and the recovery note stays in front of that where it applies. |
+| `test/RecordingDetailTest.kt` | new | Nothing tested the line. | Minutes and seconds, hundredths, and a recording whose length is not known. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

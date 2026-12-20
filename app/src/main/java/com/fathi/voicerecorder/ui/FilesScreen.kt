@@ -55,6 +55,11 @@ internal fun fmtTime(ms: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(java.util.Locale.US, h, m, s) else "%02d:%02d".format(java.util.Locale.US, m, s)
 }
 
+/** A recording as one line in the list: how long it lasts and when it was recorded, said in words. The name of a
+ * recording is a timestamp, so the length and the date are what let him tell two of them apart by ear. */
+internal fun recordingDetail(durationMs: Long, date: String): String =
+    (if (durationMs > 0L) "Lasts " + com.fathi.voicerecorder.SpokenTime.length(durationMs) else "Length not known") + ", recorded " + date
+
 internal fun fmtSize(b: Long): String =
     if (b >= 1024L * 1024L) "%.1f MB".format(java.util.Locale.US, b / 1024.0 / 1024.0)
     else (b / 1024).toString() + " KB"
@@ -249,7 +254,10 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
             items(visible, key = { it.file.absolutePath }) { rec ->
                 ListItem(
                     headlineContent = { Text(rec.name) },
-                    supportingContent={if(rec.file.absolutePath in primaryRecoveryPaths)Text("Retained local recovery. Edits/rename/delete here do not change the registered primary document.")},
+                    supportingContent={
+                        val detail = recordingDetail(rec.durationMs, fmt.format(Date(rec.lastModified)))
+                        Text(if(rec.file.absolutePath in primaryRecoveryPaths)"Retained local recovery. Edits/rename/delete here do not change the registered primary document. "+detail else detail)
+                    },
                     trailingContent = {
                         Box {
                             IconButton(onClick = { menuFor = rec }) {

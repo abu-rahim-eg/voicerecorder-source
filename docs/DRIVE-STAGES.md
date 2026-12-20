@@ -28,5 +28,6 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 | en547 | 5281ab5 | run 50549324128 green | 21,396,870 | c4e518c2 | playback failures in words, not codes |
 | en548 | 1a77c61 | run 50553455693 green | 21,398,741 | b5be74da | times typed and spoken as times in the multitrack |
 | en549 | bf62c31 | run 50561209656 green | 21,403,594 | 7313baea | refusals as times, no diagnostics, levels in words |
+| en550 | 2f86353 | run 50567332916 green | 21,406,612 | 6527dde1 | capture state answered at once, saved line everywhere, no decimals on speaking lines |
 
 en544 and earlier are recorded in the log entries beside them in the same folder.
