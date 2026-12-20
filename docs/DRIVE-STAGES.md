@@ -36,4 +36,6 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 
 | en553 | 1a9e931 | run 50586414318 green | 21,419,459 | 65bb58a7 | loudness, ducking and render lines in words, pitch in quarters, ducking fields spoken |
 
+| en554 | 0c98083 | run 50592296751 green | 21,424,209 | 44935d1e | spec values in words, preview buttons answer, the gate written down |
+
 en544 and earlier are recorded in the log entries beside them in the same folder.
