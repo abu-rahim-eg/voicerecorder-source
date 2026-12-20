@@ -19,6 +19,6 @@ class TempoPitchEditTest {
   assertEquals(10,TempoPitchEdit.semitonesToQuarters(2.5));assertEquals(-2,TempoPitchEdit.semitonesToQuarters(-0.5))
   assertEquals(4000L,TempoPitchEdit.renderedFrames(8000,200));assertEquals(16000L,TempoPitchEdit.renderedFrames(8000,50))
   assertEquals(8000L,TempoPitchEdit.roomDelta(0,16000,8000));assertEquals(-4000L,TempoPitchEdit.roomDelta(0,4000,8000))
-  assertTrue(TempoPitchEdit.describe(TempoPitchEdit.State(200,0,true),8000,8000).contains("Rendered length 0.500 seconds"))
+  assertTrue(TempoPitchEdit.describe(TempoPitchEdit.State(200,0,true),8000,8000).contains("Rendered length 50 hundredths"))
  }
 }

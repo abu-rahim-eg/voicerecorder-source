@@ -94,9 +94,9 @@ internal object DuckingEngine {
  fun report(reduction:DoubleArray,p:Params):String{
   if(reduction.isEmpty())return "No audio to analyse."
   val active=reduction.count{it>0.5};val seconds=active*WINDOW_MS/1000.0
-  if(active==0)return "Ducking never acted. The trigger stayed under "+String.format(java.util.Locale.US,"%.0f",p.thresholdDb)+" decibels."
+  if(active==0)return "Ducking never acted. The trigger stayed under "+SpokenLevel.db(p.thresholdDb,"decibels")+"."
   var events=0;var was=false;for(r in reduction){val on=r>0.5;if(on && !was)events++;was=on}
-  return String.format(java.util.Locale.US,"Ducking acted %d times, %.1f seconds in total, up to %.1f decibels.",events,seconds,reduction.max())
+  return "Ducking acted "+events+(if(events==1)" time, " else " times, ")+SpokenTime.count(Math.round(seconds*1000.0))+" in total, up to "+SpokenLevel.db(reduction.max(),"decibels")+"."
  }
  /** Suggest the threshold from a stretch of the trigger voice: 12 dB under its average speech level, never above -20. */
  fun measureVoiceThreshold(triggerDb:DoubleArray):Double?{

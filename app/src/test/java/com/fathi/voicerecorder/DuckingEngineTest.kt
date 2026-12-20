@@ -48,7 +48,7 @@ class DuckingEngineTest {
   assertEquals(-100.0.coerceAtLeast(-120.0),DuckingEngine.levels(FloatArray(960),2,48000)[0],20.0)
   assertEquals(-32.0,DuckingEngine.measureVoiceThreshold(l)!!,0.2);assertNull(DuckingEngine.measureVoiceThreshold(DoubleArray(5){-20.0}))
   assertTrue(DuckingEngine.report(DoubleArray(10),Params()).contains("never acted"))
-  assertTrue(DuckingEngine.report(DoubleArray(100){if(it in 10..50)12.0 else 0.0},Params()).contains("1 times"))
+  assertTrue(DuckingEngine.report(DoubleArray(100){if(it in 10..50)12.0 else 0.0},Params()).contains("1 time,"))
  }
 }
 

@@ -31,8 +31,8 @@ internal object TempoPitchEdit {
  /** Shift for the clips after this one so the gap matches the rendered length. Negative closes a gap. */
  fun roomDelta(clipPosition:Long,renderedFrames:Long,nextStart:Long):Long=clipPosition+renderedFrames-nextStart
  fun describe(s:State,frames:Long,rate:Int):String{
-  val len=String.format(Locale.US,"%.3f",renderedFrames(frames,s.speedPercent).toDouble()/rate)
+  val len=SpokenTime.position(renderedFrames(frames,s.speedPercent),rate)
   val pitch=if(s.linked)"pitch follows speed (linked)" else "pitch "+String.format(Locale.US,"%.2f",s.pitchSemitones)+" semitones (separate)"
-  return "Speed "+s.speedPercent+" percent, "+pitch+". Rendered length "+len+" seconds"
+  return "Speed "+s.speedPercent+" percent, "+pitch+". Rendered length "+len
  }
 }

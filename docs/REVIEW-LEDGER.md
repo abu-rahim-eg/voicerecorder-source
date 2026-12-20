@@ -663,6 +663,18 @@ Still holding decimals, each needing a decision: the loudness summary (LUFS), th
 octaves and milliseconds, the tempo and pitch sentence (semitones), the effect control specs, the render progress lines,
 and the ducking step fields.
 
+## Pass 69: the loudness summary, the ducking report and the speed sentence read decimals
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `LoudnessSummary.kt` | yes | The loudness summary is announced in full, and it read "Integrated: -18.00 LUFS", "True peak: 0.00 dBTP", "Loudness range: 4.50 LU", and opened with "Measured 48000 Hz, 2 channels". | Whole LUFS and whole dBTP with "minus", a loudness range in half units said as words ("4 and a half LU"), and the opening line says "48 thousand samples per second, two channels, stereo". |
+| `DuckingEngine.kt` | yes | The spoken ducking report said "Ducking acted 3 times, 4.3 seconds in total, up to 6.0 decibels", and "1 times" for one action. | The time is said the same four-place way as everywhere else, the level is whole decibels, and one action says "1 time". |
+| `TempoPitchEdit.kt` | yes | The speed and pitch sentence said "Rendered length 12.345 seconds". | "Rendered length 12 seconds 35 hundredths", through `SpokenTime`. |
+| `test/LoudnessSummaryTest.kt`, `test/TempoPitchEditTest.kt`, `test/DuckingEngineTest.kt` | extended | They pinned the old decimal text. | The new sentences. |
+
+The pitch itself still reads a decimal ("pitch 2.50 semitones"), because the control moves in quarter semitones and a
+quarter has no decimal-free form yet. That needs its own decision and its own pass.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
