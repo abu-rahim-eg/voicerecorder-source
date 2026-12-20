@@ -517,6 +517,10 @@ four places are written; a colon string keeps the old grammar. Both are written 
 | `ui/SelectionEditDialog.kt` | yes | The proposal buttons said "5000 to 8000 ms" and a level with one decimal, both read out. | Both times in the four-part form and the level in words. |
 | `test/SpokenLevelTest.kt` | new | Nothing stopped a decimal level coming back. | Checks the form, and fails the build on a decimal level format in the ui package. |
 
+Repair on top of pass 53: two type mistakes, both caught by the run. The normalize target in the enhancement window is
+the text he typed, not a number, so it could not go into the level helper; it is spoken in words when it parses and echoed
+as typed when it does not. The EQ export peak is a Float, so the value is widened before the helper sees it.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
