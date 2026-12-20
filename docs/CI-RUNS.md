@@ -11,6 +11,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 10:59 | f5550ba | **success** | 50602983512 | Green. Carries pass 80: every refusal in a saved filter block says what happened and that nothing was changed, including the filter count check that had no message at all. The commit itself is the stage en556 record, so the tree it built is the one the stage was cut from. |
+| 2026-12-20 10:59 | b6ba01f | cancelled | 50602942083 | Overtaken by the stage record push while it was running. Not a code result: its tree is inside f5550ba, which carries the verdict. |
 | 2026-12-20 10:38 | b9e8b14 | **success** | 50600931207 | Green. Carries pass 79: the de-esser and the limiter refuse in sentences instead of abbreviations, their migration notes say their numbers in words, and the limiter checks that had no message at all now have one. |
 | 2026-12-20 10:17 | bfa92da | **success** | 50598998687 | Green. Carries pass 78: the speech gate and the spectral region name the setting that is out of range in words, so no processor refuses a setting with a sentence that names no field. With this the whole settings-refusal group of passes 77 and 78 is green. |
 | 2026-12-20 09:56 | ff6a7e7 | **success** | 50597520146 | Green. Carries pass 77: every processor that refuses a setting now names the setting and its range in words and says nothing was changed, instead of one lumped sentence that named no field. Six files in main and a new guard test that asserts twenty-nine refusals word for word. |
