@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 13:42 | f85e599 | **success** | 50618235700 | Green. Carries pass 84: every remaining spoken sample rate is said in words, so a search of the main sources finds no rate written with the two-letter form. |
 | 2026-12-20 13:17 | 096af1a | **success** | 50615920863 | Green. The docs commit that recorded stage en558. |
 | 2026-12-20 12:53 | f0223d1 | **success** | 50613462134 | Green. Carries pass 83: nine format refusals that said a sample rate in letters now say it in words, and the gate gained a check that reads every spacing pin out of the test and compares it with the source file it names. |
 | 2026-12-20 12:27 | b526a9b | **success** | 50611146270 | Green. The seventh red repaired: the five rate expectations now hold the values the formatter actually produces, computed before they were written. Rule 8 is in the gate with them. |
