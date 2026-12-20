@@ -11,7 +11,12 @@ import kotlin.math.*
 /** Dedicated mains-hum harmonic bank. Not a noise-profile or voice/breath classifier. */
 internal object HumRepair {
  data class Parameters(val fundamentalHz: Double=50.0,val harmonics: Int=6,val q: Double=30.0,val amount: Int=100) {
-  fun validate() {require(fundamentalHz.isFinite() && fundamentalHz in 20.0..200.0 && harmonics in 1..20 && q.isFinite() && q in 1.0..100.0 && amount in 0..100) {"Hum settings outside supported range"}}
+  fun validate() {
+   require(fundamentalHz in 20.0..200.0) { SettingsRefusal.say("hum fundamental", "from 20 to 200 hertz") }
+   require(harmonics in 1..20) { SettingsRefusal.say("harmonics", "from 1 to 20") }
+   require(q in 1.0..100.0) { SettingsRefusal.say("Q", "from 1 to 100") }
+   require(amount in 0..100) { SettingsRefusal.say("amount", "from 0 to 100 percent") }
+  }
  }
  data class Report(val appliedHarmonics: Int,val samplePeak: Double)
  fun render(input: File,output: File,p: Parameters,cancelled: ()->Boolean={false}): Report {

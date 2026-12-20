@@ -11,7 +11,12 @@ import kotlin.math.*
 /** Conservative isolated-impulse repair. Not a general mouth-click recognizer. */
 internal object ClickRepair {
  data class Parameters(val thresholdDb: Double=-24.0,val contrast: Double=6.0,val radius: Int=4,val amount: Int=100) {
-  fun validate() {require(thresholdDb.isFinite() && thresholdDb in -80.0..0.0 && contrast.isFinite() && contrast in 1.0..30.0 && radius in 2..32 && amount in 0..100) {"Click repair settings outside supported range"}}
+  fun validate() {
+   require(thresholdDb in -80.0..0.0) { SettingsRefusal.say("click repair threshold", "from minus 80 to 0 decibels") }
+   require(contrast in 1.0..30.0) { SettingsRefusal.say("contrast", "from 1 to 30") }
+   require(radius in 2..32) { SettingsRefusal.say("radius", "from 2 to 32 samples") }
+   require(amount in 0..100) { SettingsRefusal.say("amount", "from 0 to 100 percent") }
+  }
  }
  data class Report(val repairedSamples: Long,val samplePeak: Double)
  fun render(input: File,output: File,p: Parameters,cancelled: ()->Boolean={false}): Report {

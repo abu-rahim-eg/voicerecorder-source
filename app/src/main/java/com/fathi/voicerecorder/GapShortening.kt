@@ -12,8 +12,12 @@ import kotlin.math.*
 internal object GapShortening {
  data class Parameters(val thresholdDb: Double=-60.0,val minimumMs: Int=800,val retainedMs: Int=300,val amount: Int=100,val fadeMs: Int=10) {
   fun validate() {
-   require(thresholdDb.isFinite() && thresholdDb in -100.0..0.0 && minimumMs in 20..60000 && retainedMs in 0..60000 && amount in 0..100 && fadeMs in 0..1000) {"Gap settings outside supported range"}
-   require(retainedMs<=minimumMs) {"Retained duration must not exceed minimum gap duration"}
+   require(thresholdDb in -100.0..0.0) { SettingsRefusal.say("gap threshold", "from minus 100 to 0 decibels") }
+   require(minimumMs in 20..60000) { SettingsRefusal.say("shortest gap", "from 20 milliseconds to 1 minute") }
+   require(retainedMs in 0..60000) { SettingsRefusal.say("retained length", "from 0 to 1 minute") }
+   require(amount in 0..100) { SettingsRefusal.say("amount", "from 0 to 100 percent") }
+   require(fadeMs in 0..1000) { SettingsRefusal.say("fade", "from 0 to 1 second") }
+   require(retainedMs<=minimumMs) { SettingsRefusal.say("retained length", "no longer than the shortest gap") }
   }
   companion object {
    /** The threshold this tool shipped with. It removes room tone as well, so it stays as the named stronger option, not the default. */

@@ -742,6 +742,23 @@ about clips, tracks and renders, none about these messages.
 Gate: sweep clean (2 literals removed), structure clean, and the review list is what pointed at the one stale
 expectation, which was updated in this same commit.
 
+## Pass 77: a bad setting said "settings outside supported range"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ClickRepair.kt` | yes | Four settings checked in one `require`, so a refused click repair said "Click repair settings outside supported range" and nothing else. He cannot tell which of the four to change, and nothing tells him his file was left alone. | One refusal per setting, each naming it and its range: "The radius has to be from 2 to 32 samples. Nothing was changed." |
+| `GapShortening.kt` | yes | The same lumped sentence for five settings, and a second refusal, "Retained duration must not exceed minimum gap duration", that names neither field in words he uses. | Five named refusals, and "The retained length has to be no longer than the shortest gap. Nothing was changed." Lengths are said as lengths: "from 20 milliseconds to 1 minute", "from 0 to 1 second". |
+| `HumRepair.kt` | yes | The same lumped sentence for four settings. | Four named refusals, "The hum fundamental has to be from 20 to 200 hertz. Nothing was changed." |
+| `DynamicsAudio.kt` | yes | The worst of them: twelve settings in one `require`, "Dynamics setting outside supported range". The de-esser frequency refusal read "must be 1000 Hz to 45% of this file's sample rate (maximum 16000 Hz)", and a bad sample rate said only "Failed requirement". | Twelve named refusals in words, "The compressor threshold has to be from minus 80 to 0 decibels. Nothing was changed.", the wet mix said in percent, the de-esser frequency as "from 1000 hertz to 45 percent of this file's sample rate, and no more than 16000 hertz", and a sample rate it cannot use as its own sentence. |
+| `SettingsRefusal.kt` | new | Six processors each built the same sentence by hand. | One place builds it: "The <setting> has to be <range>. Nothing was changed." |
+| `test/SettingsRefusalTest.kt` | new | Nothing checked what a refused setting actually says. | Twenty-nine refusals, each asserted word for word, plus the not-a-real-number case and the sample-rate case. |
+
+Gate: sweep clean (8 literals removed, none left in the tests), structure clean (6 touched files balance), and the
+twenty-two lines the review list printed were read: the only test that calls these validators with real settings,
+`RenderPublicationTest`, uses the defaults, which are all inside their ranges.
+
+Still lumped, and next: `SileroAudio.kt` and `SpectralRegion.kt` carry the same unnamed sentence.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

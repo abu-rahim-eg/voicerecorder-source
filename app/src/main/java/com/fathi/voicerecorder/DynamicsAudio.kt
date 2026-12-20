@@ -39,11 +39,22 @@ internal object DynamicsAudio {
         val notice: String = ""
     ) {
         fun validate(rate: Int) {
-            require(rate in 8000..192000)
-            require(oversampling in listOf(1,8)) { "Oversampling must be off or eight times" }
-            require(listOf(thresholdDb,ratio,attackMs,releaseMs,kneeDb,makeupDb,driveDb,frequencyHz,maximumReductionDb,ceilingDb,rmsWindowMs,lookaheadMs,mix).all { it.isFinite() }) { "Enter finite dynamics settings" }
-            require(thresholdDb in -80.0..0.0 && ratio in 1.0..40.0 && attackMs in 0.0..200.0 && releaseMs in 1.0..3000.0 && kneeDb in 0.0..24.0 && makeupDb in -24.0..24.0 && driveDb in 0.0..30.0 && maximumReductionDb in 0.0..40.0 && ceilingDb in -24.0..0.0 && lookaheadMs in 0.0..50.0 && rmsWindowMs in 1.0..200.0 && mix in 0.0..1.0) { "Dynamics setting outside supported range" }
-            if(kind==Kind.DEESSER) require(frequencyHz in 1000.0..(rate*0.45).coerceAtMost(16000.0)) { "De-esser frequency must be 1000 Hz to 45% of this file's sample rate (maximum 16000 Hz)" }
+            require(rate in 8000..192000) { "This file's sample rate is not one Studio Pro can work with. Nothing was changed." }
+            require(oversampling in listOf(1,8)) { SettingsRefusal.say("oversampling", "off or eight times") }
+            require(listOf(thresholdDb,ratio,attackMs,releaseMs,kneeDb,makeupDb,driveDb,frequencyHz,maximumReductionDb,ceilingDb,rmsWindowMs,lookaheadMs,mix).all { it.isFinite() }) { "Every dynamics setting has to be a real number. Nothing was changed." }
+            require(thresholdDb in -80.0..0.0) { SettingsRefusal.say("compressor threshold", "from minus 80 to 0 decibels") }
+            require(ratio in 1.0..40.0) { SettingsRefusal.say("ratio", "from 1 to 40") }
+            require(attackMs in 0.0..200.0) { SettingsRefusal.say("attack", "from 0 to 200 milliseconds") }
+            require(releaseMs in 1.0..3000.0) { SettingsRefusal.say("release", "from 1 to 3 seconds") }
+            require(kneeDb in 0.0..24.0) { SettingsRefusal.say("knee", "from 0 to 24 decibels") }
+            require(makeupDb in -24.0..24.0) { SettingsRefusal.say("makeup gain", "from minus 24 to 24 decibels") }
+            require(driveDb in 0.0..30.0) { SettingsRefusal.say("drive", "from 0 to 30 decibels") }
+            require(maximumReductionDb in 0.0..40.0) { SettingsRefusal.say("maximum reduction", "from 0 to 40 decibels") }
+            require(ceilingDb in -24.0..0.0) { SettingsRefusal.say("ceiling", "from minus 24 to 0 decibels") }
+            require(lookaheadMs in 0.0..50.0) { SettingsRefusal.say("lookahead", "from 0 to 50 milliseconds") }
+            require(rmsWindowMs in 1.0..200.0) { SettingsRefusal.say("RMS window", "from 1 to 200 milliseconds") }
+            require(mix in 0.0..1.0) { SettingsRefusal.say("wet mix", "from 0 to 100 percent") }
+            if(kind==Kind.DEESSER) require(frequencyHz in 1000.0..(rate*0.45).coerceAtMost(16000.0)) { SettingsRefusal.say("de-esser centre frequency", "from 1000 hertz to 45 percent of this file's sample rate, and no more than 16000 hertz") }
         }
     }
     data class Report(val maximumGainReductionDb: Double, val samplePeak: Double)
