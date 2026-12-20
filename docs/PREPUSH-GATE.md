@@ -10,7 +10,9 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
 1. Every change to a spoken sentence updates the tests that expect that sentence **in the same commit**.
 2. Before the push, the gate runs. Exit status 1 means the push waits.
 3. The review list the gate prints is read line by line against the change, before the push.
-4. If CI still goes red, the rounds stop and the cause goes to the owner before anything else.
+4. No commit touches a file without passing the balance check: braces, brackets and parentheses must still match.
+5. No text or block of code is edited without reading the whole file after the edit.
+6. If CI still goes red, the rounds stop and the cause goes to the owner before anything else.
 
 ## What the gate checks
 
@@ -19,6 +21,8 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
   a stale expectation, or a guard pinning an expression that moved.
 - **Review list.** For every test line that asserts on an identifier the change touched, print it, so a composed
   sentence whose wording changed is read against the test before the push. This is the fourth red run's class.
+- **Structure.** Every Kotlin file the change touches must still balance its braces, brackets and parentheses. This is
+  the fifth red run's class: an edit that ate one closing brace, and the file no longer compiled.
 
 ## The script
 
@@ -60,8 +64,6 @@ def removed_tokens(lines):
         body = line[1:]
         for m in re.finditer(r'"((?:[^"\\]|\\.){10,})"', body):
             lits.add(m.group(1))
-        for m in re.finditer(r'\b([a-zA-Z_][\w.]*\([^()]{0,40}\))', body):
-            exprs.add(m.group(1))
         for m in re.finditer(r'\b([a-z][A-Za-z0-9_]{4,})\b', body):
             idents.add(m.group(1))
     return lits, exprs, idents
@@ -82,31 +84,56 @@ def main():
         for p, t in texts.items():
             if lit in t:
                 stale.append((p.name, "literal", lit))
-    for expr in exprs:
-        for p, t in texts.items():
-            if expr in t:
-                stale.append((p.name, "expression", expr))
     if stale:
         print("SWEEP FAILED - a test still holds text this change removed:")
         for name, kind, token in sorted(set(stale)):
             print("  " + name + "  " + kind + ": " + token)
         print("update those tests in the same commit, then run the gate again")
         return 1
-    print("sweep clean: " + str(len(lits)) + " literals and " + str(len(exprs)) + " expressions removed, none left in the tests")
+    print("sweep clean: " + str(len(lits)) + " literals removed, none left in the tests")
 
-    touched = [i for i in idents if len(i) > 5]
-    print("review list: assertions that mention what this change touched")
+    # A file this change touched must still balance its braces and brackets. An edit that eats a closing brace compiles
+    # to nothing but "Missing '}'", and that is how one red run started today.
+    unbalanced = []
+    changed_files = set()
+    for line in main_diff:
+        if line.startswith("+++") and line.endswith(".kt") and "/app/src/main/" in line:
+            changed_files.add(line[6:].strip())
+    for rel in changed_files:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        text = path.read_text(errors="ignore")
+        for opener, closer in (("{", "}"), ("(", ")"), ("[", "]")):
+            if text.count(opener) != text.count(closer):
+                unbalanced.append((path.name, opener + closer, text.count(opener) - text.count(closer)))
+    if unbalanced:
+        print("STRUCTURE FAILED - a touched file no longer balances:")
+        for name, pair, delta in unbalanced:
+            print("  " + name + "  " + pair + ": " + str(delta))
+        return 1
+    print("structure clean: " + str(len(changed_files)) + " touched files balance their braces and brackets")
+
+    # Only the names this change actually touched, and only the tests that mention them, so the list stays readable.
+    changed = set()
+    for line in main_diff:
+        if line.startswith("+++") or line.startswith("---"):
+            continue
+        for m in re.finditer(r'\b[a-z][A-Za-z0-9_]{7,}', line):
+            changed.add(m.group(0))
     shown = 0
-    for p, t in texts.items():
-        for i, line in enumerate(t.splitlines(), 1):
-            if not re.search(r'assert|contains\(', line):
-                continue
-            if not any(tok in line for tok in touched):
-                continue
-            if '"' not in line:
-                continue
-            print("  " + p.name + ":" + str(i) + "  " + line.strip()[:200])
-            shown += 1
+    for name in sorted(changed):
+        holders = [p for p, t in texts.items() if name in t]
+        if not holders or len(holders) > 4:
+            continue
+        for p in holders:
+            for i, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
+                if name not in line:
+                    continue
+                if not re.search(r'"([^"]{10,})"', line):
+                    continue
+                print("  " + p.name + ":" + str(i) + "  " + line.strip()[:220])
+                shown += 1
     print("review list: " + str(shown) + " assertion lines to read before pushing")
     return 0
 

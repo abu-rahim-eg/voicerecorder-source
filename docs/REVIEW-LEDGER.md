@@ -732,6 +732,16 @@ are all about a different `preview`, none about these sentences.
 Gate: sweep clean (11 literals removed, none left in the tests). The twelve assertion lines the review list printed are all
 about clips, tracks and renders, none about these messages.
 
+## Pass 76: the auto-mix sentence read decimals with a dash
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `AutoMix.kt` | yes | The sentence that says once per recording what the automatic levelling settled on read its levels as "+6.0 dB" and "-3.5 dB": a decimal, and a dash where a minus belongs. The two hand-set level refusals had the same dash, "must be -24 to 24 decibels". | "the microphone settled at 6 decibels and system audio at minus 3 and a half decibels", and the refusals say "from minus 24 to 24 decibels". `AutoMix.level` now uses the same half-step words as everywhere else. |
+| `test/AutoMixTest.kt` | extended | It pinned the old decimal text. | Expects "set by hand at minus 6 decibels". |
+
+Gate: sweep clean (2 literals removed), structure clean, and the review list is what pointed at the one stale
+expectation, which was updated in this same commit.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

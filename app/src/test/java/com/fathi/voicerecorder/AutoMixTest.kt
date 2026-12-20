@@ -68,7 +68,7 @@ class AutoMixTest {
         val notice = mixer.notice()
         assertTrue("the notice has to say leveling is on: " + notice, notice.contains("Automatic leveling is on"))
         assertTrue("the notice has to say the microphone is set by hand: " + notice,
-            notice.contains("microphone level is set by hand at -6.0 dB"))
+            notice.contains("microphone level is set by hand at minus 6 decibels"))
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.log10
@@ -28,8 +27,8 @@ class AutoMix(
      * automatic one for that source. null means that source is levelled automatically. */
     data class Settings(val automatic: Boolean = true, val micDb: Double? = null, val systemDb: Double? = null) {
         fun validate() {
-            micDb?.let { require(it.isFinite() && it in -24.0..24.0) { "A microphone level must be -24 to 24 decibels" } }
-            systemDb?.let { require(it.isFinite() && it in -24.0..24.0) { "A system audio level must be -24 to 24 decibels" } }
+            micDb?.let { require(it.isFinite() && it in -24.0..24.0) { "A microphone level must be from minus 24 to 24 decibels." } }
+            systemDb?.let { require(it.isFinite() && it in -24.0..24.0) { "A system audio level must be from minus 24 to 24 decibels." } }
         }
         val micByHand: Boolean get() = micDb != null
         val systemByHand: Boolean get() = systemDb != null
@@ -155,8 +154,9 @@ class AutoMix(
     }
 
     companion object {
-        /** A level as a person says it: "+6.0 dB", "-3.5 dB", "0.0 dB". */
-        fun level(db: Double): String = String.format(Locale.US, "%+.1f dB", db)
+        /** A level as a person says it: "6 decibels", "minus 3 and a half decibels", "0 decibels". Never a decimal,
+         * and never a dash, because this sentence is read out once per recording. */
+        fun level(db: Double): String = SpokenLevel.halfLevel(db)
 
         private fun linear(db: Double): Double = 10.0.pow(db / 20.0)
     }
