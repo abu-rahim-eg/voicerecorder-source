@@ -531,6 +531,11 @@ as typed when it does not. The EQ export peak is a Float, so the value is widene
 | `ui/GoToTimeDialog.kt` | yes | The position slider and the line under it said "42.3 percent". | Whole percent: "42 percent". |
 | `test/SpokenLevelTest.kt` | extended | The guard only knew four exact formats. | One pattern now: any decimal format followed by dB, dBFS, LUFS, dBTP or percent anywhere in the ui package. |
 
+Repair on top of pass 54: the guard test was right and my hand check was wrong. SendsDialog kept a second decimal level
+format inside its exact-value action, and when my own scan reported that line I called it a false positive instead of
+reading the match. The line is fixed. The lesson, written here so it holds: when a guard test names a file, the match is
+read before anything is dismissed.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

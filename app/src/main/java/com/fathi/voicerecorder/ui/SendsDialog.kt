@@ -54,7 +54,7 @@ internal fun SendsDialog(project:MultitrackProject,selection:MultitrackEdits.Sel
                     if (db == null) say("Type a number for the send level") else if (pick != null) run("Send added from " + nm(from) + " to " + nm(pick) + " at " + String.format(Locale.US, "%.1f", db) + " decibels") { TrackSends.addSend(project, from, pick, db).also { chosen = null } }
                 }) { Text("Add send to chosen destination") }
                 for (s in sender.sends) {
-                    Text(nm(s.targetId) + " at " + com.fathi.voicerecorder.SpokenLevel.db(s.levelDb, "dB"), modifier = Modifier.valueActions("Send to " + nm(s.targetId), s.levelDb, ValueSpec(TrackSends.MIN_DB, TrackSends.MAX_DB, 1.0, 6.0, 0.0, false) { String.format(Locale.US, "%.1f dB", it) },
+                    Text(nm(s.targetId) + " at " + com.fathi.voicerecorder.SpokenLevel.db(s.levelDb, "dB"), modifier = Modifier.valueActions("Send to " + nm(s.targetId), s.levelDb, ValueSpec(TrackSends.MIN_DB, TrackSends.MAX_DB, 1.0, 6.0, 0.0, false) { com.fathi.voicerecorder.SpokenLevel.db(it, "dB") },
                         extra = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove send to " + nm(s.targetId)) { run("Send to " + nm(s.targetId) + " removed") { TrackSends.removeSend(project, from, s.targetId) }; true }),
                         onSet = { v -> run("Send to " + nm(s.targetId) + " now " + String.format(Locale.US, "%.1f", v) + " decibels") { TrackSends.setLevel(project, from, s.targetId, v) } }))
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
