@@ -60,7 +60,7 @@ internal object AudioExportJobs {
  @Synchronized fun remove(job:Job){require(job.state!=State.RUNNING){"Stop the export before removing it"};DraftWorkspace.remove(job.directory)}
  fun conversion(job:Job):String {
   val info=WavIO.read(File(job.input.path))
-  return if(job.codec=="VORBIS")"Ogg Vorbis, lossy re-encoding at ${job.bitrate} kbps from 16-bit integer preparation. Sample rate stays ${info.sampleRate} Hz,${info.channels} channels preserved. Separate output, original unchanged." else ExportConversionNotice.describe(FrozenFileExport.Format.valueOf(job.codec),info.sampleRate,if(job.targetRate==0)info.sampleRate else job.targetRate,info.channels,job.bitrate)
+  return if(job.codec=="VORBIS")"Ogg Vorbis, lossy re-encoding at "+job.bitrate+" kilobits a second from 16-bit integer preparation. Sample rate stays "+SettingsNormalization.rateText(info.sampleRate)+", "+info.channels+" channel"+(if(info.channels==1)"" else "s")+" preserved. Separate output, original unchanged." else ExportConversionNotice.describe(FrozenFileExport.Format.valueOf(job.codec),info.sampleRate,if(job.targetRate==0)info.sampleRate else job.targetRate,info.channels,job.bitrate)
  }
  fun execute(job:Job,cancelled:()->Boolean,progress:(String)->Unit,encode:(File,File,()->Boolean)->Unit):Job {
   val destination=File(job.destination)

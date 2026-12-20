@@ -14,11 +14,11 @@ internal object SettingsNormalization {
   val changes:List<String>
  )
 
- /** 48000 to "48 kHz", 44100 to "44.1 kHz", 8000 to "8 kHz". */
+ /** 48000 to "48 kilohertz", 44100 to "44100 hertz", 8000 to "8 kilohertz". Said in words, with no decimal: a rate
+  * read out as "44.1 kHz" is a decimal and two letters, and this line is spoken on the record screen. */
  fun rateText(rate:Int):String {
-  if(rate<=0)return rate.toString()+" Hz"
-  return if(rate%1000==0)(rate/1000).toString()+" kHz"
-  else (rate/1000.0).toString().trimEnd('0').trimEnd('.')+" kHz"
+  if(rate<=0)return rate.toString()+" hertz"
+  return if(rate%1000==0)(rate/1000).toString()+" kilohertz" else rate.toString()+" hertz"
  }
 
  fun formatName(format:Format):String=format.label.substringBefore(" (")

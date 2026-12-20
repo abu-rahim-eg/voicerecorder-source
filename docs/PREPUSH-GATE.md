@@ -80,6 +80,16 @@ def removed_tokens(lines):
             idents.add(m.group(1))
     return lits, exprs, idents
 
+def strip_literals(text):
+    """Drop comments and string literals before counting brackets, so a bracket inside a message or a comment is not
+    counted. A file that says substringBefore(" (") is balanced; a file that lost a closing brace is not."""
+    out = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    out = re.sub(r"//[^\n]*", "", out)
+    out = re.sub(r'""".*?"""', '""', out, flags=re.S)
+    out = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', out)
+    out = re.sub(r"'(?:[^'\\\n]|\\.)*'", "''", out)
+    return out
+
 def test_files():
     return sorted(TESTS.rglob("*.kt"))
 
@@ -116,7 +126,7 @@ def main():
         path = ROOT / rel
         if not path.exists():
             continue
-        text = path.read_text(errors="ignore")
+        text = strip_literals(path.read_text(errors="ignore"))
         for opener, closer in (("{", "}"), ("(", ")"), ("[", "]")):
             if text.count(opener) != text.count(closer):
                 unbalanced.append((path.name, opener + closer, text.count(opener) - text.count(closer)))

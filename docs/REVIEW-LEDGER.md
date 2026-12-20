@@ -816,6 +816,29 @@ lines the review list printed were read.
 Still to do in this class, and named here so it is not lost: the conversion and export lines still say a rate as
 "48 kHz" and a bitrate as "128 kbps". That one touches six test files that pin those strings, so it is its own pass.
 
+## Pass 82: a rate was said as "48 kHz" and a bitrate as "128 kbps"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SettingsDefaults.kt` | the rate text | The record screen says the sample rate through `rateText`, and it read "48 kHz", "44.1 kHz", "22.05 kHz": letters read out as letters, and two of them a decimal, which the rest of the app stopped doing in passes 73 to 76. | "48 kilohertz", "44100 hertz", "22050 hertz". A whole thousand is said in kilohertz, anything else in whole hertz, so no rate is ever a decimal. |
+| `ConversionPlan.kt` | the rate line and two refusals | The conversion plan built its own rate text with the same two letter suffixes, and two refusals read "A file must be between 8000 and 192000 Hz with one or two channels" and "its rate of 48000 Hz cannot be prepared". | The plan uses the one rate text, and both refusals are sentences: "A file has to have a sample rate from 8000 hertz to 192000 hertz and one or two channels. Nothing was changed." and "its rate of 48000 hertz cannot be prepared". |
+| `ExportConversionNotice.kt` | yes | What he hears before an export read "Sample rate changes from 44100 Hz to 48000 Hz", "Lossy re-encoding at 320 kbps", and "Stereo stays stereo,2 channels" with the space missing after the comma. | "from 44100 hertz to 48000 hertz", "at 320 kilobits a second", and the comma is back. |
+| `AudioExportJobs.kt` | the conversion line | The Vorbis line read "128 kbps", "48000 Hz", and "1 channels" for a mono file. | "128 kilobits a second", the rate in words, and the channel count agrees with itself. |
+| `test/SettingsDefaultsTest.kt`, `test/ConversionPlanTest.kt`, `test/OrderedEffectsRenderTest.kt`, `test/AudioExportJobsTest.kt`, `test/ExportConversionNoticeTest.kt` | the pinned lines | Eleven expectations pinned the letter forms. | Updated to the spoken forms in the same commit. |
+
+Gate: sweep clean (7 literals removed, none left in the tests), structure clean (9 touched files balance), and the
+thirty-three lines the review list printed were read. That list is what showed the spacing guard for the effects dialog
+still expects a rate with " Hz, 2 channels preserved" in a file this pass did not touch.
+
+The gate was corrected again here: it counted brackets inside string literals and comments, so a file that says
+`substringBefore` with a bracket in its argument looked unbalanced and a pass could not go through. It strips literals
+and comments before counting now.
+
+Still to do in this class, and named so it is not lost: the refusals in `FrozenFileExport.kt`, `FlacWavExport.kt`,
+`DeepFilterAudio.kt`, `GtcrnAudio.kt`, `LiveDenoise.kt`, `LoudnessWavAnalysis.kt`, `Mp3WavExport.kt`, `SpeexAudio.kt`
+and `VorbisWavExport.kt` still say a rate as letters. Several of them are pinned by the spacing guard, so that is its
+own pass.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

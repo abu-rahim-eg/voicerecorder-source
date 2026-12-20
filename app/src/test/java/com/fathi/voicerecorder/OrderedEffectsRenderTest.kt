@@ -83,7 +83,7 @@ class OrderedEffectsRenderTest {
    assertEquals(48000,plans.first{it.needsConversion}.converted.single().runRate)
    ConversionPlan.forgetSpokenSession()
    val sentence=ConversionPlan.projectSpokenBefore(plans,16000)
-   assertTrue(sentence,sentence.contains("48 kHz"))
+   assertTrue(sentence,sentence.contains("48 kilohertz"))
    assertTrue(sentence,sentence.contains("Your project is not changed"))
    ConversionPlan.forgetSpokenSession()
   }finally{root.deleteRecursively()}

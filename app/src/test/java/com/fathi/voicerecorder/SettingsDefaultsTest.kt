@@ -12,8 +12,8 @@ class SettingsDefaultsTest {
   assertEquals(1, result.changes.size)
   val line = result.changes.first()
   assertTrue(line, line.contains("Sample rate changed from"))
-  assertTrue(line, line.contains("96 kHz"))
-  assertTrue(line, line.contains("44.1 kHz"))
+  assertTrue(line, line.contains("96 kilohertz"))
+  assertTrue(line, line.contains("44100 hertz"))
   assertTrue(line, line.contains("MP3"))
  }
 
@@ -33,10 +33,10 @@ class SettingsDefaultsTest {
  }
 
  @Test fun ratesAreNamedInKilohertz() {
-  assertEquals("48 kHz", SettingsNormalization.rateText(48000))
-  assertEquals("44.1 kHz", SettingsNormalization.rateText(44100))
-  assertEquals("8 kHz", SettingsNormalization.rateText(8000))
-  assertEquals("22.05 kHz", SettingsNormalization.rateText(22050))
+  assertEquals("48 kilohertz", SettingsNormalization.rateText(48000))
+  assertEquals("44100 hertz", SettingsNormalization.rateText(44100))
+  assertEquals("8 kilohertz", SettingsNormalization.rateText(8000))
+  assertEquals("22050 hertz", SettingsNormalization.rateText(22050))
  }
 
  @Test fun splitAtPausesSavesAndRestoresEveryFieldIncludingKeepPauses() {

@@ -100,11 +100,7 @@ internal object ConversionPlan {
     fun forgetSpokenSession() { saidFullInSession = false }
     private var saidFullInSession = false
 
-    fun rate(hz: Int): String = when {
-        hz % 1000 == 0 -> (hz / 1000).toString() + " kHz"
-        hz % 100 == 0 -> (hz / 1000.0).toString() + " kHz"
-        else -> hz.toString() + " Hz"
-    }
+    fun rate(hz: Int): String = SettingsNormalization.rateText(hz)
     fun layout(channels: Int): String = if (channels == 2) "stereo" else "mono"
     private fun filters(count: Int): String = count.toString() + " " + (if (count == 1) "filter" else "filters")
     private fun them(count: Int): String = if (count == 1) "it" else "them"
@@ -143,13 +139,13 @@ internal object ConversionPlan {
     }
 
     fun plan(chain: OrderedAudioEffects, fileRate: Int, channels: Int): Plan {
-        require(fileRate in 8000..192000 && channels in 1..2) { "A file must be between 8000 and 192000 Hz with one or two channels" }
+        require(fileRate in 8000..192000 && channels in 1..2) { "A file has to have a sample rate from 8000 hertz to 192000 hertz and one or two channels. Nothing was changed." }
         val steps = chain.items.mapNotNull { item ->
             // A bypassed filter or one at zero mix is not part of the pass and is not reported as skipped.
             if (item.bypass || item.mix == 0) return@mapNotNull null
             val wanted = runRate(item.kind, fileRate)
             val reason = when {
-                wanted !in PREPARABLE -> "its rate of " + wanted + " Hz cannot be prepared"
+                wanted !in PREPARABLE -> "its rate of " + SettingsNormalization.rateText(wanted) + " cannot be prepared"
                 else -> OrderedEffectsCompatibility.issues(OrderedAudioEffects(listOf(item)), wanted, channels).firstOrNull()
             }
             Step(item.id, item.kind, if (reason == null) wanted else 0, reason)
