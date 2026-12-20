@@ -956,6 +956,12 @@ line by line, and the closing count below does not include them.
 Gate: sweep clean (4 literals removed, none left in the tests), structure clean (6 touched files), spacing guard clean
 after the two pins were updated, and the nineteen assertion lines the review list printed were read.
 
+Repaired straight after, on the owner's word: this pass first left dBTP and dBFS as letters in the shared control, which
+contradicted the decision of pass 86 that a spoken dBFS says "decibels". Eight spoken places were put right: the shared
+control now says dBFS as "decibels" and dBTP as "true peak decibels"; the true-peak ceiling control, the achieved line,
+the final measurement line and the ceiling field label in the enhancement window; the true-peak line in the loudness
+summary; and the two refusals that named the ceiling, one of which also carried a dash instead of "minus".
+
 ## What is left in the whole review
 
 Counted on 20 December at the end of pass 90: `app/src/main` holds 439 Kotlin files and 219 of them
