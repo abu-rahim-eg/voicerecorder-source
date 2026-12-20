@@ -207,8 +207,14 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     // Spoken progress every 30 seconds while recording, on every tab.
                     var lastBucket = -1L
+                    var lastCapture = RecorderService.lastCaptureMessage
                     while(true) {
                         delay(1000)
+                        // A saved recording, a kept WAV file or a capture failure is said wherever he is in the app.
+                        SpokenProgress.captureNoticeDue(lastCapture, RecorderService.lastCaptureMessage)?.let { line ->
+                            lastCapture = line
+                            progressView.announceForAccessibility(line)
+                        }
                         if(RecorderService.isRecording && !RecorderService.isPaused && !RecorderService.encodingResult) {
                             val sec = RecorderService.elapsedMillis() / 1000
                             if(lastBucket < 0) lastBucket = SpokenProgress.startBucket(sec)

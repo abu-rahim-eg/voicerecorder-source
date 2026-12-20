@@ -61,6 +61,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
 | 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 03:36 | 3d784c1 | **success** | 50564942622 | BUILD SUCCESSFUL, whole suite green. Pass 57: the capture service no longer sends him to the diagnostics. |
 | 2026-12-20 03:24 | 70b3d81 | **success** | 50563705179 | BUILD SUCCESSFUL, whole suite green. Pass 56: the last decimal levels and decimal-second placements are spoken forms. |
 | 2026-12-20 03:11 | 08f77ab | **success** | 50562442650 | BUILD SUCCESSFUL, whole suite green. Pass 55: the movement step field names its unit and its range. |
 | 2026-12-20 02:57 | bf62c31 | **success** | 50561209656 | BUILD SUCCESSFUL, whole suite green. Repairs pass 54. Stage en549 is cut from this commit. |

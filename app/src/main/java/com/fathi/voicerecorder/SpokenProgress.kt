@@ -50,6 +50,11 @@ internal object SpokenProgress {
     /** Said on the Record screen whenever the chosen source is system audio, because the file is WAV then. */
     fun systemAudioNote(): String = "System audio is recorded as 16-bit WAV, whatever format is chosen."
 
+    /** The capture service writes one line when a recording is saved, kept as WAV, or fails. It is said once, from
+     * wherever he is in the app, not only while the record screen happens to be on. Null means nothing new to say. */
+    fun captureNoticeDue(previous: String?, current: String?): String? =
+        if (current != null && current != previous) current else null
+
     fun startFailure(error: Throwable): String {
         val raw = (error.message ?: "").replace(Regex("\\s+"), " ").trim().trimEnd('.', ' ')
         val reason = if (raw.isEmpty()) "No reason was reported" else raw.take(200)

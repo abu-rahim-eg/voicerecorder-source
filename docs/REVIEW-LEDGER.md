@@ -560,6 +560,14 @@ read before anything is dismissed.
 | `ui/FilesScreen.kt` | yes | "Could not load recordings. Check storage access and diagnostics." | Same fix. |
 | `test/RefusalNamesNumbersTest.kt` | extended | The guard matched two exact phrases. | Any line that speaks, sets an issue, a message, a status or a spoken state may not contain the word diagnostics at all, which is what would have caught these five. |
 
+## Pass 58: a saved recording could be saved in silence
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MainActivity.kt` | yes | The recording progress is announced every thirty seconds on every tab, and that loop is what makes a recording audible while he is somewhere else in the app. Nothing watched the one line the capture service writes when a recording is saved, kept as WAV or fails. That line was only a live region on the record screen, so a save that finished while he was in another window, or after the screen left composition, was never said. | The same loop watches that line and announces it wherever he is. |
+| `SpokenProgress.kt` | yes | No pure way to decide whether a capture line is new, so it could not be tested. | `captureNoticeDue(previous, current)` says a line once and never repeats the same one. |
+| `test/SpokenProgressTest.kt` | extended | Nothing tested it. | A repeated line is silent, a new one is said, null says nothing. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
