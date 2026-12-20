@@ -208,7 +208,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
         Spacer(Modifier.height(8.dp))
         Column(
             Modifier.semantics(mergeDescendants = true) {
-                contentDescription = levelText + ", display range minus 90 to zero dBFS"
+                contentDescription = levelText + ", display range minus 90 to zero decibels"
                 progressBarRangeInfo = ProgressBarRangeInfo(meter?.fraction() ?: 0f, 0f..1f)
             },
             horizontalAlignment = Alignment.CenterHorizontally
@@ -318,11 +318,11 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
                 Text("Open partial enhancement after saving a WAV recording")
             }
             if(automaticConfig!=null)CaptureToggle("Enable automatic capture",automaticEnabled,!busy,{quickSettings=false;automaticSettings=true}){settings.automaticCaptureEnabled=it;automaticEnabled=it}
-            Text("Automatic capture: "+(if(automaticEnabled) "armed by Record, threshold "+automaticConfig?.thresholdDb+" dBFS" else "off"))
+            Text("Automatic capture: "+(if(automaticEnabled) "armed by Record, threshold "+automaticConfig?.thresholdDb+" decibels" else "off"))
             TextButton(enabled=!busy,onClick={quickSettings=false;liveSilenceDialog=true}){Text("Live silence shortening settings")}
             TextButton(enabled=!busy,onClick={quickSettings=false;automaticSettings=true}){Text("Automatic capture settings")}
             CaptureToggle("Enable RMS capture range",captureRange.enabled,!busy,{quickSettings=false;rangeSettings=true}) {value->val next=settings.captureRange.copy(enabled=value);settings.captureRange=next;captureRange=next}
-            Text("RMS capture range: "+captureRange.lowerDb+" to "+captureRange.upperDb+" dBFS, next recording")
+            Text("RMS capture range: "+captureRange.lowerDb+" to "+captureRange.upperDb+" decibels, next recording")
             TextButton(enabled=!busy,onClick={quickSettings=false;rangeSettings=true}) {Text("RMS capture range settings")}
             BypassControl("Enable microphone noise gate",gate.enabled,!busy) {enabled ->val next=settings.micGate.copy(enabled=enabled);settings.micGate=next;gate=next}
             Text("Microphone gate applies to the next recording."+(if(gate.bypass)" Gate bypass is on, so enabling alone will not apply it." else ""))

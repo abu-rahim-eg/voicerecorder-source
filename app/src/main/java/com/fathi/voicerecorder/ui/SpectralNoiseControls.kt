@@ -100,7 +100,7 @@ private fun NoiseProfileControls(file:File,p:SpectralNoise.Parameters,enabled:Bo
   if(automatic) {
    Text("Automatic search finds the quietest interval below your level limit. It cannot prove the interval contains no speech, breath or music. Listen before accepting. Search scans the original file, not an already processed draft.")
    EffectValueControl("Automatic noise search interval length",durationBlocks,1..500," times 20 ms",editable) {durationBlocks=it;candidate=null;ranked=emptyList()}
-   EffectValueControl("Automatic noise search maximum level",threshold,-120..0," dBFS",editable) {threshold=it;candidate=null;ranked=emptyList()}
+   EffectValueControl("Automatic noise search maximum level",threshold,-120..0," decibels",editable) {threshold=it;candidate=null;ranked=emptyList()}
    TextButton(enabled=editable,onClick={
     val settings=NoiseProfileSearch.Settings(durationBlocks*20,threshold.toDouble());busy=true;candidate=null;ranked=emptyList();issue=null;player.stop()
     job=scope.launch {try {
@@ -117,14 +117,14 @@ private fun NoiseProfileControls(file:File,p:SpectralNoise.Parameters,enabled:Bo
    }){Text("Search ranked stationary broadband candidates")}
    Text("Ranked search also checks spectral flatness, spectral change and level stability on both channels. It rejects digital silence and strong tones. These heuristics can still select speech, breaths or music; listen before accepting. At most five nonoverlapping candidates are kept. No blind fallback is applied.")
    for((index,c) in ranked.withIndex()) {
-    Text("Ranked candidate "+(index+1)+": start "+SpokenTime.positionFromMilliseconds(c.startMs)+", duration "+SpokenTime.length(c.durationMs.toLong())+", RMS "+String.format(java.util.Locale.US,"%.1f",c.rmsDb)+" dBFS; flatness "+String.format(java.util.Locale.US,"%.2f",c.flatness)+", spectral change "+String.format(java.util.Locale.US,"%.2f",c.spectralChange)+". Not a confidence percentage.")
+    Text("Ranked candidate "+(index+1)+": start "+SpokenTime.positionFromMilliseconds(c.startMs)+", duration "+SpokenTime.length(c.durationMs.toLong())+", RMS "+SpokenLevel.db(c.rmsDb)+"; flatness "+Math.round(c.flatness*100)+" percent, spectral change "+Math.round(c.spectralChange*100)+" percent. Not a confidence percentage.")
     TextButton(enabled=editable,onClick={play(c.startMs,c.durationMs)}){Text("Play ranked candidate "+(index+1))}
     TextButton(enabled=editable,onClick={onChange(p.copy(profileStartMs=c.startMs,profileDurationMs=c.durationMs));ranked=emptyList();candidate=null}){Text("Accept ranked candidate "+(index+1)+" as noise profile")}
    }
    if(ranked.isNotEmpty())TextButton(enabled=editable,onClick={ranked=emptyList();player.stop()}){Text("Discard ranked candidates")}
    TextButton(enabled=busy,onClick={job?.cancel()}) {Text("Cancel automatic noise profile search")}
    candidate?.let {c ->
-    Text("Suggested candidate: start "+SpokenTime.positionFromMilliseconds(c.startMs)+", duration "+SpokenTime.length(c.durationMs.toLong())+", level "+(if(c.rmsDb.isFinite())String.format(java.util.Locale.US,"%.1f",c.rmsDb) else "silence")+" dBFS. Not yet applied. Quiet does not guarantee speech-free.")
+    Text("Suggested candidate: start "+SpokenTime.positionFromMilliseconds(c.startMs)+", duration "+SpokenTime.length(c.durationMs.toLong())+", level "+(if(c.rmsDb.isFinite())SpokenLevel.db(c.rmsDb) else "silence")+". Not yet applied. Quiet does not guarantee speech-free.")
     TextButton(enabled=editable,onClick={play(c.startMs,c.durationMs)}) {Text("Play automatic noise candidate only")}
     TextButton(enabled=editable,onClick={onChange(p.copy(profileStartMs=c.startMs,profileDurationMs=c.durationMs));candidate=null}) {Text("Accept automatic candidate as noise profile")}
     TextButton(enabled=editable,onClick={candidate=null;player.stop()}) {Text("Discard automatic noise candidate")}

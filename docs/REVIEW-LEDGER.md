@@ -894,6 +894,17 @@ The gate was refined again here: the sweep took every literal on a removed line 
 partly reworded made it fail on a test holding a phrase that still exists. It now drops any literal that still lives
 somewhere in `app/src/main` before looking at the tests.
 
+## Pass 86: every spoken level said "dBFS"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SpokenLevel.kt` and eighteen other main files | the level helper and every caller | The level helper every spoken level goes through defaulted to the unit "dBFS", and forty places in nineteen files carried the same letters: control units, setting summaries, capture notices, the click-threshold refusal. A screen reader reads it as four letters. The owner decided on 20 December: a spoken place says "decibels" and nothing else, because "full scale" adds four words to every line and he listens fast; the written form keeps the letters where it is only read by eye. | The helper's default unit is "decibels" and all forty places say it: "minus 43 decibels". |
+| `ui/SpectralNoiseControls.kt` | the two candidate lines | The automatic noise search read its level with a decimal, and its flatness and spectral change with two decimals. This is the class the owner stopped in pass 73. | The level goes through the level helper ("minus 43 decibels"), and the two ratios are said as whole percents: "flatness 42 percent, spectral change 18 percent". |
+| `test/SpokenLevelTest.kt`, `test/SpokenSpacingTest.kt` | seven expectations | Four pinned the old unit, and three spacing pins named phrases that now say decibels. | Updated in the same commit; the spacing pins were found by the gate's pin check, not by hand. |
+
+Gate: sweep clean (10 literals removed, none left in the tests), structure clean (21 touched files), spacing guard clean,
+and the thirty-one lines the review list printed were read.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

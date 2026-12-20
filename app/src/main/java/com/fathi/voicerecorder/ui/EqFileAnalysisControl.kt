@@ -15,7 +15,7 @@ internal fun EqFileAnalysisControl(engine: EqEngine,file: File,onApplied: ()->Un
  var signature by remember {mutableStateOf<List<Pair<Int,Float>>?>(null)}
  Column {
   Text("Analyze current file spectrum without moving bands. Suggestions use FFT frequency regions, not a voice detector. Quiet speech may be missed. Apply only after reviewing. Disable means skip the EQ filter, NOT spectral silence.")
-  EffectValueControl("File analysis activity threshold",threshold,-120..0," dBFS",!busy) {threshold=it;report=null}
+  EffectValueControl("File analysis activity threshold",threshold,-120..0," decibels",!busy) {threshold=it;report=null}
   TextButton(enabled=!busy,onClick={
    val snapshot=engine.bands.map {it.copy()};val value=threshold.toDouble();busy=true;report=null;issue=null
    scope.launch {try {val result=withContext(Dispatchers.IO) {val coroutine=kotlin.coroutines.coroutineContext;EqFileAnalysis.analyze(file,snapshot,value) {!coroutine.isActive}};report=result;signature=snapshot.map {it.id to it.freqHz}}

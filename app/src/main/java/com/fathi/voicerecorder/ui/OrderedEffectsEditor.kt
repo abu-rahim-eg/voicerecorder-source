@@ -190,7 +190,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   OrderedAudioEffects.Kind.MULTIBAND->MultibandControls(i.multiband){change(i.copy(multiband=it))}
   OrderedAudioEffects.Kind.NOISE_GATE->{
    Text("Linked-channel noise gate, not speech detection or silence cutting. Opens at threshold, closes below threshold minus hysteresis after hold. Keeps duration and stereo. Attack can soften transients. Preview before applying to important audio.")
-   EffectValueControl("Open threshold",i.noiseGate.thresholdDb.toInt(),-100..0," dBFS",true){change(i.copy(noiseGate=i.noiseGate.copy(thresholdDb=it.toDouble())))}
+   EffectValueControl("Open threshold",i.noiseGate.thresholdDb.toInt(),-100..0," decibels",true){change(i.copy(noiseGate=i.noiseGate.copy(thresholdDb=it.toDouble())))}
    EffectValueControl("Open-close hysteresis",i.noiseGate.hysteresisDb.toInt(),0..24," dB",true){change(i.copy(noiseGate=i.noiseGate.copy(hysteresisDb=it.toDouble())))}
    EffectValueControl("Attack",i.noiseGate.attackMs.toInt(),0..1000," ms",true){change(i.copy(noiseGate=i.noiseGate.copy(attackMs=it.toDouble())))}
    EffectValueControl("Hold",i.noiseGate.holdMs.toInt(),0..5000," ms",true){change(i.copy(noiseGate=i.noiseGate.copy(holdMs=it.toDouble())))}
@@ -267,11 +267,11 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   OrderedAudioEffects.Kind.PEAK_MATCH->Text("Matches the sample peak of the input to this list, not the peak before the immediately preceding filter. Later filters can change peaks again.")
   OrderedAudioEffects.Kind.NORMALIZE->{
    Normalization.Mode.values().forEach{mode->TextButton(onClick={change(i.copy(normalization=Normalization.Request(mode,if(mode==Normalization.Mode.PEAK)-1.0 else -16.0,if(mode==Normalization.Mode.PEAK)null else -1.0)))}){Text((if(mode==i.normalization.mode)"Selected: " else "")+normalizeModeLabel(mode))}}
-   EffectValueControl("Target",i.normalization.target.toInt(),if(i.normalization.mode==Normalization.Mode.PEAK)-60..0 else -70..0,if(i.normalization.mode==Normalization.Mode.PEAK)" dBFS" else " LUFS",true){change(i.copy(normalization=i.normalization.copy(target=it.toDouble())))}
+   EffectValueControl("Target",i.normalization.target.toInt(),if(i.normalization.mode==Normalization.Mode.PEAK)-60..0 else -70..0,if(i.normalization.mode==Normalization.Mode.PEAK)" decibels" else " LUFS",true){change(i.copy(normalization=i.normalization.copy(target=it.toDouble())))}
    if(i.normalization.mode!=Normalization.Mode.PEAK)EffectValueControl("True peak ceiling",i.normalization.ceilingDbtp!!.toInt(),-24..0," dBTP",true){change(i.copy(normalization=i.normalization.copy(ceilingDbtp=it.toDouble())))}
   }
   OrderedAudioEffects.Kind.CLICK->{
-   EffectValueControl("Click threshold",i.click.thresholdDb.toInt(),-80..0," dBFS",true){change(i.copy(click=i.click.copy(thresholdDb=it.toDouble())))}
+   EffectValueControl("Click threshold",i.click.thresholdDb.toInt(),-80..0," decibels",true){change(i.copy(click=i.click.copy(thresholdDb=it.toDouble())))}
    EffectValueControl("Click contrast",i.click.contrast.toInt(),1..30,"",true){change(i.copy(click=i.click.copy(contrast=it.toDouble())))}
    EffectValueControl("Click radius",i.click.radius,2..32," samples",true){change(i.copy(click=i.click.copy(radius=it)))}
    EffectValueControl("Click amount",i.click.amount,0..100,"%",true){change(i.copy(click=i.click.copy(amount=it)))}
@@ -284,7 +284,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
   }
   OrderedAudioEffects.Kind.GAPS->{
    Text("Existing gap removal: shortens quiet intervals, not speech recognition. Duration changes. Later repair times refer to the shortened result.")
-   EffectValueControl("Quiet threshold",i.gaps.thresholdDb.toInt(),-100..0," dBFS",true){change(i.copy(gaps=i.gaps.copy(thresholdDb=it.toDouble())))}
+   EffectValueControl("Quiet threshold",i.gaps.thresholdDb.toInt(),-100..0," decibels",true){change(i.copy(gaps=i.gaps.copy(thresholdDb=it.toDouble())))}
    EffectValueControl("Minimum quiet interval",i.gaps.minimumMs,20..60000," ms",true){change(i.copy(gaps=i.gaps.copy(minimumMs=it,retainedMs=minOf(i.gaps.retainedMs,it))))}
    EffectValueControl("Retained interval",i.gaps.retainedMs,0..i.gaps.minimumMs," ms",true){change(i.copy(gaps=i.gaps.copy(retainedMs=it)))}
    EffectValueControl("Shortening amount",i.gaps.amount,0..100,"%",true){change(i.copy(gaps=i.gaps.copy(amount=it)))}

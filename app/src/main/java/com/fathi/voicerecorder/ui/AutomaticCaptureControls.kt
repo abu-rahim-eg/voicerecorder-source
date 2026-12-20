@@ -17,11 +17,11 @@ internal fun AutomaticCaptureControls(settings:Settings,enabled:Boolean=true) {
   Text("Manual pause always wins. Auto-pause resumes into the same file. This feature does not mute audio: capture range controls muting. Supported PCM capture paths: WAV, MP3 and FLAC.")
   if(configured!=null)BypassControl("Enable automatic capture",active,enabled){settings.automaticCaptureEnabled=it;active=it}
   else Text("Choose all values and save before enabling. The shown editor suggestions are not active defaults.")
-  EffectValueControl("Automatic capture raw RMS threshold",threshold,-90..0," dBFS",enabled){threshold=it}
+  EffectValueControl("Automatic capture raw RMS threshold",threshold,-90..0," decibels",enabled){threshold=it}
   EffectValueControl("Automatic pause quiet delay",delay,1..60," seconds",enabled){delay=it}
   EffectValueControl("Maximum retained quiet audio per gap",retain,1..60," seconds",enabled){retain=it}
   Text("Pause delay changes the waiting state. Retention separately caps actual quiet audio kept in each gap, including quiet audio after the state pauses. It never adds artificial padding or lengthens a gap. If retention is shorter than the pause delay, later quiet audio is omitted while the detector keeps counting. The saved file can be shorter than wall-clock time.")
   TextButton(enabled=enabled,onClick={val p=AutomaticCaptureControl.Settings(threshold,delay,retain);settings.automaticCapture=p;configured=p}){Text("Save automatic capture settings, does not enable")}
-  configured?.let{Text("Saved: "+it.thresholdDb+" dBFS; pause after "+it.quietSeconds+" s; retain up to "+it.retainedSilenceSeconds+" s. Changes apply to the next recording.")}
+  configured?.let{Text("Saved: "+it.thresholdDb+" decibels; pause after "+it.quietSeconds+" s; retain up to "+it.retainedSilenceSeconds+" s. Changes apply to the next recording.")}
  }
 }

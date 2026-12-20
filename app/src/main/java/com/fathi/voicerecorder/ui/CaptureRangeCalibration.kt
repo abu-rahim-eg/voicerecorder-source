@@ -49,5 +49,5 @@ internal fun CaptureRangeCalibration(settings:Settings,enabled:Boolean,onResult:
   }
  }){Text(if(job==null)"Measure voice for range suggestion" else "Stop range measurement")}
  SpokenNotice(message)
- result?.let{r->Text("Suggested bounds: "+r.lower+" to "+r.upper+" dBFS, measured low/high "+r.measuredLow.toInt()+" / "+r.measuredHigh.toInt()+" dBFS, expanded by 3 dB and clamped.");TextButton(enabled=enabled && job==null,onClick={onResult(r);result=null}){Text("Apply suggested range")}}
+ result?.let{r->Text("Suggested bounds: "+r.lower+" to "+r.upper+" decibels, measured low/high "+r.measuredLow.toInt()+" / "+r.measuredHigh.toInt()+" decibels, expanded by 3 dB and clamped.");TextButton(enabled=enabled && job==null,onClick={onResult(r);result=null}){Text("Apply suggested range")}}
 }

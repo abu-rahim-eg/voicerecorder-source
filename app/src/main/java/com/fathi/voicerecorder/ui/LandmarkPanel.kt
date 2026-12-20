@@ -43,7 +43,7 @@ internal fun LandmarkPanel(file:File,onSeek:((Long)->Unit)?,onSelect:((Long,Long
   Text("Landmark list. Amplitude landmarks only, not speech recognition. Presets are starting values, not universal settings.")
   TextButton(enabled=!busy,onClick={change(L.Preset.SPEECH.settings)}){Text(L.Preset.SPEECH.label)}
   TextButton(enabled=!busy,onClick={change(L.Preset.MUSIC.settings)}){Text(L.Preset.MUSIC.label)}
-  EffectValueControl("Silence threshold",settings.silenceDb,-100..0," dBFS",!busy){change(settings.copy(silenceDb=it))}
+  EffectValueControl("Silence threshold",settings.silenceDb,-100..0," decibels",!busy){change(settings.copy(silenceDb=it))}
   HundredthsField("Minimum silence",settings.minimumSilenceMs.toLong(),{v->when{v<1L->"The shortest silence is one millisecond.";v>60000L->"The longest silence is sixty seconds.";else->null}},{change(settings.copy(minimumSilenceMs=it.toInt()))},{view.announceForAccessibility(it)})
   HundredthsField("Peak window",settings.peakWindowMs.toLong(),{v->when{v<1L->"The shortest peak window is one millisecond.";v>1000L->"The longest peak window is one second.";else->null}},{change(settings.copy(peakWindowMs=it.toInt()))},{view.announceForAccessibility(it)})
   EffectValueControl("Peak sensitivity above silence threshold",settings.peakAboveSilenceDb,0..80," dB",!busy){change(settings.copy(peakAboveSilenceDb=it))}

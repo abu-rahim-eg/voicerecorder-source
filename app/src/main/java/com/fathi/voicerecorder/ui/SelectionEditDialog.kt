@@ -54,7 +54,7 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
      EffectValueControl("Frequency region "+region.id+" amount",region.amount,0..100,"%",!busy) {update(region.copy(amount=it))}
      if(region.mode==SpectralRegion.Mode.LOWER)EffectValueControl("Frequency region "+region.id+" volume reduction",region.lowerDb,-120..0," dB",!busy) {update(region.copy(lowerDb=it))}
      if(region.mode==SpectralRegion.Mode.COMPRESS) {
-      EffectValueControl("Frequency region "+region.id+" compressor threshold",region.thresholdDb,-120..0," dBFS",!busy) {update(region.copy(thresholdDb=it))}
+      EffectValueControl("Frequency region "+region.id+" compressor threshold",region.thresholdDb,-120..0," decibels",!busy) {update(region.copy(thresholdDb=it))}
       EffectValueControl("Frequency region "+region.id+" compressor ratio",region.ratio,1..40,":1",!busy) {update(region.copy(ratio=it))}
       EffectValueControl("Frequency region "+region.id+" compressor attack",region.attackMs,0..2000," ms",!busy) {update(region.copy(attackMs=it))}
       EffectValueControl("Frequency region "+region.id+" compressor release",region.releaseMs,1..5000," ms",!busy) {update(region.copy(releaseMs=it))}

@@ -39,7 +39,7 @@ internal fun GapShorteningDialog(recording: Recording,onDismiss: ()->Unit) {
    Text("Peak-threshold quiet-gap editing, not speech recognition. Quiet words or breaths may be shortened. Original is unchanged. Ten-millisecond detection blocks, linked channels. Review before saving a separate copy.")
    BypassControl("Include gap shortening",included,!busy) {included=it;invalidate()}
    BypassControl("Bypass gap shortening",bypass,!busy) {bypass=it;invalidate()}
-   EffectValueControl("Quiet gap threshold",parameters.thresholdDb.toInt(),-100..0," dBFS",!busy) {update(parameters.copy(thresholdDb=it.toDouble()))}
+   EffectValueControl("Quiet gap threshold",parameters.thresholdDb.toInt(),-100..0," decibels",!busy) {update(parameters.copy(thresholdDb=it.toDouble()))}
    HundredthsField("Minimum quiet gap",parameters.minimumMs.toLong(),{v->when{v<20L->"The shortest quiet gap is two hundredths.";v>60000L->"The longest quiet gap is sixty seconds.";v<parameters.retainedMs->"The minimum cannot be shorter than the retained gap, "+SpokenTime.length(parameters.retainedMs.toLong())+".";else->null}},{update(parameters.copy(minimumMs=it.toInt()))},{view.announceForAccessibility(it)})
    HundredthsField("Retained quiet gap",parameters.retainedMs.toLong(),{v->when{v<0L->"A retained gap cannot be negative.";v>60000L->"The longest retained gap is sixty seconds.";v>parameters.minimumMs->"The retained gap cannot be longer than the minimum gap, "+SpokenTime.length(parameters.minimumMs.toLong())+".";else->null}},{update(parameters.copy(retainedMs=it.toInt()))},{view.announceForAccessibility(it)})
    EffectValueControl("Gap shortening amount",parameters.amount,0..100,"%",!busy) {update(parameters.copy(amount=it))}

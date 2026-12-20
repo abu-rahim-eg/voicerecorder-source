@@ -290,14 +290,14 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    var windowMs by remember{mutableStateOf(saved.clickWindowMs)};var thresholdDb by remember{mutableStateOf(saved.clickThresholdDb)}
    Text("Defaults for the Repair click command in the multitrack editor. They are saved on this phone and used every time.",modifier=Modifier.semantics{heading()})
    EffectValueControl("Repair click window",windowMs,5..500," milliseconds, default 40",!saving) {windowMs=it;saved.clickWindowMs=it}
-   EffectValueControl("Repair click threshold",thresholdDb,-80..0," dBFS, default minus 40",!saving) {thresholdDb=it;saved.clickThresholdDb=it}
-   TextButton(enabled=!saving,onClick={windowMs=ClickFix.DEFAULT_WINDOW_MS.toInt();thresholdDb=ClickFix.SETTINGS.thresholdDb.toInt();saved.clickWindowMs=windowMs;saved.clickThresholdDb=thresholdDb}) {Text("Reset repair click defaults to 40 milliseconds and minus 40 dBFS")}
+   EffectValueControl("Repair click threshold",thresholdDb,-80..0," decibels, default minus 40",!saving) {thresholdDb=it;saved.clickThresholdDb=it}
+   TextButton(enabled=!saving,onClick={windowMs=ClickFix.DEFAULT_WINDOW_MS.toInt();thresholdDb=ClickFix.SETTINGS.thresholdDb.toInt();saved.clickWindowMs=windowMs;saved.clickThresholdDb=thresholdDb}) {Text("Reset repair click defaults to 40 milliseconds and minus 40 decibels")}
   }
   BypassControl("Include isolated click repair",clickEnabled,!saving) {clickEnabled=it;invalidate()}
   if(clickEnabled) {
    BypassControl("Bypass isolated click repair",clickBypass,!saving) {clickBypass=it;invalidate()}
    Text("Conservative single-sample impulse repair, not all mouth clicks. A local median and contrast test finds isolated spikes. Strong settings can alter consonants/transients. Radius is samples, not milliseconds. Review the difference before saving.")
-   EffectValueControl("Click minimum deviation",clickSettings.thresholdDb.toInt(),-80..0," dBFS",!saving) {clickSettings=clickSettings.copy(thresholdDb=it.toDouble());invalidate()}
+   EffectValueControl("Click minimum deviation",clickSettings.thresholdDb.toInt(),-80..0," decibels",!saving) {clickSettings=clickSettings.copy(thresholdDb=it.toDouble());invalidate()}
    EffectValueControl("Click contrast ratio",clickSettings.contrast.toInt(),1..30,":1",!saving) {clickSettings=clickSettings.copy(contrast=it.toDouble());invalidate()}
    EffectValueControl("Click neighbor radius",clickSettings.radius,2..32," samples each side",!saving) {clickSettings=clickSettings.copy(radius=it);invalidate()}
    EffectValueControl("Click repair wet mix",clickSettings.amount,0..100,"%",!saving) {clickSettings=clickSettings.copy(amount=it);invalidate()}
@@ -375,7 +375,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   Row { Checkbox(checked=usePeakMatch,enabled=!saving,onCheckedChange={ usePeakMatch=it;invalidate() });Text("Include original peak match stage") }
   if(usePeakMatch) BypassControl("Bypass original peak match stage",bypassMatch,!saving) { bypassMatch=it;invalidate() }
   Text("Sample-peak match applies one constant gain to both channels so the result maximum sample magnitude matches the original WAV. Not perceived loudness, LUFS or true peak. Runs after fixed gain and can cancel its intended level. Off until you choose it. No original is changed.")
-  Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample dBFS, not a true-peak ceiling. LUFS uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
+  Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample decibels, not a true-peak ceiling. LUFS uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
   Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below 48 kilohertz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
   TextButton(enabled=!saving && normalizers.size<64,onClick={ normalizers=normalizers+NormalizeBlock();invalidate() }) { Text("Add Normalize block") }
   normalizers.forEachIndexed { index,block ->
@@ -391,7 +391,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    }
    TextButton(enabled=!saving,onClick={update(block.copy(mode=Normalization.Mode.LUFS_LIMITER))}){Text(if(block.mode==Normalization.Mode.LUFS_LIMITER)"Selected: LUFS plus limiter" else "LUFS plus limiter")}
    if(block.mode==Normalization.Mode.LUFS_LIMITER)Text("One linked-channel sample limiter after target gain: 5 ms lookahead, immediate attack, 150 ms release, full wet. Measured true-peak guard may add constant attenuation with 0.5 dB headroom. Achieved LUFS is reported, not guaranteed. No separate limiter is enabled automatically. If you enabled another limiter stage yourself, both will run; bypass it to avoid double limiting.")
-   OutlinedTextField(value=block.target,onValueChange={ update(block.copy(target=it)) },enabled=!saving,label={ Text(if(block.mode==Normalization.Mode.PEAK) "Required target dBFS" else "Required target LUFS") },singleLine=true)
+   OutlinedTextField(value=block.target,onValueChange={ update(block.copy(target=it)) },enabled=!saving,label={ Text(if(block.mode==Normalization.Mode.PEAK) "Required target decibels" else "Required target LUFS") },singleLine=true)
    if(block.mode!=Normalization.Mode.PEAK) OutlinedTextField(value=block.ceiling,onValueChange={ update(block.copy(ceiling=it)) },enabled=!saving,label={ Text("Required true-peak ceiling dBTP") },singleLine=true)
    TextButton(enabled=!saving,onClick={ normalizers=normalizers.filterNot { it.id==block.id };invalidate() }) { Text("Remove Normalize block "+(index+1)) }
   }

@@ -1,7 +1,7 @@
 package com.fathi.voicerecorder
 
 /** A level in decibels, said in words. Whole decibels, and "minus" instead of a dash, because a screen reader reads
- * "-42.7 dBFS" as a dash and a point, and a tenth of a decibel never helps a person listening. */
+ * "-42.7" as a dash and a point, and a tenth of a decibel never helps a person listening. */
 internal object SpokenLevel {
     /** A linear sample peak as words: whole decibels relative to full scale, "minus" below it and "above full scale"
      * when the samples went over. A peak of 1.0348213 is read out as digits and a point otherwise. */
@@ -75,7 +75,7 @@ internal object SpokenLevel {
         return words.trim()
     }
 
-    fun db(value: Double, unit: String = "dBFS"): String {
+    fun db(value: Double, unit: String = "decibels"): String {
         if (!value.isFinite()) return "not known"
         val rounded = Math.round(value).toInt()
         val body = if (rounded < 0) "minus " + (-rounded) else rounded.toString()

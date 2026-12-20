@@ -11,10 +11,10 @@ import org.junit.Test
 class SpokenLevelTest {
     @Test
     fun aLevelIsWholeAndSaysMinus() {
-        assertEquals("minus 43 dBFS", SpokenLevel.db(-42.7))
-        assertEquals("minus 1 dBFS", SpokenLevel.db(-0.6))
-        assertEquals("0 dBFS", SpokenLevel.db(0.0))
-        assertEquals("6 dBFS", SpokenLevel.db(5.5))
+        assertEquals("minus 43 decibels", SpokenLevel.db(-42.7))
+        assertEquals("minus 1 decibels", SpokenLevel.db(-0.6))
+        assertEquals("0 decibels", SpokenLevel.db(0.0))
+        assertEquals("6 decibels", SpokenLevel.db(5.5))
         assertEquals("minus 14 LUFS", SpokenLevel.db(-14.023, "LUFS"))
         assertEquals("not known", SpokenLevel.db(Double.NaN))
     }

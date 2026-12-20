@@ -60,10 +60,10 @@ class Settings(ctx: Context) {
         get() = p.getInt("clickWindowMs", ClickFix.DEFAULT_WINDOW_MS.toInt()).coerceIn(5, 500)
         set(v) { require(v in 5..500) { "The repair window must be 5 to 500 milliseconds" }; p.edit().putInt("clickWindowMs", v).apply() }
 
-    /** Repair click command: how far a spike must stand out, in dBFS. Default -40. */
+    /** Repair click command: how far a spike must stand out, in decibels. Default -40. */
     var clickThresholdDb: Int
         get() = p.getInt("clickThresholdDb", ClickFix.SETTINGS.thresholdDb.toInt()).coerceIn(-80, 0)
-        set(v) { require(v in -80..0) { "The click threshold must be between minus 80 and 0 dBFS" }; p.edit().putInt("clickThresholdDb", v).apply() }
+        set(v) { require(v in -80..0) { "The click threshold must be between minus 80 and 0 decibels" }; p.edit().putInt("clickThresholdDb", v).apply() }
 
     /** Split at pauses: the saved starting values. Defaults 0.8 s, -45 dB, 0.5 s, 100 ms. */
     internal var pauseDefaults: PauseSplit.Params

@@ -23,7 +23,7 @@ internal fun DynamicsControls(p: DynamicsAudio.Parameters,enabled: Boolean,onCha
             DynamicsAudio.Kind.LIMITER -> Text("Linked-channel sample-peak limiter with compensated lookahead, attack anticipation, release and gain-reduction readout. A final immediate sample safety cap keeps peaks under ceiling even if attack is slow. Optional measured true-peak guard applies extra constant attenuation after sample limiting, with 0.5 dB technical headroom and measured recheck. Not an oversampled true-peak gain envelope or absolute analog guarantee. Wet mix below 100% can exceed sample ceiling; guard mode requires 100%.")
         }
         if(p.kind==DynamicsAudio.Kind.COMPRESSOR || p.kind==DynamicsAudio.Kind.DEESSER) {
-            EffectValueControl("${p.kind.label} threshold",p.thresholdDb.toInt(),-80..0," dBFS",enabled) { onChange(p.copy(thresholdDb=it.toDouble())) }
+            EffectValueControl("${p.kind.label} threshold",p.thresholdDb.toInt(),-80..0," decibels",enabled) { onChange(p.copy(thresholdDb=it.toDouble())) }
             EffectValueControl("${p.kind.label} ratio",p.ratio.toInt(),1..40,":1",enabled) { onChange(p.copy(ratio=it.toDouble())) }
             EffectValueControl("${p.kind.label} attack",p.attackMs.toInt(),0..200," ms",enabled) { onChange(p.copy(attackMs=it.toDouble())) }
             EffectValueControl("${p.kind.label} knee",p.kneeDb.toInt(),0..24," dB",enabled) { onChange(p.copy(kneeDb=it.toDouble())) }
@@ -52,7 +52,7 @@ internal fun DynamicsControls(p: DynamicsAudio.Parameters,enabled: Boolean,onCha
             EffectValueControl("Limiter lookahead",p.lookaheadMs.toInt(),0..50," ms",enabled) {onChange(p.copy(lookaheadMs=it.toDouble()))}
             EffectValueControl("Limiter attack anticipation",p.attackMs.toInt(),0..200," ms",enabled) {onChange(p.copy(attackMs=it.toDouble()))}
         }
-        if(p.kind==DynamicsAudio.Kind.LIMITER) EffectValueControl("Limiter ceiling",p.ceilingDb.toInt(),-24..0," dBFS",enabled) { onChange(p.copy(ceilingDb=it.toDouble())) }
+        if(p.kind==DynamicsAudio.Kind.LIMITER) EffectValueControl("Limiter ceiling",p.ceilingDb.toInt(),-24..0," decibels",enabled) { onChange(p.copy(ceilingDb=it.toDouble())) }
         EffectValueControl("${p.kind.label} wet mix",(p.mix*100).toInt(),0..100,"%",enabled) { onChange(p.copy(mix=it/100.0)) }
     }
 }
