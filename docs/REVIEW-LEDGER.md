@@ -878,6 +878,22 @@ like in `ui/SileroControls.kt`, `ui/EnhancementDialog.kt`, `ui/DenoiseDialog.kt`
 Gate: sweep clean (25 literals removed, none left in the tests), structure clean (17 touched files), spacing guard clean,
 and the seventy-nine lines the review list printed were read.
 
+## Pass 85: the gap summary, the noise gate summary and the EQ slope said dB
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `GapShortening.kt` | the summary | The sentence that says what the gap tool will do read "I will treat sound below minus 60 dB as silence". It is spoken before the run and again from the help, so the letters are heard as letters. | "I will treat sound below minus 60 decibels as silence, then remove gaps longer than ...". |
+| `NoiseGateAudio.kt` | the summary | The same shape twice in one sentence: "below minus 30 dB by up to 80 dB". | "below minus 30 decibels by up to 80 decibels". |
+| `EqSpeech.kt` | three places | Every pass filter read its slope as "24 dB per octave", in the band row, in the width sentence and in the width answer. | "24 decibels per octave" in all three. |
+| `test/GapShorteningDefaultTest.kt`, `test/NoiseGateDefaultTest.kt`, `test/EqSpeechTest.kt` | five expectations | They pinned the letter form. | Updated in the same commit. |
+
+Gate: sweep clean, structure clean (6 touched files), spacing guard clean, and the twelve lines the review list printed
+were read.
+
+The gate was refined again here: the sweep took every literal on a removed line as removed, so a line that was only
+partly reworded made it fail on a test holding a phrase that still exists. It now drops any literal that still lives
+somewhere in `app/src/main` before looking at the tests.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

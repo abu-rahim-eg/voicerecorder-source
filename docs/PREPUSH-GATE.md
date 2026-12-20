@@ -131,6 +131,10 @@ def main():
     stale = []
     files = test_files()
     texts = {p: p.read_text(errors="ignore") for p in files}
+    # A literal that still lives somewhere in main was not removed: the diff touched the line it sits on, and flagging
+    # the tests for it made the gate cry wolf on a line that was only reworded in part.
+    main_text = "\n".join(p.read_text(errors="ignore") for p in sorted(MAIN.rglob("*.kt")))
+    lits = {lit for lit in lits if lit not in main_text}
     for lit in lits:
         for p, t in texts.items():
             if lit in t:

@@ -31,8 +31,8 @@ class GapShorteningDefaultTest {
   assertEquals(-40.0,GapShortening.Parameters.GENTLE.thresholdDb,0.0)
  }
  @Test fun describeSaysWhatItWillDoToTheFile(){
-  assertEquals("I will treat sound below minus 60 dB as silence, then remove gaps longer than 80 hundredths, keep 30 hundredths of each",GapShortening.describe(GapShortening.Parameters()))
-  assertEquals("I will treat sound below minus 40 dB as silence, then remove gaps longer than 1 second, remove all of it",GapShortening.describe(GapShortening.Parameters(thresholdDb=-40.0,minimumMs=1000,retainedMs=0)))
+  assertEquals("I will treat sound below minus 60 decibels as silence, then remove gaps longer than 80 hundredths, keep 30 hundredths of each",GapShortening.describe(GapShortening.Parameters()))
+  assertEquals("I will treat sound below minus 40 decibels as silence, then remove gaps longer than 1 second, remove all of it",GapShortening.describe(GapShortening.Parameters(thresholdDb=-40.0,minimumMs=1000,retainedMs=0)))
   assertTrue(GapShortening.describe(GapShortening.Parameters(amount=50)).endsWith("and remove only 50 percent of that cut from each gap"))
  }
 

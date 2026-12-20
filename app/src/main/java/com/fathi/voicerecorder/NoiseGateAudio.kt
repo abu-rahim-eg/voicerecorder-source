@@ -17,7 +17,7 @@ internal object NoiseGateAudio {
  }
  /** Plain words for the screen and for reading aloud. */
  fun describe(p:Parameters):String=if(p.reductionDb<=0.0)"I will leave everything as it is, because the closed reduction is zero"
-  else "I will quiet sound below minus "+(-p.thresholdDb).toInt()+" dB by up to "+p.reductionDb.toInt()+" dB, open within "+p.attackMs.toInt()+" milliseconds, and close "+p.releaseMs.toInt()+" milliseconds after the sound drops"
+  else "I will quiet sound below minus "+(-p.thresholdDb).toInt()+" decibels by up to "+p.reductionDb.toInt()+" decibels, open within "+p.attackMs.toInt()+" milliseconds, and close "+p.releaseMs.toInt()+" milliseconds after the sound drops"
  internal class Processor(val p:Parameters,val rate:Int,val channels:Int){
   private val openThreshold=10.0.pow(p.thresholdDb/20);private val closeThreshold=10.0.pow((p.thresholdDb-p.hysteresisDb)/20)
   private val floor=10.0.pow(-p.reductionDb/20);private val holdFrames=ceil(p.holdMs*rate/1000).toLong()

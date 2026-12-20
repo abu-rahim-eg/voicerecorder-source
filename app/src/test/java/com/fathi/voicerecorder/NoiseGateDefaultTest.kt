@@ -57,7 +57,7 @@ class NoiseGateDefaultTest {
  }
 
  @Test fun describeSaysWhatItWillDo(){
-  assertEquals("I will quiet sound below minus 30 dB by up to 80 dB, open within 5 milliseconds, and close 120 milliseconds after the sound drops",NoiseGateAudio.describe(NoiseGateAudio.Parameters()))
+  assertEquals("I will quiet sound below minus 30 decibels by up to 80 decibels, open within 5 milliseconds, and close 120 milliseconds after the sound drops",NoiseGateAudio.describe(NoiseGateAudio.Parameters()))
   assertEquals("I will leave everything as it is, because the closed reduction is zero",NoiseGateAudio.describe(NoiseGateAudio.Parameters(reductionDb=0.0)))
  }
 }

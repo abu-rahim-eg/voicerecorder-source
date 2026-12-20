@@ -127,7 +127,7 @@ internal object EqSpeech {
     /** The value part of the sentence, by shape. */
     fun value(band: EqBand): String = when {
         hasGain(band.type) -> gain(band.gainDb)
-        isPass(band.type) -> "slope " + band.slopeDb + " dB per octave"
+        isPass(band.type) -> "slope " + band.slopeDb + " decibels per octave"
         band.type == FilterType.NOTCH -> depthWord(band)
         else -> "phase only, no gain"
     }
@@ -174,12 +174,12 @@ internal object EqSpeech {
     /** Everything about one band, for the read-all-details action. */
     fun details(band: EqBand): String =
         sentence(band) + " Centre " + frequency(band.freqHz) + ". " +
-            (if (isPass(band.type)) "Width slope " + band.slopeDb + " dB per octave"
+            (if (isPass(band.type)) "Width slope " + band.slopeDb + " decibels per octave"
              else "Width Q " + trimmed(band.q.toDouble(), 2) + ", about " + trimmed(octaves(band.q), 2) + " octaves") +
             ". Gain range " + RANGE_WORDS + "."
 
     fun width(band: EqBand): String =
-        if (isPass(band.type)) "slope " + band.slopeDb + " dB per octave" else "Q " + trimmed(band.q.toDouble(), 2)
+        if (isPass(band.type)) "slope " + band.slopeDb + " decibels per octave" else "Q " + trimmed(band.q.toDouble(), 2)
 
     // Steps. Each returns the new value, always inside the range.
     const val MIN_HZ = 20f

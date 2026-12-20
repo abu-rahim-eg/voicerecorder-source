@@ -45,7 +45,7 @@ class EqSpeechTest {
     }
     @Test fun passFilterSpeaksItsSlope() {
         val b = EqBand(4, freqHz = 80f, type = FilterType.HIGH_PASS, slopeDb = 24)
-        assertEquals("Band 4, bass, passes above 80 hertz, high pass, slope 24 dB per octave, on", EqSpeech.row(b))
+        assertEquals("Band 4, bass, passes above 80 hertz, high pass, slope 24 decibels per octave, on", EqSpeech.row(b))
     }
     @Test fun stepsStayInsideTheirRanges() {
         assertEquals(20f, EqSpeech.stepFrequency(20f, -1), 0.001f); assertEquals(20000f, EqSpeech.stepFrequency(20000f, 1), 0.001f)
@@ -78,7 +78,7 @@ class EqSpeechTest {
     @Test fun aPassReportsItsSlopeNotAWidthItDoesNotUse() {
         val pass = EqBand(5, freqHz = 1000f, q = 4.32f, type = FilterType.LOW_PASS, slopeDb = 24)
         val d = EqSpeech.details(pass)
-        assertTrue(d, d.contains("Width slope 24 dB per octave")); assertFalse(d, d.contains("Q 4.32"))
-        assertEquals("slope 24 dB per octave", EqSpeech.width(pass))
+        assertTrue(d, d.contains("Width slope 24 decibels per octave")); assertFalse(d, d.contains("Q 4.32"))
+        assertEquals("slope 24 decibels per octave", EqSpeech.width(pass))
     }
 }
