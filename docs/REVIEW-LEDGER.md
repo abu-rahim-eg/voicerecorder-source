@@ -923,6 +923,14 @@ were read.
 
 Gate: sweep clean, structure clean, spacing guard clean, and the one line the review list printed was read.
 
+## Pass 89: the EQ width said "Q 4.32" and the ratio said "4.0 to 1"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `EqSpeech.kt` | the value helpers and the two width lines | Four spoken values were built with a decimal formatter: the band width said "Q 4.32" and "about 0.35 octaves", the dynamic ratio said "4.0 to 1", and the dynamic timing said "2.0 milliseconds". This is the class the owner stopped in pass 73, and it is on the band row and the band sentence, which he hears on every EQ band. | Every one is said in words: the width rounds to a whole "Q 4", the octaves go through the quarter wording ("about a quarter of an octave"), the ratio through the half wording ("4 to one"), and the timing through the tenths wording ("2 milliseconds"). The decimal formatter that only these used is gone. |
+
+Gate: sweep clean, structure clean, spacing guard clean, and the eighteen lines the review list printed were read.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

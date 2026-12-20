@@ -31,12 +31,6 @@ internal object EqSpeech {
         else -> "high"
     }
 
-    private fun trimmed(v: Double, decimals: Int): String {
-        val f = 10.0.pow(decimals)
-        val r = round(v * f) / f
-        return if (r == r.toLong().toDouble()) r.toLong().toString() else r.toString()
-    }
-
     /** 200 hertz, 1.25 kilohertz. */
     fun frequency(hz: Float): String =
         if (hz >= 1000f && Math.round(hz) % 1000 == 0) (Math.round(hz) / 1000).toString() + " kilohertz"
@@ -113,8 +107,8 @@ internal object EqSpeech {
 
     /** Dynamic threshold, always below or at zero: minus 30 decibels. */
     fun threshold(db: Float): String = signed(db.toDouble()) + " decibels"
-    fun ratio(r: Float): String = trimmed(r.toDouble(), 1) + " to 1"
-    fun milliseconds(v: Float): String = trimmed(v.toDouble(), 1) + " milliseconds"
+    fun ratio(r: Float): String = SpokenLevel.halfPhrase(r.toDouble(), "to one")
+    fun milliseconds(v: Float): String = SpokenLevel.tenthsPhrase(Math.round(v * 10f))
 
     /** Where the gain sits in the range, without arithmetic. */
     fun gainInRange(db: Float): String = gain(db) + ", in a range of " + RANGE_WORDS
@@ -175,11 +169,11 @@ internal object EqSpeech {
     fun details(band: EqBand): String =
         sentence(band) + " Centre " + frequency(band.freqHz) + ". " +
             (if (isPass(band.type)) "Width slope " + band.slopeDb + " decibels per octave"
-             else "Width Q " + trimmed(band.q.toDouble(), 2) + ", about " + trimmed(octaves(band.q), 2) + " octaves") +
+             else "Width Q " + Math.round(band.q).toString() + ", about " + SpokenLevel.quarterPhrase(Math.round(octaves(band.q) * 4).toInt(), "octaves")) +
             ". Gain range " + RANGE_WORDS + "."
 
     fun width(band: EqBand): String =
-        if (isPass(band.type)) "slope " + band.slopeDb + " decibels per octave" else "Q " + trimmed(band.q.toDouble(), 2)
+        if (isPass(band.type)) "slope " + band.slopeDb + " decibels per octave" else "Q " + Math.round(band.q).toString()
 
     // Steps. Each returns the new value, always inside the range.
     const val MIN_HZ = 20f
