@@ -53,3 +53,5 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 en544 and earlier are recorded in the log entries beside them in the same folder.
 
 | en561 | ec6aee7 | run 50633591563 green | 21,514,671 | affc2af9 | the EQ ratio in the app's own form, rule 9, the counted review ledger |
+
+| en562 | 2d25454 | run 50640647376 green | 21,517,252 | f211e14f | every spoken unit in words, loudness units not LUFS, rule 10 |

@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 17:23 | 2d25454 | success | 50640647376 | Green. Carries every spoken unit in words and the loudness units wording, with the stage en562 record in its tree. |
 | 2026-12-20 16:58 | 1167071 | success | 50638489359 | Green. Every spoken level now says dBFS as "decibels" and dBTP as "true peak decibels". |
 | 2026-12-20 16:58 | c86c9a6 | cancelled | 50638399411 | Overtaken by the push that carried the spoken-unit repair while it was still running. Not a code result. Its tree is inside 1167071. |
 | 2026-12-20 16:36 | 2165608 | success | 50636248172 | Green. Carries the stage en561 record and the eighth red's repair in its tree. |
