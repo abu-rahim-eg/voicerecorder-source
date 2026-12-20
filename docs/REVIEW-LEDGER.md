@@ -536,6 +536,12 @@ format inside its exact-value action, and when my own scan reported that line I 
 reading the match. The line is fixed. The lesson, written here so it holds: when a guard test names a file, the match is
 read before anything is dismissed.
 
+## Pass 55: the movement step field never said what it was asking for
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/TimelineMovementBar.kt` | yes | The custom step box was labelled "Custom positive step", with no unit at all, and its refusal was "Enter a supported positive whole number": no unit, no range, no example. He had to know from elsewhere that a step is a count of hundredths. A too-large step gave the same sentence as a mistyped one. | The label names the unit for the unit in use, a mistyped or zero step is refused with the range and an example ("10 or more, for example 20. A hundred of them make one second"), and a step too large to convert says that it is too large instead of asking for a whole number. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

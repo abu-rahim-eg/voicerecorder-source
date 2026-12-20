@@ -73,13 +73,13 @@ internal fun TimelineMovementBar(project:MultitrackProject,selection:MultitrackE
  if(choosing)AlertDialog(onDismissRequest={choosing=false},title={Text("Movement step")},text={Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState())){
   Text("Steps are in hundredths: ten milliseconds a step. Milliseconds round to the nearest sample. Hold left/right to repeat until release. Snap may alter actual movement; announcements report actual movement.")
   TimelineMovement.millisecondPresets.forEach{value->TextButton(onClick={onStep(TimelineMovement.Step(value,unit));choosing=false},modifier=Modifier.semantics{contentDescription=spokenSize(TimelineMovement.Step(value,unit))}){Text(spokenSize(TimelineMovement.Step(value,unit)))}}
-  OutlinedTextField(value=text,onValueChange={text=it},singleLine=true,label={Text("Custom positive step")})
+  OutlinedTextField(value=text,onValueChange={text=it},singleLine=true,label={Text(if(unit==TimelineMovement.Unit.MILLISECONDS)"Custom step, a whole number of hundredths" else "Custom step, a whole number of frames")})
   issue?.let{Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
  }},confirmButton={TextButton(onClick={
    val typed=text.trim().toLongOrNull()
-   if(typed==null || typed<=0L){issue="Enter a supported positive whole number"}
+   if(typed==null || typed<=0L){issue=if(unit==TimelineMovement.Unit.MILLISECONDS)"Type a whole number of hundredths, 10 or more, for example 20. A hundred of them make one second." else "Type a whole number of frames, 1 or more."}
    else if(unit==TimelineMovement.Unit.MILLISECONDS && typed%10L!=0L){issue="A move size is a whole number of hundredths: ten milliseconds, twenty, thirty. One-millisecond steps are gone."}
-   else try{val candidate=TimelineMovement.Step(typed,unit);candidate.frames(project.rate);onStep(candidate);choosing=false;issue=null;view.announceForAccessibility("Move size "+spokenSize(candidate))}catch(e:Exception){issue="Enter a supported positive whole number"}
+   else try{val candidate=TimelineMovement.Step(typed,unit);candidate.frames(project.rate);onStep(candidate);choosing=false;issue=null;view.announceForAccessibility("Move size "+spokenSize(candidate))}catch(e:Exception){issue=if(unit==TimelineMovement.Unit.MILLISECONDS)"That step is too large. Type a smaller whole number of hundredths." else "That step is too large. Type a smaller whole number of frames."}
   }){Text("Use this size")}},dismissButton={TextButton(onClick={choosing=false}){Text("Cancel")}})
  if(transfer)AlertDialog(onDismissRequest={transfer=false},title={Text("Transfer selection to track")},text={Column(Modifier.heightIn(max=360.dp).verticalScroll(rememberScrollState())){
   Text("Choose keep start times, or start at the cursor: the earliest clip starts at the cursor and the others keep their gaps. Source audio is kept. Locked tracks are refused. Overlaps are allowed and spoken.")
