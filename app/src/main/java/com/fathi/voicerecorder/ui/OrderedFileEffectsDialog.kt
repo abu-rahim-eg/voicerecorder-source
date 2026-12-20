@@ -94,6 +94,7 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
   val launch=scope.launch(start=CoroutineStart.LAZY){
    try{
     val snapshot=chain
+    var exportsNote:String?=null
     val result=withContext(Dispatchers.IO){
      val c=currentCoroutineContext();val cancel={!c.isActive}
      if(!save){
@@ -111,7 +112,8 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
      // A manual export is saved into Studio Pro/Exports by default. The folder is created here, on the first real
      // export, never when the window opens; when it cannot be written the earlier place is used and the reason is spoken.
      val exportsPlace=com.fathi.voicerecorder.StudioPro.exports()
-     if(exportsPlace.reason!=null)status=exportsPlace.reason
+     exportsNote=exportsPlace.reason
+     if(exportsNote!=null)status=exportsNote
      val resultFolder=if(exportsPlace.reason==null)exportsPlace.dir else (original?.file?.parentFile ?: RecorderService.recordingsDir())
      val result=File(resultFolder,"Filtered_"+System.currentTimeMillis()+"_"+UUID.randomUUID()+"."+extension)
      compressedSession?.verify(cancel)
@@ -139,11 +141,11 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
     ensureActive();if(!owner.current(token))return@launch
     if(save && backgroundExport){
      val queued=withContext(Dispatchers.IO){AudioExportJobs.read(requireNotNull(result.first))}
-     try{AudioExportService.start(context,queued.id);status="Export queued. Closing the editor does not cancel it. See Export jobs / recovery."}catch(e:Exception){status="Job prepared but service could not start. Retry in Export jobs: "+e.message}
+     try{AudioExportService.start(context,queued.id);status="Export queued. Closing the editor does not cancel it. See Export jobs / recovery."+(if(exportsNote==null)"" else " "+exportsNote)}catch(e:Exception){status="Job prepared but service could not start. Retry in Export jobs: "+e.message}
      view.announceForAccessibility(status);return@launch
     }
     pendingAnnouncement?.cancel()
-    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(sameFormat)"${exportSupport?.codec?.label}, $exportBitrate kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz, ${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;val done=if(speechPlan==null)"" else ConversionPlan.spokenAfter(speechPlan);status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged."+(if(done.isBlank())"" else " "+done);view.announceForAccessibility(status)}
+    if(save){status="Saved separate result: "+result.first!!.name+". "+(if(exportsNote==null)"" else exportsNote+" ")+(if(sameFormat)"${exportSupport?.codec?.label}, $exportBitrate kbps, one lossy re-encode from PCM16 input. ${inputInfo?.first} Hz, ${inputInfo?.second} channels preserved. Original unchanged." else inputInfo?.let{ExportConversionNotice.describe(fileFormat,it.first,if(targetRate==0)it.first else targetRate,it.second,if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3))platformBitrate else flacLevel)});view.announceForAccessibility(status)}else{audition=result.second;previewOriginal=result.third;pairIndex=0;preview=result.second!!.pairs.first().result;val done=if(speechPlan==null)"" else ConversionPlan.spokenAfter(speechPlan);status="Full-quality frozen preview ready. Exact session-cache reuse is allowed only for verified matching decisions. Original unchanged."+(if(done.isBlank())"" else " "+done);view.announceForAccessibility(status)}
    }catch(e:CancellationException){if(owner.current(token))view.announceForAccessibility("Processing cancelled");throw e}catch(e:Exception){val reason=e.message ?: "Unknown error";view.announceForAccessibility(if(!save && speechPlan!=null && speechPlan.needsConversion)speechPlan.failureExplanation(reason) else "Processing failed. "+reason);AppLog.error("Ordered file effects failed",e);status=e.message ?: "Filter operation failed"}finally{pendingAnnouncement?.cancel();if(owner.current(token))busy=false}
   }
   job=launch;launch.invokeOnCompletion{owner.complete(token)};owner.attach(token){launch.cancel()};launch.start()

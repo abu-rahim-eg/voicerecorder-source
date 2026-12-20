@@ -30,4 +30,6 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 | en549 | bf62c31 | run 50561209656 green | 21,403,594 | 7313baea | refusals as times, no diagnostics, levels in words |
 | en550 | 2f86353 | run 50567332916 green | 21,406,612 | 6527dde1 | capture state answered at once, saved line everywhere, no decimals on speaking lines |
 
+| en551 | 5d2b2dd | run 50573435345 green | 21,412,905 | b6a48824 | delete and rename say they worked, peaks and rates in words, every project-window outcome spoken |
+
 en544 and earlier are recorded in the log entries beside them in the same folder.

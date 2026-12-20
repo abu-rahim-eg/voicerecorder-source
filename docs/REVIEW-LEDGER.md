@@ -616,6 +616,13 @@ read before anything is dismissed.
 | `ui/MultitrackDialog.kt` | yes | The line at the bottom of the window holds the answer to almost every action in it: a saved mixed master, a saved project, a private checkpoint, a restored checkpoint, an opened project, a linked WAV, a relinked source, a rendered preview, a track or clip heard alone, a filter bypassed, undo and redo. That line is plain text, not a live region, and nothing announced it. So a render that took a minute, or a save he was told to make, ended with the window unchanged and no word. Only two of those paths announced anything. | One spoken status sets the line and says it, and every outcome goes through it. The three lines that stay silent are the routine "Project changed" line, the move line whose callers already speak the result, and the auto-save line that announces a short "Auto-saved". The saved master and the bounced file are also named by file name and the recordings folder instead of a full path read out slash by slash. |
 | `test/ProjectWindowSpeechTest.kt` | new | Nothing stopped a new outcome going back to the silent line. | Fails the build if the spoken status goes away, and if a fourth silent `status=` line appears. |
 
+## Pass 65: the folder that was not used went unmentioned
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/OrderedFileEffectsDialog.kt` | yes | A save goes to Studio Pro/Exports. When that folder cannot be used, the result lands in the original file's folder or in the recordings folder instead, and the reason was written to the status line at the start of the render. The success line then replaced it, so he heard "Saved separate result: <name>" and nothing about the folder being a different one. A queued export had the same hole. He would look in the folder the window names and find nothing. | The reason is kept and carried into both the saved line and the queued line, so the sentence says the Exports folder was not used and where the file actually went. |
+| `test/ExportFolderNoticeTest.kt` | new | Nothing stopped the reason being dropped again. | Fails the build if the reason is not kept, or is missing from either line. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
