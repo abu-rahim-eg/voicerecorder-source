@@ -75,5 +75,5 @@ class PanRangeMuteTest {
   assertTrue(OrderedEffectsCompatibility.issues(c,16000,1).single().contains("stereo"));assertTrue(OrderedEffectsCompatibility.issues(c,16000,2).isEmpty())
   val off=c.replace(c.items.single().copy(pan=PanRangeMute.Parameters(emptyList())));assertTrue(OrderedEffectsCompatibility.issues(off,16000,1).isEmpty())}
  @Test fun hasGenericWetMixKeepsTimelineAndIsChunkable(){val i=OrderedAudioEffects().add(listOf(K)).items.single();assertTrue(i.hasWetMix);assertTrue(OrderedEffectsCompatibility.preservesTimeline(i));assertEquals(OrderedAudioEffects.Category.LEVEL,K.category);assertEquals("Pan range mute",K.label)}
- @Test fun describeIsSpoken(){assertEquals("Right 24 to 78, 40 dB down",PanRangeMute.describe(PanRangeMute.defaultRanges()[0]));assertEquals("Left 24 to 78, 40 dB down, off",PanRangeMute.describe(PanRangeMute.defaultRanges()[1].copy(enabled=false)))}
+ @Test fun describeIsSpoken(){assertEquals("Right 24 percent to 78 percent, 40 decibels down",PanRangeMute.describe(PanRangeMute.defaultRanges()[0]));assertEquals("Left 24 percent to 78 percent, 40 decibels down, off",PanRangeMute.describe(PanRangeMute.defaultRanges()[1].copy(enabled=false)))}
 }

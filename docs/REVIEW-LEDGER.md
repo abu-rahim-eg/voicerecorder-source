@@ -801,6 +801,21 @@ printed were read.
 The gate earned its keep twice in this pass: it caught the new test quoting the removed phrases in its own comment, and
 it caught two unbalanced parentheses in that test, one from a bare "(" inside a string.
 
+## Pass 81: the rate conversion and the pan range spoke in abbreviations
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `AlignedRateConversion.kt` | yes | Six refusals on the path that converts a stage to a filter's own rate: a bare phrase for a file with no audio, one that reads "This file is already at 48000 Hz", one for the WAV size limit, and two that fire after the converted file was written, where the listener most needs to be told whether anything was kept. None of them said either thing. | Each one says what happened and what was left: "This file is already at 48000 hertz. Nothing was changed.", "The converted file would be larger than a WAV file can be. Nothing was changed.", and the two that fail after writing say "Nothing was kept." |
+| `PanRangeMute.kt` | yes | The spoken form of a pan range read "Right 24 to 78, 40 dB down": two bare numbers that never say they are places in the file, and a depth in letters. | "Right 24 percent to 78 percent, 40 decibels down", and ", off" when the range is off. |
+| `ui/OrderedEffectsEditor.kt` | the range line | The depth control carried the same " dB down" as its unit, so the field read its own unit as letters. | " decibels down". |
+| `test/PanRangeMuteTest.kt` | one line | It pinned the old wording. | Expects the new wording. |
+
+Gate: sweep clean (7 literals removed, none left in the tests), structure clean (4 touched files balance), and the nine
+lines the review list printed were read.
+
+Still to do in this class, and named here so it is not lost: the conversion and export lines still say a rate as
+"48 kHz" and a bitrate as "128 kbps". That one touches six test files that pin those strings, so it is its own pass.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

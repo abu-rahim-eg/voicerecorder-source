@@ -67,8 +67,9 @@ internal object PanRangeMute {
   }
   return best
  }
- /** Spoken form of one range, for example "Right 24 to 78, 40 dB down". */
- fun describe(r:Range):String=r.side.label+" "+r.startPct+" to "+r.endPct+", "+r.depthDb+" dB down"+(if(r.enabled)"" else ", off")
+ /** Spoken form of one range, for example "Right 24 percent to 78 percent, 40 decibels down". The two numbers are
+  * places in the file, so each says it is a percent, and the depth is said in words, not as "dB". */
+ fun describe(r:Range):String=r.side.label+" "+r.startPct+" percent to "+r.endPct+" percent, "+r.depthDb+" decibels down"+(if(r.enabled)"" else ", off")
 
  fun interface Sink { fun put(left:Float,right:Float) }
 

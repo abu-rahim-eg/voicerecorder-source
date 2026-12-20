@@ -242,7 +242,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
     TextButton(onClick={setRange(r.copy(side=if(r.side==PanRangeMute.Side.RIGHT)PanRangeMute.Side.LEFT else PanRangeMute.Side.RIGHT))}){Text("Range "+n+" side: "+r.side.label+". Press to change")}
     EffectValueControl("Range "+n+" start",r.startPct,0..99," on the 0 to 100 scale",true){setRange(r.copy(startPct=it,endPct=maxOf(r.endPct,it+1)))}
     EffectValueControl("Range "+n+" end",r.endPct,1..100," on the 0 to 100 scale",true){setRange(r.copy(endPct=it,startPct=minOf(r.startPct,it-1)))}
-    EffectValueControl("Range "+n+" mute depth",r.depthDb,0..60," dB down",true){setRange(r.copy(depthDb=it))}
+    EffectValueControl("Range "+n+" mute depth",r.depthDb,0..60," decibels down",true){setRange(r.copy(depthDb=it))}
     TextButton(onClick={setRange(r.copy(enabled=!r.enabled))}){Text("Range "+n+(if(r.enabled)" is on. Press to turn off" else " is off. Press to turn on"))}
     TextButton(onClick={change(i.copy(pan=i.pan.copy(ranges=i.pan.ranges.filterIndexed{k,_->k!=index})))}){Text("Remove range "+n)}
    }

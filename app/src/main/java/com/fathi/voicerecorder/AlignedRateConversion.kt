@@ -14,10 +14,10 @@ import java.util.concurrent.CancellationException
 internal object AlignedRateConversion {
     fun render(source: File, output: File, targetRate: Int, frames: Long, cancelled: () -> Boolean = {false}) {
         val before = WavIO.read(source)
-        require(before.channels in 1..2 && before.dataSize > 0) { "Rate conversion needs a mono or stereo file with audio" }
-        require(targetRate != before.sampleRate) { "This file is already at " + targetRate + " Hz" }
-        require(frames > 0) { "Rate conversion needs the length the result must have" }
-        require(frames * before.channels * 4 <= 0xffffffffL - 36) { "Converted audio would exceed the WAV size limit" }
+        require(before.channels in 1..2 && before.dataSize > 0) { "This file has to have audio and one or two channels before its rate can be converted. Nothing was changed." }
+        require(targetRate != before.sampleRate) { "This file is already at " + targetRate + " hertz. Nothing was changed." }
+        require(frames > 0) { "The length the converted file must have was not given. Nothing was changed." }
+        require(frames * before.channels * 4 <= 0xffffffffL - 36) { "The converted file would be larger than a WAV file can be. Nothing was changed." }
         // A prepared name, not a created file: the conversion refuses to write over an existing file.
         val parent = output.absoluteFile.parentFile
         val prepared = File(parent, ".rate_" + java.util.UUID.randomUUID() + ".wav")
@@ -25,8 +25,8 @@ internal object AlignedRateConversion {
         try {
             MonoPreparation.renderChannels(source, prepared, targetRate, true, cancelled)
             val converted = WavIO.read(prepared)
-            require(converted.channels == before.channels) { "Rate conversion changed the channel count" }
-            require(converted.sampleRate == targetRate) { "Rate conversion did not reach " + targetRate + " Hz" }
+            require(converted.channels == before.channels) { "The rate conversion changed the number of channels. Nothing was kept." }
+            require(converted.sampleRate == targetRate) { "The rate conversion did not reach " + targetRate + " hertz. Nothing was kept." }
             val have = converted.dataSize / converted.frameSize
             val frameBytes = converted.frameSize
             RandomAccessFile(prepared, "r").use { input -> RandomAccessFile(exact, "rw").use { out ->
