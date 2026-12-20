@@ -51,3 +51,5 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 | en560 | 7c737fe | run 50624673922 green | 21,539,149 | 48da81e5 | every spoken level in decibels, no decimals in the noise search, the trim panel with minus |
 
 en544 and earlier are recorded in the log entries beside them in the same folder.
+
+| en561 | ec6aee7 | run 50633591563 green | 21,514,671 | affc2af9 | the EQ ratio in the app's own form, rule 9, the counted review ledger |
