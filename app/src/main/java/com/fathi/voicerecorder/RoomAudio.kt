@@ -53,7 +53,7 @@ internal object RoomAudio {
  /** Float WAV input, unchanged rate/channels/duration. Scratch is on disk; RAM does not scale with file duration. */
  fun render(input: File,output: File,amount: Int,engine: Engine,cancelled: ()->Boolean={false}) {
   require(amount in 0..100 && !output.exists() && !Files.isSymbolicLink(output.toPath()) && input.canonicalFile!=output.canonicalFile)
-  val sourceSnapshot=VerifiedWavSource.capture(input,cancelled);val info=sourceSnapshot.info;require(info.sampleRate==RATE && info.encoding==3 && info.bits==32 && info.dataSize>0) {"Room dereverb requires 44.1 kHz float working WAV. Prepare a matching copy; no hidden resampling."}
+  val sourceSnapshot=VerifiedWavSource.capture(input,cancelled);val info=sourceSnapshot.info;require(info.sampleRate==RATE && info.encoding==3 && info.bits==32 && info.dataSize>0) {"Room dereverb needs a float working WAV at 44100 hertz. Prepare a matching copy; nothing is resampled behind your back."}
   val frames=info.dataSize/info.frameSize;val identity=sourceSnapshot.identity
   if(amount==0) {LevelWavRender.render(input,output,1.0,cancelled);return}
   fun cancel() {if(cancelled())throw CancellationException("Room dereverb cancelled")}

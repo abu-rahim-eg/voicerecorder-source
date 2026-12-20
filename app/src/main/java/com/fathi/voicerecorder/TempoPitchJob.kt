@@ -27,7 +27,7 @@ internal object AppTempoPitchEncoder : TempoPitchEncoder {
             TempoPitchFormat.MP3 -> {
                 val info = WavIO.read(wav)
                 val rates = Mp3WavExport.bitrates(info.sampleRate)
-                require(rates.isNotEmpty()) { "MP3 needs a 16, 44.1 or 48 kHz file. Choose WAV or FLAC for this one." }
+                require(rates.isNotEmpty()) { "MP3 needs a file at 16 kilohertz, 44100 hertz or 48 kilohertz. Choose WAV or FLAC for this one." }
                 val kbps = if (192 in rates) 192 else rates.first()
                 LameRuntime(info.sampleRate, info.channels, kbps).use { Mp3WavExport.render(wav, dest, it, cancelled) }
             }

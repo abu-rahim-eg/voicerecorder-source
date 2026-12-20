@@ -180,7 +180,7 @@ private fun OrderedEffectSettings(i:OrderedAudioEffects.Item,onTools:((OrderedAu
    }
   }
   OrderedAudioEffects.Kind.DEEPFILTER->DeepFilterControls(i.deepFilter){change(i.copy(deepFilter=it))}
-  OrderedAudioEffects.Kind.FULLSUBNET->Text("Offline FullSubNet, 16 kHz. Stereo runs fresh independent channel models without downmixing; image/phase quality remains unqualified. Download both pinned models explicitly in Models first. Wet mix is original/result blend, not native model strength. No live claim. Device memory/speed and audio quality are unqualified.")
+  OrderedAudioEffects.Kind.FULLSUBNET->Text("Offline FullSubNet, 16 kilohertz. Stereo runs fresh independent channel models without downmixing; image/phase quality remains unqualified. Download both pinned models explicitly in Models first. Wet mix is original/result blend, not native model strength. No live claim. Device memory/speed and audio quality are unqualified.")
   OrderedAudioEffects.Kind.GTCRN,OrderedAudioEffects.Kind.ROOM->Text("Wet mix blends original and processed audio. It is not a measured percentage of noise or echo removed. Unsupported rate/channel input is refused; no automatic resampling.")
   OrderedAudioEffects.Kind.SILERO->SileroControls(i.silero,true){change(i.copy(silero=it))}
   OrderedAudioEffects.Kind.BREATH,OrderedAudioEffects.Kind.PLOSIVE->RepairIntervalControls(i.interval.copy(mode=if(i.kind==OrderedAudioEffects.Kind.BREATH)IntervalRepair.Mode.BREATH else IntervalRepair.Mode.PLOSIVE),true){change(i.copy(interval=it))}

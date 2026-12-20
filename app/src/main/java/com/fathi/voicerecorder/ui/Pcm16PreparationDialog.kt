@@ -40,7 +40,7 @@ internal fun Pcm16PreparationDialog(recording:Recording,onDismiss:()->Unit,onPre
   Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())){
    Text("Input: "+recording.name)
    Text("Explicit 16-bit quantization for system-audio continuation and PCM16 exporters. Keeps sample rate, channels and length. No resampling, downmix, automatic normalization, limiter or dither. Reducing bit depth loses precision. Samples outside full scale are refused, not silently clipped. Choose lower gain explicitly if needed. The original stays unchanged.")
-   Text("This does not guarantee a codec or capture device supports this sample rate. MP3 export still needs 16, 44.1 or 48 kHz.")
+   Text("This does not guarantee a codec or capture device supports this sample rate. MP3 export still needs 16 kilohertz, 44100 hertz or 48 kilohertz.")
    EffectValueControl("Preparation gain",gain,-120..0," dB",!busy){gain=it;accepted=false;preview=null;expected=null;original=null;report=null}
    BypassControl("I accept 16-bit quantization and the selected gain for this copy",accepted,!busy){accepted=it}
    TextButton(enabled=!busy && accepted,onClick={preview=null;expected=null;report=null;perform{

@@ -866,6 +866,18 @@ Still to do in this class, and named so it is not lost: the explanatory windows 
 like in `ui/SileroControls.kt`, `ui/EnhancementDialog.kt`, `ui/DenoiseDialog.kt`, `ui/LiveDenoiseControls.kt`,
 `ui/Pcm16PreparationDialog.kt`, `ui/Mp3ExportDialog.kt` and `TempoPitchJob.kt`.
 
+## Pass 84: the explanatory windows said a rate in letters
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/SileroControls.kt`, `ui/EnhancementDialog.kt`, `ui/DenoiseDialog.kt`, `ui/LiveDenoiseControls.kt` | the rate sentences | Every window that explains a neural engine or the noise suppressors named the rates as "8 or 16 kHz", "8/16/32/44.1/48 kHz", "GTCRN and FullSubNet at 16 kHz, DeepFilterNet at 48 kHz". These windows are read out by a screen reader, so the letters are heard as letters. | Every rate is said in words: "Runs at 8 kilohertz or 16 kilohertz", "Speex takes 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz; the WebRTC noise suppressor takes only 8 kilohertz or 16 kilohertz". The two refusals in these windows say what to do and that nothing is converted. |
+| `ui/LoudnessSummaryControl.kt`, `ui/Pcm16PreparationDialog.kt`, `ui/ModelsDialog.kt`, `ui/RoomEntryDialog.kt`, `ui/MonoPreparationDialog.kt` | the rate sentences and buttons | "Below 48 kHz, analysis alone is resampled to 48 kHz", "MP3 export still needs 16, 44.1 or 48 kHz", "44.1 kHz mono" on a button, "44.1 kHz float WAV working copy", and the model working rates. | All said in words, including the three preparation buttons: "16 kilohertz mono", "48 kilohertz mono", "44100 hertz mono". |
+| `ui/Mp3ExportDialog.kt`, `ui/OrderedFileEffectsDialog.kt`, `ui/OrderedEffectsEditor.kt`, `TempoPitchJob.kt`, `RoomAudio.kt`, `LiveDenoise.kt`, `InstalledModelCatalog.kt` | the remaining rate sentences | The last places that named a rate in letters, including one refusal in the live denoise path and the model catalogue's working rates. | Every one in words. A search of `app/src/main` now finds no spoken rate written with the two-letter form. |
+| `test/SpokenSpacingTest.kt` | eight pins | They pinned the old letter forms. | Updated to the new wording. The gate's pin check listed the six that broke, and the other two were found by the same check on the next run. |
+
+Gate: sweep clean (25 literals removed, none left in the tests), structure clean (17 touched files), spacing guard clean,
+and the seventy-nine lines the review list printed were read.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

@@ -12,7 +12,7 @@ internal fun LiveDenoiseControls(settings:Settings) {
  var p by remember {mutableStateOf(settings.liveDenoise)}
  fun update(next:LiveDenoise){settings.liveDenoise=next;p=next}
  Column {
-  if(p.engine!=LiveDenoise.Engine.WEBRTC_NSX)Text("Live denoise, off by default. Next recording only. PCM16 mono/stereo: Speex 8, 16, 32, 44.1 or 48 kHz; WebRTC NSx 8 or 16 kHz only. No automatic conversion. Processes retained mixed capture after raw automatic/silence decisions and range, before EQ, including system sound if mixed. Pauses flush/reset state. Phone realtime speed/listening not accepted.")
+  if(p.engine!=LiveDenoise.Engine.WEBRTC_NSX)Text("Live denoise, off by default. Next recording only. PCM16 mono/stereo: Speex takes 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz; the WebRTC noise suppressor takes only 8 kilohertz or 16 kilohertz. No automatic conversion. Processes retained mixed capture after raw automatic/silence decisions and range, before EQ, including system sound if mixed. Pauses flush/reset state. Phone realtime speed/listening not accepted.")
   BypassControl("Enable live denoise",p.enabled) {update(p.copy(enabled=it))}
   BypassControl(if(p.engine==LiveDenoise.Engine.WEBRTC_NSX)"Bypass WebRTC NSx" else "Bypass live denoise",p.bypass) {update(p.copy(bypass=it))}
   Text("Engine")

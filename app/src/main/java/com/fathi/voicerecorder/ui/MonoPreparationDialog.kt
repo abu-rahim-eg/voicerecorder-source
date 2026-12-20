@@ -36,9 +36,9 @@ fun MonoPreparationDialog(recording: Recording,onDismiss: () -> Unit) {
             FileEffectsStrip(recording.file,!busy)
             Text("Optional mono conversion, not denoising. Every filter already works on a stereo file, so nothing here is needed for a filter. Saves a separate 32-bit float WAV. Original filename and audio stay unchanged.")
             Text("The two channels are averaged into one, so a stereo file loses its stereo and opposite-polarity channels can cancel each other. Sample-rate conversion uses a low-pass filter; it does not restore missing detail.")
-            TextButton(enabled=!busy,onClick={ rate=16000;accepted=false }) { Text(if(rate==16000) "Selected: 16 kHz mono" else "16 kHz mono") }
-            TextButton(enabled=!busy,onClick={ rate=48000;accepted=false }) { Text(if(rate==48000) "Selected: 48 kHz mono" else "48 kHz mono") }
-            TextButton(enabled=!busy,onClick={rate=44100;accepted=false}) {Text(if(rate==44100) "Selected: 44.1 kHz mono" else "44.1 kHz mono")}
+            TextButton(enabled=!busy,onClick={ rate=16000;accepted=false }) { Text(if(rate==16000) "Selected: 16 kilohertz mono" else "16 kilohertz mono") }
+            TextButton(enabled=!busy,onClick={ rate=48000;accepted=false }) { Text(if(rate==48000) "Selected: 48 kilohertz mono" else "48 kilohertz mono") }
+            TextButton(enabled=!busy,onClick={rate=44100;accepted=false}) {Text(if(rate==44100) "Selected: 44100 hertz mono" else "44100 hertz mono")}
             sourceInfo?.let{Text(it)}
             Text("Output: $rate Hz, 32-bit float, mono. Channel averaging can change or cancel stereo content.")
             BypassControl("I explicitly accept mono averaging and sample-rate conversion",accepted,!busy){accepted=it}

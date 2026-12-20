@@ -178,7 +178,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
       if(useDenoise && dm>0)DenoiseAvailability.requireAvailable(selected)
       if(useDenoise && dm>0 && selected=="SpeexDSP") next.renderOriginalDenoise(dm,900) { input,output ->
        val info=WavIO.read(input)
-       require(info.encoding==1 && info.bits==16 && info.sampleRate in SpeexAudio.rates) { "Speex requires original PCM16 at 8, 16, 32, 44.1 or 48 kHz. No conversion from float to 16-bit is applied." }
+       require(info.encoding==1 && info.bits==16 && info.sampleRate in SpeexAudio.rates) { "Speex needs the original PCM16 at 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz. Nothing is converted from float to 16-bit for you." }
        val processors=mutableListOf<SpeexRuntime>()
        try { repeat(info.channels) { processors.add(SpeexRuntime(info.sampleRate,suppress)) };SpeexAudio.render(input,output,processors,cancel) }
        finally { processors.forEach { it.close() } }
@@ -250,7 +250,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    BypassControl("Bypass neural room dereverb",roomBypass,!saving) {roomBypass=it;invalidate()}
    EffectValueControl("Room dereverb original to processed mix",roomAmount,0..100,"%",!saving) {roomAmount=it;invalidate()}
    TextButton(enabled=!saving,onClick={roomAmount=100;roomBypass=false;invalidate()}) {Text("Reset room amount and bypass")}
-   Text("0% is original, 100% is full model result, 50% mixes both. Not a measured percent of room removed. Runs at 44.1 kHz: a working copy is converted there and back to the file rate, one resample in each direction, and stereo is kept with a fresh model per channel. Mono or stereo in. Local CPU, fixed 8.71 second windows. Android RAM and speed not accepted; host peak about 1.3 GiB. Cancel is checked between model calls. Voice tone and music may change. Separate output only.")
+   Text("0% is original, 100% is full model result, 50% mixes both. Not a measured percent of room removed. Runs at 44100 hertz: a working copy is converted there and back to the file rate, one resample in each direction, and stereo is kept with a fresh model per channel. Mono or stereo in. Local CPU, fixed 8.71 second windows. Android RAM and speed not accepted; host peak about 1.3 GiB. Cancel is checked between model calls. Voice tone and music may change. Separate output only.")
    Text("Model weights: GPL-3.0, 60,241,089 bytes. Not bundled or redownloaded when exact reusable file is valid. Distribution compliance remains to be reviewed. Default folder, used only when no custom folder is selected: "+java.io.File(LargeModelStore.modelRoot(),"النمازج").absolutePath)
    if(roomModelBusy) TextButton(onClick={roomDownloadJob?.cancel()}) {Text("Cancel room model download")}
    TextButton(enabled=!roomModelBusy && !busy && !saving,onClick={roomFolderPicker.launch(RoomModelFolder.selected(context))}) {Text("Choose room model storage folder")}
@@ -267,7 +267,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   if(denoise) {
    BypassControl(if(engine=="WebRTC NSx")"Bypass WebRTC NSx" else "Bypass denoise stage",bypassDenoise,!saving) { bypassDenoise=it;invalidate() }
    for(name in listOf("Spectral profile","SpeexDSP","WebRTC NSx","GTCRN").filter {DenoiseAvailability.available(it)}) TextButton(enabled=!saving,onClick={ engine=name;invalidate() }) { Text((if(engine==name) "Selected: " else "")+name) }
-   if(engine!="WebRTC NSx")Text("Neural stages run at their own rate: GTCRN and FullSubNet at 16 kHz, DeepFilterNet at 48 kHz, Silero at 8 or 16 kHz. Studio Pro converts a working copy to that rate and back to the file rate afterwards, one resample in each direction, and keeps stereo: each channel gets a fresh model, never averaged. Your file is not changed. Speex uses the original PCM16 at 8/16/32/44.1/48 kHz, mono or stereo, with separate state per channel; AGC off.")
+   if(engine!="WebRTC NSx")Text("Neural stages run at their own rate: GTCRN and FullSubNet at 16 kilohertz, DeepFilterNet at 48 kilohertz, Silero at 8 kilohertz or 16 kilohertz. Studio Pro converts a working copy to that rate and back to the file rate afterwards, one resample in each direction, and keeps stereo: each channel gets a fresh model, never averaged. Your file is not changed. Speex uses the original PCM16 at 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz, mono or stereo, with separate state per channel; AGC off.")
    if(engine=="Spectral profile") {
     SpectralNoiseControls(spectralSettings,!saving && !busy,recording.file,{player.pause();continuous?.playing=false}) {spectralSettings=it;invalidate()}
     TextButton(enabled=!saving,onClick={spectralSettings=SpectralNoise.Parameters();invalidate()}) {Text("Reset spectral profile settings")}
@@ -376,7 +376,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   if(usePeakMatch) BypassControl("Bypass original peak match stage",bypassMatch,!saving) { bypassMatch=it;invalidate() }
   Text("Sample-peak match applies one constant gain to both channels so the result maximum sample magnitude matches the original WAV. Not perceived loudness, LUFS or true peak. Runs after fixed gain and can cancel its intended level. Off until you choose it. No original is changed.")
   Text("Repeatable Normalize. Up to 64 blocks per draft. Blocks at the same boundary run in creation order. Targets start blank. Peak uses sample dBFS, not a true-peak ceiling. LUFS uses linked constant gain with a measured true-peak ceiling and explicit 0.5 dB technical headroom. No limiter. Measurements are estimates, not an absolute analog guarantee. Later effects can change peaks again.")
-  Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below 48 kHz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
+  Text("Analysis: libebur128 1.2.6 histogram with SpeexDSP 1.2.1 quality 10 analysis-only conversion below 48 kilohertz. Output rate and duration unchanged. Native Android execution still awaiting device acceptance.")
   TextButton(enabled=!saving && normalizers.size<64,onClick={ normalizers=normalizers+NormalizeBlock();invalidate() }) { Text("Add Normalize block") }
   normalizers.forEachIndexed { index,block ->
    fun update(value: NormalizeBlock) { normalizers=normalizers.map { if(it.id==block.id)value else it };invalidate() }

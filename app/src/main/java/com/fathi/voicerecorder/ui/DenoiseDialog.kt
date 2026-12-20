@@ -115,7 +115,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                             if(skipDenoise) EqWavRender.render(recording.file,output,EqSnapshot.capture(EqEngine()),cancelled={ !coroutine.isActive })
                             else if(selectedEngine=="SpeexDSP") {
                                 val info=WavIO.read(recording.file)
-                                require(info.sampleRate in SpeexAudio.rates && info.bits==16 && info.encoding==1) { "Speex requires 16-bit PCM WAV at 8/16/32/44.1/48 kHz. Prepared float copies are for neural engines, not Speex." }
+                                require(info.sampleRate in SpeexAudio.rates && info.bits==16 && info.encoding==1) { "Speex needs a 16-bit PCM WAV at 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz. Prepared float copies are for the neural engines, not for Speex." }
                                 val processors=mutableListOf<SpeexRuntime>()
                                 try {
                                     repeat(info.channels) { processors.add(SpeexRuntime(info.sampleRate,selectedSuppression)) }
@@ -170,7 +170,7 @@ fun DenoiseDialog(recording: Recording, onDismiss: () -> Unit) {
                     continuous?.invalidateResult();engine=label;result=null;saved=null;side="Original while updating preview"
                 }) { Text(if(engine==label) "Selected: "+label else label) }
             }
-            if(engine!="WebRTC NSx")Text(if(engine=="SpeexDSP") "Requires 16-bit PCM WAV, 8, 16, 32, 44.1 or 48 kHz, mono or stereo. Independent channel states. No model file. AGC off." else "Runs at 16 kHz. A working copy is converted there and back to the file rate, and stereo is kept: each channel gets a fresh model, never averaged.")
+            if(engine!="WebRTC NSx")Text(if(engine=="SpeexDSP") "Needs a 16-bit PCM WAV at 8 kilohertz, 16 kilohertz, 32 kilohertz, 44100 hertz or 48 kilohertz, mono or stereo. Independent channel states. No model file. AGC off." else "Runs at 16 kilohertz. A working copy is converted there and back to the file rate, and stereo is kept: each channel gets a fresh model, never averaged.")
             if(engine=="WebRTC NSx") {WebrtcPolicyControls(webPolicy,!saving){webPolicy=it;continuous?.invalidateResult();result=null;saved=null;side="Original while updating preview"};BypassControl("Match listening level",matchListening,result!=null && !saving){matchListening=it};if(matchBusy)Text("Matching listening level");TextButton(enabled=!saving,onClick={webPolicy=WebrtcControls.DEFAULT_POLICY;mix=100f;bypass=false;matchListening=false;continuous?.matchLevels=false;continuous?.invalidateResult();result=null;saved=null;renderRequest++}){Text("Reset WebRTC settings")}}
             if(engine=="SpeexDSP") {
                 Text("Maximum noise suppression: "+suppression.toInt()+" dB. More negative can remove speech. Native spectral noise control, not voice isolation.")

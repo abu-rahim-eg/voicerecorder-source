@@ -232,7 +232,7 @@ internal fun OrderedFileEffectsDialog(recording:Recording,initialKinds:List<Orde
   }
   if(FrozenFileExport.Format.AAC !in platformAvailable)Text("AAC/M4A unavailable for this phone encoder, current rate/channels and selected bitrate.")
   if(FrozenFileExport.Format.OPUS !in platformAvailable)Text("Opus/Ogg unavailable for this phone encoder, current rate/channels and selected bitrate. This route needs 48000 Hz input.")
-  Text("AAC/M4A and Opus/Ogg are enabled only when this device declares an encoder for the selected output rate, preserved channels and bitrate. Opus route requires 48 kHz. No sample-exact delay/padding guarantee, original bitrate or metadata preservation.")
+  Text("AAC/M4A and Opus/Ogg are enabled only when this device declares an encoder for the selected output rate, preserved channels and bitrate. Opus route requires 48 kilohertz. No sample-exact delay/padding guarantee, original bitrate or metadata preservation.")
   if(fileFormat in setOf(FrozenFileExport.Format.AAC,FrozenFileExport.Format.OPUS,FrozenFileExport.Format.MP3)){
    (if(fileFormat==FrozenFileExport.Format.MP3)inputInfo?.first?.let{Mp3WavExport.bitrates(if(targetRate==0)it else targetRate)} ?: emptyList() else listOf(32,48,64,96,128,160,192,256,320)).forEach{value->TextButton(enabled=!busy,onClick={platformBitrate=value;precisionAccepted=false}){Text((if(value==platformBitrate)"Selected: " else "")+value+" kbps")}}
   }

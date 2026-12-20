@@ -27,7 +27,7 @@ internal fun Mp3ExportDialog(recording: Recording,onDismiss: () -> Unit) {
     val currentJob=rememberUpdatedState(job)
     DisposableEffect(Unit) { onDispose { currentJob.value?.cancel() } }
     LaunchedEffect(Unit) {
-        try { rate=withContext(Dispatchers.IO) { val info=WavIO.read(recording.file);require(info.bits==16 && info.encoding==1 && Mp3WavExport.bitrates(info.sampleRate).isNotEmpty()) { "Requires 16-bit PCM WAV at 16, 44.1 or 48 kHz. No silent conversion." };channels=info.channels;info.sampleRate } }
+        try { rate=withContext(Dispatchers.IO) { val info=WavIO.read(recording.file);require(info.bits==16 && info.encoding==1 && Mp3WavExport.bitrates(info.sampleRate).isNotEmpty()) { "Needs a 16-bit PCM WAV at 16 kilohertz, 44100 hertz or 48 kilohertz. Nothing is converted for you." };channels=info.channels;info.sampleRate } }
         catch(e: CancellationException) { throw e }
         catch(e: Exception) { message=e.message ?: "Cannot inspect WAV" }
     }

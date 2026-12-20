@@ -30,7 +30,7 @@ internal fun RoomEntryDialog(recording: Recording,onDismiss: ()->Unit) {
   FileEffectsStrip(recording.file,!busy)
   Text("Input: "+recording.name)
   Text("MP3, AAC/M4A, FLAC, OGG Opus/Vorbis and other audio can be decoded only when this Android device provides the codec. WAV PCM16/24/float is handled locally. Unsupported, encrypted or multichannel audio is refused, never silently downmixed.")
-  Text("This explicitly saves a separate 44.1 kHz float WAV working copy, preserving mono/stereo channels. Rate conversion uses a low-pass filter. It does not restore lost frequencies or undo lossy compression. Extra disk space is needed. The original stays unchanged. The room result will also be a separate WAV; matching compressed export is not automatic.")
+  Text("This explicitly saves a separate 44100 hertz float WAV working copy, preserving mono/stereo channels. Rate conversion uses a low-pass filter. It does not restore lost frequencies or undo lossy compression. Extra disk space is needed. The original stays unchanged. The room result will also be a separate WAV; matching compressed export is not automatic.")
   BypassControl("I accept decoding and 44100 Hz float working-copy conversion, preserving channels",accepted,!busy){accepted=it}
   message?.let {Text(it,modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite})}
   if(busy)Text("Decoding and resampling locally. Close requests cancellation before publication. A copy already saved is kept in the library.")
