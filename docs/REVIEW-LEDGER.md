@@ -704,6 +704,16 @@ and the ducking step fields (`DuckHelp.step`).
 The effect control specs (`SpecControls.kt`) are the last place a decimal is spoken. Their values step in tenths and the
 same template feeds the visible field, so they need a decision on where the number stays and where the words go.
 
+## Pass 73: the effect controls read their values with a decimal
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SpecControls.kt` | yes | Every processor control spoke its value through the table's own template: "Attack: 2.0 milliseconds", "Threshold: -3.5 decibels", "Knee: 6.0 decibels of knee". That line is also what the read-all summary says and what the slider, the step buttons and the clamp refusal say. The template has to keep its number, because it draws the field he types in and the spec test compares it with the processor table. | `SpecFormat.words` renders the same value in words: a time as "12 milliseconds and 3 tenths" or "half a millisecond", a level in half decibels with "minus", a whole percent, a whole hertz, and the ratio as "4 and a half to 1". `ControlDef.line` and every spoken surface in the control use it. The template and the number in the field are untouched. |
+| `SpokenLevel.kt` | extended | Nothing could say a tenth without a decimal. | `tenthsPhrase`. |
+| `test/SpecWordsTest.kt` | new | Nothing tested a control value. | Time in tenths, levels, percent, hertz, ratio, and a check that the template still holds the number while the line is words. |
+
+That closes the decimal sweep that started at pass 56: no line the program speaks reads a digit and a point any more.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
