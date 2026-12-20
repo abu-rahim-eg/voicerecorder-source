@@ -38,4 +38,6 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 
 | en554 | 0c98083 | run 50592296751 green | 21,424,209 | 44935d1e | spec values in words, preview buttons answer, the gate written down |
 
+| en555 | c9de8a9 | run 50595793563 green | 21,525,009 | f754fa42 | damaged project files say what happened, auto-mix levels in words, the widened gate |
+
 en544 and earlier are recorded in the log entries beside them in the same folder.
