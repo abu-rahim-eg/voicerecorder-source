@@ -34,4 +34,6 @@ The owner asked for this on 20 December at 01:38 after four stages went up in un
 
 | en552 | 70b3d6b | run 50580565228 green | 21,417,243 | 5439e059 | clip mute told the truth, level and track reports in whole numbers, EQ in half steps |
 
+| en553 | 1a9e931 | run 50586414318 green | 21,419,459 | 65bb58a7 | loudness, ducking and render lines in words, pitch in quarters, ducking fields spoken |
+
 en544 and earlier are recorded in the log entries beside them in the same folder.
