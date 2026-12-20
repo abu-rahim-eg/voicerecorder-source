@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 15:50 | 098f25f | failure | 50631109063 | The eighth red, and mine again: two tests in EqPortTest. Pass 89 removed the decimals from four EQ values, and while doing it I changed the ratio wording from the form the app already used ("4 to 1") to one I invented ("4 to one"). The tests held the established wording and were right. Repaired in the commit that follows by keeping the app's form and taking out only the decimal. |
 | 2026-12-20 15:26 | 8796ee1 | **success** | 50628740735 | Green. Carries pass 88: a ducking rule says its amount through the level helper, and the stage en560 record with it. |
 | 2026-12-20 14:42 | 7c737fe | **success** | 50624673922 | Green. Carries pass 87: the trim panel says its silence threshold as "minus 60 decibels" instead of a dash and two letters, in all five places it is spoken, and the landmark note with it. |
 | 2026-12-20 14:22 | 4c18865 | **success** | 50622209773 | Green. Carries pass 86: every spoken level says decibels instead of the four letters, the level helper's default unit with it, and the automatic noise search no longer reads a level or a ratio with a decimal. |

@@ -107,7 +107,7 @@ internal object EqSpeech {
 
     /** Dynamic threshold, always below or at zero: minus 30 decibels. */
     fun threshold(db: Float): String = signed(db.toDouble()) + " decibels"
-    fun ratio(r: Float): String = SpokenLevel.halfPhrase(r.toDouble(), "to one")
+    fun ratio(r: Float): String = SpokenLevel.halfPhrase(r.toDouble(), "to 1")
     fun milliseconds(v: Float): String = SpokenLevel.tenthsPhrase(Math.round(v * 10f))
 
     /** Where the gain sits in the range, without arithmetic. */
