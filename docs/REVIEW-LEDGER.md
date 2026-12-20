@@ -1016,9 +1016,22 @@ refusal and check messages of nineteen audio-core files and put every one of the
 Gate: sweep clean (24 literals removed, none left in the tests), structure clean (20 touched files), spacing guard clean,
 and the eighty assertion lines the review list printed were read.
 
+## Pass 93: the limits section and the fade controls said their units in letters
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/AppLimitsSection.kt` | whole file | The default line under each limit concatenated the unit as it is stored, so the screen said "Default: 16 MB" and "Default: 20 ms" with the letters read out. The value control above it had already been fixed; this line bypassed it. | The unit goes through the same wording as the control: "Default: 16 megabytes", "Default: 20 milliseconds". |
+| `ui/EffectValueControl.kt` | the unit function | The shared wording knew decibels, milliseconds, hertz, percent and the two ratios, but not the storage unit the limits use. | "MB" is "megabytes" now. |
+| `ui/CaptureRangeControls.kt` | whole file | The button that opens the fade editor said "in 20 ms, out 40 ms". | "in 20 milliseconds, out 40 milliseconds". |
+| `ui/CaptureRangeFadeEditor.kt` | whole file | The two preset pickers said their values as "60 ms" and "Custom: 75 ms". | Both say "milliseconds". |
+| `ui/SettingsCopy.kt`, `ui/WebrtcPolicyControls.kt`, `ui/MenuHeading.kt`, `ui/CaptureToggle.kt`, `ui/LiveSilenceControls.kt`, `ui/LimiterControls.kt` | whole files | Nothing to change in the spoken wording: the settings sentences, the policy radio row, the heading, the capture toggle's on and off state, the live-silence summary and the limiter's reset line are already whole sentences with their units in words. The declarations line keeps the reason the device gave, in the device's own words, which is what the settings test holds it to. | - |
+
+Gate: sweep clean, structure clean (4 touched files), spacing guard clean, and the eighty assertion lines the review
+list printed were read.
+
 ## What is left in the whole review
 
-Counted on 20 December at the end of pass 92: `app/src/main` holds 439 Kotlin files and 232 of them
+Counted on 20 December at the end of pass 93: `app/src/main` holds 439 Kotlin files and 241 of them
 are named in this ledger; `app/src/test` holds 315 and 38 are named. The rest of the main sources are
 still unread, and the order stays the audio core first, then the capture and export paths, then the windows, one pass at
 a time, each pass written down here with what it covered and what it did not.

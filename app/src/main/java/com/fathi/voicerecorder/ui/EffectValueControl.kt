@@ -34,6 +34,7 @@ internal fun unitWords(unit: String): String {
         trimmed.startsWith("dBFS") -> lead + "decibels" + rest("dBFS")
         trimmed.startsWith("dB") -> lead + "decibels" + rest("dB")
         trimmed.startsWith("ms") -> lead + "milliseconds" + rest("ms")
+        trimmed.startsWith("MB") -> lead + "megabytes" + rest("MB")
         trimmed.startsWith("Hz") -> lead + "hertz" + rest("Hz")
         else -> unit
     }

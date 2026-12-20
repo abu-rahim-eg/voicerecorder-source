@@ -17,9 +17,9 @@ internal fun CaptureRangeFadeEditor(current:CaptureRange.Parameters,onDismiss:()
  var error by remember {mutableStateOf<String?>(null)}
  AlertDialog(onDismissRequest=onDismiss,title={Text("Capture range entry and exit fades")},text={Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrollState())){
   Text("Each entry/exit uses a linear fade. Short runs can receive both fades. Longer is not always better. Values are saved only with Save; the separate fade switch controls whether they apply.")
-  RangeFadePicker("Fade in preset",if(input in choices)input.toString()+" ms" else "Custom: "+input+" ms",choices,{if(it<0)"Custom" else it.toString()+" ms"}){if(it>=0)input=it else input=maxOf(61,input)}
+  RangeFadePicker("Fade in preset",if(input in choices)input.toString()+" milliseconds" else "Custom: "+input+" milliseconds",choices,{if(it<0)"Custom" else it.toString()+" milliseconds"}){if(it>=0)input=it else input=maxOf(61,input)}
   EffectValueControl("Fade in custom or preset value",input,0..60000," ms",true){input=it}
-  RangeFadePicker("Fade out preset",if(output in choices)output.toString()+" ms" else "Custom: "+output+" ms",choices,{if(it<0)"Custom" else it.toString()+" ms"}){if(it>=0)output=it else output=maxOf(61,output)}
+  RangeFadePicker("Fade out preset",if(output in choices)output.toString()+" milliseconds" else "Custom: "+output+" milliseconds",choices,{if(it<0)"Custom" else it.toString()+" milliseconds"}){if(it>=0)output=it else output=maxOf(61,output)}
   EffectValueControl("Fade out custom or preset value",output,0..60000," ms",true){output=it}
   Text("Exit fade buffers audio before writing. High rates, stereo or long fades can exceed the 64 MiB safety limit and be refused when recording starts. An interrupted recording may lose that buffered tail.")
   SpokenNotice(error)

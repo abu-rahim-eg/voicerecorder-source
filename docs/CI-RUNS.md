@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 18:46 | 9cbb441 | success | 50650394944 | Green. Carries the stage en563 record. |
 | 2026-12-20 18:28 | 714e44f | success | 50648621882 | Green. Every audio-core refusal says its units in words. Carries the stage en563 record. |
 | 2026-12-20 18:11 | eb2f00c | success | 50646067651 | Green. The ninth red repaired: the source-rate refusal test now holds the spoken form, and the gate review list reads the tests a short literal hides. |
 | 2026-12-20 17:46 | 8748616 | failure | 50643422149 | The ninth red, mine: MultitrackSourceMessageTest.aRefusedFileSaysExactlyWhatDiffers held contains("16000") against the source refusal, and pass 91 changed that refusal to say "16 kilohertz". One test failed of 1866. The test now holds the spoken form, and the gate review list was widened so a short literal and a common name cannot hide a test again. |

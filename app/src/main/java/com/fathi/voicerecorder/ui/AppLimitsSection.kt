@@ -17,7 +17,7 @@ internal fun AppLimitsSection() {
         Text("These limits and lengths have default values and each can be reset. Changes apply the next time the work starts.")
         for (key in AppLimits.Key.values()) {
             EffectValueControl(key.label, values.getValue(key), key.min..key.max, key.unit, true) { store.set(key, it); values = store.all() }
-            Text(key.help + " Default: " + key.default + key.unit + ".")
+            Text(key.help + " Default: " + key.default + unitWords(key.unit) + ".")
             if (!store.isDefault(key)) TextButton(onClick = { store.reset(key); values = store.all() }) { Text("Reset " + key.label + " to default") }
         }
         TextButton(onClick = { store.resetAll(); values = store.all() }) { Text("Reset all limits to defaults") }

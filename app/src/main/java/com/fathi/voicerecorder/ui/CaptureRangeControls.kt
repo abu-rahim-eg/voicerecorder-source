@@ -18,7 +18,7 @@ internal fun CaptureRangeControls(settings:Settings,enabled:Boolean=true) {
   EffectValueControl("Capture range upper bound",p.upperDb,-59..0," decibels",enabled){update(p.copy(upperDb=it,lowerDb=minOf(p.lowerDb,it-1)))}
   CaptureRangeCalibration(settings,enabled){update(p.copy(lowerDb=it.lower,upperDb=it.upper))}
   BypassControl("Enable capture range entry and exit fades",p.fadesEnabled,enabled){update(p.copy(fadesEnabled=it))}
-  TextButton(enabled=enabled,onClick={fadeEditor=true}){Text("Edit range fades: in "+p.fadeInMs+" ms, out "+p.fadeOutMs+" ms")}
+  TextButton(enabled=enabled,onClick={fadeEditor=true}){Text("Edit range fades: in "+p.fadeInMs+" milliseconds, out "+p.fadeOutMs+" milliseconds")}
   Text("Disabling either switch keeps its values. Zero fade means no fade. Longer fades can soften or lose word beginnings. Listen before trusting them.")
  }
  if(fadeEditor)CaptureRangeFadeEditor(p,{fadeEditor=false}){update(it);fadeEditor=false}
