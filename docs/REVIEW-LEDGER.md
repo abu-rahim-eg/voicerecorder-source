@@ -633,6 +633,23 @@ read before anything is dismissed.
 
 The decimal guard still stops at the ui folder. Fourteen files in the core package format a decimal somewhere, and they need their own pass to sort spoken ones from internal ones.
 
+## Pass 67: the clip, track and level reports read out decimals
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SpokenMeter.kt` | yes | The command that asks for the level at the playhead said "Peak minus 42.7 decibels". This was the one spoken level in the program still formatted with a decimal, because the decimal guard only looked at the ui folder. | Whole decibels through `SpokenLevel.db`: "minus 43 decibels". |
+| `ClipDetails.kt` | yes | The clip details report read "Gain: -3.2 dB" and "pan -0.25". | Whole decibels with "minus", and the pan as the words the rest of the program uses: "left 25 percent". |
+| `ClipEdges.kt` | yes | The edges window read "12.34 percent trimmed from the start", and two refusals gave the largest allowed percent with two decimals. | Whole percent in the sentence and in both refusals. |
+| `TrackPanel.kt` | yes | The track report read "Volume: -3.0 dB". | "Volume: minus 3 decibels". |
+| `TrackSends.kt` | yes | A send was described as "at -6.0 decibels". | Whole decibels. |
+| `test/SpokenMeterTest.kt` | extended | Nothing checked the sentence he hears from the level command. | Half-scale audio: "Peak minus 6 decibels", and no digit, point, digit anywhere in the line. |
+| `test/TrackPanelTest.kt` | extended | It pinned the old decimal text. | Expects "Volume: minus 3 decibels". |
+| `test/ReportSpeechTest.kt` | new | Nothing stopped a decimal coming back into these six files. | Fails the build on any decimal format in them. |
+
+Still holding decimals, each needing a decision rather than a mechanical change: the loudness summary (LUFS), the ducking
+action report, the EQ band speech, the tempo and pitch sentence (semitones), the effect control specs, the render
+progress lines, and the ducking step fields.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

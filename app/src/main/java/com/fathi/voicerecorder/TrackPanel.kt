@@ -1,6 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
 
 /** Pure helpers for the track panel: spoken summary, duplicate, copy and paste of track settings, track alone. */
 internal object TrackPanel {
@@ -17,7 +16,7 @@ internal object TrackPanel {
   val filters=p.effects.tracks[id]?.items?.size ?: 0
   return listOf(
    "Track "+(i+1)+" of "+p.tracks.size+": "+t.name,
-   "Volume: "+String.format(Locale.US,"%.1f",t.gainDb)+" dB",
+   "Volume: "+SpokenLevel.db(t.gainDb,"decibels"),
    "Pan: "+panText(t.pan),
    "Mute: "+(if(t.muted)"on" else "off"),
    "Solo: "+(if(t.solo)"on" else "off"),

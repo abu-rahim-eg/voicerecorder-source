@@ -22,4 +22,11 @@ class SpokenMeterTest {
    assertTrue(SpokenMeter.describe(l,2.0,"0:05").contains("next 2 seconds of audio"))
    assertTrue(SpokenMeter.describe(l,0.25,"0:05").contains("next 25 hundredths of audio"))
   }
+
+ @Test fun theSpokenLevelIsWholeDecibelsAndSaysMinus(){
+  val s=FloatArray(2*48000){if(it%2==0)0.5f else 0.25f}
+  val line=SpokenMeter.describe(SpokenMeter.measure(s),1.0,"0 seconds")
+  assertFalse(line,Regex("[0-9]\\.[0-9]").containsMatchIn(line))
+  assertTrue(line,line.contains("Peak minus 6 decibels"))
+ }
 }

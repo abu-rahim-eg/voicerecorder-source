@@ -1,6 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
 
 /** One clip in plain words, and exact start or length edits by typed time. Times are spoken in hours, minutes, seconds and
  * hundredths: the hundredths place runs 0 to 99 and a hundred of them make one second. Speed is never touched. Pure logic. */
@@ -18,7 +17,8 @@ internal object ClipDetails {
  }
  fun describe(p:MultitrackProject,id:String):String {
   val (t,c)=find(p,id);val src=p.sources.single{it.id==c.sourceId};val r=p.rate
-  fun db(v:Double)=String.format(Locale.US,"%.1f dB",v)
+  fun db(v:Double)=SpokenLevel.db(v,"decibels")
+  fun pan(v:Double)=Math.round(v*100).toInt().let{p->if(p==0)"center" else if(p<0)"left "+(-p)+" percent" else "right "+p+" percent"}
   return listOf(
    "Clip: "+SpokenRefs.clip(p,id),"Track: "+t.name,"Source file: "+src.reference.substringAfterLast('/'),
    "Start on the track: "+time(c.position,r),"Length: "+time(c.frames,r),"End on the track: "+time(c.position+c.frames,r),
@@ -26,7 +26,7 @@ internal object ClipDetails {
    "Longest length keeping the start: "+time(longest(p,id,false),r),"Longest length keeping the end: "+time(longest(p,id,true),r),
    "Gain: "+db(c.gainDb),"Muted: "+(if(c.muted)"yes" else "no"),
    "Fade in: "+time(c.fadeInFrames,r),"Fade out: "+time(c.fadeOutFrames,r),"Fade curve: "+(if(c.fadeCurve==ClipFades.Curve.EQUAL_POWER)"equal power" else "linear"),
-   "Track ripple: "+TrackRipple.label(t),"Track gain: "+db(t.gainDb)+", pan "+String.format(Locale.US,"%.2f",t.pan)
+   "Track ripple: "+TrackRipple.label(t),"Track gain: "+db(t.gainDb)+", pan "+pan(t.pan)
   ).joinToString("\n")
  }
  private fun overlap(p:MultitrackProject,trackId:String,c:MultitrackProject.Clip):String {

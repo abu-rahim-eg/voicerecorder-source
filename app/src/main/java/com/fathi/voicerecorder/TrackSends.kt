@@ -80,7 +80,7 @@ internal object TrackSends {
 
  fun describe(p:MultitrackProject,id:String):String{
   val t=track(p,id);val parts=ArrayList<String>()
-  if(t.sends.isNotEmpty())parts+="sends to "+t.sends.joinToString(", "){name(p,it.targetId)+" at "+String.format(java.util.Locale.US,"%.1f",it.levelDb)+" decibels"}
+  if(t.sends.isNotEmpty())parts+="sends to "+t.sends.joinToString(", "){name(p,it.targetId)+" at "+SpokenLevel.db(it.levelDb,"decibels")}
   val feeders=p.tracks.filter{f->f.sends.any{it.targetId==id}}
   if(feeders.isNotEmpty())parts+="is a bus fed by "+feeders.joinToString(", "){it.name}
   if(parts.isEmpty())parts+="has no sends and is not a bus"

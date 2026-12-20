@@ -1,6 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
 
 /** Edit clip edges: the part of one clip that is kept, as a start offset and an end offset inside the clip (frames).
  * Start, end, percent trimmed from the start and percent trimmed from the end are always the same decision seen four ways.
@@ -19,12 +18,12 @@ internal data class ClipEdges(val length:Long,val rate:Int,val start:Long=0,val 
  fun withEnd(frames:Long):ClipEdges{require(frames in start+1..length){"End must be after the start (${spoken(start+1)}) and at most ${spoken(length)}"};return copy(end=frames)}
  fun withStartPercent(p:Double):ClipEdges{
   require(p.isFinite() && p>=0.0){"Percent must be zero or more"}
-  val f=Math.round(length*p/100.0);require(f<end){"Start percent is too large: start and end would cross. At most ${String.format(Locale.US,"%.2f",(end-1)*100.0/length)} percent now"}
+  val f=Math.round(length*p/100.0);require(f<end){"Start percent is too large: start and end would cross. At most ${Math.round((end-1)*100.0/length)} percent now"}
   return copy(start=f)
  }
  fun withEndPercent(p:Double):ClipEdges{
   require(p.isFinite() && p>=0.0){"Percent must be zero or more"}
-  val f=length-Math.round(length*p/100.0);require(f>start){"End percent is too large: start and end would cross. At most ${String.format(Locale.US,"%.2f",(length-start-1)*100.0/length)} percent now"}
+  val f=length-Math.round(length*p/100.0);require(f>start){"End percent is too large: start and end would cross. At most ${Math.round((length-start-1)*100.0/length)} percent now"}
   return copy(end=f)
  }
  /** Plus and minus buttons: clamp at the limits instead of refusing. */
@@ -32,7 +31,7 @@ internal data class ClipEdges(val length:Long,val rate:Int,val start:Long=0,val 
  fun stepEnd(delta:Long):ClipEdges=copy(end=(end+delta).coerceIn(start+1,length))
  /** A time in the same four places every other window speaks: hours, minutes, seconds and hundredths. */
  fun spoken(frames:Long):String=SpokenTime.position(frames,rate)
- fun describe():String="Start ${spoken(start)}, ${String.format(Locale.US,"%.2f",startPercent)} percent trimmed from the start. End ${spoken(end)}, ${String.format(Locale.US,"%.2f",endPercent)} percent trimmed from the end. Kept ${spoken(kept)} of ${spoken(length)}."
+ fun describe():String="Start ${spoken(start)}, ${Math.round(startPercent)} percent trimmed from the start. End ${spoken(end)}, ${Math.round(endPercent)} percent trimmed from the end. Kept ${spoken(kept)} of ${spoken(length)}."
  val changed:Boolean get()=start!=0L || end!=length
 
  companion object {

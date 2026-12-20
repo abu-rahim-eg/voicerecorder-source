@@ -19,7 +19,7 @@ internal object SpokenMeter {
   val rms=if(frames==0)0.0 else sqrt(sum/(2.0*frames))
   return Level(db(maxOf(pl,pr)),db(rms),clip,db(pl),db(pr))
  }
- private fun say(d:Double?)=if(d==null)"silence" else String.format(java.util.Locale.US,"%.1f decibels",d)
+ private fun say(d:Double?)=if(d==null)"silence" else SpokenLevel.db(d,"decibels")
  fun describe(level:Level,seconds:Double,playheadClock:String):String{
   val head="Level at "+playheadClock+", next "+SpokenTime.positionFromMilliseconds(Math.round(seconds*1000.0))+" of audio. "
   if(level.peakDb==null)return head+"Silence."

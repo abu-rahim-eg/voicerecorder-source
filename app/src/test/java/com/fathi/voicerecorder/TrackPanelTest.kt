@@ -11,7 +11,7 @@ class TrackPanelTest {
  }
  @Test fun detailsAndSummary(){
   val d=TrackPanel.details(project(),"t1",true)
-  assertTrue(d.contains("Track 1 of 2: Voice"));assertTrue(d.contains("Volume: -3.0 dB"));assertTrue(d.contains("Pan: left 25 percent"))
+  assertTrue(d.contains("Track 1 of 2: Voice"));assertTrue(d.contains("Volume: minus 3 decibels"));assertTrue(d.contains("Pan: left 25 percent"))
   assertTrue(d.contains("Mute: on"));assertTrue(d.contains("Movement lock: on"));assertTrue(d.contains("Clips: 2"));assertTrue(d.contains("Track length: 13 seconds"))
   assertTrue(TrackPanel.summary(project(),"t2",false).contains("Group: none"))
  }
