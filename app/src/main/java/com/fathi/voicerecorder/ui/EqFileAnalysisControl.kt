@@ -23,7 +23,7 @@ internal fun EqFileAnalysisControl(engine: EqEngine,file: File,onApplied: ()->Un
   }) {Text(if(busy)"Analyzing current file" else "Analyze current file frequency regions")}
   report?.let {result ->
    Text("Analysis leaves band count and frequencies unchanged. Resolution is approximately file sample rate divided by "+result.fftSize+". Each channel analyzed separately; strongest bin per region wins.")
-   result.bands.forEach {b ->Text("Band "+b.id+", "+b.frequencyHz.toInt()+" Hz: "+(if(b.detected)"signal detected" else "below threshold")+", "+(if(b.levelDb.isFinite())String.format(java.util.Locale.US,"%.1f dBFS",b.levelDb) else "silence"))}
+   result.bands.forEach {b ->Text("Band "+b.id+", "+b.frequencyHz.toInt()+" Hz: "+(if(b.detected)"signal detected" else "below threshold")+", "+(if(b.levelDb.isFinite())com.fathi.voicerecorder.SpokenLevel.db(b.levelDb) else "silence"))}
    TextButton(enabled=!busy,onClick={
     if(signature!=engine.bands.map {it.id to it.freqHz})issue="Bands changed after analysis. Analyze again before applying."
     else {val enabled=result.bands.associate {it.id to it.detected};engine.bands.forEach {it.enabled=enabled[it.id] ?: it.enabled};onApplied();report=null}

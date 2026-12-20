@@ -88,7 +88,7 @@ internal fun SelectionEditDialog(file:File,band:EqBand?=null,availableBands:List
       burstReport?.let{report->
        Text("Found "+report.totalCandidates+" proposals. Showing up to 50. No repair applied.")
        if(report.totalCandidates==0L)Text("No candidate met the conservative heuristic limits. Manual selection remains available.")
-       for((index,c) in report.candidates.withIndex())TextButton(enabled=!busy,onClick={start=c.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();end=c.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();invalidate()}){Text("Select proposal "+(index+1)+": "+c.startMs+" to "+c.endMs+" ms, LF level "+String.format(java.util.Locale.US,"%.1f",c.lowRmsDb)+" dBFS")}
+       for((index,c) in report.candidates.withIndex())TextButton(enabled=!busy,onClick={start=c.startMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();end=c.endMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt();invalidate()}){Text("Select proposal "+(index+1)+": from "+com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(c.startMs)+" to "+com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(c.endMs)+", low-frequency level "+com.fathi.voicerecorder.SpokenLevel.db(c.lowRmsDb))}
       }
      }
      EffectValueControl("Interval repair amount",repairAmount,0..100,"%",!busy) {repairAmount=it;invalidate()}

@@ -170,7 +170,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
         val request=Normalization.Request(block.mode,block.target.toDoubleOrNull() ?: error("Enter target for every Normalize block"),if(block.mode!=Normalization.Mode.PEAK) block.ceiling.toDoubleOrNull() ?: error("Enter true-peak ceiling") else null)
         val result=next.renderNormalize(EnhancementSlots.normalize(position,index),request)
         val gain=String.format(java.util.Locale.US,"%.3f",result.plan.appliedGainDb)
-        val achieved=result.achieved?.let { String.format(java.util.Locale.US,"%.3f LUFS, %.3f dBTP",it.lufs,it.truePeakDb) } ?: "sample-peak target "+block.target+" dBFS"
+        val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"dBTP") } ?: "sample-peak target "+com.fathi.voicerecorder.SpokenLevel.db(block.target)
         reports.add("Normalize "+(blocks.indexOf(block)+1)+": gain "+gain+" dB, "+achieved+(if(result.plan.capped) ". Requested LUFS target NOT reached because of ceiling/headroom." else ".")+" Later stages may change these values."+(if(block.mode==Normalization.Mode.LUFS_LIMITER)" Gain is the pre-limiter request, not a constant final gain. Compare achieved LUFS to target; limiting can prevent reaching it." else ""))
        }
       }
@@ -431,7 +431,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
   Text("Listening: "+listening)
   appliedMatch?.let { Text("Applied sample-peak multiplier: "+it+" (one gain, linked channels)") }
 
-  peak?.let { p -> Text("Sample peak: "+if(p==0.0) "silence" else String.format(java.util.Locale.US,"%.2f dBFS",20*kotlin.math.log10(p)))
+  peak?.let { p -> Text("Sample peak: "+if(p==0.0) "silence" else com.fathi.voicerecorder.SpokenLevel.db(20*kotlin.math.log10(p)))
    if(p>=1) { Text("Float result reaches full scale. Playback/conversion can clip. The final selected settings did not keep samples below full scale.");Row { Checkbox(checked=overrange,onCheckedChange={ overrange=it });Text("Keep overrange float result") } }
   }
   normalizeReport.forEach { Text(it) }

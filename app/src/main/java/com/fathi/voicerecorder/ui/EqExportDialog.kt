@@ -51,7 +51,7 @@ internal fun EqExportDialog(recording: Recording,snapshot: EqSnapshot,transport:
         Text("Fixed snapshot of current playback EQ. Original stays unchanged. Output is a separate 32-bit float WAV at the original rate and channel count. No automatic limiter or normalization.")
         if(busy) Text("Working locally")
         peak?.let { p ->
-            Text("Measured sample peak: "+(if(p==0f) "silence" else "%.2f dBFS".format(java.util.Locale.US,20*log10(p)))+". Not true peak or LUFS.")
+            Text("Measured sample peak: "+(if(p==0f) "silence" else com.fathi.voicerecorder.SpokenLevel.db(20*log10(p)))+". Not true peak or LUFS.")
             if(p>=1f) {
                 Text("Result reaches or exceeds full scale. Float WAV preserves it but playback or later conversion may clip. Lower EQ gain and export again, or explicitly keep this overrange result.",modifier=Modifier.semantics{liveRegion=LiveRegionMode.Polite},color=MaterialTheme.colorScheme.error)
                 androidx.compose.foundation.layout.Row { Checkbox(checked=confirmed,onCheckedChange={ confirmed=it });Text("Keep overrange float result") }

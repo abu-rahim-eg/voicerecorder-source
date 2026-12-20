@@ -172,7 +172,7 @@ private fun RecordContent(onCheckReady: () -> Boolean, onNeedCapture: (() -> Uni
     val meter = level
     val levelText = when {
         meter!=null && meter.peak==0.0 -> "Input sample peak: silence"
-        meter!=null -> "Input sample peak: "+String.format(java.util.Locale.US,"%.1f",meter.dbfs)+" dBFS"
+        meter!=null -> "Input sample peak: "+com.fathi.voicerecorder.SpokenLevel.db(meter.dbfs)
         !isRecording -> "Input level: inactive"
         encoding -> "Input level: encoding"
         paused -> "Input level: paused"

@@ -282,7 +282,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
                                                     WavAnalysis.measure(rec.file) { !context.isActive }
                                                 }
                                                 fun db(value: Double): String = if (value == Double.NEGATIVE_INFINITY)
-                                                    "Silence" else String.format(Locale.US, "%.2f dBFS", value)
+                                                    "Silence" else com.fathi.voicerecorder.SpokenLevel.db(value)
                                                 measurementResult = buildString {
                                                     append("Sample-domain measurement only, not LUFS or true peak. Full-scale samples do not by themselves prove audible clipping.\n")
                                                     result.channels.forEachIndexed { index, channel ->

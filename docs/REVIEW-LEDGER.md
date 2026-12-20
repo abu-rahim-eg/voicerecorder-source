@@ -504,6 +504,19 @@ four places are written; a colon string keeps the old grammar. Both are written 
 | `ui/FilesScreen.kt`, `ui/EnhancementDialog.kt`, `ui/DraftRecoveryDialog.kt`, `ui/EqExportDialog.kt`, `ui/DenoiseDialog.kt` (three places), `ui/SettingsScreen.kt` | yes | Nine more sentences ended at diagnostics: measuring a WAV, the final measurement, draft recovery, an EQ save, three denoise failures and the capture declarations check. | All end with the log instead, and each still says what was not changed. |
 | `test/RefusalNamesNumbersTest.kt` | extended | The phrase could come back anywhere in the source. | Fails the build on "See diagnostics" or "see diagnostics" in any main source file. |
 
+## Pass 53: levels read out as a dash and a point
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `SpokenLevel.kt` | new | Nothing in the program said a level in words. Every place formatted the number itself, so a screen reader read "-42.7 dBFS" as a dash, a number and a point, and the loudness report went to three decimals. | One shared way to say a level: whole decibels, "minus" instead of a dash, and "not known" for a value that is not a number. |
+| `ui/RecordScreen.kt` | yes | The input meter, the number he hears most often, read "-42.7 dBFS" with a tenth of a decibel. | "minus 43 dBFS". |
+| `ui/FilesScreen.kt` | yes | The WAV measurement report gave every channel to two decimals. | Whole decibels, in words. |
+| `ui/EnhancementDialog.kt` | yes | The achieved loudness was three decimals of LUFS and three of dBTP; the sample-peak target was a bare number. | "minus 14 LUFS, minus 1 dBTP", and the target through the same form. |
+| `ui/EqExportDialog.kt` | yes | The measured sample peak was two decimals. | Whole decibels. |
+| `ui/EqFileAnalysisControl.kt` | yes | Every band's level was one decimal. | Whole decibels. |
+| `ui/SelectionEditDialog.kt` | yes | The proposal buttons said "5000 to 8000 ms" and a level with one decimal, both read out. | Both times in the four-part form and the level in words. |
+| `test/SpokenLevelTest.kt` | new | Nothing stopped a decimal level coming back. | Checks the form, and fails the build on a decimal level format in the ui package. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
