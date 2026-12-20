@@ -723,6 +723,15 @@ That closes the decimal sweep that started at pass 56: no line the program speak
 Gate: sweep clean (6 literals and 8 expressions removed, none still in the tests); the five assertion lines it printed
 are all about a different `preview`, none about these sentences.
 
+## Pass 75: a damaged project file said "Failed requirement"
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MultitrackProjectFile.kt` | yes | Everything that can go wrong while opening a saved project raised a bare phrase, and seven of those checks had no message at all, so the program said the only thing Kotlin has for a failed check: "Failed requirement." The others said "Unsupported multitrack project", "Invalid project count", "Truncated EQ settings", "Duplicate EQ target", "Unexpected project trailing data". All of them reach him, because the window that opens a project speaks the failure. None of them says what happened to his project. | Every refusal is a sentence: "This project file is damaged: it ends too early. Nothing was changed.", "This project was saved by a newer version of Studio Pro. Nothing was changed.", "This file is not a multitrack project. Nothing was changed.", and the same shape for a count out of range, a duplicate target, a send or a fade that points at something missing, an unknown ripple, ducking or overlap setting, and extra data after the end. A save refusal says "That file name is already used. Choose a new one.", and a failed verification says "The project was written but did not read back the same. Nothing was kept." |
+
+Gate: sweep clean (11 literals removed, none left in the tests). The twelve assertion lines the review list printed are all
+about clips, tracks and renders, none about these messages.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

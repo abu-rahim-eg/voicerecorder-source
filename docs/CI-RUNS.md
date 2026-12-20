@@ -63,6 +63,8 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
 | 2026-12-20 05:59 | 04f6031 | cancelled | 50588671429 | Cancelled by the next push fifteen seconds in: no code verdict. |
 | 2026-12-20 05:59 | 4bccd5a | failure | 50588684302 | `testDebugUnitTest`: 1858 tests, 1 failed, `RefusalNamesNumbersTest.everyTypedValueRefusalNamesItsRange`. The guard pinned the exact expression in `SpecControlViews.kt`, which pass 73 changed from `def.spoken` to `def.words` so the refusal names the range in words. The guard was right to fire; the expression it pins had to move with the code. |
+| 2026-12-20 08:39 | b866fdd | cancelled | 50592243112 | Cancelled by the next push. Docs only (docs/PREPUSH-GATE.md); its content is in 0c98083. |
+| 2026-12-20 08:39 | 0c98083 | **success** | 50592296751 | BUILD SUCCESSFUL, whole suite green. Pass 74: the preview buttons answer when they move the sound. |
 | 2026-12-20 08:27 | f92fc23 | **success** | 50589875635 | BUILD SUCCESSFUL, whole suite green. The range guard pins the words form. The fourth red of the day is repaired. |
 | 2026-12-20 07:45 | 02cb8fe | **success** | 50587565659 | BUILD SUCCESSFUL, whole suite green. Records stage en553 and its run. |
 | 2026-12-20 07:32 | 1a9e931 | **success** | 50586414318 | BUILD SUCCESSFUL, whole suite green. The ducking ratio phrase says "4 and a half to 1". Stage en553 cut from this commit. |
