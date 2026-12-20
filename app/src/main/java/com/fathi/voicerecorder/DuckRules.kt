@@ -89,7 +89,7 @@ internal object DuckRules {
  }
  fun describe(p:MultitrackProject):String=if(p.duckRules.isEmpty())"No ducking rules." else p.duckRules.joinToString(". "){r->
   fun n(id:String)=p.tracks.firstOrNull{it.id==id}?.name ?: id
-  r.name+(if(r.enabled)", on" else ", bypassed")+": when "+r.triggers.joinToString(" and "){n(it)}+" speak, lower "+r.targets.joinToString(", "){n(it.trackId)+" by "+String.format(java.util.Locale.US,"%.0f",it.amountDb)+" decibels"}}
+  r.name+(if(r.enabled)", on" else ", bypassed")+": when "+r.triggers.joinToString(" and "){n(it)}+" speak, lower "+r.targets.joinToString(", "){n(it.trackId)+" by "+SpokenLevel.db(it.amountDb)}}
 }
 
 /** Reduction curves per target track, computed from the trigger tracks. Cached for the latest few rule and project combinations. */

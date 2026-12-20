@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 14:42 | 7c737fe | **success** | 50624673922 | Green. Carries pass 87: the trim panel says its silence threshold as "minus 60 decibels" instead of a dash and two letters, in all five places it is spoken, and the landmark note with it. |
 | 2026-12-20 14:22 | 4c18865 | **success** | 50622209773 | Green. Carries pass 86: every spoken level says decibels instead of the four letters, the level helper's default unit with it, and the automatic noise search no longer reads a level or a ratio with a decimal. |
 | 2026-12-20 14:22 | 142e421 | cancelled | 50622111823 | Overtaken by the pass 86 push. Not a code result: it is the docs commit that recorded stage en559, and its tree is inside 4c18865. |
 | 2026-12-20 13:58 | 3aacc95 | **success** | 50620601735 | Green. Carries pass 85: the gap summary, the noise gate summary and the EQ slope say decibels instead of the letters, and the sweep no longer treats a literal that still lives in the main sources as removed. |

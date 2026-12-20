@@ -915,6 +915,14 @@ and the thirty-one lines the review list printed were read.
 Gate: sweep clean, structure clean (3 touched files), spacing guard clean, and the five lines the review list printed
 were read.
 
+## Pass 88: the ducking rule said its amount with a decimal formatter
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `DuckRules.kt` | the describe line | The sentence that reads a ducking rule back said the amount through a decimal formatter and then the word: it would print a minus as a dash if an amount were ever negative, and it bypassed the one place that says a level in words. | The amount goes through the level helper: "lower Voice by 14 decibels". |
+
+Gate: sweep clean, structure clean, spacing guard clean, and the one line the review list printed was read.
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
