@@ -24,7 +24,7 @@ internal object DuckHelp {
  fun spokenField(key:String,text:String):String{
   val v=text.trim().toDoubleOrNull() ?: return "not a number"
   return when {
-   key=="ratio" -> SpokenLevel.halfPhrase(v)+" to 1"
+   key=="ratio" -> SpokenLevel.halfPhrase(v,"")+" to 1"
    field(key).whole -> SpokenTime.count(Math.round(v))
    else -> SpokenLevel.halfLevel(v)
   }
