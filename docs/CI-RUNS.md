@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 13:58 | 3aacc95 | **success** | 50620601735 | Green. Carries pass 85: the gap summary, the noise gate summary and the EQ slope say decibels instead of the letters, and the sweep no longer treats a literal that still lives in the main sources as removed. |
 | 2026-12-20 13:42 | f85e599 | **success** | 50618235700 | Green. Carries pass 84: every remaining spoken sample rate is said in words, so a search of the main sources finds no rate written with the two-letter form. |
 | 2026-12-20 13:17 | 096af1a | **success** | 50615920863 | Green. The docs commit that recorded stage en558. |
 | 2026-12-20 12:53 | f0223d1 | **success** | 50613462134 | Green. Carries pass 83: nine format refusals that said a sample rate in letters now say it in words, and the gate gained a check that reads every spacing pin out of the test and compares it with the source file it names. |
