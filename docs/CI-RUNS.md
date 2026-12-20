@@ -11,6 +11,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 
 | Read at (EET) | Commit | Result | Run id | What the log showed |
 | --- | --- | --- | --- | --- |
+| 2026-12-20 11:18 | 95dff56 | **success** | 50604833579 | Green. Carries pass 81: the rate conversion refusals say what happened and whether anything was kept, and the pan range is said as "Right 24 percent to 78 percent, 40 decibels down" instead of "40 dB down". |
 | 2026-12-20 10:59 | f5550ba | **success** | 50602983512 | Green. Carries pass 80: every refusal in a saved filter block says what happened and that nothing was changed, including the filter count check that had no message at all. The commit itself is the stage en556 record, so the tree it built is the one the stage was cut from. |
 | 2026-12-20 10:59 | b6ba01f | cancelled | 50602942083 | Overtaken by the stage record push while it was running. Not a code result: its tree is inside f5550ba, which carries the verdict. |
 | 2026-12-20 10:38 | b9e8b14 | **success** | 50600931207 | Green. Carries pass 79: the de-esser and the limiter refuse in sentences instead of abbreviations, their migration notes say their numbers in words, and the limiter checks that had no message at all now have one. |
