@@ -87,7 +87,7 @@ internal object MultitrackProjectFile {
     MultitrackProject.Track(id,label,clips,gain,pan,muted,solo)
    }
    fun snapshot():EqSnapshot {
-    val n=count(4*1024*1024);require(n<=d.available()) {"This project file is damaged: it ends too early. Nothing was changed."
+    val n=count(4*1024*1024);require(n<=d.available()) {"This project file is damaged: it ends too early. Nothing was changed."}
     val data=ByteArray(n);d.readFully(data);return EqSnapshot.decode(data.toString(Charsets.UTF_8))
    }
    fun routes(limit:Int):Map<String,EqSnapshot> {
