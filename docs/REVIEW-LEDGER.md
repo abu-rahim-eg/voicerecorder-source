@@ -552,6 +552,14 @@ read before anything is dismissed.
 | `ui/TrackPanelDialog.kt` | yes | Changing a track's volume said "-6.0 dB". | "minus 6 dB". |
 | `test/SpokenLevelTest.kt` | extended | The guard only looked at a unit written next to the format. | A second rule: no line that speaks, sets an issue, a message, a status or a spoken state may format a decimal number at all. That is what would have caught these five. |
 
+## Pass 57: "check diagnostics" survived the first sweep
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `RecorderService.kt` | yes | Four spoken messages still ended at the diagnostics, and one of them is the message after a recording is saved or fails: "Check recordings and diagnostics; do not delete recovered WAV audio", "Check local recordings, recovered audio and diagnostics before retrying", "No capture worker is active; check diagnostics", and a failed destination copy that pointed there too. The pass 52 sweep only looked for "See diagnostics", so these four stayed. | Each says what happened and what to keep, and ends with the log: the recovered WAV audio is in the recordings list and should not be deleted, completed files are not rolled back, and the destination is checked before any retry. |
+| `ui/FilesScreen.kt` | yes | "Could not load recordings. Check storage access and diagnostics." | Same fix. |
+| `test/RefusalNamesNumbersTest.kt` | extended | The guard matched two exact phrases. | Any line that speaks, sets an issue, a message, a status or a spoken state may not contain the word diagnostics at all, which is what would have caught these five. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

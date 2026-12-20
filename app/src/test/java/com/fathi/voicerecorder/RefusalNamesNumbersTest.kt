@@ -42,9 +42,14 @@ class RefusalNamesNumbersTest {
     fun noRefusalSendsHimToDiagnostics() {
         val root = listOf(File("src/main/java"), File("app/src/main/java")).firstOrNull { it.isDirectory }
             ?: error("sources not found")
+        val spoken = listOf("say(", "announceForAccessibility(", "issue=", "message=", "status=", "lastCaptureMessage=", "operationError =", "stateDescription=", "contentDescription=")
         root.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") }.forEach { file ->
-            val text = file.readText()
-            assertFalse("${file.name} sends him to diagnostics", text.contains("See diagnostics") || text.contains("see diagnostics"))
+            for ((index, line) in file.readLines().withIndex()) {
+                assertFalse("${file.name} sends him to diagnostics", line.contains("See diagnostics") || line.contains("see diagnostics"))
+                if (spoken.any { line.contains(it) }) {
+                    assertFalse("${file.name}:${index + 1} sends him to the diagnostics", line.contains("diagnostic"))
+                }
+            }
         }
     }
 

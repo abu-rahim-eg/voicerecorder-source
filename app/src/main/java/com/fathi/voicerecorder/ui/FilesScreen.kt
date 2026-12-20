@@ -147,7 +147,7 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) {
                 AppLog.error("Could not load recordings", e)
-                operationError = "Could not load recordings. Check storage access and diagnostics."
+                operationError = "Could not load recordings. Check storage access. The details are in the log."
             } finally { loading = false }
         }
     }

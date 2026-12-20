@@ -328,7 +328,7 @@ class RecorderService : Service() {
                 work()
             } catch (t: Throwable) {
                 recordingFailed = true
-                if(lastCaptureMessage==null) lastCaptureMessage="Recording failed. Check recordings and diagnostics; do not delete recovered WAV audio."
+                if(lastCaptureMessage==null) lastCaptureMessage="Recording failed. The recovered WAV audio is in the recordings list and should not be deleted. The details are in the log."
                 AppLog.error("Recording failed", t)
             } finally {
                 try {
@@ -343,7 +343,7 @@ class RecorderService : Service() {
                     else AppLog.log("Recording cancelled")
                 }
                 if(publishDestination && selectedDestination!=null && !recordingFailed && !session.cancelled && !interrupted) {
-                    try{encodingResult=true;copyingDestination=true;refreshNotification();val saved=completedFile();val destinationIdentity=if(primaryDestination)DraftJournal.identity(saved)else null;val publication=if(primaryDestination)PrimaryCaptureLibrary.start(this,selectedDestination,saved,destinationIdentity!!)else null;val uri=RecordingDestination.publish(this,saved,selectedDestination,{interrupted || session.cancelled},{made->if(publication!=null)PrimaryCaptureLibrary.journal(this).advance(publication.id,PrimaryPublicationJournal.Phase.CREATED,made.toString())});if(primaryDestination){PrimaryCaptureLibrary.recordVerified(this,uri,saved,destinationIdentity!!,publication!!);lastCaptureMessage="Saved primary recording to selected folder. Local recovery retained separately in recordings; local edits do not change the primary document.";AppLog.log("Verified primary capture URI registered: "+uri)}else AppLog.log("Verified additional destination copy: "+uri)}catch(e:Exception){lastCaptureMessage="Recording saved locally, but destination publication or registration failed. Check diagnostics and unresolved primary records before any manual retry.";AppLog.error("Selected destination copy failed; local recording retained",e)}
+                    try{encodingResult=true;copyingDestination=true;refreshNotification();val saved=completedFile();val destinationIdentity=if(primaryDestination)DraftJournal.identity(saved)else null;val publication=if(primaryDestination)PrimaryCaptureLibrary.start(this,selectedDestination,saved,destinationIdentity!!)else null;val uri=RecordingDestination.publish(this,saved,selectedDestination,{interrupted || session.cancelled},{made->if(publication!=null)PrimaryCaptureLibrary.journal(this).advance(publication.id,PrimaryPublicationJournal.Phase.CREATED,made.toString())});if(primaryDestination){PrimaryCaptureLibrary.recordVerified(this,uri,saved,destinationIdentity!!,publication!!);lastCaptureMessage="Saved primary recording to selected folder. Local recovery retained separately in recordings; local edits do not change the primary document.";AppLog.log("Verified primary capture URI registered: "+uri)}else AppLog.log("Verified additional destination copy: "+uri)}catch(e:Exception){lastCaptureMessage="Recording saved locally, but the destination copy or registration failed. The details are in the log. Check the destination before any manual retry.";AppLog.error("Selected destination copy failed; local recording retained",e)}
                 }
                 if(primaryDestination && postEnhancement) { enhancementSkipped=true; AppLog.log("Automatic enhancement handoff skipped for primary mode; explicitly edit the retained local recovery copy instead. Primary document is unchanged.") }
                 if(postEnhancement && !primaryDestination && !recordingFailed && !session.cancelled && !interrupted) {
@@ -360,7 +360,7 @@ class RecorderService : Service() {
                 }
                 } catch(problem:Throwable) {
                     recordingFailed=true
-                    lastCaptureMessage="Recording finalization needs review. Check local recordings, recovered audio and diagnostics before retrying; completed files are not rolled back."
+                    lastCaptureMessage="Recording finalization needs review. The local recordings and the recovered audio are in the list, and completed files are not rolled back. The details are in the log."
                     try {AppLog.error("Recording finalization failed; completed files retained",problem)}catch(_:Throwable){}
                 } finally {
                     CaptureCompletion.finish(
@@ -376,7 +376,7 @@ class RecorderService : Service() {
         }.also { it.start() }
         },rollback={
             recordingFailed=true
-            lastCaptureMessage="Recording could not start. No capture worker is active; check diagnostics."
+            lastCaptureMessage="Recording could not start. No capture worker is active. The details are in the log."
             ResourceCleanup.all(
                 {timerGeneration++;running=false;timerThread?.interrupt();timerThread=null},
                 {isRecording=false;encodingResult=false;copyingDestination=false;inputLevel=null;automaticWaiting=false;automaticWrittenMs=-1},
