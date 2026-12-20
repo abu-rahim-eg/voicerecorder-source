@@ -28,7 +28,7 @@ class AudioExportJobsTest {
  @Test fun configuredRateIsAtomicWithInitialReadyManifest()=run{root,input,base->
   val j=AudioExportJobs.prepare(base,input,DraftJournal.identity(input),File(root,"converted.wav"),"WAV",5,targetRate=16000)
   assertEquals(16000,j.targetRate);assertEquals(j,AudioExportJobs.list(base).single())
-  assertTrue(AudioExportJobs.conversion(j).contains("48000 hertz to 16000 hertz"))
+  assertTrue(AudioExportJobs.conversion(j).contains("48 kilohertz to 16 kilohertz"))
   val done=AudioExportJobs.execute(j,{false},{}){a,b,c->FrozenFileExport.renderAtRate(a,b,FrozenFileExport.Format.WAV,5,j.directory,j.targetRate,c)}
   assertEquals(16000,WavIO.read(File(done.destination)).sampleRate);assertEquals(16000,AudioExportJobs.read(j.directory).targetRate)
  }
@@ -39,7 +39,7 @@ class AudioExportJobsTest {
  @Test fun vorbisJobCannotSilentlyIgnoreSelectedRate()=run{root,input,base->
   try{AudioExportJobs.prepare(base,input,DraftJournal.identity(input),File(root,"invalid.ogg"),"VORBIS",128,targetRate=16000);fail()}catch(_:IllegalArgumentException){}
   val j=AudioExportJobs.prepare(base,input,DraftJournal.identity(input),File(root,"valid.ogg"),"VORBIS",128)
-  val text=AudioExportJobs.conversion(j);assertTrue(text.contains("Vorbis"));assertTrue(text.contains("128 kilobits a second"));assertTrue(text.contains("48000 hertz"));assertTrue(text.contains("1 channel"))
+  val text=AudioExportJobs.conversion(j);assertTrue(text.contains("Vorbis"));assertTrue(text.contains("128 kilobits a second"));assertTrue(text.contains("48 kilohertz"));assertTrue(text.contains("1 channel"))
  }
  @Test fun legacyManifestKeepsOriginalRate()=run{root,input,base->
   val j=job(root,input,base);val file=File(j.directory,"job.properties");val p=java.util.Properties().apply{file.inputStream().use{load(it)}};p.remove("targetRate");file.outputStream().use{p.store(it,null)}
@@ -47,6 +47,6 @@ class AudioExportJobsTest {
  }
  @Test fun recoveredOutputStillReportsConversionDetails()=run{root,input,base->
   val done=AudioExportJobs.execute(job(root,input,base),{false},{},::copy)
-  val recovered=AudioExportJobs.execute(done,{false},{}){_,_,_->fail()};assertTrue(recovered.message.contains("48000 hertz"));assertTrue(recovered.message.contains("32-bit float"))
+  val recovered=AudioExportJobs.execute(done,{false},{}){_,_,_->fail()};assertTrue(recovered.message.contains("48 kilohertz"));assertTrue(recovered.message.contains("32-bit float"))
  }
 }

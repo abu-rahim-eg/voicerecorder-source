@@ -16,6 +16,10 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
 7. No test depends on how fast the runner is. Anything that would otherwise race gets a latch or a fixed seed:
    hold the other thread at a known point and wait on it, instead of sleeping and hoping the timing works out. A test
    whose name promises a branch must reach that branch.
+8. No expectation holds a number that was guessed. If a test expects what a formatter says about a value, run that
+   formatter on the actual values first, or work the arithmetic out and write it down, before writing the expectation.
+   The gate cannot see a wrong number: it only checks removed text and balanced brackets. Every red from this class was a
+   number written from the shape of the old text instead of computed.
 
 ## What the gate checks
 
