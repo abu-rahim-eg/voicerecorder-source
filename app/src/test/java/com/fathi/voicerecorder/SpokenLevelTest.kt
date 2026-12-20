@@ -56,6 +56,19 @@ class SpokenLevelTest {
     }
 
     @Test
+    fun aQuarterStepValueIsSaidWithoutADecimal() {
+        assertEquals("2 and a half semitones", SpokenLevel.quarterPhrase(10))
+        assertEquals("2 and a quarter semitones", SpokenLevel.quarterPhrase(9))
+        assertEquals("2 and three quarters semitones", SpokenLevel.quarterPhrase(11))
+        assertEquals("a quarter of a semitone", SpokenLevel.quarterPhrase(1))
+        assertEquals("half a semitone", SpokenLevel.quarterPhrase(2))
+        assertEquals("three quarters of a semitone", SpokenLevel.quarterPhrase(3))
+        assertEquals("3 semitones", SpokenLevel.quarterPhrase(12))
+        assertEquals("0 semitones", SpokenLevel.quarterPhrase(0))
+        assertEquals("2 and a half", SpokenLevel.quarterPhrase(10, ""))
+    }
+
+    @Test
     fun noSpokenLineCarriesADecimalNumber() {
         val dirs = listOf(File("src/main/java/com/fathi/voicerecorder/ui"), File("app/src/main/java/com/fathi/voicerecorder/ui"))
         val dir = dirs.firstOrNull { it.isDirectory } ?: error("ui sources not found")

@@ -28,6 +28,29 @@ internal object SpokenLevel {
         }
     }
 
+    /** A value whose control moves in quarters, said in words: "2 and a half semitones", "a quarter of a semitone",
+     * "three quarters of a semitone". A decimal is never said, and the number he hears is the number that was applied. */
+    fun quarterPhrase(quarters: Int, unit: String = "semitones"): String {
+        val q = Math.abs(quarters)
+        val whole = q / 4
+        val rem = q % 4
+        val singular = unit.removeSuffix("s")
+        val words = when {
+            rem == 0 -> if (whole == 0) "0 " + unit else whole.toString() + " " + unit
+            whole == 0 -> when (rem) {
+                1 -> "a quarter of a " + singular
+                2 -> "half a " + singular
+                else -> "three quarters of a " + singular
+            }
+            else -> whole.toString() + " and " + when (rem) {
+                1 -> "a quarter " + unit
+                2 -> "a half " + unit
+                else -> "three quarters " + unit
+            }
+        }
+        return words.trim()
+    }
+
     fun db(value: Double, unit: String = "dBFS"): String {
         if (!value.isFinite()) return "not known"
         val rounded = Math.round(value).toInt()

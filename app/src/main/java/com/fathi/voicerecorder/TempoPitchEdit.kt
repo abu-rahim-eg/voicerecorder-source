@@ -1,7 +1,5 @@
 package com.fathi.voicerecorder
 
-import java.util.Locale
-
 /** Speed and pitch for a clip or a track, kept as ONE tempo and pitch filter in its filter list.
  * Linked means tape style: speed moves the pitch and the pitch field is ignored. Unlinked keeps pitch separate from speed. */
 internal object TempoPitchEdit {
@@ -32,7 +30,7 @@ internal object TempoPitchEdit {
  fun roomDelta(clipPosition:Long,renderedFrames:Long,nextStart:Long):Long=clipPosition+renderedFrames-nextStart
  fun describe(s:State,frames:Long,rate:Int):String{
   val len=SpokenTime.position(renderedFrames(frames,s.speedPercent),rate)
-  val pitch=if(s.linked)"pitch follows speed (linked)" else "pitch "+String.format(Locale.US,"%.2f",s.pitchSemitones)+" semitones (separate)"
+  val pitch=if(s.linked)"pitch follows speed (linked)" else "pitch "+(if(s.pitchQuarters<0)"minus " else "")+SpokenLevel.quarterPhrase(Math.abs(s.pitchQuarters))+" (separate)"
   return "Speed "+s.speedPercent+" percent, "+pitch+". Rendered length "+len
  }
 }

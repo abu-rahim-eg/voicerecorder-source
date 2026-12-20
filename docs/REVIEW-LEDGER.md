@@ -675,6 +675,14 @@ and the ducking step fields.
 The pitch itself still reads a decimal ("pitch 2.50 semitones"), because the control moves in quarter semitones and a
 quarter has no decimal-free form yet. That needs its own decision and its own pass.
 
+## Pass 70: the pitch said a decimal and a dash
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `TempoPitchEdit.kt` | yes | The speed and pitch sentence said the pitch as a decimal with a dash: "pitch -2.50 semitones (separate)". The control moves in quarter semitones, so rounding to a whole semitone would say a number that was not applied. | The quarter is said in words: "pitch minus 2 and a half semitones (separate)", "a quarter of a semitone", "three quarters of a semitone". |
+| `SpokenLevel.kt` | extended | Nothing could say a quarter step without a decimal. | `quarterPhrase(quarters, unit)`. |
+| `test/SpokenLevelTest.kt`, `test/TempoPitchEditTest.kt` | extended | Nothing tested the pitch sentence. | Every quarter case, and the negative pitch in the speed sentence. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
