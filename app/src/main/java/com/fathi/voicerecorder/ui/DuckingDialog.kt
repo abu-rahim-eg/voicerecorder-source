@@ -90,14 +90,17 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 for ((w, db) in DuckHelp.STRENGTHS) TextButton(onClick = { fields["amount"] = db.toString(); say(w + ": amount " + db.toInt() + " decibels, about " + DuckHelp.dbToPercent(db).toInt() + " percent of the music heard. Apply the fields to use it.") }) { Text(w) }
             }
-            OutlinedTextField(value = percentText, onValueChange = { percentText = it; it.trim().toDoubleOrNull()?.let { v -> try { val db = DuckHelp.percentToDb(v); fields["amount"] = String.format(java.util.Locale.US, "%.1f", db); say("About " + String.format(java.util.Locale.US, "%.0f", db) + " decibels lower. Apply the fields to use it.") } catch (e: Exception) { say(e.message ?: "Not valid") } } }, singleLine = true, label = { Text("Percent of the music heard while speaking, for example 20") })
+            OutlinedTextField(value = percentText, onValueChange = { percentText = it; it.trim().toDoubleOrNull()?.let { v -> try {
+                val db = DuckHelp.percentToDb(v)
+                fields["amount"] = String.format(java.util.Locale.US, "%.1f", db)
+                say("About " + com.fathi.voicerecorder.SpokenLevel.db(Math.abs(db),"decibels") + " lower. Apply the fields to use it.") } catch (e: Exception) { say(e.message ?: "Not valid") } } }, singleLine = true, label = { Text("Percent of the music heard while speaking, for example 20") })
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", -1); say("Lighter: amount " + fields["amount"] + " decibels. Apply the fields to use it.") }) { Text("Lighter") }
                 TextButton(onClick = { fields["amount"] = DuckHelp.step("amount", fields["amount"] ?: "12", 1); say("Stronger: amount " + fields["amount"] + " decibels. Apply the fields to use it.") }) { Text("Stronger") }
                 TextButton(enabled = !busy && triggers.isNotEmpty(), onClick = {
                     work {
                         val t = withContext(Dispatchers.IO) { MultitrackSourceAccess.ReadSession(opener).use { s -> DuckingEngine.measureVoiceThreshold(DuckingMix.trackLevels(project, triggers, s.reader)) } }
-                        if (t == null) say("Not enough speech on the trigger tracks to measure") else { val a = DuckHelp.auto(t, staged); load(a); say("Auto mode chose threshold " + String.format(java.util.Locale.US, "%.0f", a.thresholdDb) + ", amount " + a.amountDb.toInt() + " decibels, ratio " + a.ratio.toInt() + ". Apply the fields to use it.") }
+                        if (t == null) say("Not enough speech on the trigger tracks to measure") else { val a = DuckHelp.auto(t, staged); load(a); say("Auto mode chose threshold " + com.fathi.voicerecorder.SpokenLevel.db(a.thresholdDb,"decibels") + ", amount " + com.fathi.voicerecorder.SpokenLevel.db(a.amountDb,"decibels") + ", ratio " + a.ratio.toInt() + ". Apply the fields to use it.") }
                     }
                 }) { Text("Auto mode: measure and choose") }
             }
@@ -123,7 +126,10 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
                 TextButton(enabled = !busy && triggers.isNotEmpty(), onClick = {
                     work {
                         val t = withContext(Dispatchers.IO) { MultitrackSourceAccess.ReadSession(opener).use { s -> DuckingEngine.measureVoiceThreshold(DuckingMix.trackLevels(project, triggers, s.reader)) } }
-                        if (t == null) say("Not enough speech on the trigger tracks to measure") else { fields["threshold"] = String.format(java.util.Locale.US, "%.1f", t); say("Threshold set to " + fields["threshold"] + " decibels, twelve under your average speech level") }
+                        if (t == null) say("Not enough speech on the trigger tracks to measure") else {
+                            fields["threshold"] = String.format(java.util.Locale.US, "%.1f", t)
+                            say("Threshold set to " + com.fathi.voicerecorder.SpokenLevel.db(t,"decibels") + ", twelve under your average speech level")
+                        }
                     }
                 }) { Text("Measure my voice") }
             }
@@ -163,7 +169,7 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
                     TextButton(enabled = !busy, onClick = {
                         work { val red = withContext(Dispatchers.IO) { MultitrackSourceAccess.ReadSession(opener).use { s -> DuckingMix.reductions(project, r, s.reader) } }
                             val at = DuckHelp.firstSpeech(red.values.firstOrNull() ?: DoubleArray(0), DuckingEngine.WINDOW_MS)
-                            if (at == null) say("Ducking never acts, nothing to preview") else { val frame = maxOf(0L, ((at - 1.0) * project.rate).toLong()); onCursor(frame); say("Cursor placed one second before the first ducking, at " + String.format(java.util.Locale.US, "%.1f", maxOf(0.0, at - 1.0)) + " seconds. Press Play in the live player to hear it.") } }
+                            if (at == null) say("Ducking never acts, nothing to preview") else { val frame = maxOf(0L, ((at - 1.0) * project.rate).toLong()); onCursor(frame); say("Cursor placed one second before the first ducking, at " + com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(Math.round(maxOf(0.0, at - 1.0) * 1000)) + ". Press Play in the live player to hear it.") } }
                     }) { Text("Cursor to first ducking of " + r.name) }
                     TextButton(enabled = !busy, onClick = { onUpdate(DuckRules.delete(project, r.id)); say(r.name + " deleted") }) { Text("Delete " + r.name) }
                 }
@@ -178,7 +184,7 @@ internal fun DuckingDialog(project:MultitrackProject,selection:MultitrackEdits.S
                 Text(r.name + ": wet " + (r.wet * 100).toInt() + " percent, " + r.manual.size + " manual points")
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     OutlinedTextField(value = manualDb, onValueChange = { manualDb = it }, singleLine = true, label = { Text("Manual point reduction in dB, 0 to 30") })
-                    TextButton(enabled = !busy, onClick = { try { val ms = cursor() * 1000L / project.rate; onUpdate(DuckRules.addManual(project, r.id, ms, manualDb.trim().toDouble())); say("Manual point added at " + String.format(java.util.Locale.US, "%.2f", ms / 1000.0) + " seconds, " + manualDb.trim() + " decibels") } catch (e: Exception) { say(e.message ?: "Type a number of decibels") } }) { Text("Add manual point at the cursor for " + r.name) }
+                    TextButton(enabled = !busy, onClick = { try { val ms = cursor() * 1000L / project.rate; onUpdate(DuckRules.addManual(project, r.id, ms, manualDb.trim().toDouble())); say("Manual point added at " + com.fathi.voicerecorder.SpokenTime.positionFromMilliseconds(ms) + ", " + manualDb.trim() + " decibels") } catch (e: Exception) { say(e.message ?: "Type a number of decibels") } }) { Text("Add manual point at the cursor for " + r.name) }
                     TextButton(enabled = !busy && r.manual.isNotEmpty(), onClick = { onUpdate(DuckRules.clearManual(project, r.id)); say("Manual points cleared for " + r.name) }) { Text("Clear manual points of " + r.name) }
                 }
                 for (t in r.targets) {

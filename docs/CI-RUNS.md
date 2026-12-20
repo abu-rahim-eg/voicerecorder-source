@@ -61,6 +61,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
 | 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 03:11 | 08f77ab | **success** | 50562442650 | BUILD SUCCESSFUL, whole suite green. Pass 55: the movement step field names its unit and its range. |
 | 2026-12-20 02:57 | bf62c31 | **success** | 50561209656 | BUILD SUCCESSFUL, whole suite green. Repairs pass 54. Stage en549 is cut from this commit. |
 | 2026-12-20 02:42 | f34861b | failure | 50559755067 | `testDebugUnitTest`: SpokenLevelTest failed. The guard was right: SendsDialog kept a second decimal level formatter inside its exact-value action, and I had dismissed that hit as a false positive when I checked by hand. Fixed in the next commit. |
 | 2026-12-20 02:26 | b13fac3 | **success** | 50558487348 | BUILD SUCCESSFUL, whole suite green. Repairs pass 53. |

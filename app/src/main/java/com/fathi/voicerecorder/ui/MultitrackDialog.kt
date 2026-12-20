@@ -131,7 +131,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  fun dragStep(value:MultitrackEdits.Selection,direction:Int){
   if(selection!=value)chooseSelection(value)
   val p=project ?: return;val frames=movementStep.frames(p.rate)
-  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+", "+String.format(java.util.Locale.US,"%.1f",r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.positionFromMilliseconds(Math.round(r.startMilliseconds)))}
+  moveSelection(value,if(direction<0)-frames else frames,movementRipple,null)?.let{r->accessibilityView.announceForAccessibility("Moved "+SpokenTime.positionFromMilliseconds(Math.round(r.deltaMilliseconds))+", "+Math.round(r.percentage ?: 0.0)+" percent of reference project. New position "+SpokenTime.positionFromMilliseconds(Math.round(r.startMilliseconds)))}
  }
  fun redo(){if(redoStack.isNotEmpty()){history=(history+listOf(project)).takeLast(20);project=redoStack.last();redoStack=redoStack.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Change redone. Render preview again."}}
  fun undo(){if(history.isNotEmpty()){redoStack=(redoStack+listOf(project)).takeLast(20);project=history.last();history=history.dropLast(1);preview=null;sourceStatus=null;issue=null;status="Previous project decisions restored. Render preview again."}}

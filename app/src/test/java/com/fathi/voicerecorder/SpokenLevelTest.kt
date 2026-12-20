@@ -19,6 +19,21 @@ class SpokenLevelTest {
     }
 
     @Test
+    fun noSpokenLineCarriesADecimalNumber() {
+        val dirs = listOf(File("src/main/java/com/fathi/voicerecorder/ui"), File("app/src/main/java/com/fathi/voicerecorder/ui"))
+        val dir = dirs.firstOrNull { it.isDirectory } ?: error("ui sources not found")
+        val spoken = listOf("say(", "announceForAccessibility(", "issue=", "message=", "status=", "stateDescription=", "contentDescription=")
+        for (file in dir.listFiles { f -> f.isFile && f.name.endsWith(".kt") }!!) {
+            for ((index, line) in file.readLines().withIndex()) {
+                if (spoken.none { line.contains(it) }) continue
+                for (decimal in listOf("%.1f", "%.2f", "%.3f")) {
+                    assertFalse("${file.name}:${index + 1} speaks a decimal number: " + line.trim(), line.contains(decimal))
+                }
+            }
+        }
+    }
+
+    @Test
     fun noLevelIsFormattedWithDecimals() {
         val dirs = listOf(File("src/main/java/com/fathi/voicerecorder/ui"), File("app/src/main/java/com/fathi/voicerecorder/ui"))
         val dir = dirs.firstOrNull { it.isDirectory } ?: error("ui sources not found")

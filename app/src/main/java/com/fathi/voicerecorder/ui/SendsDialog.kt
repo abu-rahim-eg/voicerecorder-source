@@ -51,20 +51,20 @@ internal fun SendsDialog(project:MultitrackProject,selection:MultitrackEdits.Sel
                 Text(if (pick == null) "No destination chosen yet" else "Chosen destination: " + nm(pick))
                 TextButton(enabled = pick != null, onClick = {
                     val db = level.trim().toDoubleOrNull()
-                    if (db == null) say("Type a number for the send level") else if (pick != null) run("Send added from " + nm(from) + " to " + nm(pick) + " at " + String.format(Locale.US, "%.1f", db) + " decibels") { TrackSends.addSend(project, from, pick, db).also { chosen = null } }
+                    if (db == null) say("Type a number for the send level") else if (pick != null) run("Send added from " + nm(from) + " to " + nm(pick) + " at " + com.fathi.voicerecorder.SpokenLevel.db(db, "decibels")) { TrackSends.addSend(project, from, pick, db).also { chosen = null } }
                 }) { Text("Add send to chosen destination") }
                 for (s in sender.sends) {
                     Text(nm(s.targetId) + " at " + com.fathi.voicerecorder.SpokenLevel.db(s.levelDb, "dB"), modifier = Modifier.valueActions("Send to " + nm(s.targetId), s.levelDb, ValueSpec(TrackSends.MIN_DB, TrackSends.MAX_DB, 1.0, 6.0, 0.0, false) { com.fathi.voicerecorder.SpokenLevel.db(it, "dB") },
                         extra = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction("Remove send to " + nm(s.targetId)) { run("Send to " + nm(s.targetId) + " removed") { TrackSends.removeSend(project, from, s.targetId) }; true }),
-                        onSet = { v -> run("Send to " + nm(s.targetId) + " now " + String.format(Locale.US, "%.1f", v) + " decibels") { TrackSends.setLevel(project, from, s.targetId, v) } }))
+                        onSet = { v -> run("Send to " + nm(s.targetId) + " now " + com.fathi.voicerecorder.SpokenLevel.db(v, "decibels")) { TrackSends.setLevel(project, from, s.targetId, v) } }))
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(enabled = s.levelDb < TrackSends.MAX_DB, onClick = { val v = minOf(TrackSends.MAX_DB, s.levelDb + 1.0); run("Send to " + nm(s.targetId) + " now " + String.format(Locale.US, "%.1f", v) + " decibels") { TrackSends.setLevel(project, from, s.targetId, v) } },
+                        TextButton(enabled = s.levelDb < TrackSends.MAX_DB, onClick = { val v = minOf(TrackSends.MAX_DB, s.levelDb + 1.0); run("Send to " + nm(s.targetId) + " now " + com.fathi.voicerecorder.SpokenLevel.db(v, "decibels")) { TrackSends.setLevel(project, from, s.targetId, v) } },
                             modifier = Modifier.semantics { contentDescription = "Louder send to " + nm(s.targetId) }) { Text("Louder") }
-                        TextButton(enabled = s.levelDb > TrackSends.MIN_DB, onClick = { val v = maxOf(TrackSends.MIN_DB, s.levelDb - 1.0); run("Send to " + nm(s.targetId) + " now " + String.format(Locale.US, "%.1f", v) + " decibels") { TrackSends.setLevel(project, from, s.targetId, v) } },
+                        TextButton(enabled = s.levelDb > TrackSends.MIN_DB, onClick = { val v = maxOf(TrackSends.MIN_DB, s.levelDb - 1.0); run("Send to " + nm(s.targetId) + " now " + com.fathi.voicerecorder.SpokenLevel.db(v, "decibels")) { TrackSends.setLevel(project, from, s.targetId, v) } },
                             modifier = Modifier.semantics { contentDescription = "Quieter send to " + nm(s.targetId) }) { Text("Quieter") }
                         TextButton(onClick = {
                             val db = level.trim().toDoubleOrNull()
-                            if (db == null) say("Type a number for the send level") else run("Send to " + nm(s.targetId) + " set to " + String.format(Locale.US, "%.1f", db) + " decibels") { TrackSends.setLevel(project, from, s.targetId, db) }
+                            if (db == null) say("Type a number for the send level") else run("Send to " + nm(s.targetId) + " set to " + com.fathi.voicerecorder.SpokenLevel.db(db, "decibels")) { TrackSends.setLevel(project, from, s.targetId, db) }
                         }, modifier = Modifier.semantics { contentDescription = "Set the send to " + nm(s.targetId) + " to the typed level" }) { Text("Set typed level") }
                         TextButton(onClick = { run("Send to " + nm(s.targetId) + " removed") { TrackSends.removeSend(project, from, s.targetId) } },
                             modifier = Modifier.semantics { contentDescription = "Remove send to " + nm(s.targetId) }) { Text("Remove send") }

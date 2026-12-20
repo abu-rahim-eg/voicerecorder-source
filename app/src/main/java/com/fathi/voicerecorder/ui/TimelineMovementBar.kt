@@ -31,7 +31,7 @@ internal fun TimelineMovementBar(project:MultitrackProject,selection:MultitrackE
  fun move(direction:Int){
   val frames=step.frames(project.rate)
   onMove(if(direction<0)-frames else frames,ripple,if(snap)maxOf(1L,project.rate/100L)else null)?.let{report->
-   val label="Moved "+SpokenTime.positionFromMilliseconds(Math.round(report.deltaMilliseconds))+". "+String.format(Locale.US,"%.1f",report.percentage ?: 0.0)+" percent of reference project. New start "+SpokenTime.count(Math.round(report.startMilliseconds))
+   val label="Moved "+SpokenTime.positionFromMilliseconds(Math.round(report.deltaMilliseconds))+". "+Math.round(report.percentage ?: 0.0)+" percent of reference project. New start "+SpokenTime.count(Math.round(report.startMilliseconds))
    view.announceForAccessibility(label)
   }
  }

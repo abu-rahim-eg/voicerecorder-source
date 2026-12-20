@@ -542,6 +542,16 @@ read before anything is dismissed.
 | --- | --- | --- | --- |
 | `ui/TimelineMovementBar.kt` | yes | The custom step box was labelled "Custom positive step", with no unit at all, and its refusal was "Enter a supported positive whole number": no unit, no range, no example. He had to know from elsewhere that a step is a count of hundredths. A too-large step gave the same sentence as a mistyped one. | The label names the unit for the unit in use, a mistyped or zero step is refused with the range and an example ("10 or more, for example 20. A hundred of them make one second"), and a step too large to convert says that it is too large instead of asking for a whole number. |
 
+## Pass 56: decimal levels still in the spoken sentences
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/SendsDialog.kt` | yes | Five sentences about a send said "-6.0 decibels": added, set, and the two step buttons. The guard from pass 54 did not see them because the unit was in a separate piece of the string. | All five through the spoken level form. |
+| `ui/DuckingDialog.kt` | yes | The auto threshold and amount were formatted numbers, the threshold line said "-42.0 decibels", and the two cursor placements said "12.3 seconds" and "1.25 seconds". | Levels in words and both placements as spoken times. The percent box still stores a plain number for the field, but what he hears is spoken. |
+| `ui/MultitrackDialog.kt` | yes | A move announcement said "12.3 percent of reference project". | Whole percent. |
+| `ui/TrackPanelDialog.kt` | yes | Changing a track's volume said "-6.0 dB". | "minus 6 dB". |
+| `test/SpokenLevelTest.kt` | extended | The guard only looked at a unit written next to the format. | A second rule: no line that speaks, sets an issue, a message, a status or a spoken state may format a decimal number at all. That is what would have caught these five. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
