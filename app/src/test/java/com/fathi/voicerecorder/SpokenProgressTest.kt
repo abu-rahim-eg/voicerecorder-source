@@ -8,6 +8,15 @@ class SpokenProgressTest {
  @Test fun nothingSpokenAtStart(){assertNull(SpokenProgress.dueBucket(-1,0));assertEquals(0L,SpokenProgress.startBucket(3))}
  @Test fun speaksOncePerInterval(){assertNull(SpokenProgress.dueBucket(0,29));assertEquals(1L,SpokenProgress.dueBucket(0,30));assertNull(SpokenProgress.dueBucket(1,59));assertEquals(2L,SpokenProgress.dueBucket(1,60))}
  @Test fun lateCheckSpeaksCurrentBucketOnce(){assertEquals(4L,SpokenProgress.dueBucket(1,125))}
+ @Test fun pressingRecordPauseAndStopIsAnsweredAtOnce(){
+  assertEquals("Recording started",SpokenProgress.stateNotice("idle","recording"))
+  assertEquals("Recording paused",SpokenProgress.stateNotice("recording","paused"))
+  assertEquals("Recording resumed",SpokenProgress.stateNotice("paused","recording"))
+  assertEquals("Recording stopped. Saving it now.",SpokenProgress.stateNotice("recording","encoding"))
+  assertEquals("Automatic capture is waiting for sound",SpokenProgress.stateNotice("recording","waiting"))
+  assertNull(SpokenProgress.stateNotice("recording","recording"))
+  assertNull(SpokenProgress.stateNotice("encoding","idle"))
+ }
  @Test fun aSavedOrFailedRecordingIsSaidOnce(){
   assertNull(SpokenProgress.captureNoticeDue("Saved a", "Saved a"))
   assertEquals("Saved b",SpokenProgress.captureNoticeDue("Saved a","Saved b"))

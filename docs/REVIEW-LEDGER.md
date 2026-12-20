@@ -568,6 +568,14 @@ read before anything is dismissed.
 | `SpokenProgress.kt` | yes | No pure way to decide whether a capture line is new, so it could not be tested. | `captureNoticeDue(previous, current)` says a line once and never repeats the same one. |
 | `test/SpokenProgressTest.kt` | extended | Nothing tested it. | A repeated line is silent, a new one is said, null says nothing. |
 
+## Pass 59: pressing record was answered with silence for thirty seconds
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `MainActivity.kt` | yes | The only thing said during a recording was the progress line every thirty seconds, and the first one comes at thirty seconds. So pressing record, pausing, resuming or stopping said nothing at all for the first half minute: he could not tell whether it had started, and pausing was silent too. | The same loop watches the capture state and says it the moment it changes: "Recording started", "Recording paused", "Recording resumed", "Recording stopped. Saving it now", "Automatic capture is waiting for sound". The end of a recording is left to the saved line, so it is not said twice. |
+| `SpokenProgress.kt` | yes | The transitions had no pure form to test. | `stateNotice(previous, current)` holds them. |
+| `test/SpokenProgressTest.kt` | extended | Nothing tested them. | Every transition, the same state, and the end of a recording which must stay silent. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

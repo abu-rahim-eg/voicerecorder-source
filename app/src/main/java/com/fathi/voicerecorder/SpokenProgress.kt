@@ -50,6 +50,18 @@ internal object SpokenProgress {
     /** Said on the Record screen whenever the chosen source is system audio, because the file is WAV then. */
     fun systemAudioNote(): String = "System audio is recorded as 16-bit WAV, whatever format is chosen."
 
+    /** What to say when the capture state changes, so pressing record is never answered with silence. Null means
+     * nothing to say: the change is either the same state or the end of a recording, which the saved line covers. */
+    fun stateNotice(previous: String, current: String): String? = when {
+        previous == current -> null
+        current == "recording" && previous == "paused" -> "Recording resumed"
+        current == "recording" -> "Recording started"
+        current == "paused" -> "Recording paused"
+        current == "waiting" -> "Automatic capture is waiting for sound"
+        current == "encoding" -> "Recording stopped. Saving it now."
+        else -> null
+    }
+
     /** The capture service writes one line when a recording is saved, kept as WAV, or fails. It is said once, from
      * wherever he is in the app, not only while the record screen happens to be on. Null means nothing new to say. */
     fun captureNoticeDue(previous: String?, current: String?): String? =
