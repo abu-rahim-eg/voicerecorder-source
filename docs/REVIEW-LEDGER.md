@@ -521,6 +521,16 @@ Repair on top of pass 53: two type mistakes, both caught by the run. The normali
 the text he typed, not a number, so it could not go into the level helper; it is spoken in words when it parses and echoed
 as typed when it does not. The EQ export peak is a Float, so the value is widened before the helper sees it.
 
+## Pass 54: the mixer and the sends read their levels with a dash and a point
+
+| File | Read | Found | Done |
+| --- | --- | --- | --- |
+| `ui/MultitrackDialog.kt` | yes | The clip gain slider said "-3.5 dB", the clip gain announcement a bare number with " decibels" after it, and the track volume buttons the same. | All through the spoken level form: "minus 3 dB", "minus 6 decibels". |
+| `ui/SendsDialog.kt` | yes | A send read "-6.0 dB". | "minus 6 dB". |
+| `ui/EnhancementDialog.kt` | yes | The applied gain was three decimals, the maximum gain reduction two, and the final measured result two decimals of LUFS and of dBTP. | All in whole words: "minus 14 LUFS, minus 1 dBTP". |
+| `ui/GoToTimeDialog.kt` | yes | The position slider and the line under it said "42.3 percent". | Whole percent: "42 percent". |
+| `test/SpokenLevelTest.kt` | extended | The guard only knew four exact formats. | One pattern now: any decimal format followed by dB, dBFS, LUFS, dBTP or percent anywhere in the ui package. |
+
 ## What is left in the whole review
 
 Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the

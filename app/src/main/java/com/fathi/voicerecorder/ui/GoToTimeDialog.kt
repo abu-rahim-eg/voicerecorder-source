@@ -37,8 +37,8 @@ import kotlinx.coroutines.delay
    GoToTime.Unit.values().forEach{value->Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){RadioButton(selected=unit==value,onClick={unit=value;stopGeneration++},modifier=Modifier.semantics{contentDescription=value.label+" "+GoToTime.value(local,value)});Text(value.label);Text(GoToTime.value(local,value))}}
    GoToTimeStep(true,unit,stopGeneration){change(GoToTime.shift(local,duration,unit,true));GoToTime.format(local)}
   }}
-  Slider(value=percent.toFloat(),onValueChange={stopGeneration++;change((it.toDouble()/100*duration).toLong().coerceIn(0,duration))},valueRange=0f..100f,steps=1000,modifier=Modifier.semantics{contentDescription="Playback position";stateDescription=String.format(java.util.Locale.US,"%.1f percent",percent)}.valueActions("Playback position",percent,com.fathi.voicerecorder.ValueSpec(0.0,100.0,1.0,10.0,0.0,false){String.format(java.util.Locale.US,"%.1f percent",it)}){stopGeneration++;change((it/100*duration).toLong().coerceIn(0,duration))})
-  Text(String.format(java.util.Locale.US,"%.1f%%",percent));Text("Elapsed "+GoToTime.format(local));Text("Remaining "+GoToTime.format(duration-local));Text("Total "+GoToTime.format(duration))
+  Slider(value=percent.toFloat(),onValueChange={stopGeneration++;change((it.toDouble()/100*duration).toLong().coerceIn(0,duration))},valueRange=0f..100f,steps=1000,modifier=Modifier.semantics{contentDescription="Playback position";stateDescription=Math.round(percent).toString()+" percent"}.valueActions("Playback position",percent,com.fathi.voicerecorder.ValueSpec(0.0,100.0,1.0,10.0,0.0,false){Math.round(it).toString()+" percent"}){stopGeneration++;change((it/100*duration).toLong().coerceIn(0,duration))})
+  Text(Math.round(percent).toString()+" percent");Text("Elapsed "+GoToTime.format(local));Text("Remaining "+GoToTime.format(duration-local));Text("Total "+GoToTime.format(duration))
  }},confirmButton={TextButton(onClick={stopGeneration++;onGo(session.commit());view.announceForAccessibility("Moved to the selected time");onDismiss()}){Text("Go")}},dismissButton={TextButton(onClick={cancel()}){Text("Cancel")}})
 }
 

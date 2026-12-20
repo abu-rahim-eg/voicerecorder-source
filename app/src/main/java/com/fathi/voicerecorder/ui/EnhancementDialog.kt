@@ -169,7 +169,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
         if(!EffectBypass.applies(true,block.bypass,skipAll)) return@forEachIndexed
         val request=Normalization.Request(block.mode,block.target.toDoubleOrNull() ?: error("Enter target for every Normalize block"),if(block.mode!=Normalization.Mode.PEAK) block.ceiling.toDoubleOrNull() ?: error("Enter true-peak ceiling") else null)
         val result=next.renderNormalize(EnhancementSlots.normalize(position,index),request)
-        val gain=String.format(java.util.Locale.US,"%.3f",result.plan.appliedGainDb)
+        val gain=com.fathi.voicerecorder.SpokenLevel.db(result.plan.appliedGainDb,"dB")
         val achieved=result.achieved?.let { com.fathi.voicerecorder.SpokenLevel.db(it.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(it.truePeakDb,"dBTP") } ?: "sample-peak target "+(block.target.toDoubleOrNull()?.let { com.fathi.voicerecorder.SpokenLevel.db(it) } ?: block.target)
         reports.add("Normalize "+(blocks.indexOf(block)+1)+": gain "+gain+" dB, "+achieved+(if(result.plan.capped) ". Requested LUFS target NOT reached because of ceiling/headroom." else ".")+" Later stages may change these values."+(if(block.mode==Normalization.Mode.LUFS_LIMITER)" Gain is the pre-limiter request, not a constant final gain. Compare achieved LUFS to target; limiting can prevent reaching it." else ""))
        }
@@ -212,7 +212,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
        dynamicsBlocks.filter { (it.parameters.kind==DynamicsAudio.Kind.LIMITER)==final }.forEach { block ->
         if(EffectBypass.applies(block.enabled,block.bypass,skipAll)) {
          val report=next.renderDynamics(block.slot,block.parameters)
-         dynamicsReports.add(block.parameters.kind.label+": maximum detector gain reduction "+String.format(java.util.Locale.US,"%.2f dB",report.maximumGainReductionDb)+". Later stages can change peaks.")
+         dynamicsReports.add(block.parameters.kind.label+": maximum detector gain reduction "+com.fathi.voicerecorder.SpokenLevel.db(report.maximumGainReductionDb,"dB")+". Later stages can change peaks.")
         }
        }
       }
@@ -442,7 +442,7 @@ internal fun EnhancementDialog(recording: Recording,initialDynamics: DynamicsAud
    measuring=true
    scope.launch {try {
     val measured=withContext(Dispatchers.IO) {val coroutine=kotlin.coroutines.coroutineContext;LoudnessWavAnalysis.measure(owner.latest()) {!coroutine.isActive}}
-    if(draft===owner && ready)finalMeasurement=String.format(java.util.Locale.US,"Final measured result: %.2f LUFS, %.2f dBTP (estimate). Maximum stage gain reductions are listed above.",measured.lufs,measured.truePeakDb)
+    if(draft===owner && ready)finalMeasurement="Final measured result: "+com.fathi.voicerecorder.SpokenLevel.db(measured.lufs,"LUFS")+", "+com.fathi.voicerecorder.SpokenLevel.db(measured.truePeakDb,"dBTP")+" (estimate). Maximum stage gain reductions are listed above."
    } catch(e: CancellationException) {throw e} catch(e: Exception) {message="Final measurement failed. The details are in the log.";AppLog.error("Final enhancement measurement failed",e)} finally {lease();measuring=false}}
   }) {Text(if(measuring) "Measuring final loudness and true peak" else "Measure final LUFS and true peak")}
   SpokenNotice(finalMeasurement)

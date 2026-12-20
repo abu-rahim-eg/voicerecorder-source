@@ -22,11 +22,10 @@ class SpokenLevelTest {
     fun noLevelIsFormattedWithDecimals() {
         val dirs = listOf(File("src/main/java/com/fathi/voicerecorder/ui"), File("app/src/main/java/com/fathi/voicerecorder/ui"))
         val dir = dirs.firstOrNull { it.isDirectory } ?: error("ui sources not found")
+        val level = Regex("%\\.[0-9]f\\s*(dB|dBFS|LUFS|dBTP|percent)")
         for (file in dir.listFiles { f -> f.isFile && f.name.endsWith(".kt") }!!) {
-            val text = file.readText()
-            for (pattern in listOf("%.1f dBFS", "%.2f dBFS", "%.3f LUFS", "%.3f dBTP")) {
-                assertFalse("${file.name} formats a level with decimals: $pattern", text.contains(pattern))
-            }
+            val found = level.find(file.readText())
+            assertFalse("${file.name} formats a level with decimals: " + (found?.value ?: ""), found != null)
         }
     }
 }

@@ -422,7 +422,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
  panelClip?.let{cid->project?.let{p->ClipPanelDialog(p,cid,loopOn=(loopClipId==cid),cursor={hub.cursor()},moveSizeFrames=movementStep.frames(p.rate),
   onMove={delta->moveSelection(MultitrackEdits.Selection(clips=setOf(cid)),delta,movementRipple,null)?.startFrame},
   onCommand={c->if(!hub.run(c))say(c.label+" is not available right now")},onEdges={edgesClip=cid},
-  onGain={db->project?.let{q->update(q.copy(tracks=q.tracks.map{t->t.copy(clips=t.clips.map{c->if(c.id==cid)c.copy(gainDb=db) else c})}))};project?.let{q->say(SpokenRefs.clip(q,cid)+" gain "+String.format(java.util.Locale.US,"%.0f",db)+" decibels")}},
+  onGain={db->project?.let{q->update(q.copy(tracks=q.tracks.map{t->t.copy(clips=t.clips.map{c->if(c.id==cid)c.copy(gainDb=db) else c})}))};project?.let{q->say(SpokenRefs.clip(q,cid)+" gain "+com.fathi.voicerecorder.SpokenLevel.db(db,"decibels"))}},
   onEffects={e->project?.let{q->update(q.copy(effects=q.effects.copy(clips=if(e.items.isEmpty())q.effects.clips-cid else q.effects.clips+(cid to e))))}},
   onMoveLater={ids,delta->moveSelection(MultitrackEdits.Selection(clips=ids.toSet()),delta,movementRipple,null)!=null},
   onFades={fi,fo,cv->try{project?.let{q->update(ClipFades.set(q,cid,fi,fo,cv))}}catch(e:Exception){say(e.message ?: "Fade refused")}},
@@ -549,8 +549,8 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
      extraActions=listOf("Open track panel" to {trackPanel=track.id},"Read track summary" to {say(TrackPanel.summary(p,track.id,track.id in movementLocks))},
       (if(track.muted)"Unmute track" else "Mute track") to {changeT(track.copy(muted=!track.muted));say(track.name+(if(track.muted)" unmuted" else " muted"))},
       (if(track.solo)"Solo off" else "Solo on") to {changeT(track.copy(solo=!track.solo));say(track.name+(if(track.solo)" solo off" else " solo on"))},
-      "Track volume up 1 dB" to {val g=minOf(12.0,track.gainDb+1.0);changeT(track.copy(gainDb=g));say(track.name+" volume "+String.format(java.util.Locale.US,"%.0f",g)+" decibels")},
-      "Track volume down 1 dB" to {val g=maxOf(-60.0,track.gainDb-1.0);changeT(track.copy(gainDb=g));say(track.name+" volume "+String.format(java.util.Locale.US,"%.0f",g)+" decibels")},
+      "Track volume up 1 dB" to {val g=minOf(12.0,track.gainDb+1.0);changeT(track.copy(gainDb=g));say(track.name+" volume "+com.fathi.voicerecorder.SpokenLevel.db(g,"decibels"))},
+      "Track volume down 1 dB" to {val g=maxOf(-60.0,track.gainDb-1.0);changeT(track.copy(gainDb=g));say(track.name+" volume "+com.fathi.voicerecorder.SpokenLevel.db(g,"decibels"))},
       "Pan left 10 percent" to {val v=maxOf(-1.0,track.pan-0.1);changeT(track.copy(pan=v));say(track.name+" pan "+TrackPanel.panText(v))},
       "Pan right 10 percent" to {val v=minOf(1.0,track.pan+0.1);changeT(track.copy(pan=v));say(track.name+" pan "+TrackPanel.panText(v))},
       "Move track up" to {try{update(MultitrackEdits.reorderTrack(p,track.id,-1));say(track.name+" moved up")}catch(e:Exception){say(e.message ?: "Cannot move")}},
@@ -599,7 +599,7 @@ internal fun MultitrackDialog(recordings:List<Recording>,initialLinked:LinkedAud
       fun changeClip(value:MultitrackProject.Clip){change(track.copy(clips=track.clips.map{if(it.id==clip.id)value else it}))}
       FilterChip(selected=clip.muted,onClick={changeClip(clip.copy(muted=!clip.muted))},enabled=!busy,label={Text("Mute "+cname)})
       Text("Clip gain: "+clip.gainDb.toInt()+" dB")
-      Slider(modifier=Modifier.semantics{contentDescription="Clip gain, "+cname;stateDescription=String.format(java.util.Locale.US,"%.1f dB",clip.gainDb)}.valueActions("Clip gain, "+cname,clip.gainDb,com.fathi.voicerecorder.ValueSpec(-60.0,12.0,1.0,6.0,0.0,false){String.format(java.util.Locale.US,"%.1f dB",it)},!busy){changeClip(clip.copy(gainDb=it))},value=clip.gainDb.toFloat().coerceIn(-60f,12f),onValueChange={changeClip(clip.copy(gainDb=it.toDouble()))},valueRange=-60f..12f,enabled=!busy)
+      Slider(modifier=Modifier.semantics{contentDescription="Clip gain, "+cname;stateDescription=com.fathi.voicerecorder.SpokenLevel.db(clip.gainDb,"dB")}.valueActions("Clip gain, "+cname,clip.gainDb,com.fathi.voicerecorder.ValueSpec(-60.0,12.0,1.0,6.0,0.0,false){com.fathi.voicerecorder.SpokenLevel.db(it,"dB")},!busy){changeClip(clip.copy(gainDb=it))},value=clip.gainDb.toFloat().coerceIn(-60f,12f),onValueChange={changeClip(clip.copy(gainDb=it.toDouble()))},valueRange=-60f..12f,enabled=!busy)
       var fadeInMs by remember(clip.fadeInFrames){mutableStateOf(Math.round(clip.fadeInFrames*1000.0/p.rate))}
       var fadeOutMs by remember(clip.fadeOutFrames){mutableStateOf(Math.round(clip.fadeOutFrames*1000.0/p.rate))}
       Text("Clip fades: ${MultitrackStatus.clockMs(clip.fadeInFrames,p.rate)} in, ${MultitrackStatus.clockMs(clip.fadeOutFrames,p.rate)} out, ${ClipFades.spoken(clip.fadeCurve)}. Linked channels. Applied after clip effects/EQ before track processing. No automatic overlap or gain normalization.")
