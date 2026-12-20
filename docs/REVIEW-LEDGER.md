@@ -933,6 +933,14 @@ Gate: sweep clean, structure clean, spacing guard clean, and the eighteen lines 
 
 ## What is left in the whole review
 
-Roughly 400 source files under `app/src/main` have not been read yet, and 300 test files. The order will be the
-audio core first, then the capture and export paths, then the windows, one pass at a time, each pass written down here
-with what it covered and what it did not.
+Counted on 20 December at the end of pass 89: `app/src/main` holds 439 Kotlin files and 213 of them are named in this
+ledger; `app/src/test` holds 315 and 36 are named. The rest of the main sources are still unread, and the order stays
+the audio core first, then the capture and export paths, then the windows, one pass at a time, each pass written down
+here with what it covered and what it did not.
+
+The classes this review has been working through, so the next pass can pick up where this one stopped:
+- A refusal that names no field, or says a machine word, or leaves the listener unsure whether his file was touched.
+- A number said as a decimal, a dash where a minus belongs, a unit read out as letters, or a bare number with no unit.
+- A spoken line that names a clip by its internal id instead of its place, or a list row that does not say what
+  distinguishes it from the row above.
+- A test that depends on how fast the runner is, or an expectation that holds a number nobody computed.
