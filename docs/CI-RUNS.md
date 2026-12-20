@@ -61,6 +61,7 @@ run id, run url, written_at) and `last-run-log.txt` (the tail of the Gradle outp
 | 2026-12-18 10:49 | 50b35d9 | cancelled | - | Cancelled thirteen seconds in by the next push. Not a code result. |
 | 2026-12-19 23:58 | 3697d56 | **success** | 50543761512 | BUILD SUCCESSFUL in 12m 20s, whole suite green. Trim panel labels and the file comment in the four places. Read from the API: the status channel still showed fcf550c. |
 | 2026-12-19 23:46 | f450f2c | cancelled | 50543751426 | Superseded eight seconds later by the next push, so no code result. |
+| 2026-12-20 04:18 | cdfad26 | **success** | 50568568753 | BUILD SUCCESSFUL, whole suite green. Pass 60: each recordings row speaks its length and date. |
 | 2026-12-20 04:04 | 2f86353 | **success** | 50567332916 | BUILD SUCCESSFUL, whole suite green. Pass 59: record, pause, resume and stop are answered at once. Stage en550 is cut from this commit. |
 | 2026-12-20 03:49 | 083dfb8 | **success** | 50566123282 | BUILD SUCCESSFUL, whole suite green. Pass 58: a saved or failed recording is said wherever he is in the app. |
 | 2026-12-20 03:36 | 3d784c1 | **success** | 50564942622 | BUILD SUCCESSFUL, whole suite green. Pass 57: the capture service no longer sends him to the diagnostics. |

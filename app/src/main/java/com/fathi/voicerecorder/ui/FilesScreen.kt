@@ -39,6 +39,7 @@ import com.fathi.voicerecorder.LinkedAudioLibrary
 import com.fathi.voicerecorder.Recording
 import com.fathi.voicerecorder.RecordingsRepo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -57,6 +58,13 @@ internal fun fmtTime(ms: Long): String {
 
 /** A recording as one line in the list: how long it lasts and when it was recorded, said in words. The name of a
  * recording is a timestamp, so the length and the date are what let him tell two of them apart by ear. */
+/** How many recordings the search leaves, said in words: a search that filters in silence is a search he cannot use. */
+internal fun searchResultLine(count: Int): String = when {
+    count == 0 -> "No recording matches"
+    count == 1 -> "1 recording matches"
+    else -> count.toString() + " recordings match"
+}
+
 internal fun recordingDetail(durationMs: Long, date: String): String =
     (if (durationMs > 0L) "Lasts " + com.fathi.voicerecorder.SpokenTime.length(durationMs) else "Length not known") + ", recorded " + date
 
@@ -246,6 +254,12 @@ fun FilesScreen(sharedUris: List<Uri> = emptyList(), onSharedConsumed: () -> Uni
             }
         }
         val visible = sortChoice.sort(recordings.filter { it.name.contains(query.trim(), ignoreCase = true) })
+        // The search filters by ear too: the count is said once he stops typing, not on every keystroke.
+        LaunchedEffect(query) {
+            if (query.isBlank() || loading) return@LaunchedEffect
+            delay(600)
+            sortView.announceForAccessibility(searchResultLine(visible.size))
+        }
         if (!loading && visible.isEmpty()) {
             Text(if (recordings.isEmpty()) "No recordings yet. Start a recording from the Record tab."
                  else "No matching recordings.", Modifier.padding(24.dp))
