@@ -13,6 +13,9 @@ Gradle for 2 GB by itself, and the Kotlin compiler dies before it finishes 438 f
 4. No commit touches a file without passing the balance check: braces, brackets and parentheses must still match.
 5. No text or block of code is edited without reading the whole file after the edit.
 6. If CI still goes red, the rounds stop and the cause goes to the owner before anything else.
+7. No test depends on how fast the runner is. Anything that would otherwise race gets a latch or a fixed seed:
+   hold the other thread at a known point and wait on it, instead of sleeping and hoping the timing works out. A test
+   whose name promises a branch must reach that branch.
 
 ## What the gate checks
 
@@ -32,13 +35,15 @@ Kept at `/downloads/tools/prepush-gate.py` on the working machine, and reproduce
 #!/usr/bin/env python3
 """The gate before every push, after the local full suite turned out to be impossible on this machine.
 
-Two checks, both from the working diff of the app sources:
+Three checks, all from the working diff of the app sources (main and test, because a test-only change can unbalance a
+file just as easily):
 
 1. SWEEP. Every string literal and every small expression the change removes must be gone from the test tree. A test
    still holding one will fail the build; this is the class of failure that produced three of today's four red runs.
-2. REVIEW LIST. For every test file that mentions an identifier the change touched, print the assertion lines that hold
-   a quoted sentence, so the changed sentences are read against the tests before the push. This is the class of failure
-   where a test asserts a composed sentence whose wording changed.
+2. STRUCTURE. Every Kotlin file the change touches must still balance its braces, brackets and parentheses, in main and
+   in test alike.
+3. REVIEW LIST. For every test file that mentions an identifier the change touched, print the assertion lines that hold
+   a quoted sentence, so the changed sentences are read against the tests before the push.
 
 Exit status 1 means: do not push.
 """
@@ -72,10 +77,11 @@ def test_files():
     return sorted(TESTS.rglob("*.kt"))
 
 def main():
-    main_diff = diff("app/src/main")
-    if not main_diff:
+    app_diff = diff("app/src")
+    if not app_diff:
         print("gate: no app-source change staged or unstaged; nothing to check")
         return 0
+    main_diff = diff("app/src/main") or []
     lits, exprs, idents = removed_tokens(main_diff)
     stale = []
     files = test_files()
@@ -96,8 +102,8 @@ def main():
     # to nothing but "Missing '}'", and that is how one red run started today.
     unbalanced = []
     changed_files = set()
-    for line in main_diff:
-        if line.startswith("+++") and line.endswith(".kt") and "/app/src/main/" in line:
+    for line in app_diff:
+        if line.startswith("+++") and line.endswith(".kt") and "/app/src/" in line:
             changed_files.add(line[6:].strip())
     for rel in changed_files:
         path = ROOT / rel
@@ -116,7 +122,7 @@ def main():
 
     # Only the names this change actually touched, and only the tests that mention them, so the list stays readable.
     changed = set()
-    for line in main_diff:
+    for line in app_diff:
         if line.startswith("+++") or line.startswith("---"):
             continue
         for m in re.finditer(r'\b[a-z][A-Za-z0-9_]{7,}', line):
