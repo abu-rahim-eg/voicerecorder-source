@@ -1,0 +1,81 @@
+--- tail ---
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/OrderedEffectsFile.kt:52:83 Name shadowed: bypass
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/OrderedEffectsFile.kt:79:137 Name shadowed: mix
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/OrderedEffectsFile.kt:84:80 Name shadowed: mode
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/OrderedEffectsFile.kt:86:78 Name shadowed: mode
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/RecorderService.kt:101:34 Unnecessary safe call on a non-null receiver of type Intent?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/RecorderService.kt:106:53 Unnecessary safe call on a non-null receiver of type Intent?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/RecorderService.kt:164:14 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/RecorderService.kt:165:14 'addAction(Int, CharSequence!, PendingIntent!): Notification.Builder!' is deprecated. Deprecated in Java
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/SilenceTrim.kt:14:44 Parameter 'channels' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/StereoModelAdapter.kt:19:38 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/VorbisWavExport.kt:20:71 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/DenoiseDialog.kt:76:13 Name shadowed: position
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/DuckingDialog.kt:28:9 Variable 'editing' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/EnhancementDialog.kt:172:13 Name shadowed: gain
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/EqPresetControl.kt:13:9 Variable 'context' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/LiveMixBar.kt:37:6 Variable 'filtered' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/MultiImportDialog.kt:104:38 Parameter 'index' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/main/java/com/fathi/voicerecorder/ui/OrderedEffectsEditor.kt:39:218 Elvis operator (?:) always returns the left operand of non-nullable type String
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:lintAnalyzeDebug
+> Task :app:lintAnalyzeDebugUnitTest
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/BalanceAudioTest.kt:26:38 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/ClickFixTest.kt:20:83 Unnecessary non-null assertion (!!) on a non-null receiver of type ClickRepair.Parameters
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DeepFilterPcmTest.kt:43:15 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DeepFilterPcmTest.kt:57:15 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DocumentWavSourceTest.kt:13:97 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DocumentWavSourceTest.kt:36:12 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DuckingEngineTest.kt:63:41 Parameter 'start' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DuckingEngineTest.kt:130:90 Variable 'b' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/DuckingEngineTest.kt:130:118 No cast needed
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/EnhancementDraftTest.kt:166:51 Parameter 'file' is never used, could be renamed to _
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/EnhancementDraftTest.kt:166:56 Parameter 'cancelled' is never used, could be renamed to _
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/EqSlopeDeliveryTest.kt:19:77 Unnecessary non-null assertion (!!) on a non-null receiver of type EqSnapshot
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileCrossfadeTest.kt:16:143 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileCrossfadeTest.kt:20:112 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileCrossfadeTest.kt:22:101 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileCrossfadeTest.kt:22:170 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileCrossfadeTest.kt:22:242 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:9:142 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:13:158 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:13:197 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:14:67 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:15:124 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:16:118 Type mismatch: inferred type is File? but File was expected
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/FileTrimTest.kt:16:185 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/LimiterTest.kt:105:7 Variable 'c' is never used
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/LiveFilteredMixerTest.kt:49:16 Parameter 's' is never used, could be renamed to _
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/LiveMixTest.kt:34:46 Parameter 'start' is never used, could be renamed to _
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/Mp3WavExportTest.kt:72:46 The corresponding parameter in the supertype 'Stub' is named 'output'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/PanRangeMuteTest.kt:63:38 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/PanRangeSoloTest.kt:80:38 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/PanRangeSoloTest.kt:99:14 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/Pcm24PreparationTest.kt:13:280 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/Pcm24PreparationTest.kt:15:215 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/StereoModelAdapterTest.kt:21:164 Parameter 'a' is never used, could be renamed to _
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/TempoPitchChainTest.kt:16:338 Unsafe use of a nullable receiver of type File?
+w: file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/src/test/java/com/fathi/voicerecorder/TemporaryAudioFileTest.kt:10:90 Unreachable code
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///home/runner/work/voicerecorder-source/voicerecorder-source/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+
+BUILD SUCCESSFUL in 5m 43s
+34 actionable tasks: 34 executed
